@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Read the Binary String"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The question is about the binary digits of `n`, so the most direct method is to write those digits out as text. Then we check each `1` and see whether its position is even or odd."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Convert `n` to a binary string. Index 0 means the rightmost bit, which is the last character of the string. So we read the string from right to left and count positions from 0 as we go."
+  },
+  {
+   "type": "p5",
+   "text": "For each character that is `1`, add one to `answer[position % 2]`. The remainder is 0 for even positions and 1 for odd positions, so it picks the right counter."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 500`, the string is `111110100`. Reading from the right, the ones are at positions 2, 4, 5, 6, 7 and 8. Positions 2, 4, 6 and 8 are even, and positions 5 and 7 are odd. The answer is `[4, 2]`."
+  },
+  {
+   "type": "p5",
+   "text": "Some languages pad the string with leading zeros. This changes nothing, because zeros are never counted and positions are measured from the right."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Convert `n` to a binary string.",
+    "Create two counters, both 0.",
+    "Walk the string from right to left, tracking the position.",
+    "On each `1`, increase the counter at `position % 2`.",
+    "Return the two counters."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> evenOddBit(int n) {\n        string bits = bitset<32>(n).to_string();\n        vector<int> answer(2, 0);\n        int len = bits.size();\n        // position 0 is the last character\n        for (int pos = 0; pos < len; pos++) {\n            if (bits[len - 1 - pos] == '1') answer[pos % 2]++;\n        }\n        return answer;\n    }\n};",
+     "java": "class Solution {\n    public int[] evenOddBit(int n) {\n        String bits = Integer.toBinaryString(n);\n        int[] answer = new int[2];\n        int len = bits.length();\n        // position 0 is the last character\n        for (int pos = 0; pos < len; pos++) {\n            if (bits.charAt(len - 1 - pos) == '1') answer[pos % 2]++;\n        }\n        return answer;\n    }\n}",
+     "python": "class Solution:\n    def evenOddBit(self, n: int) -> List[int]:\n        answer = [0, 0]\n        # position 0 is the last character\n        for pos, bit in enumerate(reversed(bin(n)[2:])):\n            if bit == \"1\":\n                answer[pos % 2] += 1\n        return answer",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar evenOddBit = function(n) {\n    const bits = n.toString(2);\n    const answer = [0, 0];\n    const len = bits.length;\n    // position 0 is the last character\n    for (let pos = 0; pos < len; pos++) {\n        if (bits[len - 1 - pos] === \"1\") answer[pos % 2]++;\n    }\n    return answer;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log n), since `n` has about log2(n) bits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log n) for the binary string."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Shift Bit by Bit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need a string, because the number already stores its bits. `n & 1` gives the rightmost bit, and `n >>= 1` drops it so the next bit moves into its place. This visits the bits in exactly the order of their indices: 0, 1, 2 and so on."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a variable `parity` that says whether the current index is even (0) or odd (1). In each round, add `n & 1` to `answer[parity]`. This adds 1 for a set bit and 0 otherwise, so no `if` is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Then shift `n` right by one and flip `parity` with `parity ^= 1`, which switches between 0 and 1. Stop when `n` becomes 0, since no set bits are left."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 17` (binary `10001`), index 0 holds a 1, so the even count becomes 1. Indices 1, 2 and 3 hold zeros. Index 4 holds a 1, so the even count becomes 2. Now `n` is 0 and the answer is `[2, 0]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set both counters and `parity` to 0.",
+    "While `n > 0`, add `n & 1` to `answer[parity]`.",
+    "Shift `n` right by one.",
+    "Flip `parity`.",
+    "Return the counters."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> evenOddBit(int n) {\n        vector<int> answer(2, 0);\n        int parity = 0; // parity of the current index\n        while (n > 0) {\n            answer[parity] += n & 1;\n            n >>= 1;\n            parity ^= 1;\n        }\n        return answer;\n    }\n};",
+     "java": "class Solution {\n    public int[] evenOddBit(int n) {\n        int[] answer = new int[2];\n        int parity = 0; // parity of the current index\n        while (n > 0) {\n            answer[parity] += n & 1;\n            n >>= 1;\n            parity ^= 1;\n        }\n        return answer;\n    }\n}",
+     "python": "class Solution:\n    def evenOddBit(self, n: int) -> List[int]:\n        answer = [0, 0]\n        parity = 0  # parity of the current index\n        while n > 0:\n            answer[parity] += n & 1\n            n >>= 1\n            parity ^= 1\n        return answer",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar evenOddBit = function(n) {\n    const answer = [0, 0];\n    let parity = 0; // parity of the current index\n    while (n > 0) {\n        answer[parity] += n & 1;\n        n >>= 1;\n        parity ^= 1;\n    }\n    return answer;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log n), one round per bit."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Mask and Count Ones"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A mask can separate the even-index bits from the odd-index bits in one operation. The constant `0x55555555` is `0101...0101` in binary, with ones at indices 0, 2, 4 and so on. After splitting, we only need to count the ones in each part, and we can skip all the zeros."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "`even = n & 0x55555555` keeps only the bits at even indices. The remaining bits of `n` are the odd ones, and `n ^ even` gives exactly those."
+  },
+  {
+   "type": "p5",
+   "text": "To count the ones in a number `x`, use `x & (x - 1)`. Subtracting 1 turns the lowest `1` into `0` and turns the zeros below it into ones. The AND then removes that lowest `1` and leaves the higher bits unchanged. So the number of times we can do this before reaching 0 equals the number of ones."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 500` (binary `111110100`), the even part is 340 (`101010100`) and the odd part is 160 (`010100000`). The values for 340 go 340, 336, 320, 256, 0, which is 4 removals. The values for 160 go 160, 128, 0, which is 2 removals. The answer is `[4, 2]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `even = n & 0x55555555`.",
+    "Compute `odd = n ^ even`.",
+    "Count the ones in each by repeating `x &= x - 1` until `x` is 0.",
+    "Return both counts."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> evenOddBit(int n) {\n        int even = n & 0x55555555; // bits at indices 0, 2, 4, ...\n        int odd = n ^ even;        // all other bits\n        return {countOnes(even), countOnes(odd)};\n    }\n\nprivate:\n    int countOnes(int x) {\n        int count = 0;\n        while (x > 0) {\n            x &= x - 1; // remove the lowest set bit\n            count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int[] evenOddBit(int n) {\n        int even = n & 0x55555555; // bits at indices 0, 2, 4, ...\n        int odd = n ^ even;        // all other bits\n        return new int[] {countOnes(even), countOnes(odd)};\n    }\n\n    private int countOnes(int x) {\n        int count = 0;\n        while (x > 0) {\n            x &= x - 1; // remove the lowest set bit\n            count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def evenOddBit(self, n: int) -> List[int]:\n        def count_ones(x):\n            count = 0\n            while x > 0:\n                x &= x - 1  # remove the lowest set bit\n                count += 1\n            return count\n\n        even = n & 0x55555555  # bits at indices 0, 2, 4, ...\n        odd = n ^ even         # all other bits\n        return [count_ones(even), count_ones(odd)]",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar evenOddBit = function(n) {\n    const countOnes = (x) => {\n        let count = 0;\n        while (x > 0) {\n            x &= x - 1; // remove the lowest set bit\n            count++;\n        }\n        return count;\n    };\n\n    const even = n & 0x55555555; // bits at indices 0, 2, 4, ...\n    const odd = n ^ even;        // all other bits\n    return [countOnes(even), countOnes(odd)];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k), where k is the number of set bits, since each round removes one."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers."
+  }
+ ]
+}

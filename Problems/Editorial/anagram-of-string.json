@@ -1,0 +1,225 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Match Characters One by One"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A character can stay only if it has its own partner of the same letter in the other string. So pair up as many characters as possible, and delete everything left without a partner."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each character of `s1`, scan `s2` for the same letter that is not already taken. If you find one, mark it as used and count one match. The mark stops one character of `s2` from being paired twice."
+  },
+  {
+   "type": "p5",
+   "text": "It does not matter which equal letter you pick, because identical letters are interchangeable. So taking the first free one never loses a match."
+  },
+  {
+   "type": "p5",
+   "text": "Each match keeps two characters, one in each string. The answer is therefore `len(s1) + len(s2) - 2 * matches`."
+  },
+  {
+   "type": "p5",
+   "text": "For `s1 = \"bcadeh\"` and `s2 = \"hea\"`, the letters `b`, `c` and `d` find no partner. The letters `a`, `e` and `h` each find one, giving 3 matches. The answer is 6 + 3 - 2 * 3 = 3."
+  },
+  {
+   "type": "p5",
+   "text": "This method is easy to trust, but it rescans `s2` again and again. With both lengths at 100,000, it can take about 10 billion checks, which is too slow for large inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a `used` flag for every position in `s2`.",
+    "For each character in `s1`, scan `s2` from the start.",
+    "At the first equal and unused character, mark it, count a match, and stop scanning.",
+    "Return the total length minus twice the number of matches."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDeletionsToAnagram(string s1, string s2) {\n        vector<bool> used(s2.size(), false);\n        int matches = 0;\n        for (char c : s1) {\n            for (size_t j = 0; j < s2.size(); j++) {\n                // Take the first free partner\n                if (!used[j] && s2[j] == c) {\n                    used[j] = true;\n                    matches++;\n                    break;\n                }\n            }\n        }\n        return s1.size() + s2.size() - 2 * matches;\n    }\n};",
+     "java": "class Solution {\n    public int minDeletionsToAnagram(String s1, String s2) {\n        boolean[] used = new boolean[s2.length()];\n        int matches = 0;\n        for (int i = 0; i < s1.length(); i++) {\n            for (int j = 0; j < s2.length(); j++) {\n                // Take the first free partner\n                if (!used[j] && s2.charAt(j) == s1.charAt(i)) {\n                    used[j] = true;\n                    matches++;\n                    break;\n                }\n            }\n        }\n        return s1.length() + s2.length() - 2 * matches;\n    }\n}",
+     "python": "class Solution:\n    def minDeletionsToAnagram(self, s1: str, s2: str) -> int:\n        used = [False] * len(s2)\n        matches = 0\n        for c in s1:\n            for j, d in enumerate(s2):\n                # Take the first free partner\n                if not used[j] and c == d:\n                    used[j] = True\n                    matches += 1\n                    break\n        return len(s1) + len(s2) - 2 * matches",
+     "javascript": "/**\n * @param {string} s1\n * @param {string} s2\n * @return {number}\n */\nvar minDeletionsToAnagram = function(s1, s2) {\n    const used = new Array(s2.length).fill(false);\n    let matches = 0;\n    for (const c of s1) {\n        for (let j = 0; j < s2.length; j++) {\n            // Take the first free partner\n            if (!used[j] && s2[j] === c) {\n                used[j] = true;\n                matches++;\n                break;\n            }\n        }\n    }\n    return s1.length + s2.length - 2 * matches;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * m), since each of the n characters may scan all m characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) for the used flags."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Use Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Order does not matter for anagrams, so we are free to sort both strings. Equal letters then sit in order, and one forward pass can pair them without ever searching backwards."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort both strings. Keep a pointer `i` into the first and `j` into the second."
+  },
+  {
+   "type": "p5",
+   "text": "If the two current letters are equal, they form a pair. Move both pointers. If one letter is smaller, it has no partner: everything still ahead in the other string is at least as large as its current letter. Delete the smaller one by counting it and moving only its pointer."
+  },
+  {
+   "type": "p5",
+   "text": "When one string runs out, every character left in the other must be deleted."
+  },
+  {
+   "type": "p5",
+   "text": "For `s1 = \"cddgk\"` and `s2 = \"gcd\"`, sorting gives `cddgk` and `cdg`. The pairs `c, c` and `d, d` match. Next we see `d` and `g`. The `d` is smaller, so delete it. Then `g` matches `g`. The second string is now finished, and `k` is left over. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort both strings.",
+    "Start one pointer at the beginning of each.",
+    "If the letters are equal, advance both pointers.",
+    "Otherwise, count one deletion and advance the pointer at the smaller letter.",
+    "Add the number of characters left in either string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDeletionsToAnagram(string s1, string s2) {\n        sort(s1.begin(), s1.end());\n        sort(s2.begin(), s2.end());\n        size_t i = 0, j = 0;\n        int deletions = 0;\n        while (i < s1.size() && j < s2.size()) {\n            if (s1[i] == s2[j]) {\n                i++;\n                j++;\n            } else {\n                // The smaller letter has no partner\n                if (s1[i] < s2[j]) i++;\n                else j++;\n                deletions++;\n            }\n        }\n        return deletions + (s1.size() - i) + (s2.size() - j);\n    }\n};",
+     "java": "class Solution {\n    public int minDeletionsToAnagram(String s1, String s2) {\n        char[] a = s1.toCharArray();\n        char[] b = s2.toCharArray();\n        Arrays.sort(a);\n        Arrays.sort(b);\n        int i = 0, j = 0, deletions = 0;\n        while (i < a.length && j < b.length) {\n            if (a[i] == b[j]) {\n                i++;\n                j++;\n            } else {\n                // The smaller letter has no partner\n                if (a[i] < b[j]) i++;\n                else j++;\n                deletions++;\n            }\n        }\n        return deletions + (a.length - i) + (b.length - j);\n    }\n}",
+     "python": "class Solution:\n    def minDeletionsToAnagram(self, s1: str, s2: str) -> int:\n        a, b = sorted(s1), sorted(s2)\n        i = j = deletions = 0\n        while i < len(a) and j < len(b):\n            if a[i] == b[j]:\n                i += 1\n                j += 1\n            else:\n                # The smaller letter has no partner\n                if a[i] < b[j]:\n                    i += 1\n                else:\n                    j += 1\n                deletions += 1\n        return deletions + (len(a) - i) + (len(b) - j)",
+     "javascript": "/**\n * @param {string} s1\n * @param {string} s2\n * @return {number}\n */\nvar minDeletionsToAnagram = function(s1, s2) {\n    const a = s1.split(\"\").sort();\n    const b = s2.split(\"\").sort();\n    let i = 0, j = 0, deletions = 0;\n    while (i < a.length && j < b.length) {\n        if (a[i] === b[j]) {\n            i++;\n            j++;\n        } else {\n            // The smaller letter has no partner\n            if (a[i] < b[j]) i++;\n            else j++;\n            deletions++;\n        }\n    }\n    return deletions + (a.length - i) + (b.length - j);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + m log m), dominated by sorting."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for sorted copies. Some languages can sort in place and use less."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count Letter Differences"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the number of times each letter appears matters. If a letter appears `x` times in one string and `y` times in the other, you can keep `min(x, y)` copies in each, so you must delete `|x - y|` characters."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The strings use only lowercase letters, so an array of 26 counters is enough."
+  },
+  {
+   "type": "p5",
+   "text": "You do not need two arrays. Add 1 for each letter of `s1` and subtract 1 for each letter of `s2`. Each counter ends as the difference between the two frequencies. A positive value means `s1` has extra copies. A negative value means `s2` does. Either way, the absolute value is the number of deletions for that letter."
+  },
+  {
+   "type": "p5",
+   "text": "Letters are independent, because deleting one letter never changes the count of another. So the answer is the sum of all absolute values."
+  },
+  {
+   "type": "p5",
+   "text": "For `s1 = \"cddgk\"` and `s2 = \"gcd\"`, the counter for `c` ends at 0, `d` at 1, `g` at 0 and `k` at 1. The sum is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create 26 counters set to zero.",
+    "Add 1 for every letter in `s1`.",
+    "Subtract 1 for every letter in `s2`.",
+    "Return the sum of the absolute values of the counters."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDeletionsToAnagram(string s1, string s2) {\n        int count[26] = {0};\n        for (char c : s1) count[c - 'a']++;\n        for (char c : s2) count[c - 'a']--;\n        int deletions = 0;\n        // Each leftover, on either side, is one deletion\n        for (int x : count) deletions += abs(x);\n        return deletions;\n    }\n};",
+     "java": "class Solution {\n    public int minDeletionsToAnagram(String s1, String s2) {\n        int[] count = new int[26];\n        for (int i = 0; i < s1.length(); i++) count[s1.charAt(i) - 'a']++;\n        for (int i = 0; i < s2.length(); i++) count[s2.charAt(i) - 'a']--;\n        int deletions = 0;\n        // Each leftover, on either side, is one deletion\n        for (int x : count) deletions += Math.abs(x);\n        return deletions;\n    }\n}",
+     "python": "class Solution:\n    def minDeletionsToAnagram(self, s1: str, s2: str) -> int:\n        count = [0] * 26\n        for c in s1:\n            count[ord(c) - ord('a')] += 1\n        for c in s2:\n            count[ord(c) - ord('a')] -= 1\n        # Each leftover, on either side, is one deletion\n        return sum(abs(x) for x in count)",
+     "javascript": "/**\n * @param {string} s1\n * @param {string} s2\n * @return {number}\n */\nvar minDeletionsToAnagram = function(s1, s2) {\n    const count = new Array(26).fill(0);\n    for (const c of s1) count[c.charCodeAt(0) - 97]++;\n    for (const c of s2) count[c.charCodeAt(0) - 97]--;\n    // Each leftover, on either side, is one deletion\n    return count.reduce((sum, x) => sum + Math.abs(x), 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), one pass over each string plus 26 counters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the array size is always 26."
+  }
+ ]
+}

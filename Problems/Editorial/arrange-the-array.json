@@ -1,0 +1,136 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort in Descending Order"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "`a[1]` is at the top of the power tower and `a[n]` is the base. A large number gains more from being high in the tower, so the expected arrangement lists values from largest to smallest. This is also the lexicographically largest order any rearrangement can have."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For two values `3 <= x < y`, `x^y` is larger than `y^x`. So the smaller value should be the base and the larger one the exponent. In the sample `[71502, 69263]`, the answer keeps `71502` first. The worth is then `69263^71502`, with the larger number as the exponent."
+  },
+  {
+   "type": "p5",
+   "text": "Be aware that the statement's formula does not agree with this order for some small values. For `[2, 3]`, the expected answer `[3, 2]` means `2^3 = 8`, while the other order gives `3^2 = 9`. A `1` at the base also makes the whole tower equal `1`. The expected output for `[2, 3]` follows descending order, so the code does too."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array.",
+    "Arrange it from largest to smallest.",
+    "Keep every duplicate.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> arrangeArray(vector<int>& arr) {\n        // Largest values go first\n        sort(arr.begin(), arr.end(), greater<int>());\n        return arr;\n    }\n};",
+     "java": "class Solution {\n    public int[] arrangeArray(int[] arr) {\n        Arrays.sort(arr);\n        // Reverse ascending order into descending order\n        for (int i = 0, j = arr.length - 1; i < j; i++, j--) {\n            int temp = arr[i];\n            arr[i] = arr[j];\n            arr[j] = temp;\n        }\n        return arr;\n    }\n}",
+     "python": "class Solution:\n    def arrangeArray(self, arr: List[int]) -> List[int]:\n        # Largest values go first\n        return sorted(arr, reverse=True)",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar arrangeArray = function(arr) {\n    // Largest values go first\n    return arr.sort((a, b) => b - a);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), for one sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), covering the sort's working memory or the returned copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Each Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We need the same descending order, but comparing elements is not necessary. Every value is an integer from `1` to `100000`. We can count how often each value appears, then read the counts from high to low."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `count`, where `count[v]` is the number of copies of `v`. One pass over the input fills it."
+  },
+  {
+   "type": "p5",
+   "text": "Then visit `v = 100000` down to `1`. Append `v` to the answer `count[v]` times. This keeps all duplicates and produces larger values first."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 3]`, the counts are `count[2] = 1` and `count[3] = 1`. The downward scan reaches `3` first and then `2`, giving `[3, 2]`. For `[1, 1, 1]`, `count[1] = 3`, so all three copies are written back."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create counts for values up to `100000`.",
+    "Count every element of `arr`.",
+    "Scan the values from high to low.",
+    "Write each value as many times as it appeared."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> arrangeArray(vector<int>& arr) {\n        vector<int> count(100001, 0);\n        for (int x : arr) count[x]++;\n\n        // Write values back from largest to smallest\n        int i = 0;\n        for (int v = 100000; v >= 1; v--) {\n            while (count[v]-- > 0) arr[i++] = v;\n        }\n        return arr;\n    }\n};",
+     "java": "class Solution {\n    public int[] arrangeArray(int[] arr) {\n        int[] count = new int[100001];\n        for (int x : arr) count[x]++;\n\n        // Write values back from largest to smallest\n        int i = 0;\n        for (int v = 100000; v >= 1; v--) {\n            while (count[v]-- > 0) arr[i++] = v;\n        }\n        return arr;\n    }\n}",
+     "python": "class Solution:\n    def arrangeArray(self, arr: List[int]) -> List[int]:\n        count = [0] * 100001\n        for x in arr:\n            count[x] += 1\n\n        # Collect values from largest to smallest\n        result = []\n        for v in range(100000, 0, -1):\n            result.extend([v] * count[v])\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar arrangeArray = function(arr) {\n    const count = new Array(100001).fill(0);\n    for (const x of arr) count[x]++;\n\n    // Write values back from largest to smallest\n    let i = 0;\n    for (let v = 100000; v >= 1; v--) {\n        while (count[v]-- > 0) arr[i++] = v;\n    }\n    return arr;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + M), where `M = 100000` is the largest allowed value."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the counts, plus O(n) if a new answer array is built."
+  }
+ ]
+}

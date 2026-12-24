@@ -1,0 +1,218 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Every Word Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The frequency of a word is the number of times it appears in the list of words. So we can count it for each word by scanning the whole list. If we visit words from left to right and replace the answer only for a strictly larger count, ties stay with the word that appears first."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Split `s` on spaces to get the words. For each word, go through all the words again and count the ones equal to it."
+  },
+  {
+   "type": "p5",
+   "text": "Keep the best word and its count. Update them only when the new count is greater than the best. An equal count never replaces an earlier word."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"the devil in the sky\"`, the words are `[the, devil, in, the, sky]`. The first `the` is counted 2 times, so the best becomes `the` with 2. `devil`, `in` and `sky` each count 1. The second `the` counts 2, which is not greater than 2. The answer is `the 2`."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow. With up to 10^6 characters there can be hundreds of thousands of words, and comparing every word with every other word takes too long."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Split the string into words.",
+    "For each word, count how many words equal it.",
+    "If the count beats the best count, save this word and count.",
+    "Return the best word, a space, and its count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string mostFrequentWord(string s) {\n        stringstream in(s);\n        vector<string> words;\n        string word;\n        while (in >> word) words.push_back(word);\n\n        string best;\n        int bestCount = 0;\n        for (const string& current : words) {\n            int count = 0;\n            for (const string& other : words) {\n                if (other == current) count++;\n            }\n            // Strictly greater keeps the earliest word on ties\n            if (count > bestCount) {\n                bestCount = count;\n                best = current;\n            }\n        }\n        return best + \" \" + to_string(bestCount);\n    }\n};",
+     "java": "class Solution {\n    public String mostFrequentWord(String s) {\n        String[] words = s.trim().split(\" +\");\n        String best = \"\";\n        int bestCount = 0;\n        for (String current : words) {\n            int count = 0;\n            for (String other : words) {\n                if (other.equals(current)) count++;\n            }\n            // Strictly greater keeps the earliest word on ties\n            if (count > bestCount) {\n                bestCount = count;\n                best = current;\n            }\n        }\n        return best + \" \" + bestCount;\n    }\n}",
+     "python": "class Solution:\n    def mostFrequentWord(self, s: str) -> str:\n        words = s.split()\n        best, best_count = \"\", 0\n        for current in words:\n            count = words.count(current)\n            # Strictly greater keeps the earliest word on ties\n            if count > best_count:\n                best, best_count = current, count\n        return f\"{best} {best_count}\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar mostFrequentWord = function(s) {\n    const words = s.split(\" \").filter(w => w.length > 0);\n    let best = \"\";\n    let bestCount = 0;\n    for (const current of words) {\n        let count = 0;\n        for (const other of words) {\n            if (other === current) count++;\n        }\n        // Strictly greater keeps the earliest word on ties\n        if (count > bestCount) {\n            bestCount = count;\n            best = current;\n        }\n    }\n    return best + \" \" + bestCount;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(W * N), where W is the number of words and N is the length of `s`, because each of the W words is compared against the whole list."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) to store the words."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Count Groups"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, equal words sit next to each other. Each word's frequency is then just the length of its block, so one pass counts everything. Sorting loses the original order, so we keep each word's position to settle ties."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the word positions by the word at each position. When two words are equal, keep the smaller position first. The first entry of a block is then the word's first appearance."
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the sorted list one block at a time. A block wins if it is longer than the best block. It also wins if it has the same length but starts earlier in the original string."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"this is not right\"`, the positions are `this`=0, `is`=1, `not`=2, `right`=3. Sorted order is `is, not, right, this`. Every block has length 1. `is` is the best at first, with position 1. `not` and `right` appear later, so they do not replace it. `this` has position 0, so it wins the tie. The answer is `this 1`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Split the string into words.",
+    "Sort positions by word, then by position.",
+    "Find the end of each block of equal words.",
+    "Prefer a longer block, or an equally long one that appears earlier.",
+    "Return the winning word and its block length."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string mostFrequentWord(string s) {\n        stringstream in(s);\n        vector<string> words;\n        string word;\n        while (in >> word) words.push_back(word);\n\n        int n = words.size();\n        vector<pair<string, int>> sorted;\n        for (int i = 0; i < n; i++) sorted.push_back({words[i], i});\n        // Pairs sort by word, then by position\n        sort(sorted.begin(), sorted.end());\n\n        int bestCount = 0, bestFirst = 0;\n        for (int i = 0, j = 0; i < n; i = j) {\n            while (j < n && sorted[j].first == sorted[i].first) j++;\n            int count = j - i;\n            int first = sorted[i].second;\n            if (count > bestCount || (count == bestCount && first < bestFirst)) {\n                bestCount = count;\n                bestFirst = first;\n            }\n        }\n        return words[bestFirst] + \" \" + to_string(bestCount);\n    }\n};",
+     "java": "class Solution {\n    public String mostFrequentWord(String s) {\n        String[] words = s.trim().split(\" +\");\n        int n = words.length;\n        Integer[] order = new Integer[n];\n        for (int i = 0; i < n; i++) order[i] = i;\n        // Stable sort: equal words stay in position order\n        Arrays.sort(order, (a, b) -> words[a].compareTo(words[b]));\n\n        int bestCount = 0, bestFirst = 0;\n        for (int i = 0, j = 0; i < n; i = j) {\n            while (j < n && words[order[j]].equals(words[order[i]])) j++;\n            int count = j - i;\n            int first = order[i];\n            if (count > bestCount || (count == bestCount && first < bestFirst)) {\n                bestCount = count;\n                bestFirst = first;\n            }\n        }\n        return words[bestFirst] + \" \" + bestCount;\n    }\n}",
+     "python": "class Solution:\n    def mostFrequentWord(self, s: str) -> str:\n        words = s.split()\n        n = len(words)\n        # Stable sort: equal words stay in position order\n        order = sorted(range(n), key=words.__getitem__)\n\n        best_count, best_first = 0, 0\n        i = 0\n        while i < n:\n            j = i\n            while j < n and words[order[j]] == words[order[i]]:\n                j += 1\n            count, first = j - i, order[i]\n            if count > best_count or (count == best_count and first < best_first):\n                best_count, best_first = count, first\n            i = j\n        return f\"{words[best_first]} {best_count}\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar mostFrequentWord = function(s) {\n    const words = s.split(\" \").filter(w => w.length > 0);\n    const n = words.length;\n    const order = Array.from({ length: n }, (_, i) => i);\n    // Sort by word, then by position\n    order.sort((a, b) => {\n        if (words[a] < words[b]) return -1;\n        if (words[a] > words[b]) return 1;\n        return a - b;\n    });\n\n    let bestCount = 0;\n    let bestFirst = 0;\n    for (let i = 0, j = 0; i < n; i = j) {\n        while (j < n && words[order[j]] === words[order[i]]) j++;\n        const count = j - i;\n        const first = order[i];\n        if (count > bestCount || (count === bestCount && first < bestFirst)) {\n            bestCount = count;\n            bestFirst = first;\n        }\n    }\n    return words[bestFirst] + \" \" + bestCount;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log W), where N is the length of `s` and W is the number of words, because sorting dominates."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the words and their positions."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Hash Map Counting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need equal words to be neighbors. We only need a running count for each word, and a hash map gives that with fast lookups. Scanning the words again in their original order then handles the tie rule with no extra bookkeeping."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "In the first pass, add 1 to the map entry of every word. After this pass, the map holds the final frequency of each word."
+  },
+  {
+   "type": "p5",
+   "text": "In the second pass, go through the words from left to right. Look up each word's count, and update the answer only for a strictly larger count. The first word that reaches the maximum is therefore kept."
+  },
+  {
+   "type": "p5",
+   "text": "The second pass must follow the list of words. A general hash map does not promise to keep keys in the order they were added."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"the devil in the sky\"`, the first pass builds `the: 2, devil: 1, in: 1, sky: 1`. The second pass reads `the` and sets the best to `the` with 2. No later word has a count above 2. The answer is `the 2`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Split the string into words.",
+    "Count each word in a hash map.",
+    "Scan the words in their original order.",
+    "Update the answer only when a count is strictly greater.",
+    "Return the best word and its count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string mostFrequentWord(string s) {\n        stringstream in(s);\n        vector<string> words;\n        unordered_map<string, int> freq;\n        string word;\n        while (in >> word) {\n            words.push_back(word);\n            freq[word]++;\n        }\n\n        string best;\n        int bestCount = 0;\n        // Original order settles ties\n        for (const string& current : words) {\n            int count = freq[current];\n            if (count > bestCount) {\n                bestCount = count;\n                best = current;\n            }\n        }\n        return best + \" \" + to_string(bestCount);\n    }\n};",
+     "java": "class Solution {\n    public String mostFrequentWord(String s) {\n        String[] words = s.trim().split(\" +\");\n        Map<String, Integer> freq = new HashMap<>();\n        for (String word : words) {\n            freq.merge(word, 1, Integer::sum);\n        }\n\n        String best = \"\";\n        int bestCount = 0;\n        // Original order settles ties\n        for (String current : words) {\n            int count = freq.get(current);\n            if (count > bestCount) {\n                bestCount = count;\n                best = current;\n            }\n        }\n        return best + \" \" + bestCount;\n    }\n}",
+     "python": "class Solution:\n    def mostFrequentWord(self, s: str) -> str:\n        words = s.split()\n        freq = collections.Counter(words)\n\n        best, best_count = \"\", 0\n        # Original order settles ties\n        for current in words:\n            if freq[current] > best_count:\n                best, best_count = current, freq[current]\n        return f\"{best} {best_count}\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar mostFrequentWord = function(s) {\n    const words = s.split(\" \").filter(w => w.length > 0);\n    const freq = new Map();\n    for (const word of words) {\n        freq.set(word, (freq.get(word) || 0) + 1);\n    }\n\n    let best = \"\";\n    let bestCount = 0;\n    // Original order settles ties\n    for (const current of words) {\n        const count = freq.get(current);\n        if (count > bestCount) {\n            bestCount = count;\n            best = current;\n        }\n    }\n    return best + \" \" + bestCount;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) on average, because each character is split, hashed and compared a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the words and the map."
+  }
+ ]
+}

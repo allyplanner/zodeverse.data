@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A valid answer is just two different positions whose values add up to `target`, so we can test every such pair. Requiring `j > i` means a position is never paired with itself, and the same two positions are never reported twice."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop `i` from left to right. For each `i`, loop `j` over every later position. If `arr[i] + arr[j] == target`, record `[i, j]`."
+  },
+  {
+   "type": "p5",
+   "text": "No sorting is needed at the end. Pairs are found with `i` increasing, and for the same `i` with `j` increasing. That is exactly the required order."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr = [10, 20, 30, 20, 10, 30]` and `target = 50`. At `i = 0` (value 10), no later value is 40, so nothing is added. At `i = 1` (value 20), the 30s at positions 2 and 5 give `[1, 2]` and `[1, 5]`. Then `i = 2` gives `[2, 3]`, and `i = 3` gives `[3, 5]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result list.",
+    "Loop `i` over every position.",
+    "Loop `j` from `i + 1` to the end.",
+    "If the two values add up to `target`, append `[i, j]`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> allPairs(vector<int>& arr, int target) {\n        vector<vector<int>> result;\n        int n = arr.size();\n        for (int i = 0; i < n; i++) {\n            // only later positions, so each pair appears once\n            for (int j = i + 1; j < n; j++) {\n                if (arr[i] + arr[j] == target) result.push_back({i, j});\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[][] allPairs(int[] arr, int target) {\n        List<int[]> result = new ArrayList<>();\n        for (int i = 0; i < arr.length; i++) {\n            // only later positions, so each pair appears once\n            for (int j = i + 1; j < arr.length; j++) {\n                if (arr[i] + arr[j] == target) result.add(new int[]{i, j});\n            }\n        }\n        return result.toArray(new int[0][]);\n    }\n}",
+     "python": "class Solution:\n    def allPairs(self, arr: List[int], target: int) -> List[List[int]]:\n        result = []\n        n = len(arr)\n        for i in range(n):\n            # only later positions, so each pair appears once\n            for j in range(i + 1, n):\n                if arr[i] + arr[j] == target:\n                    result.append([i, j])\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} target\n * @return {number[][]}\n */\nvar allPairs = function(arr, target) {\n    const result = [];\n    for (let i = 0; i < arr.length; i++) {\n        // only later positions, so each pair appears once\n        for (let j = i + 1; j < arr.length; j++) {\n            if (arr[i] + arr[j] === target) result.push([i, j]);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because every pair of positions is checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output, which can hold O(n^2) pairs."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For a position `i`, the partner's value is fixed: `need = target - arr[i]`. If we sort all `(value, index)` entries, the entries with value `need` sit next to each other, ordered by index. A binary search can jump straight to the first one whose index is greater than `i`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build a list of `(value, index)` entries and sort it by value, then by index. The original array stays unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "Visit `i` from left to right. Binary search for the first entry that is at least `(need, i + 1)`. Read forward while the value is still `need`. Each entry read is a valid `j`, and they come out in increasing order, so the result needs no further sorting."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [10, 20, 30, 20, 10, 30]` and `target = 50`, the sorted entries are `(10,0), (10,4), (20,1), (20,3), (30,2), (30,5)`. At `i = 1`, `need = 30`. Searching for `(30, 2)` lands on `(30,2)`, and reading forward gives `[1, 2]` and `[1, 5]`. At `i = 2`, `need = 20`. Searching for `(20, 3)` skips `(20,1)` and gives only `[2, 3]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build `(value, index)` entries and sort them.",
+    "For each `i`, compute `need = target - arr[i]`.",
+    "Binary search for the first entry at least `(need, i + 1)`.",
+    "While the entry's value equals `need`, append `[i, its index]`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> allPairs(vector<int>& arr, int target) {\n        int n = arr.size();\n        vector<pair<int, int>> entries;\n        for (int i = 0; i < n; i++) entries.push_back({arr[i], i});\n        sort(entries.begin(), entries.end());\n\n        vector<vector<int>> result;\n        for (int i = 0; i < n; i++) {\n            int need = target - arr[i];\n            // first entry with value need and index > i\n            auto it = lower_bound(entries.begin(), entries.end(), make_pair(need, i + 1));\n            while (it != entries.end() && it->first == need) {\n                result.push_back({i, it->second});\n                ++it;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[][] allPairs(int[] arr, int target) {\n        int n = arr.length;\n        int[][] entries = new int[n][];\n        for (int i = 0; i < n; i++) entries[i] = new int[]{arr[i], i};\n        Arrays.sort(entries, (a, b) -> a[0] != b[0] ? a[0] - b[0] : a[1] - b[1]);\n\n        List<int[]> result = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            int need = target - arr[i];\n            // find the first entry with value need and index > i\n            int low = 0, high = n;\n            while (low < high) {\n                int mid = (low + high) / 2;\n                int value = entries[mid][0];\n                if (value < need || (value == need && entries[mid][1] <= i)) low = mid + 1;\n                else high = mid;\n            }\n            while (low < n && entries[low][0] == need) {\n                result.add(new int[]{i, entries[low][1]});\n                low++;\n            }\n        }\n        return result.toArray(new int[0][]);\n    }\n}",
+     "python": "class Solution:\n    def allPairs(self, arr: List[int], target: int) -> List[List[int]]:\n        n = len(arr)\n        entries = sorted((value, i) for i, value in enumerate(arr))\n        result = []\n        for i in range(n):\n            need = target - arr[i]\n            # first entry with value need and index > i\n            k = bisect.bisect_left(entries, (need, i + 1))\n            while k < n and entries[k][0] == need:\n                result.append([i, entries[k][1]])\n                k += 1\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} target\n * @return {number[][]}\n */\nvar allPairs = function(arr, target) {\n    const n = arr.length;\n    const entries = arr.map((value, i) => [value, i]);\n    entries.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n\n    const result = [];\n    for (let i = 0; i < n; i++) {\n        const need = target - arr[i];\n        // find the first entry with value need and index > i\n        let low = 0, high = n;\n        while (low < high) {\n            const mid = (low + high) >> 1;\n            const [value, index] = entries[mid];\n            if (value < need || (value === need && index <= i)) low = mid + 1;\n            else high = mid;\n        }\n        while (low < n && entries[low][0] === need) {\n            result.push([i, entries[low][1]]);\n            low++;\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + P), where P is the number of pairs: one sort, n binary searches, and one step per pair."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted entries, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Hash Map, Right to Left"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A hash map from each value to its positions finds all partners without searching. If we scan from right to left, the map holds only positions after `i`, so every stored partner is valid. The pairs come out in exactly reverse order, so one reversal replaces sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk `i` from the last position to the first. Look up `need = target - arr[i]` and record `[i, j]` for every stored `j`. Only then add `i` to the list for `arr[i]`, so it cannot pair with itself."
+  },
+  {
+   "type": "p5",
+   "text": "Each list is filled from right to left, so its indices are in decreasing order. The outer index `i` is decreasing too. Reversing the whole result makes both increasing."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [10, 20, 30, 20, 10, 30]` and `target = 50`, position 3 (value 20) finds 30 at `[5]` and records `[3, 5]`. Position 2 records `[2, 3]`. Position 1 finds 30 at `[5, 2]` and records `[1, 5]`, then `[1, 2]`. The reversed result is `[1, 2], [1, 5], [2, 3], [3, 5]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map from value to a list of positions.",
+    "Walk `i` from right to left.",
+    "Pair `i` with every position stored under `target - arr[i]`.",
+    "Add `i` to the list for `arr[i]`.",
+    "Reverse the result and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> allPairs(vector<int>& arr, int target) {\n        unordered_map<int, vector<int>> seen;  // value -> later positions\n        vector<vector<int>> result;\n        for (int i = (int)arr.size() - 1; i >= 0; i--) {\n            auto it = seen.find(target - arr[i]);\n            if (it != seen.end()) {\n                for (int j : it->second) result.push_back({i, j});\n            }\n            seen[arr[i]].push_back(i);\n        }\n        // pairs were found in exactly reverse order\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[][] allPairs(int[] arr, int target) {\n        Map<Integer, List<Integer>> seen = new HashMap<>();  // value -> later positions\n        List<int[]> result = new ArrayList<>();\n        for (int i = arr.length - 1; i >= 0; i--) {\n            List<Integer> partners = seen.get(target - arr[i]);\n            if (partners != null) {\n                for (int j : partners) result.add(new int[]{i, j});\n            }\n            seen.computeIfAbsent(arr[i], key -> new ArrayList<>()).add(i);\n        }\n        // pairs were found in exactly reverse order\n        Collections.reverse(result);\n        return result.toArray(new int[0][]);\n    }\n}",
+     "python": "class Solution:\n    def allPairs(self, arr: List[int], target: int) -> List[List[int]]:\n        seen = collections.defaultdict(list)  # value -> later positions\n        result = []\n        for i in range(len(arr) - 1, -1, -1):\n            for j in seen.get(target - arr[i], []):\n                result.append([i, j])\n            seen[arr[i]].append(i)\n        # pairs were found in exactly reverse order\n        result.reverse()\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} target\n * @return {number[][]}\n */\nvar allPairs = function(arr, target) {\n    const seen = new Map();  // value -> later positions\n    const result = [];\n    for (let i = arr.length - 1; i >= 0; i--) {\n        for (const j of seen.get(target - arr[i]) || []) {\n            result.push([i, j]);\n        }\n        if (!seen.has(arr[i])) seen.set(arr[i], []);\n        seen.get(arr[i]).push(i);\n    }\n    // pairs were found in exactly reverse order\n    return result.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + P) on average, where P is the number of pairs: each map operation takes constant time on average, and each pair is handled a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the map, not counting the output."
+  }
+ ]
+}

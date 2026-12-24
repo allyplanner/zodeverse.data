@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Reassign Buyers When Blocked"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each apartment can go to one buyer, so we want the largest set of buyer and apartment pairs. Giving a buyer the first fitting apartment is not enough, because that may block someone else. So when every fitting apartment is taken, we ask an owner to move to another one, and the total grows by one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A buyer `d` fits an apartment `s` when `|s - d| <= k`. We handle buyers one at a time and record the owner of each apartment."
+  },
+  {
+   "type": "p5",
+   "text": "For a new buyer, first take any free apartment that fits. If there is none, visit each fitting taken apartment and try to move its owner, using the same search recursively. The `seen` marks stop the search from visiting an apartment twice."
+  },
+  {
+   "type": "p5",
+   "text": "If a search fails, the marked apartments lead to no free one. Nothing has changed, so we keep the marks and clear them only after a success."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `desiredSize = [2, 40, 2, 50, 2]`, apartments are `[35, 50, 30]` and `k = 10`. Buyers of size 2 fit nothing. Buyer 40 takes 35 and buyer 50 takes 50, so the answer is 2. If the apartments were listed as `[50, 35, 30]`, buyer 40 would take 50 first. Buyer 50 would then move buyer 40 to 35 and take 50."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Mark every apartment as having no owner.",
+    "For each buyer, take a free fitting apartment if one exists.",
+    "Otherwise, try to move the owner of each unvisited fitting apartment.",
+    "If the search succeeds, add one and clear the visit marks.",
+    "Return the number of successes."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxApartments(vector<int>& desiredSize, vector<int>& apartmentSize, int k) {\n        int m = apartmentSize.size();\n        vector<int> owner(m, -1);\n        vector<bool> seen(m, false);\n        function<bool(int)> place = [&](int i) {\n            // A free apartment ends the search\n            for (int j = 0; j < m; j++) {\n                if (owner[j] == -1 && abs(apartmentSize[j] - desiredSize[i]) <= k) {\n                    owner[j] = i;\n                    return true;\n                }\n            }\n            // Otherwise try to move a current owner\n            for (int j = 0; j < m; j++) {\n                if (!seen[j] && abs(apartmentSize[j] - desiredSize[i]) <= k) {\n                    seen[j] = true;\n                    if (place(owner[j])) {\n                        owner[j] = i;\n                        return true;\n                    }\n                }\n            }\n            return false;\n        };\n        int sold = 0;\n        for (int i = 0; i < (int)desiredSize.size(); i++) {\n            if (place(i)) {\n                sold++;\n                seen.assign(m, false);\n            }\n        }\n        return sold;\n    }\n};",
+     "java": "class Solution {\n    private int[] desired, apartments, owner;\n    private boolean[] seen;\n    private int k;\n\n    public int maxApartments(int[] desiredSize, int[] apartmentSize, int k) {\n        desired = desiredSize;\n        apartments = apartmentSize;\n        this.k = k;\n        owner = new int[apartments.length];\n        Arrays.fill(owner, -1);\n        seen = new boolean[apartments.length];\n        int sold = 0;\n        for (int i = 0; i < desired.length; i++) {\n            if (place(i)) {\n                sold++;\n                Arrays.fill(seen, false);\n            }\n        }\n        return sold;\n    }\n\n    private boolean place(int i) {\n        // A free apartment ends the search\n        for (int j = 0; j < apartments.length; j++) {\n            if (owner[j] == -1 && Math.abs(apartments[j] - desired[i]) <= k) {\n                owner[j] = i;\n                return true;\n            }\n        }\n        // Otherwise try to move a current owner\n        for (int j = 0; j < apartments.length; j++) {\n            if (!seen[j] && Math.abs(apartments[j] - desired[i]) <= k) {\n                seen[j] = true;\n                if (place(owner[j])) {\n                    owner[j] = i;\n                    return true;\n                }\n            }\n        }\n        return false;\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def maxApartments(self, desiredSize: List[int], apartmentSize: List[int], k: int) -> int:\n        sys.setrecursionlimit(5000)\n        m = len(apartmentSize)\n        owner = [-1] * m\n        seen = [False] * m\n\n        def place(i):\n            d = desiredSize[i]\n            # A free apartment ends the search\n            for j in range(m):\n                if owner[j] == -1 and abs(apartmentSize[j] - d) <= k:\n                    owner[j] = i\n                    return True\n            # Otherwise try to move a current owner\n            for j in range(m):\n                if not seen[j] and abs(apartmentSize[j] - d) <= k:\n                    seen[j] = True\n                    if place(owner[j]):\n                        owner[j] = i\n                        return True\n            return False\n\n        sold = 0\n        for i in range(len(desiredSize)):\n            if place(i):\n                sold += 1\n                seen = [False] * m\n        return sold",
+     "javascript": "/**\n * @param {number[]} desiredSize\n * @param {number[]} apartmentSize\n * @param {number} k\n * @return {number}\n */\nvar maxApartments = function(desiredSize, apartmentSize, k) {\n    const m = apartmentSize.length;\n    const owner = new Array(m).fill(-1);\n    const seen = new Array(m).fill(false);\n    const place = (i) => {\n        const d = desiredSize[i];\n        // A free apartment ends the search\n        for (let j = 0; j < m; j++) {\n            if (owner[j] === -1 && Math.abs(apartmentSize[j] - d) <= k) {\n                owner[j] = i;\n                return true;\n            }\n        }\n        // Otherwise try to move a current owner\n        for (let j = 0; j < m; j++) {\n            if (!seen[j] && Math.abs(apartmentSize[j] - d) <= k) {\n                seen[j] = true;\n                if (place(owner[j])) {\n                    owner[j] = i;\n                    return true;\n                }\n            }\n        }\n        return false;\n    };\n    let sold = 0;\n    for (let i = 0; i < desiredSize.length; i++) {\n        if (place(i)) {\n            sold++;\n            seen.fill(false);\n        }\n    }\n    return sold;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N · M · min(N, M)) in the worst case, since each of N searches may scan all M apartments for up to min(N, M) owners."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for owners, visit marks and recursion."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sorted Buyers, Smallest Fit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every buyer accepts a range of the same width, `2k`. If we serve buyers from smallest to largest, later ranges never start or end earlier. So the current buyer should take the smallest fitting apartment, which leaves the larger ones that are more useful later. No reassignment is ever needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the buyers by desired size. For each one, scan all apartments. Among those that are unused and within `k`, remember the smallest. If one exists, mark it used and count the sale."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted buyers are `[2, 2, 2, 40, 50]`, apartments are `[35, 50, 30]` and `k = 10`. The three buyers of size 2 find nothing. Buyer 40 fits all three apartments and takes the smallest, 30. Buyer 50 then takes 50. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the desired sizes.",
+    "For each buyer, scan every unused apartment.",
+    "Keep the smallest one within `k` of the desired size.",
+    "If found, mark it used and add one.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxApartments(vector<int>& desiredSize, vector<int>& apartmentSize, int k) {\n        sort(desiredSize.begin(), desiredSize.end());\n        int m = apartmentSize.size(), sold = 0;\n        vector<bool> used(m, false);\n        for (int d : desiredSize) {\n            int best = -1;\n            // Find the smallest unused apartment that fits\n            for (int j = 0; j < m; j++) {\n                if (!used[j] && abs(apartmentSize[j] - d) <= k &&\n                    (best == -1 || apartmentSize[j] < apartmentSize[best])) {\n                    best = j;\n                }\n            }\n            if (best != -1) {\n                used[best] = true;\n                sold++;\n            }\n        }\n        return sold;\n    }\n};",
+     "java": "class Solution {\n    public int maxApartments(int[] desiredSize, int[] apartmentSize, int k) {\n        Arrays.sort(desiredSize);\n        int m = apartmentSize.length, sold = 0;\n        boolean[] used = new boolean[m];\n        for (int d : desiredSize) {\n            int best = -1;\n            // Find the smallest unused apartment that fits\n            for (int j = 0; j < m; j++) {\n                if (!used[j] && Math.abs(apartmentSize[j] - d) <= k\n                        && (best == -1 || apartmentSize[j] < apartmentSize[best])) {\n                    best = j;\n                }\n            }\n            if (best != -1) {\n                used[best] = true;\n                sold++;\n            }\n        }\n        return sold;\n    }\n}",
+     "python": "class Solution:\n    def maxApartments(self, desiredSize: List[int], apartmentSize: List[int], k: int) -> int:\n        used = [False] * len(apartmentSize)\n        sold = 0\n        for d in sorted(desiredSize):\n            best = -1\n            # Find the smallest unused apartment that fits\n            for j, s in enumerate(apartmentSize):\n                if not used[j] and abs(s - d) <= k and (best == -1 or s < apartmentSize[best]):\n                    best = j\n            if best != -1:\n                used[best] = True\n                sold += 1\n        return sold",
+     "javascript": "/**\n * @param {number[]} desiredSize\n * @param {number[]} apartmentSize\n * @param {number} k\n * @return {number}\n */\nvar maxApartments = function(desiredSize, apartmentSize, k) {\n    desiredSize.sort((a, b) => a - b);\n    const m = apartmentSize.length;\n    const used = new Array(m).fill(false);\n    let sold = 0;\n    for (const d of desiredSize) {\n        let best = -1;\n        // Find the smallest unused apartment that fits\n        for (let j = 0; j < m; j++) {\n            if (!used[j] && Math.abs(apartmentSize[j] - d) <= k &&\n                (best === -1 || apartmentSize[j] < apartmentSize[best])) {\n                best = j;\n            }\n        }\n        if (best !== -1) {\n            used[best] = true;\n            sold++;\n        }\n    }\n    return sold;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N + N · M), for sorting and then one full scan per buyer."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the used marks, plus any space used by sorting."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If both lists are sorted, we never need to rescan apartments. An apartment too small for the current buyer is also too small for all later buyers. An apartment too large for the current buyer means that this buyer cannot be served, since all remaining apartments are at least as large."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep pointer `i` on the buyers and pointer `j` on the apartments. Compare `apartmentSize[j]` with `desiredSize[i]`."
+  },
+  {
+   "type": "p5",
+   "text": "If the apartment is below `desiredSize[i] - k`, move `j`. If it is above `desiredSize[i] + k`, move `i`. Otherwise it fits, so count the sale and move both."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted buyers are `[2, 2, 2, 40, 50]`, the sorted apartments are `[30, 35, 50]` and `k = 10`. Apartment 30 is too large for each buyer of size 2, so `i` moves three times. Buyer 40 takes 30. Apartment 35 is too small for buyer 50, so `j` moves. Buyer 50 takes 50. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort both arrays.",
+    "Start both pointers at zero.",
+    "If the apartment is too small, advance the apartment pointer.",
+    "If it is too large, advance the buyer pointer.",
+    "Otherwise count a sale and advance both.",
+    "Stop when either list ends."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxApartments(vector<int>& desiredSize, vector<int>& apartmentSize, int k) {\n        sort(desiredSize.begin(), desiredSize.end());\n        sort(apartmentSize.begin(), apartmentSize.end());\n        size_t i = 0, j = 0;\n        int sold = 0;\n        while (i < desiredSize.size() && j < apartmentSize.size()) {\n            if (apartmentSize[j] < desiredSize[i] - k) {\n                j++; // too small for everyone left\n            } else if (apartmentSize[j] > desiredSize[i] + k) {\n                i++; // this buyer cannot be served\n            } else {\n                sold++;\n                i++;\n                j++;\n            }\n        }\n        return sold;\n    }\n};",
+     "java": "class Solution {\n    public int maxApartments(int[] desiredSize, int[] apartmentSize, int k) {\n        Arrays.sort(desiredSize);\n        Arrays.sort(apartmentSize);\n        int i = 0, j = 0, sold = 0;\n        while (i < desiredSize.length && j < apartmentSize.length) {\n            if (apartmentSize[j] < desiredSize[i] - k) {\n                j++; // too small for everyone left\n            } else if (apartmentSize[j] > desiredSize[i] + k) {\n                i++; // this buyer cannot be served\n            } else {\n                sold++;\n                i++;\n                j++;\n            }\n        }\n        return sold;\n    }\n}",
+     "python": "class Solution:\n    def maxApartments(self, desiredSize: List[int], apartmentSize: List[int], k: int) -> int:\n        desiredSize.sort()\n        apartmentSize.sort()\n        i = j = sold = 0\n        while i < len(desiredSize) and j < len(apartmentSize):\n            if apartmentSize[j] < desiredSize[i] - k:\n                j += 1  # too small for everyone left\n            elif apartmentSize[j] > desiredSize[i] + k:\n                i += 1  # this buyer cannot be served\n            else:\n                sold += 1\n                i += 1\n                j += 1\n        return sold",
+     "javascript": "/**\n * @param {number[]} desiredSize\n * @param {number[]} apartmentSize\n * @param {number} k\n * @return {number}\n */\nvar maxApartments = function(desiredSize, apartmentSize, k) {\n    desiredSize.sort((a, b) => a - b);\n    apartmentSize.sort((a, b) => a - b);\n    let i = 0, j = 0, sold = 0;\n    while (i < desiredSize.length && j < apartmentSize.length) {\n        if (apartmentSize[j] < desiredSize[i] - k) {\n            j++; // too small for everyone left\n        } else if (apartmentSize[j] > desiredSize[i] + k) {\n            i++; // this buyer cannot be served\n        } else {\n            sold++;\n            i++;\n            j++;\n        }\n    }\n    return sold;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N + M log M), since sorting costs more than the O(N + M) pointer pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra beyond what sorting uses."
+  }
+ ]
+}

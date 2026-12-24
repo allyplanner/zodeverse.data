@@ -1,0 +1,219 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The question is about pairs, so the most direct method is to look at each pair once. Take the difference of the two values and test whether k divides it. Nothing can be missed, because every pair gets checked."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Pick a first index i. Then pair it with every index j that comes after it. Starting j at i + 1 means an element is never paired with itself, and each pair is counted only once."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 7, 11] and k = 4, the pair (3, 7) has difference 4, (3, 11) has difference 8, and (7, 11) has difference 4. All three are divisible by 4, so the answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "The count can get large. With n = 100000 there are about 5 billion pairs, which does not fit in a 32-bit integer. Use a 64-bit counter where the language needs one."
+  },
+  {
+   "type": "p5",
+   "text": "This method is correct but slow. Those 5 billion checks are too many for the largest inputs, so the next approaches avoid looking at pairs one by one."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set a counter to 0.",
+    "Loop i over every index.",
+    "Loop j over every index after i.",
+    "If |arr[i] - arr[j]| % k is 0, add 1.",
+    "Return the counter."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countPairs(int n, vector<int>& arr, int k) {\n        long long count = 0;\n        for (int i = 0; i < n; i++) {\n            // only look to the right so each pair is counted once\n            for (int j = i + 1; j < n; j++) {\n                if (abs(arr[i] - arr[j]) % k == 0) count++;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long countPairs(int n, int[] arr, int k) {\n        long count = 0;\n        for (int i = 0; i < n; i++) {\n            // only look to the right so each pair is counted once\n            for (int j = i + 1; j < n; j++) {\n                if (Math.abs(arr[i] - arr[j]) % k == 0) count++;\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countPairs(self, n: int, arr: List[int], k: int) -> int:\n        count = 0\n        for i in range(n):\n            # only look to the right so each pair is counted once\n            for j in range(i + 1, n):\n                if abs(arr[i] - arr[j]) % k == 0:\n                    count += 1\n        return count",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar countPairs = function(n, arr, k) {\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        // only look to the right so each pair is counted once\n        for (let j = i + 1; j < n; j++) {\n            if (Math.abs(arr[i] - arr[j]) % k === 0) count++;\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), since every pair is checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a counter and two indices."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort the Remainders"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The difference a - b is divisible by k exactly when a and b leave the same remainder after division by k. So we only need to count pairs with equal remainders. Sorting the remainders puts equal ones next to each other, where they are easy to count."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why is the remainder rule true? Write a = p·k + r and b = q·k + s, where r and s are between 0 and k - 1. Then a - b = (p - q)·k + (r - s). The first part is always divisible by k. The second part lies strictly between -k and k, so it is divisible by k only when it is 0, which means r = s."
+  },
+  {
+   "type": "p5",
+   "text": "Replace every value with its remainder and sort. Then scan from left to right, keeping the length of the current block of equal values. When an element matches the one before it, the block grows. The element can pair with every earlier element in its block, so add that number."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [1, 2, 3, 4] and k = 2, the remainders are [1, 0, 1, 0]. Sorted, they are [0, 0, 1, 1]. The second 0 pairs with one earlier 0, so add 1. The first 1 starts a new block and adds nothing. The second 1 adds 1. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build a list of arr[i] % k.",
+    "Sort that list.",
+    "Keep `same`, the number of earlier elements equal to the current one.",
+    "Increase `same` on a match, otherwise reset it to 0.",
+    "Add `same` to the answer at each element."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countPairs(int n, vector<int>& arr, int k) {\n        vector<int> rem(n);\n        for (int i = 0; i < n; i++) rem[i] = arr[i] % k;\n        sort(rem.begin(), rem.end());\n\n        long long count = 0, same = 0;\n        for (int i = 1; i < n; i++) {\n            // same = earlier elements in this block\n            same = rem[i] == rem[i - 1] ? same + 1 : 0;\n            count += same;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long countPairs(int n, int[] arr, int k) {\n        int[] rem = new int[n];\n        for (int i = 0; i < n; i++) rem[i] = arr[i] % k;\n        Arrays.sort(rem);\n\n        long count = 0, same = 0;\n        for (int i = 1; i < n; i++) {\n            // same = earlier elements in this block\n            same = rem[i] == rem[i - 1] ? same + 1 : 0;\n            count += same;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countPairs(self, n: int, arr: List[int], k: int) -> int:\n        rem = sorted(x % k for x in arr)\n\n        count = 0\n        same = 0\n        for i in range(1, n):\n            # same = earlier elements in this block\n            same = same + 1 if rem[i] == rem[i - 1] else 0\n            count += same\n        return count",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar countPairs = function(n, arr, k) {\n    const rem = arr.map(x => x % k).sort((a, b) => a - b);\n\n    let count = 0;\n    let same = 0;\n    for (let i = 1; i < n; i++) {\n        // same = earlier elements in this block\n        same = rem[i] === rem[i - 1] ? same + 1 : 0;\n        count += same;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), dominated by sorting."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the list of remainders."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count Remainders Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Sorting was only used to bring equal remainders together. We don't need that, because a remainder is always between 0 and k - 1 and k is at most 100000. An array of size k can record how many times each remainder has appeared."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read the values one at a time. For each value, compute its remainder r. Every earlier value with remainder r forms a valid pair with it, and no other earlier value does. So add cnt[r] to the answer, then increase cnt[r] by 1."
+  },
+  {
+   "type": "p5",
+   "text": "The order matters. Adding before increasing stops an element from pairing with itself. Each pair is counted exactly once, when its second element is read."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 7, 11] and k = 4, every remainder is 3. When 3 is read, cnt[3] is 0, so nothing is added. When 7 is read, cnt[3] is 1, so add 1. When 11 is read, cnt[3] is 2, so add 2. The answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "This takes one pass over the array, plus the setup of the count array. The values are all positive, so the remainder is never negative and can be used as an index."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an array cnt of k zeros.",
+    "For each value x, compute r = x % k.",
+    "Add cnt[r] to the answer.",
+    "Increase cnt[r] by 1.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countPairs(int n, vector<int>& arr, int k) {\n        vector<int> cnt(k, 0);\n        long long count = 0;\n        for (int x : arr) {\n            int r = x % k;\n            count += cnt[r];  // pair with earlier matches\n            cnt[r]++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long countPairs(int n, int[] arr, int k) {\n        int[] cnt = new int[k];\n        long count = 0;\n        for (int x : arr) {\n            int r = x % k;\n            count += cnt[r];  // pair with earlier matches\n            cnt[r]++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countPairs(self, n: int, arr: List[int], k: int) -> int:\n        cnt = [0] * k\n        count = 0\n        for x in arr:\n            r = x % k\n            count += cnt[r]  # pair with earlier matches\n            cnt[r] += 1\n        return count",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar countPairs = function(n, arr, k) {\n    const cnt = new Array(k).fill(0);\n    let count = 0;\n    for (const x of arr) {\n        const r = x % k;\n        count += cnt[r];  // pair with earlier matches\n        cnt[r]++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), to create the count array and scan the values once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the count array."
+  }
+ ]
+}

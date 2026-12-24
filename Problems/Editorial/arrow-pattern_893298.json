@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Every Line"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each line depends only on its level. The level climbs from 1 to N and then falls back to 1, so it can be computed directly from the line number. In the samples, an odd level gives `level - 1` spaces and one asterisk, and an even level gives a blank line."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Number the lines from 1 to `2n - 1`. For line `k`, the level is `min(k, 2n - k)`. The first value counts up from the top. The second counts up from the bottom. The smaller one is the level."
+  },
+  {
+   "type": "p5",
+   "text": "If the level is odd, add `level - 1` spaces one at a time, then an asterisk. If it is even, leave the line empty."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 3, the levels are 1, 2, 3, 2, 1. Line 1 is `\"*\"`. Line 2 has level 2, so it is `\"\"`. Line 3 is two spaces and an asterisk, `\"  *\"`. Lines 4 and 5 repeat `\"\"` and `\"*\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop `k` from 1 to `2n - 1`.",
+    "Set `level = min(k, 2n - k)`.",
+    "Start with an empty line.",
+    "If `level` is odd, add `level - 1` spaces and one `*`.",
+    "Append the line to the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> arrowPattern(int n) {\n        vector<string> result;\n        for (int k = 1; k < 2 * n; k++) {\n            int level = min(k, 2 * n - k);\n            string line;\n            // Only odd levels are drawn\n            if (level % 2 == 1) {\n                for (int i = 1; i < level; i++) line += ' ';\n                line += '*';\n            }\n            result.push_back(line);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] arrowPattern(int n) {\n        String[] result = new String[2 * n - 1];\n        for (int k = 1; k < 2 * n; k++) {\n            int level = Math.min(k, 2 * n - k);\n            StringBuilder line = new StringBuilder();\n            // Only odd levels are drawn\n            if (level % 2 == 1) {\n                for (int i = 1; i < level; i++) line.append(' ');\n                line.append('*');\n            }\n            result[k - 1] = line.toString();\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def arrowPattern(self, n: int) -> List[str]:\n        result = []\n        for k in range(1, 2 * n):\n            level = min(k, 2 * n - k)\n            chars = []\n            # Only odd levels are drawn\n            if level % 2 == 1:\n                for _ in range(level - 1):\n                    chars.append(\" \")\n                chars.append(\"*\")\n            result.append(\"\".join(chars))\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar arrowPattern = function(n) {\n    const result = [];\n    for (let k = 1; k < 2 * n; k++) {\n        const level = Math.min(k, 2 * n - k);\n        let line = \"\";\n        // Only odd levels are drawn\n        if (level % 2 === 1) {\n            for (let i = 1; i < level; i++) line += \" \";\n            line += \"*\";\n        }\n        result.push(line);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), because there are about 2N lines with up to N characters each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N²) for the returned lines."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mirror the Top Half"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The pattern reads the same from top to bottom and from bottom to top. So only the first N lines need to be built. The rest are those lines in reverse order, without repeating the middle one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the lines for levels 1 to N. An odd level is `level - 1` spaces followed by an asterisk. An even level is empty."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk back from level `n - 1` down to level 1 and append each saved line again. Starting at `n - 1` keeps the middle line from appearing twice."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 3, the top half is `\"*\"`, `\"\"`, `\"  *\"`. Walking back adds `\"\"` and then `\"*\"`. The result has 5 lines, and no line in the bottom half was built again."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list of lines.",
+    "For each level from 1 to `n`, build its line and append it.",
+    "Loop an index from `n - 2` down to 0.",
+    "Append the saved line at that index.",
+    "Return the list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> arrowPattern(int n) {\n        vector<string> result;\n        // Top half, including the middle\n        for (int level = 1; level <= n; level++) {\n            result.push_back(level % 2 ? string(level - 1, ' ') + \"*\" : \"\");\n        }\n        // Mirror, skipping the middle\n        for (int i = n - 2; i >= 0; i--) {\n            result.push_back(result[i]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] arrowPattern(int n) {\n        String[] result = new String[2 * n - 1];\n        for (int i = 0; i < n; i++) {\n            // Index i is level i + 1\n            String line = i % 2 == 0 ? \" \".repeat(i) + \"*\" : \"\";\n            result[i] = line;\n            result[2 * n - 2 - i] = line;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def arrowPattern(self, n: int) -> List[str]:\n        # Index i is level i + 1\n        top = [\" \" * i + \"*\" if i % 2 == 0 else \"\" for i in range(n)]\n        # Mirror, skipping the middle\n        return top + top[-2::-1]",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar arrowPattern = function(n) {\n    const result = [];\n    // Index i is level i + 1\n    for (let i = 0; i < n; i++) {\n        result.push(i % 2 === 0 ? \" \".repeat(i) + \"*\" : \"\");\n    }\n    // Mirror, skipping the middle\n    for (let i = n - 2; i >= 0; i--) {\n        result.push(result[i]);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), since the top half holds O(N²) characters. It does about half the string building of the first approach."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N²) for the returned lines."
+  }
+ ]
+}

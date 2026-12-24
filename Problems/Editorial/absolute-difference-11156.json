@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Digits as Text"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each number can be judged on its own, so we test them one by one and keep those that pass. Writing a number as text puts its digits side by side, which makes \"adjacent digits\" easy to compare."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Skip a number if it is not less than `k`, or if it is below 10, since it then has only one digit. Otherwise, turn it into a string and compare every character with the one before it. If any pair does not differ by exactly 1, reject the number. Digit characters are stored in order, so subtracting two of them gives the same result as subtracting the digits."
+  },
+  {
+   "type": "p5",
+   "text": "Numbers are added as we scan, so the result keeps the original order."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr = [7, 98, 56, 43, ...]` with `k = 54`. The number 7 has one digit. Both 98 and 56 are not less than 54. For 43, the digits `4` and `3` differ by 1, so 43 is kept."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result list.",
+    "Skip numbers that are below 10 or at least `k`.",
+    "Convert each remaining number to a string.",
+    "Check that every neighboring pair of characters differs by 1.",
+    "Append the number if all pairs pass."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> absoluteDifferenceOfOne(vector<int>& arr, int k) {\n        vector<int> result;\n        for (int num : arr) {\n            if (num < 10 || num >= k) continue;\n            string s = to_string(num);\n            bool valid = true;\n            for (size_t i = 1; i < s.size() && valid; i++) {\n                valid = abs(s[i] - s[i - 1]) == 1;\n            }\n            if (valid) result.push_back(num);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] absoluteDifferenceOfOne(int[] arr, int k) {\n        int[] result = new int[arr.length];\n        int size = 0;\n        for (int num : arr) {\n            if (num < 10 || num >= k) continue;\n            String s = Integer.toString(num);\n            boolean valid = true;\n            for (int i = 1; i < s.length() && valid; i++) {\n                valid = Math.abs(s.charAt(i) - s.charAt(i - 1)) == 1;\n            }\n            if (valid) result[size++] = num;\n        }\n        return Arrays.copyOf(result, size);\n    }\n}",
+     "python": "class Solution:\n    def absoluteDifferenceOfOne(self, arr: List[int], k: int) -> List[int]:\n        def valid(num):\n            s = str(num)\n            return all(abs(int(a) - int(b)) == 1 for a, b in zip(s, s[1:]))\n\n        return [num for num in arr if 10 <= num < k and valid(num)]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number[]}\n */\nvar absoluteDifferenceOfOne = function(arr, k) {\n    const valid = (num) => {\n        const s = String(num);\n        for (let i = 1; i < s.length; i++) {\n            if (Math.abs(s[i] - s[i - 1]) !== 1) return false;\n        }\n        return true;\n    };\n    return arr.filter((num) => num >= 10 && num < k && valid(num));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · d), where d is the number of digits (at most 7)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(d) extra for the string, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Peel Digits With Math"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need a string to read digits. `x % 10` gives the last digit, and integer division by 10 removes it, so we can compare neighbors from right to left using only a few variables."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each number that is at least 10 and less than `k`, remember its last digit and drop it. Then repeatedly read the new last digit and compare it with the remembered one. If they do not differ by exactly 1, stop early. Otherwise, remember the new digit and continue until no digits remain."
+  },
+  {
+   "type": "p5",
+   "text": "This does the same checks as the text method, but it creates no new object per number. That helps when there are up to a million numbers."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, `k = 1000` and one value is 765. We remember 5 and are left with 76. The next digit is 6, which differs from 5 by 1. The next is 7, which differs from 6 by 1. No digits remain, so 765 is kept. For 235, the first pair is 5 and 3, which differ by 2, so it is rejected at once."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Skip numbers that are below 10 or at least `k`.",
+    "Store the last digit and remove it from a copy of the number.",
+    "Compare the next digit with the stored one.",
+    "Reject on any difference other than 1.",
+    "Keep the number if all digits are consumed."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> absoluteDifferenceOfOne(vector<int>& arr, int k) {\n        vector<int> result;\n        for (int num : arr) {\n            if (num >= 10 && num < k && valid(num)) result.push_back(num);\n        }\n        return result;\n    }\n\nprivate:\n    bool valid(int num) {\n        int prev = num % 10;\n        // Compare digits from right to left\n        for (num /= 10; num > 0; num /= 10) {\n            int digit = num % 10;\n            if (abs(digit - prev) != 1) return false;\n            prev = digit;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public int[] absoluteDifferenceOfOne(int[] arr, int k) {\n        int[] result = new int[arr.length];\n        int size = 0;\n        for (int num : arr) {\n            if (num >= 10 && num < k && valid(num)) result[size++] = num;\n        }\n        return Arrays.copyOf(result, size);\n    }\n\n    private boolean valid(int num) {\n        int prev = num % 10;\n        // Compare digits from right to left\n        for (num /= 10; num > 0; num /= 10) {\n            int digit = num % 10;\n            if (Math.abs(digit - prev) != 1) return false;\n            prev = digit;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def absoluteDifferenceOfOne(self, arr: List[int], k: int) -> List[int]:\n        def valid(num):\n            num, prev = divmod(num, 10)\n            # Compare digits from right to left\n            while num:\n                num, digit = divmod(num, 10)\n                if abs(digit - prev) != 1:\n                    return False\n                prev = digit\n            return True\n\n        return [num for num in arr if 10 <= num < k and valid(num)]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number[]}\n */\nvar absoluteDifferenceOfOne = function(arr, k) {\n    const valid = (num) => {\n        let prev = num % 10;\n        // Compare digits from right to left\n        for (num = Math.floor(num / 10); num > 0; num = Math.floor(num / 10)) {\n            const digit = num % 10;\n            if (Math.abs(digit - prev) !== 1) return false;\n            prev = digit;\n        }\n        return true;\n    };\n    return arr.filter((num) => num >= 10 && num < k && valid(num));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · d), where d is the number of digits (at most 7)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Generate Valid Numbers First"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of testing every input, build every number that could ever be accepted. There are very few of them: fewer than 500 with 2 to 6 digits. After that, each input needs only one set lookup."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A valid number stays valid when its last digit is removed. So every longer valid number comes from a shorter one by appending a digit that is 1 lower or 1 higher than its last digit."
+  },
+  {
+   "type": "p5",
+   "text": "Start a queue with 1 through 9, because a number cannot start with 0. Take a number `x` with last digit `d`, and form `x * 10 + (d - 1)` and `x * 10 + (d + 1)`, using only digits from 0 to 9. If the new number is less than `k`, add it to the set and to the queue. If it is not, its extensions are even larger, so we can drop it."
+  },
+  {
+   "type": "p5",
+   "text": "The starting single digits are never added to the set, which enforces the two-digit rule."
+  },
+  {
+   "type": "p5",
+   "text": "With `k = 54`, expanding 1 gives 10 and 12. Expanding 4 gives 43 and 45. Expanding 5 gives 54 and 56, which are not below 54. Filtering `[7, 98, 56, 43, 45, 23, 12, 8]` against the set leaves `[43, 45, 23, 12]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put the digits 1 to 9 in a queue.",
+    "Extend each queued number with its last digit minus 1 and plus 1.",
+    "Keep extensions below `k` in both the set and the queue.",
+    "Return the input numbers that are in the set, in order."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> absoluteDifferenceOfOne(vector<int>& arr, int k) {\n        unordered_set<int> valid;\n        vector<int> pending = {1, 2, 3, 4, 5, 6, 7, 8, 9};\n        // pending grows while we walk it, acting as a queue\n        for (size_t i = 0; i < pending.size(); i++) {\n            int x = pending[i];\n            int last = x % 10;\n            for (int d : {last - 1, last + 1}) {\n                int y = x * 10 + d;\n                if (d >= 0 && d <= 9 && y < k) {\n                    valid.insert(y);\n                    pending.push_back(y);\n                }\n            }\n        }\n        vector<int> result;\n        for (int num : arr) {\n            if (valid.count(num)) result.push_back(num);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] absoluteDifferenceOfOne(int[] arr, int k) {\n        Set<Integer> valid = new HashSet<>();\n        Deque<Integer> queue = new ArrayDeque<>();\n        for (int i = 1; i <= 9; i++) queue.add(i);\n        while (!queue.isEmpty()) {\n            int x = queue.poll();\n            int last = x % 10;\n            for (int d = last - 1; d <= last + 1; d += 2) {\n                int y = x * 10 + d;\n                if (d >= 0 && d <= 9 && y < k) {\n                    valid.add(y);\n                    queue.add(y);\n                }\n            }\n        }\n        int[] result = new int[arr.length];\n        int size = 0;\n        for (int num : arr) {\n            if (valid.contains(num)) result[size++] = num;\n        }\n        return Arrays.copyOf(result, size);\n    }\n}",
+     "python": "class Solution:\n    def absoluteDifferenceOfOne(self, arr: List[int], k: int) -> List[int]:\n        valid = set()\n        queue = collections.deque(range(1, 10))\n        while queue:\n            x = queue.popleft()\n            last = x % 10\n            for d in (last - 1, last + 1):\n                y = x * 10 + d\n                if 0 <= d <= 9 and y < k:\n                    valid.add(y)\n                    queue.append(y)\n        return [num for num in arr if num in valid]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number[]}\n */\nvar absoluteDifferenceOfOne = function(arr, k) {\n    const valid = new Set();\n    const pending = [1, 2, 3, 4, 5, 6, 7, 8, 9];\n    // pending grows while we walk it, acting as a queue\n    for (let i = 0; i < pending.length; i++) {\n        const x = pending[i];\n        const last = x % 10;\n        for (const d of [last - 1, last + 1]) {\n            const y = x * 10 + d;\n            if (d >= 0 && d <= 9 && y < k) {\n                valid.add(y);\n                pending.push(y);\n            }\n        }\n    }\n    return arr.filter((num) => valid.has(num));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + s), where s (under 500) is the count of generated numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(s) for the queue and the set, not counting the output."
+  }
+ ]
+}

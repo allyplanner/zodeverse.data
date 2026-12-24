@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Repeatedly Pick the Extreme"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The output order is defined by repeated choices: the largest value left, then the smallest value left, and so on. You can do exactly that. Scan the array for the value you need, and mark it so it is never picked again."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the answer one position at a time. At even positions (0, 2, 4, ...) you need the largest unused value. At odd positions you need the smallest unused value."
+  },
+  {
+   "type": "p5",
+   "text": "To find it, scan the whole array and skip anything already used. Remember the index of the best candidate so far. After the scan, append that value and mark its index as used."
+  },
+  {
+   "type": "p5",
+   "text": "Take arr = [7, 1, 2, 3, 4, 5, 6]. Position 0 needs the maximum, which is 7. Position 1 needs the minimum of the rest, which is 1. Position 2 takes the maximum of {2, 3, 4, 5, 6}, which is 6. Position 3 takes 2. This continues until the answer is [7, 1, 6, 2, 5, 3, 4]."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct because it follows the definition directly. It is slow because every position costs a full scan. With up to 100,000 elements, that is about 10 billion element checks, so it is likely too slow for the largest inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty answer and a `used` flag for each index.",
+    "Repeat once for each output position.",
+    "Scan for the largest unused value at even positions, or the smallest at odd positions.",
+    "Append that value and mark its index as used.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> alternateSort(vector<int>& arr) {\n        int n = arr.size();\n        vector<bool> used(n, false);\n        vector<int> ans;\n        for (int k = 0; k < n; k++) {\n            int best = -1;\n            for (int i = 0; i < n; i++) {\n                if (used[i]) continue;\n                // even positions want the max, odd positions want the min\n                if (best == -1 || (k % 2 == 0 ? arr[i] > arr[best] : arr[i] < arr[best])) {\n                    best = i;\n                }\n            }\n            used[best] = true;\n            ans.push_back(arr[best]);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] alternateSort(int[] arr) {\n        int n = arr.length;\n        boolean[] used = new boolean[n];\n        int[] ans = new int[n];\n        for (int k = 0; k < n; k++) {\n            int best = -1;\n            for (int i = 0; i < n; i++) {\n                if (used[i]) continue;\n                // even positions want the max, odd positions want the min\n                if (best == -1 || (k % 2 == 0 ? arr[i] > arr[best] : arr[i] < arr[best])) {\n                    best = i;\n                }\n            }\n            used[best] = true;\n            ans[k] = arr[best];\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def alternateSort(self, arr: List[int]) -> List[int]:\n        n = len(arr)\n        used = [False] * n\n        ans = []\n        for k in range(n):\n            best = -1\n            for i in range(n):\n                if used[i]:\n                    continue\n                # even positions want the max, odd positions want the min\n                if best == -1 or (arr[i] > arr[best] if k % 2 == 0 else arr[i] < arr[best]):\n                    best = i\n            used[best] = True\n            ans.append(arr[best])\n        return ans",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar alternateSort = function(arr) {\n    const n = arr.length;\n    const used = new Array(n).fill(false);\n    const ans = [];\n    for (let k = 0; k < n; k++) {\n        let best = -1;\n        for (let i = 0; i < n; i++) {\n            if (used[i]) continue;\n            // even positions want the max, odd positions want the min\n            if (best === -1 || (k % 2 === 0 ? arr[i] > arr[best] : arr[i] < arr[best])) {\n                best = i;\n            }\n        }\n        used[best] = true;\n        ans.push(arr[best]);\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²) because each of the n positions scans all n elements."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the used flags and the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The repeated scans keep rediscovering the order of the values. Sort once, and the largest remaining value is always at the right end while the smallest is at the left end. Two pointers can then take from each end in turn."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array in increasing order. Put one pointer, `lo`, on the first element and another, `hi`, on the last."
+  },
+  {
+   "type": "p5",
+   "text": "For each output position, take from `hi` at even positions and move it left. At odd positions, take from `lo` and move it right. The values between the two pointers are exactly the ones not yet used, so each end holds the current minimum or maximum."
+  },
+  {
+   "type": "p5",
+   "text": "You write exactly n values, one per position. So each element is taken once, including the middle one when n is odd."
+  },
+  {
+   "type": "p5",
+   "text": "Take arr = [1, 6, 9, 4, 3, 7, 8, 2]. Sorted, it is [1, 2, 3, 4, 6, 7, 8, 9]. The first pair is 9 (from `hi`) and 1 (from `lo`). The next pairs are 8, 2, then 7, 3, then 6, 4. The answer is [9, 1, 8, 2, 7, 3, 6, 4]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the values in increasing order.",
+    "Set `lo` to the first index and `hi` to the last.",
+    "At even positions, take the value at `hi` and decrease `hi`.",
+    "At odd positions, take the value at `lo` and increase `lo`.",
+    "Stop after n values and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> alternateSort(vector<int>& arr) {\n        vector<int> a = arr;\n        sort(a.begin(), a.end());\n        int n = a.size();\n        int lo = 0, hi = n - 1;\n        vector<int> ans(n);\n        for (int k = 0; k < n; k++) {\n            // alternate between the largest and smallest remaining\n            ans[k] = (k % 2 == 0) ? a[hi--] : a[lo++];\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] alternateSort(int[] arr) {\n        int[] a = arr.clone();\n        Arrays.sort(a);\n        int n = a.length;\n        int lo = 0, hi = n - 1;\n        int[] ans = new int[n];\n        for (int k = 0; k < n; k++) {\n            // alternate between the largest and smallest remaining\n            ans[k] = (k % 2 == 0) ? a[hi--] : a[lo++];\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def alternateSort(self, arr: List[int]) -> List[int]:\n        a = sorted(arr)\n        lo, hi = 0, len(a) - 1\n        ans = []\n        for k in range(len(a)):\n            # alternate between the largest and smallest remaining\n            if k % 2 == 0:\n                ans.append(a[hi])\n                hi -= 1\n            else:\n                ans.append(a[lo])\n                lo += 1\n        return ans",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar alternateSort = function(arr) {\n    const a = [...arr].sort((x, y) => x - y);\n    let lo = 0, hi = a.length - 1;\n    const ans = [];\n    for (let k = 0; k < a.length; k++) {\n        // alternate between the largest and smallest remaining\n        ans.push(k % 2 === 0 ? a[hi--] : a[lo++]);\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) because sorting dominates the single pass that follows."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the answer and the sorted copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Presence Array Over Values"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every value is between 1 and 100,000, and no value repeats. So you do not need to compare elements to order them. Mark which values exist, then walk the value range from the top and from the bottom."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create a boolean array `present` indexed by value. Set `present[x]` to true for every x in arr. Because the values are distinct, one flag per value is enough."
+  },
+  {
+   "type": "p5",
+   "text": "Start `hi` at 100,000 and `lo` at 1. At even positions, move `hi` down until it reaches a present value, take it, and step one further down. At odd positions, do the same with `lo`, moving up."
+  },
+  {
+   "type": "p5",
+   "text": "Each pointer moves in only one direction, so neither one checks the same value twice. All the skipping together costs at most a fixed amount of work based on the value range. You stop after n values. Until then, unused values still lie between the pointers, so no value is taken twice."
+  },
+  {
+   "type": "p5",
+   "text": "Take arr = [1, 6, 9, 4, 3, 7, 8, 2]. For the first position, `hi` walks down from 100,000 to 9. Then `lo` finds 1 immediately. The following picks are 8, 2, 7, 3 and 6. For the last position, `lo` is at 4, which is present. The answer is [9, 1, 8, 2, 7, 3, 6, 4]."
+  },
+  {
+   "type": "p5",
+   "text": "This is linear in n plus the value range, which beats sorting for large inputs. For very small inputs, the walk across the range is the main cost, but it is bounded by the constraints."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Mark every value of arr in a presence array of size 100,001.",
+    "Set `lo` to 1 and `hi` to 100,000.",
+    "At even positions, move `hi` down to the next present value and take it.",
+    "At odd positions, move `lo` up to the next present value and take it.",
+    "Move that pointer past the taken value, and stop after n values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> alternateSort(vector<int>& arr) {\n        const int V = 100000;\n        vector<bool> present(V + 1, false);\n        for (int x : arr) present[x] = true;\n\n        int n = arr.size();\n        int lo = 1, hi = V;\n        vector<int> ans(n);\n        for (int k = 0; k < n; k++) {\n            if (k % 2 == 0) {\n                while (!present[hi]) hi--;  // next largest\n                ans[k] = hi--;\n            } else {\n                while (!present[lo]) lo++;  // next smallest\n                ans[k] = lo++;\n            }\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] alternateSort(int[] arr) {\n        final int V = 100000;\n        boolean[] present = new boolean[V + 1];\n        for (int x : arr) present[x] = true;\n\n        int n = arr.length;\n        int lo = 1, hi = V;\n        int[] ans = new int[n];\n        for (int k = 0; k < n; k++) {\n            if (k % 2 == 0) {\n                while (!present[hi]) hi--;  // next largest\n                ans[k] = hi--;\n            } else {\n                while (!present[lo]) lo++;  // next smallest\n                ans[k] = lo++;\n            }\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def alternateSort(self, arr: List[int]) -> List[int]:\n        V = 100000\n        present = [False] * (V + 1)\n        for x in arr:\n            present[x] = True\n\n        lo, hi = 1, V\n        ans = []\n        for k in range(len(arr)):\n            if k % 2 == 0:\n                while not present[hi]:  # next largest\n                    hi -= 1\n                ans.append(hi)\n                hi -= 1\n            else:\n                while not present[lo]:  # next smallest\n                    lo += 1\n                ans.append(lo)\n                lo += 1\n        return ans",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar alternateSort = function(arr) {\n    const V = 100000;\n    const present = new Array(V + 1).fill(false);\n    for (const x of arr) present[x] = true;\n\n    let lo = 1, hi = V;\n    const ans = [];\n    for (let k = 0; k < arr.length; k++) {\n        if (k % 2 === 0) {\n            while (!present[hi]) hi--;  // next largest\n            ans.push(hi--);\n        } else {\n            while (!present[lo]) lo++;  // next smallest\n            ans.push(lo++);\n        }\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + V), where V = 100,000 is the largest possible value, since each pointer only moves one way."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + V) for the answer and the presence array."
+  }
+ ]
+}

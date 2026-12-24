@@ -1,0 +1,234 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort the Left Part"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The rank only asks how many values on the left are smaller than `x = nums[k]`. If those values are sorted, all the smaller ones sit together at the front. The position where `x` would first fit is exactly their count."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Copy the elements at indices `0` to `k - 1` and sort the copy. The samples show that `k` is a 0-based index, so this copy holds everything to the left of `nums[k]`."
+  },
+  {
+   "type": "p5",
+   "text": "Then binary search for the first position whose value is greater than or equal to `x`. Every value before that position is strictly smaller than `x`, and every value from there on is not. So the position itself is the answer. Searching for the first such position matters, because values equal to `x` must not be counted."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [6, 8, 5, 1, 9, 9]` and `k = 2`. Here `x = 5` and the left part is `[6, 8]`, which is already in order. The first value that is at least 5 is 6, at position 0. Nothing comes before it, so the rank is 0."
+  },
+  {
+   "type": "p5",
+   "text": "When `k = 0`, the copy is empty and the search returns 0."
+  },
+  {
+   "type": "p5",
+   "text": "This works, but sorting puts all the left values in order. We only need to know how many fall below one number."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `x = nums[k]`.",
+    "Copy the first `k` elements.",
+    "Sort the copy.",
+    "Binary search for the first value that is at least `x`.",
+    "Return that position."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rankFromStream(int n, vector<int>& nums, int k) {\n        vector<int> left(nums.begin(), nums.begin() + k);\n        sort(left.begin(), left.end());\n        // First position >= nums[k] equals the number of smaller values\n        return lower_bound(left.begin(), left.end(), nums[k]) - left.begin();\n    }\n};",
+     "java": "class Solution {\n    public int rankFromStream(int n, int[] nums, int k) {\n        int[] left = Arrays.copyOfRange(nums, 0, k);\n        Arrays.sort(left);\n        // Find the first position with a value >= nums[k]\n        int lo = 0, hi = k;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (left[mid] < nums[k]) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
+     "python": "class Solution:\n    def rankFromStream(self, n: int, nums: List[int], k: int) -> int:\n        left = sorted(nums[:k])\n        # First position >= nums[k] equals the number of smaller values\n        return bisect.bisect_left(left, nums[k])",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar rankFromStream = function(n, nums, k) {\n    const left = nums.slice(0, k).sort((a, b) => a - b);\n    // Find the first position with a value >= nums[k]\n    let lo = 0, hi = k;\n    while (lo < hi) {\n        const mid = (lo + hi) >> 1;\n        if (left[mid] < nums[k]) lo = mid + 1;\n        else hi = mid;\n    }\n    return lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k log k), because sorting the left part costs the most."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count by Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every value is an integer from 0 to 100000, so we can keep one counter per possible value instead of sorting. The rank is then the total of the counters for the values below `x = nums[k]`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `count` where `count[v]` stores how many times value `v` appears to the left of index `k`. The samples show that `k` is a 0-based index."
+  },
+  {
+   "type": "p5",
+   "text": "Walk through indices `0` to `k - 1` and add 1 to the counter of each element. After that, add up `count[0]` through `count[x - 1]`. These are exactly the values strictly smaller than `x`. Repeated values are handled naturally, since each copy raised its counter once."
+  },
+  {
+   "type": "p5",
+   "text": "We only care about values below `x`, so the array needs just `x` slots. Any element that is `x` or larger can be skipped."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [4, 8, 2, 10]` and `k = 1`. Here `x = 8`, so we make counters for values 0 to 7. The only element on the left is 4, so `count[4]` becomes 1. Adding all eight counters gives 1, which is the rank."
+  },
+  {
+   "type": "p5",
+   "text": "When `x = 0`, there are no counters and the sum is 0."
+  },
+  {
+   "type": "p5",
+   "text": "This removes the sorting cost, but we now pay for the range of values. A large `x` means many counters to create and add, even if the left part is tiny."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `x = nums[k]`.",
+    "Create `x` counters, all zero.",
+    "For each left element smaller than `x`, add 1 to its counter.",
+    "Add up all the counters.",
+    "Return the sum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rankFromStream(int n, vector<int>& nums, int k) {\n        int x = nums[k];\n        // One counter for each value below x\n        vector<int> count(x, 0);\n        for (int i = 0; i < k; i++) {\n            if (nums[i] < x) count[nums[i]]++;\n        }\n        int rank = 0;\n        for (int c : count) rank += c;\n        return rank;\n    }\n};",
+     "java": "class Solution {\n    public int rankFromStream(int n, int[] nums, int k) {\n        int x = nums[k];\n        // One counter for each value below x\n        int[] count = new int[x];\n        for (int i = 0; i < k; i++) {\n            if (nums[i] < x) count[nums[i]]++;\n        }\n        int rank = 0;\n        for (int c : count) rank += c;\n        return rank;\n    }\n}",
+     "python": "class Solution:\n    def rankFromStream(self, n: int, nums: List[int], k: int) -> int:\n        x = nums[k]\n        # One counter for each value below x\n        count = [0] * x\n        for i in range(k):\n            if nums[i] < x:\n                count[nums[i]] += 1\n        return sum(count)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar rankFromStream = function(n, nums, k) {\n    const x = nums[k];\n    // One counter for each value below x\n    const count = new Array(x).fill(0);\n    for (let i = 0; i < k; i++) {\n        if (nums[i] < x) count[nums[i]]++;\n    }\n    let rank = 0;\n    for (const c of count) rank += c;\n    return rank;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k + x), one pass over the left part and one over the counters, where x is at most 100000."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(x) for the counters."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Single Pass Count"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We are asked about only one element, so there is nothing to organize or store for later. Each element on the left either is smaller than `x = nums[k]` or is not. One comparison per element settles it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a single counter named `rank`, starting at 0. Look at indices `0` to `k - 1`, and add 1 whenever the element is strictly smaller than `x`. The samples show that `k` is a 0-based index."
+  },
+  {
+   "type": "p5",
+   "text": "Elements after index `k` never matter, so the loop stops before reaching it. Equal values do not count, so the comparison must be `<` and not `<=`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [6, 8, 5, 1, 9, 9]` and `k = 2`. Here `x = 5`. Index 0 holds 6, which is not smaller than 5. Index 1 holds 8, which is not smaller either. The loop ends and the rank is 0. The 1 at index 3 is smaller than 5, but it is on the right, so it is ignored."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best possible. Any of the `k` left elements could change the answer by being smaller than `x` or not, so a correct method has to look at all of them. This pass looks at each exactly once and uses no extra memory."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `x = nums[k]` and `rank = 0`.",
+    "Loop over indices `0` to `k - 1`.",
+    "If `nums[i] < x`, add 1 to `rank`.",
+    "Return `rank`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rankFromStream(int n, vector<int>& nums, int k) {\n        int rank = 0;\n        // Count strictly smaller values to the left of k\n        for (int i = 0; i < k; i++) {\n            if (nums[i] < nums[k]) rank++;\n        }\n        return rank;\n    }\n};",
+     "java": "class Solution {\n    public int rankFromStream(int n, int[] nums, int k) {\n        int rank = 0;\n        // Count strictly smaller values to the left of k\n        for (int i = 0; i < k; i++) {\n            if (nums[i] < nums[k]) rank++;\n        }\n        return rank;\n    }\n}",
+     "python": "class Solution:\n    def rankFromStream(self, n: int, nums: List[int], k: int) -> int:\n        x = nums[k]\n        # Count strictly smaller values to the left of k\n        return sum(1 for i in range(k) if nums[i] < x)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar rankFromStream = function(n, nums, k) {\n    let rank = 0;\n    // Count strictly smaller values to the left of k\n    for (let i = 0; i < k; i++) {\n        if (nums[i] < nums[k]) rank++;\n    }\n    return rank;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k), one comparison for each element on the left."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

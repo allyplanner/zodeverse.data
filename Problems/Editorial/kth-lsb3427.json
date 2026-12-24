@@ -1,0 +1,230 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Write Out The Binary"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The simplest way to read the Kth bit is to write down the binary form of N and look at position K. Dividing by 2 gives the bits one at a time, from right to left: the remainder is the current bit, and the quotient holds the bits that are left."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a list of bits. While N is greater than 0, append N mod 2 to the list, then divide N by 2 and drop the fraction. The first bit appended is position 1, the second is position 2, and so on. So position K is at index K - 1."
+  },
+  {
+   "type": "p5",
+   "text": "K can be larger than the number of bits in N. Every position to the left of the highest 1 bit is a 0, just as 5 can be written as 00000101. So if the list has fewer than K entries, the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "Take N = 10 and K = 4. The remainders are 0 (N becomes 5), 1 (N becomes 2), 0 (N becomes 1) and 1 (N becomes 0). The list is [0, 1, 0, 1]. Index 3 holds 1, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 2 and K = 1, the list is [0, 1]. Index 0 holds 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list of bits.",
+    "While N > 0, append N mod 2 and halve N.",
+    "If K is larger than the list length, return 0.",
+    "Otherwise return the entry at index K - 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int kthLsb(int n, int k) {\n        vector<int> bits;\n        // Remainders give the bits from right to left\n        while (n > 0) {\n            bits.push_back(n % 2);\n            n /= 2;\n        }\n        // Positions past the highest bit are 0\n        if (k > (int)bits.size()) return 0;\n        return bits[k - 1];\n    }\n};",
+     "java": "class Solution {\n    public int kthLsb(int n, int k) {\n        List<Integer> bits = new ArrayList<>();\n        // Remainders give the bits from right to left\n        while (n > 0) {\n            bits.add(n % 2);\n            n /= 2;\n        }\n        // Positions past the highest bit are 0\n        if (k > bits.size()) return 0;\n        return bits.get(k - 1);\n    }\n}",
+     "python": "class Solution:\n    def kthLsb(self, n: int, k: int) -> int:\n        bits = []\n        # Remainders give the bits from right to left\n        while n > 0:\n            bits.append(n % 2)\n            n //= 2\n        # Positions past the highest bit are 0\n        if k > len(bits):\n            return 0\n        return bits[k - 1]",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar kthLsb = function(n, k) {\n    const bits = [];\n    // Remainders give the bits from right to left\n    while (n > 0) {\n        bits.push(n % 2);\n        n = Math.floor(n / 2);\n    }\n    // Positions past the highest bit are 0\n    if (k > bits.length) return 0;\n    return bits[k - 1];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log N), one division for each bit of N."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N), the list stores every bit."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Shift One Bit Repeatedly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to store bits we never use. A right shift by 1 throws away the rightmost bit and moves every other bit down one position. After K - 1 shifts, the bit we want is the rightmost one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Run a loop K - 1 times. Each time, replace N with N >> 1. This removes one of the bits to the right of position K."
+  },
+  {
+   "type": "p5",
+   "text": "Then read the last bit with N & 1. The AND with 1 clears every bit except the rightmost, so the result is exactly 0 or 1."
+  },
+  {
+   "type": "p5",
+   "text": "If N has fewer than K bits, the shifts eventually turn it into 0. The result is then 0, which is correct, so no special check is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Take N = 10 (binary 1010) and K = 4. We shift 3 times: 1010 becomes 101, then 10, then 1. Now 1 & 1 is 1, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 16 (binary 10000) and K = 3, we shift twice and get 100. Its last bit is 0, so the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Repeat K - 1 times.",
+    "In each round, shift N right by 1.",
+    "Return N & 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int kthLsb(int n, int k) {\n        // Drop the k-1 bits to the right of the target\n        for (int i = 1; i < k; i++) {\n            n >>= 1;\n        }\n        // The target is now the rightmost bit\n        return n & 1;\n    }\n};",
+     "java": "class Solution {\n    public int kthLsb(int n, int k) {\n        // Drop the k-1 bits to the right of the target\n        for (int i = 1; i < k; i++) {\n            n >>= 1;\n        }\n        // The target is now the rightmost bit\n        return n & 1;\n    }\n}",
+     "python": "class Solution:\n    def kthLsb(self, n: int, k: int) -> int:\n        # Drop the k-1 bits to the right of the target\n        for _ in range(k - 1):\n            n >>= 1\n        # The target is now the rightmost bit\n        return n & 1",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar kthLsb = function(n, k) {\n    // Drop the k-1 bits to the right of the target\n    for (let i = 1; i < k; i++) {\n        n >>= 1;\n    }\n    // The target is now the rightmost bit\n    return n & 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(K), one shift per position before K."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only N and a loop counter."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Shift Once, Then Mask"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Shifting by 1, K - 1 times in a row, has the same effect as one shift by K - 1. The shift operator accepts that distance directly, so the loop can go away. One shift and one AND give the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Compute N >> (K - 1). This moves the bit at position K straight to position 1. Then apply & 1 to keep only that bit."
+  },
+  {
+   "type": "p5",
+   "text": "The subtraction is needed because positions start at 1. The bit at position 1 is already in place and needs a shift of 0."
+  },
+  {
+   "type": "p5",
+   "text": "The largest shift is 31, since K is at most 32. This is a valid shift for a 32-bit integer. N is at most 1,000,000,000, which has 30 bits, so large values of K correctly give 0."
+  },
+  {
+   "type": "p5",
+   "text": "Take N = 10 (binary 1010) and K = 4. Then 10 >> 3 is binary 1, and 1 & 1 is 1."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 16 (binary 10000) and K = 3, 16 >> 2 is binary 100, which is 4. Then 4 & 1 is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 2 (binary 10) and K = 1, the shift is 0, and 2 & 1 is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Shift N right by K - 1 positions.",
+    "AND the result with 1.",
+    "Return that value."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int kthLsb(int n, int k) {\n        // Move bit k to the rightmost place and keep only it\n        return (n >> (k - 1)) & 1;\n    }\n};",
+     "java": "class Solution {\n    public int kthLsb(int n, int k) {\n        // Move bit k to the rightmost place and keep only it\n        return (n >> (k - 1)) & 1;\n    }\n}",
+     "python": "class Solution:\n    def kthLsb(self, n: int, k: int) -> int:\n        # Move bit k to the rightmost place and keep only it\n        return (n >> (k - 1)) & 1",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar kthLsb = function(n, k) {\n    // Move bit k to the rightmost place and keep only it\n    return (n >> (k - 1)) & 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), one subtraction, one shift and one AND."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage."
+  }
+ ]
+}

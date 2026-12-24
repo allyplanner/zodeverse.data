@@ -1,0 +1,148 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build a New Matrix"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Swapping each element above the diagonal with its mirror below means the value at row `i`, column `j` ends up at row `j`, column `i`. Diagonal cells have `i == j`, so they stay where they are. If we write every value into its mirrored position in a second matrix, we never overwrite anything we still need."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create an empty N x N matrix `B`. Visit every cell of `A` and set `B[j][i] = A[i][j]`. In other words, row `i` of `A` becomes column `i` of `B`."
+  },
+  {
+   "type": "p5",
+   "text": "One rule covers all cells. Values above the diagonal move below it, values below move above it, and diagonal values are copied to the same place. No special cases are needed."
+  },
+  {
+   "type": "p5",
+   "text": "Take the first sample, with rows `[1, 2, 3]`, `[4, 5, 6]` and `[7, 8, 9]`. Row 0 is written down column 0 of `B`, so column 0 reads 1, 2, 3. Row 1 fills column 1 with 4, 5, 6. Row 2 fills column 2 with 7, 8, 9. The rows of `B` are now `[1, 4, 7]`, `[2, 5, 8]` and `[3, 6, 9]`, which matches the expected output."
+  },
+  {
+   "type": "p5",
+   "text": "The cost is a second matrix of the same size. With `N = 1000`, that is one million extra cells."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an N x N matrix `B`.",
+    "Loop over every row `i` and column `j` of `A`.",
+    "Set `B[j][i] = A[i][j]`.",
+    "Return `B`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> swapTriangles(int n, vector<vector<int>>& A) {\n        vector<vector<int>> B(n, vector<int>(n));\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                B[j][i] = A[i][j]; // mirrored position\n            }\n        }\n        return B;\n    }\n};",
+     "java": "class Solution {\n    public int[][] swapTriangles(int n, int[][] A) {\n        int[][] B = new int[n][n];\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                B[j][i] = A[i][j]; // mirrored position\n            }\n        }\n        return B;\n    }\n}",
+     "python": "class Solution:\n    def swapTriangles(self, n: int, A: List[List[int]]) -> List[List[int]]:\n        B = [[0] * n for _ in range(n)]\n        for i in range(n):\n            for j in range(n):\n                B[j][i] = A[i][j]  # mirrored position\n        return B",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} A\n * @return {number[][]}\n */\nvar swapTriangles = function(n, A) {\n    const B = Array.from({ length: n }, () => new Array(n));\n    for (let i = 0; i < n; i++) {\n        for (let j = 0; j < n; j++) {\n            B[j][i] = A[i][j]; // mirrored position\n        }\n    }\n    return B;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^2), because each of the N^2 cells is copied once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N^2) for the new matrix."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Swap Pairs In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The cells off the diagonal form independent pairs: `A[i][j]` and `A[j][i]` only trade with each other. So we can swap each pair directly inside `A`, without a second matrix. We must visit each pair exactly once, because swapping it twice puts the values back."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Every pair has exactly one member above the diagonal, where `j > i`. So for each row `i`, start the column loop at `j = i + 1`, and swap `A[i][j]` with `A[j][i]`."
+  },
+  {
+   "type": "p5",
+   "text": "This also skips the diagonal, which never moves. Looping over all `j` from 0 would be wrong: each pair would be swapped twice and the matrix would end up unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "Take the first sample, with rows `[1, 2, 3]`, `[4, 5, 6]` and `[7, 8, 9]`. For `i = 0`, swap 2 with 4, then 3 with 7. The rows become `[1, 4, 7]`, `[2, 5, 6]` and `[3, 8, 9]`. For `i = 1`, only `j = 2` remains, so swap 6 with 8. The result is `[1, 4, 7]`, `[2, 5, 8]`, `[3, 6, 9]`. For `i = 2` there are no columns to the right, so we are done."
+  },
+  {
+   "type": "p5",
+   "text": "This does N(N-1)/2 swaps and needs only a temporary value for each one. It is the best possible time, since in the worst case every off-diagonal cell has to change."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over each row `i`.",
+    "Loop over columns `j` from `i + 1` to `N - 1`.",
+    "Swap `A[i][j]` with `A[j][i]`.",
+    "Return `A`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> swapTriangles(int n, vector<vector<int>>& A) {\n        for (int i = 0; i < n; i++) {\n            // only cells above the diagonal, so each pair is swapped once\n            for (int j = i + 1; j < n; j++) {\n                swap(A[i][j], A[j][i]);\n            }\n        }\n        return A;\n    }\n};",
+     "java": "class Solution {\n    public int[][] swapTriangles(int n, int[][] A) {\n        for (int i = 0; i < n; i++) {\n            // only cells above the diagonal, so each pair is swapped once\n            for (int j = i + 1; j < n; j++) {\n                int temp = A[i][j];\n                A[i][j] = A[j][i];\n                A[j][i] = temp;\n            }\n        }\n        return A;\n    }\n}",
+     "python": "class Solution:\n    def swapTriangles(self, n: int, A: List[List[int]]) -> List[List[int]]:\n        for i in range(n):\n            # only cells above the diagonal, so each pair is swapped once\n            for j in range(i + 1, n):\n                A[i][j], A[j][i] = A[j][i], A[i][j]\n        return A",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} A\n * @return {number[][]}\n */\nvar swapTriangles = function(n, A) {\n    for (let i = 0; i < n; i++) {\n        // only cells above the diagonal, so each pair is swapped once\n        for (let j = i + 1; j < n; j++) {\n            [A[i][j], A[j][i]] = [A[j][i], A[i][j]];\n        }\n    }\n    return A;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^2), because each of the N(N-1)/2 pairs is swapped once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, since the swaps happen inside `A`."
+  }
+ ]
+}

@@ -1,0 +1,225 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Tick Through Every Minute"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Start both hands at 12:00 and move them forward one minute at a time until the clock shows h:m. In one minute the minute hand turns 6 degrees and the hour hand turns 0.5 degrees. Counting in half-degrees turns these into the whole numbers 12 and 1."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A full circle is 720 half-degrees. The time h:m is `(h % 12) * 60 + m` minutes after 12:00. The `% 12` treats 12 o'clock as the starting point."
+  },
+  {
+   "type": "p5",
+   "text": "For each of those minutes, add 1 to the hour hand and 12 to the minute hand. The minute hand goes around many times, so keep its position modulo 720."
+  },
+  {
+   "type": "p5",
+   "text": "The two hands split the circle into two arcs. If one arc is `d`, the other is `720 - d`. Take the smaller one, then halve it to get degrees. Integer division by 2 does the floor."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 3, m = 30, there are 210 minutes to simulate. The hour hand ends at 210. The minute hand moves 2520 in total, which is 360 after wrapping. The gap is 150 half-degrees, so the answer is 75."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the number of minutes since 12:00.",
+    "Start both hand positions at 0.",
+    "Each minute, add 1 to the hour hand and 12 to the minute hand, modulo 720.",
+    "Take the absolute difference `d`.",
+    "Return `min(d, 720 - d) / 2`, rounded down."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int angleClock(int h, int m) {\n        int total = (h % 12) * 60 + m;\n        int hour = 0, minute = 0;  // positions in half-degrees\n        for (int t = 0; t < total; t++) {\n            hour = (hour + 1) % 720;\n            minute = (minute + 12) % 720;\n        }\n        int d = abs(hour - minute);\n        return min(d, 720 - d) / 2;\n    }\n};",
+     "java": "class Solution {\n    public int angleClock(int h, int m) {\n        int total = (h % 12) * 60 + m;\n        int hour = 0, minute = 0;  // positions in half-degrees\n        for (int t = 0; t < total; t++) {\n            hour = (hour + 1) % 720;\n            minute = (minute + 12) % 720;\n        }\n        int d = Math.abs(hour - minute);\n        return Math.min(d, 720 - d) / 2;\n    }\n}",
+     "python": "class Solution:\n    def angleClock(self, h: int, m: int) -> int:\n        total = (h % 12) * 60 + m\n        hour = minute = 0  # positions in half-degrees\n        for _ in range(total):\n            hour = (hour + 1) % 720\n            minute = (minute + 12) % 720\n        d = abs(hour - minute)\n        return min(d, 720 - d) // 2",
+     "javascript": "/**\n * @param {number} h\n * @param {number} m\n * @return {number}\n */\nvar angleClock = function(h, m) {\n    const total = (h % 12) * 60 + m;\n    let hour = 0, minute = 0;  // positions in half-degrees\n    for (let t = 0; t < total; t++) {\n        hour = (hour + 1) % 720;\n        minute = (minute + 12) % 720;\n    }\n    const d = Math.abs(hour - minute);\n    return Math.floor(Math.min(d, 720 - d) / 2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(60h + m), at most 719 loop steps, so it is bounded by a constant here."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Compute Each Hand's Angle"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The hands turn at constant speeds, so there is no need to simulate them. Each position, measured clockwise from 12, follows directly from `h` and `m`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The minute hand covers 360 degrees in 60 minutes, so it sits at `6 * m`."
+  },
+  {
+   "type": "p5",
+   "text": "The hour hand covers 360 degrees in 12 hours, which is 30 degrees per hour. It also keeps creeping as minutes pass, by 30 / 60 = 0.5 degrees per minute. So it sits at `30 * (h % 12) + 0.5 * m`. Forgetting the `0.5 * m` part is the common mistake."
+  },
+  {
+   "type": "p5",
+   "text": "Subtract the two angles and take the absolute value. This gives one of the two arcs between the hands. The other is 360 minus it, so return the floor of the smaller one. All values are multiples of 0.5, which floating point stores exactly."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 9, m = 0, the minute hand is at 0 and the hour hand is at 270. The difference is 270. The other arc is 360 - 270 = 90, so the answer is 90."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the minute angle to `6 * m`.",
+    "Set the hour angle to `30 * (h % 12) + 0.5 * m`.",
+    "Take the absolute difference.",
+    "Take the smaller of the difference and 360 minus the difference.",
+    "Return its floor."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int angleClock(int h, int m) {\n        double minute = 6.0 * m;\n        double hour = 30.0 * (h % 12) + 0.5 * m;\n        double d = fabs(hour - minute);\n        return (int)floor(min(d, 360.0 - d));\n    }\n};",
+     "java": "class Solution {\n    public int angleClock(int h, int m) {\n        double minute = 6.0 * m;\n        double hour = 30.0 * (h % 12) + 0.5 * m;\n        double d = Math.abs(hour - minute);\n        return (int) Math.floor(Math.min(d, 360.0 - d));\n    }\n}",
+     "python": "class Solution:\n    def angleClock(self, h: int, m: int) -> int:\n        minute = 6.0 * m\n        hour = 30.0 * (h % 12) + 0.5 * m\n        d = abs(hour - minute)\n        return math.floor(min(d, 360.0 - d))",
+     "javascript": "/**\n * @param {number} h\n * @param {number} m\n * @return {number}\n */\nvar angleClock = function(h, m) {\n    const minute = 6 * m;\n    const hour = 30 * (h % 12) + 0.5 * m;\n    const d = Math.abs(hour - minute);\n    return Math.floor(Math.min(d, 360 - d));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few numbers."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Integer Relative Gap Formula"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the gap between the hands matters, not where each one is. The hour hand starts `30 * h` degrees ahead, and the minute hand gains 6 - 0.5 = 5.5 degrees on it every minute. So the gap is `|30h - 5.5m|`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Doubling the gap removes the fraction: `d = |60h - 11m|`, measured in half-degrees. A full circle is now 720."
+  },
+  {
+   "type": "p5",
+   "text": "Use `h % 12` for `h`, so 12 o'clock starts with no gap. Then `d` is always below 720."
+  },
+  {
+   "type": "p5",
+   "text": "The smaller arc is `min(d, 720 - d)`. Halving it with integer division converts back to degrees and applies the floor. No floating point is needed."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 1, m = 0, `d = |60 - 0| = 60`. The other arc is 660. The smaller is 60, and half of it is 30."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 3, m = 30, `d = |180 - 330| = 150`, which gives 75."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `d = |60 * (h % 12) - 11 * m|`.",
+    "Pick the smaller of `d` and `720 - d`.",
+    "Divide by 2, rounding down."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int angleClock(int h, int m) {\n        int d = abs(60 * (h % 12) - 11 * m);  // gap in half-degrees\n        return min(d, 720 - d) / 2;\n    }\n};",
+     "java": "class Solution {\n    public int angleClock(int h, int m) {\n        int d = Math.abs(60 * (h % 12) - 11 * m);  // gap in half-degrees\n        return Math.min(d, 720 - d) / 2;\n    }\n}",
+     "python": "class Solution:\n    def angleClock(self, h: int, m: int) -> int:\n        d = abs(60 * (h % 12) - 11 * m)  # gap in half-degrees\n        return min(d, 720 - d) // 2",
+     "javascript": "/**\n * @param {number} h\n * @param {number} m\n * @return {number}\n */\nvar angleClock = function(h, m) {\n    const d = Math.abs(60 * (h % 12) - 11 * m);  // gap in half-degrees\n    return Math.floor(Math.min(d, 720 - d) / 2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a single formula."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), one integer."
+  }
+ ]
+}

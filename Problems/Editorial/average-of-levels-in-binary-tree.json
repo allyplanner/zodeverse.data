@@ -1,0 +1,147 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Depth-First Sums Per Depth"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A level's average is its sum divided by its node count. You do not need to visit a level all at once to get these two numbers. Visit the nodes in any order, remember each node's depth, and add its value to that depth's totals."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep two lists, `sums` and `counts`, indexed by depth. Use a stack of (node, depth) pairs for a depth-first walk. A stack avoids very deep recursion when the tree is one long chain."
+  },
+  {
+   "type": "p5",
+   "text": "A child is pushed only after its parent is processed. So when you reach a new depth, all shallower depths already have entries, and you can append one more."
+  },
+  {
+   "type": "p5",
+   "text": "For `3 9 20 null null 15 7`, node 3 gives `sums = [3]`. Next, 20 gives `sums = [3, 20]`. Then 7 and 15 give `sums = [3, 20, 22]`. Finally 9 joins depth 1, so `sums = [3, 29, 22]` and `counts = [1, 2, 2]`. Dividing gives `[3, 14.5, 11]`."
+  },
+  {
+   "type": "p5",
+   "text": "Values can be as large as 2^31 - 1, so a 32-bit sum can overflow. Use a 64-bit or floating-point sum."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the root with depth 0.",
+    "Pop a node and its depth.",
+    "If the depth is new, append a zero sum and count.",
+    "Add the value to the sum and 1 to the count.",
+    "Push each existing child with depth + 1.",
+    "Divide each sum by its count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<double> averageOfLevels(TreeNode* root) {\n        vector<long long> sums;\n        vector<int> counts;\n        vector<pair<TreeNode*, int>> st{{root, 0}};\n        while (!st.empty()) {\n            auto [node, depth] = st.back();\n            st.pop_back();\n            if (depth == (int)sums.size()) { // first node at this depth\n                sums.push_back(0);\n                counts.push_back(0);\n            }\n            sums[depth] += node->val;\n            counts[depth]++;\n            if (node->left) st.push_back({node->left, depth + 1});\n            if (node->right) st.push_back({node->right, depth + 1});\n        }\n        vector<double> result;\n        for (int i = 0; i < (int)sums.size(); i++) {\n            result.push_back((double)sums[i] / counts[i]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public double[] averageOfLevels(TreeNode root) {\n        List<Long> sums = new ArrayList<>();\n        List<Integer> counts = new ArrayList<>();\n        Deque<TreeNode> nodes = new ArrayDeque<>();\n        Deque<Integer> depths = new ArrayDeque<>();\n        nodes.push(root);\n        depths.push(0);\n        while (!nodes.isEmpty()) {\n            TreeNode node = nodes.pop();\n            int depth = depths.pop();\n            if (depth == sums.size()) { // first node at this depth\n                sums.add(0L);\n                counts.add(0);\n            }\n            sums.set(depth, sums.get(depth) + node.val);\n            counts.set(depth, counts.get(depth) + 1);\n            if (node.left != null) {\n                nodes.push(node.left);\n                depths.push(depth + 1);\n            }\n            if (node.right != null) {\n                nodes.push(node.right);\n                depths.push(depth + 1);\n            }\n        }\n        double[] result = new double[sums.size()];\n        for (int i = 0; i < result.length; i++) {\n            result[i] = (double) sums.get(i) / counts.get(i);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def averageOfLevels(self, root: Optional[TreeNode]) -> List[float]:\n        sums, counts = [], []\n        stack = [(root, 0)]\n        while stack:\n            node, depth = stack.pop()\n            if depth == len(sums):  # first node at this depth\n                sums.append(0)\n                counts.append(0)\n            sums[depth] += node.val\n            counts[depth] += 1\n            if node.left:\n                stack.append((node.left, depth + 1))\n            if node.right:\n                stack.append((node.right, depth + 1))\n        return [s / c for s, c in zip(sums, counts)]",
+     "javascript": "var averageOfLevels = function(root) {\n    const sums = [];\n    const counts = [];\n    const stack = [[root, 0]];\n    while (stack.length > 0) {\n        const [node, depth] = stack.pop();\n        if (depth === sums.length) { // first node at this depth\n            sums.push(0);\n            counts.push(0);\n        }\n        sums[depth] += node.val;\n        counts[depth]++;\n        if (node.left) stack.push([node.left, depth + 1]);\n        if (node.right) stack.push([node.right, depth + 1]);\n    }\n    return sums.map((sum, i) => sum / counts[i]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each node is pushed and popped once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the stack and the per-depth lists."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Breadth-First, Level by Level"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Breadth-first search reaches the tree one whole level at a time. If you hold exactly one level, its children form exactly the next level. Each average can be finished right away, so you need no depth labels or per-depth totals."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with a level that contains only the root. For the current level, add up the values and collect all children into a new list. Then divide the sum by the level's size, record the result, and move to the new list. Stop when the list is empty."
+  },
+  {
+   "type": "p5",
+   "text": "For `3 9 20 null null 15 7`, the first level is `[3]`, with average 3. Its children form `[9, 20]`, with sum 29 and average 14.5. Node 9 has no children, while 20 adds 15 and 7. The level `[15, 7]` has average 11. It has no children, so the loop ends."
+  },
+  {
+   "type": "p5",
+   "text": "This is the better choice here. It matches the question's level structure, stores only nodes from two neighboring levels, and finishes each answer in order. As before, the sum needs more than 32 bits."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put the root in the current level.",
+    "Sum the values of the current level.",
+    "Collect their children into the next level.",
+    "Append sum divided by level size.",
+    "Repeat with the next level until it is empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<double> averageOfLevels(TreeNode* root) {\n        vector<double> result;\n        vector<TreeNode*> level{root};\n        while (!level.empty()) {\n            long long sum = 0;\n            vector<TreeNode*> next;\n            for (TreeNode* node : level) {\n                sum += node->val;\n                if (node->left) next.push_back(node->left);\n                if (node->right) next.push_back(node->right);\n            }\n            result.push_back((double)sum / level.size());\n            level = move(next);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public double[] averageOfLevels(TreeNode root) {\n        List<Double> averages = new ArrayList<>();\n        List<TreeNode> level = new ArrayList<>();\n        level.add(root);\n        while (!level.isEmpty()) {\n            long sum = 0;\n            List<TreeNode> next = new ArrayList<>();\n            for (TreeNode node : level) {\n                sum += node.val;\n                if (node.left != null) next.add(node.left);\n                if (node.right != null) next.add(node.right);\n            }\n            averages.add((double) sum / level.size());\n            level = next;\n        }\n        double[] result = new double[averages.size()];\n        for (int i = 0; i < result.length; i++) {\n            result[i] = averages.get(i);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def averageOfLevels(self, root: Optional[TreeNode]) -> List[float]:\n        result = []\n        level = [root]\n        while level:\n            total = 0\n            next_level = []\n            for node in level:\n                total += node.val\n                if node.left:\n                    next_level.append(node.left)\n                if node.right:\n                    next_level.append(node.right)\n            result.append(total / len(level))\n            level = next_level\n        return result",
+     "javascript": "var averageOfLevels = function(root) {\n    const result = [];\n    let level = [root];\n    while (level.length > 0) {\n        let sum = 0;\n        const next = [];\n        for (const node of level) {\n            sum += node.val;\n            if (node.left) next.push(node.left);\n            if (node.right) next.push(node.right);\n        }\n        result.push(sum / level.length);\n        level = next;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each node is handled once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(w), where w is the largest number of nodes on one level, not counting the output."
+  }
+ ]
+}

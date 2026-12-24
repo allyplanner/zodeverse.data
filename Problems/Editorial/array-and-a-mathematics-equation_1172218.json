@@ -1,0 +1,141 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Transform Then Sort"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The equation can change the order of the elements. A negative `y` flips it, and squaring can make a negative number larger than a positive one. The simplest safe fix is to compute every value first, then sort the results."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Apply the formula to each element and store the result. Then sort the stored values in increasing order."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [-100000, 100000]` with `x = 0`, `y = -1`, `z = -1`, the computed values are `[99999, -100001]`. They are in the wrong order, so sorting gives `[-100001, 99999]`."
+  },
+  {
+   "type": "p5",
+   "text": "Watch the size of the numbers. `x * arr[i] * arr[i]` can reach 10^15 in absolute value. This does not fit in a 32-bit integer, so use a 64-bit type for the multiplication itself, not only for storing the result."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a result list of size `n`.",
+    "For each element `a`, compute `x*a*a + y*a + z` in 64 bits.",
+    "Sort the result in numeric order.",
+    "Return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<long long> transformArray(vector<int>& arr, int x, int y, int z) {\n        vector<long long> res;\n        for (long long a : arr) {\n            res.push_back(x * a * a + y * a + z);\n        }\n        sort(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public long[] transformArray(int[] arr, int x, int y, int z) {\n        long[] res = new long[arr.length];\n        for (int i = 0; i < arr.length; i++) {\n            long a = arr[i];\n            res[i] = x * a * a + y * a + z;\n        }\n        Arrays.sort(res);\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def transformArray(self, arr: List[int], x: int, y: int, z: int) -> List[int]:\n        return sorted(x * a * a + y * a + z for a in arr)",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @param {number} y\n * @param {number} z\n * @return {number[]}\n */\nvar transformArray = function(arr, x, y, z) {\n    // All values stay within exact integer range\n    const res = arr.map(a => x * a * a + y * a + z);\n    // Numeric sort, not the default string sort\n    return res.sort((p, q) => p - q);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the returned array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Pointers From Ends"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The input is already sorted, and the graph of a quadratic is a parabola. If `x > 0`, it opens upward, so the largest value in any range is at one of the two ends. If `x < 0`, it opens downward, so the smallest value is at one of the ends. If `x = 0`, the graph is a line, so both the largest and smallest values are at the ends."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a pointer at each end of `arr`. When `x >= 0`, compare the two transformed end values, take the larger one, and write it into the last free slot of the result. When `x < 0`, take the smaller one and write it into the first free slot. Then move that pointer inward."
+  },
+  {
+   "type": "p5",
+   "text": "The rule still holds for the remaining elements, because they form a continuous range of the sorted array."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [-100000, 100000]` with `x = 0`, `y = -1`, `z = -1`, the end values are `99999` and `-100001`. Since `x >= 0`, write `99999` into slot 1 and move the left pointer. Then `-100001` goes into slot 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `left = 0` and `right = n - 1`.",
+    "Start writing at the back if `x >= 0`, otherwise at the front.",
+    "Compute the values at `left` and `right` in 64 bits.",
+    "Pick the larger if `x >= 0`, otherwise the smaller.",
+    "Write it, move that pointer and the write position, and repeat `n` times."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<long long> transformArray(vector<int>& arr, int x, int y, int z) {\n        int n = arr.size();\n        vector<long long> res(n);\n        auto f = [&](long long a) { return x * a * a + y * a + z; };\n        bool up = x >= 0;\n        int left = 0, right = n - 1;\n        // Fill largest-first from the back, or smallest-first from the front\n        int pos = up ? n - 1 : 0;\n        int step = up ? -1 : 1;\n        while (left <= right) {\n            long long l = f(arr[left]), r = f(arr[right]);\n            if (up ? l > r : l < r) {\n                res[pos] = l;\n                left++;\n            } else {\n                res[pos] = r;\n                right--;\n            }\n            pos += step;\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public long[] transformArray(int[] arr, int x, int y, int z) {\n        int n = arr.length;\n        long[] res = new long[n];\n        boolean up = x >= 0;\n        int left = 0, right = n - 1;\n        // Fill largest-first from the back, or smallest-first from the front\n        int pos = up ? n - 1 : 0;\n        int step = up ? -1 : 1;\n        while (left <= right) {\n            long a = arr[left], b = arr[right];\n            long l = x * a * a + y * a + z;\n            long r = x * b * b + y * b + z;\n            if (up ? l > r : l < r) {\n                res[pos] = l;\n                left++;\n            } else {\n                res[pos] = r;\n                right--;\n            }\n            pos += step;\n        }\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def transformArray(self, arr: List[int], x: int, y: int, z: int) -> List[int]:\n        n = len(arr)\n        res = [0] * n\n        up = x >= 0\n        left, right = 0, n - 1\n        # Fill largest-first from the back, or smallest-first from the front\n        pos = n - 1 if up else 0\n        step = -1 if up else 1\n        while left <= right:\n            a, b = arr[left], arr[right]\n            l = x * a * a + y * a + z\n            r = x * b * b + y * b + z\n            if (l > r) if up else (l < r):\n                res[pos] = l\n                left += 1\n            else:\n                res[pos] = r\n                right -= 1\n            pos += step\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @param {number} y\n * @param {number} z\n * @return {number[]}\n */\nvar transformArray = function(arr, x, y, z) {\n    const n = arr.length;\n    const res = new Array(n);\n    const f = a => x * a * a + y * a + z;\n    const up = x >= 0;\n    let left = 0, right = n - 1;\n    // Fill largest-first from the back, or smallest-first from the front\n    let pos = up ? n - 1 : 0;\n    const step = up ? -1 : 1;\n    while (left <= right) {\n        const l = f(arr[left]), r = f(arr[right]);\n        if (up ? l > r : l < r) {\n            res[pos] = l;\n            left++;\n        } else {\n            res[pos] = r;\n            right--;\n        }\n        pos += step;\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each step places one element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the returned array, with O(1) extra."
+  }
+ ]
+}

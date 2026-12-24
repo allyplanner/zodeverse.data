@@ -1,0 +1,222 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Every Decrease"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says. When a device passes the test, lower every later battery right away. Then each device already shows its true level by the time you reach it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Visit the devices from left to right. If the current battery is above 0, count the device. Then run a second loop over all devices after it and subtract 1 from each. Use `max(0, value - 1)` so no battery goes below zero."
+  },
+  {
+   "type": "p5",
+   "text": "A device with battery 0 is skipped and changes nothing."
+  },
+  {
+   "type": "p5",
+   "text": "Take `[1, 1, 2, 1, 3]`. Device 0 has 1, so it is tested and the array becomes `[1, 0, 1, 0, 2]`. Device 1 now has 0 and is skipped. Device 2 has 1, so it is tested and the array becomes `[1, 0, 1, 0, 1]`. Device 3 has 0. Device 4 has 1 and is tested. The answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "This is fast enough here, since n is at most 100. The waste is that each successful test rewrites the whole rest of the array, even though those values are only read later."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a counter at 0.",
+    "Visit each index `i` from left to right.",
+    "If the battery at `i` is above 0, add 1 to the counter.",
+    "In that case, lower every later battery by 1, stopping at 0.",
+    "Return the counter."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTestedDevices(vector<int>& batteryPercentages) {\n        int n = batteryPercentages.size();\n        int tested = 0;\n        for (int i = 0; i < n; i++) {\n            if (batteryPercentages[i] > 0) {\n                tested++;\n                // Drain all later devices, never below 0\n                for (int j = i + 1; j < n; j++) {\n                    batteryPercentages[j] = max(0, batteryPercentages[j] - 1);\n                }\n            }\n        }\n        return tested;\n    }\n};",
+     "java": "class Solution {\n    public int countTestedDevices(int[] batteryPercentages) {\n        int n = batteryPercentages.length;\n        int tested = 0;\n        for (int i = 0; i < n; i++) {\n            if (batteryPercentages[i] > 0) {\n                tested++;\n                // Drain all later devices, never below 0\n                for (int j = i + 1; j < n; j++) {\n                    batteryPercentages[j] = Math.max(0, batteryPercentages[j] - 1);\n                }\n            }\n        }\n        return tested;\n    }\n}",
+     "python": "class Solution:\n    def countTestedDevices(self, batteryPercentages: List[int]) -> int:\n        n = len(batteryPercentages)\n        tested = 0\n        for i in range(n):\n            if batteryPercentages[i] > 0:\n                tested += 1\n                # Drain all later devices, never below 0\n                for j in range(i + 1, n):\n                    batteryPercentages[j] = max(0, batteryPercentages[j] - 1)\n        return tested",
+     "javascript": "/**\n * @param {number[]} batteryPercentages\n * @return {number}\n */\nvar countTestedDevices = function(batteryPercentages) {\n    const n = batteryPercentages.length;\n    let tested = 0;\n    for (let i = 0; i < n; i++) {\n        if (batteryPercentages[i] > 0) {\n            tested++;\n            // Drain all later devices, never below 0\n            for (let j = i + 1; j < n; j++) {\n                batteryPercentages[j] = Math.max(0, batteryPercentages[j] - 1);\n            }\n        }\n    }\n    return tested;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the n devices may update all the devices after it."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the input array is updated in place."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mark Where Drops Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A test at index `i` lowers everything from `i + 1` to the end by 1. There is no need to update all those values. Write one mark at `i + 1`, and keep a running total of the marks as you move right."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create an array `starts` of size `n + 1`, filled with zeros. `starts[i]` records how much extra drain begins at index `i`. The extra slot lets the last device write a mark without going out of bounds."
+  },
+  {
+   "type": "p5",
+   "text": "Keep a variable `drop`. On arriving at index `i`, add `starts[i]` to it. Now `drop` is the total drain on this device. The device is tested if its original battery minus `drop` is above 0. If so, set a mark at `starts[i + 1]`."
+  },
+  {
+   "type": "p5",
+   "text": "We never need to clamp at zero. A result of 0 or below means the same thing: the device is not tested."
+  },
+  {
+   "type": "p5",
+   "text": "Take `[1, 1, 2, 1, 3]`. At index 0, `drop = 0` and 1 is above 0, so mark index 1. At index 1, `drop = 1`, leaving 0, so skip. At index 2, `drop` is still 1, leaving 1, so test and mark index 3. At index 3, `drop = 2`, so skip. At index 4, 3 - 2 = 1, so test. The answer is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create `starts` with `n + 1` zeros.",
+    "Set `drop` and the counter to 0.",
+    "At each index, add `starts[i]` to `drop`.",
+    "If the battery minus `drop` is above 0, count the device and add 1 to `starts[i + 1]`.",
+    "Return the counter."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTestedDevices(vector<int>& batteryPercentages) {\n        int n = batteryPercentages.size();\n        vector<int> starts(n + 1, 0);\n        int drop = 0, tested = 0;\n        for (int i = 0; i < n; i++) {\n            drop += starts[i];\n            if (batteryPercentages[i] - drop > 0) {\n                tested++;\n                starts[i + 1]++;  // drain begins at the next device\n            }\n        }\n        return tested;\n    }\n};",
+     "java": "class Solution {\n    public int countTestedDevices(int[] batteryPercentages) {\n        int n = batteryPercentages.length;\n        int[] starts = new int[n + 1];\n        int drop = 0, tested = 0;\n        for (int i = 0; i < n; i++) {\n            drop += starts[i];\n            if (batteryPercentages[i] - drop > 0) {\n                tested++;\n                starts[i + 1]++;  // drain begins at the next device\n            }\n        }\n        return tested;\n    }\n}",
+     "python": "class Solution:\n    def countTestedDevices(self, batteryPercentages: List[int]) -> int:\n        starts = [0] * (len(batteryPercentages) + 1)\n        drop = tested = 0\n        for i, battery in enumerate(batteryPercentages):\n            drop += starts[i]\n            if battery - drop > 0:\n                tested += 1\n                starts[i + 1] += 1  # drain begins at the next device\n        return tested",
+     "javascript": "/**\n * @param {number[]} batteryPercentages\n * @return {number}\n */\nvar countTestedDevices = function(batteryPercentages) {\n    const n = batteryPercentages.length;\n    const starts = new Array(n + 1).fill(0);\n    let drop = 0, tested = 0;\n    for (let i = 0; i < n; i++) {\n        drop += starts[i];\n        if (batteryPercentages[i] - drop > 0) {\n            tested++;\n            starts[i + 1]++;  // drain begins at the next device\n        }\n    }\n    return tested;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each device takes constant work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the array of marks."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One Counter Is Enough"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every earlier tested device lowers the current battery by exactly 1. So the total drain on a device equals the number of devices tested before it. That number is the answer we are already counting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "In the previous approach, `drop` and the counter always agree when a device is checked. Each test adds 1 to the counter, and its mark adds 1 to `drop` at the very next index. This means both the marks array and `drop` can go."
+  },
+  {
+   "type": "p5",
+   "text": "Keep only `tested`. A device with original battery `b` passes if `b > tested`. When it passes, increase `tested`, which also raises the bar for every later device."
+  },
+  {
+   "type": "p5",
+   "text": "The array is never changed. Clamping at zero does not matter, because a battery drained to 0 fails the check just as `b <= tested` does."
+  },
+  {
+   "type": "p5",
+   "text": "Take `[1, 1, 2, 1, 3]`. The value 1 is greater than 0, so `tested = 1`. The next 1 is not greater than 1. The value 2 is greater than 1, so `tested = 2`. The next value, 1, is not greater than 2. The value 3 is greater than 2, so `tested = 3`. The answer is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `tested` to 0.",
+    "Read each battery value from left to right.",
+    "If the value is greater than `tested`, add 1 to `tested`.",
+    "Return `tested`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTestedDevices(vector<int>& batteryPercentages) {\n        int tested = 0;\n        for (int battery : batteryPercentages) {\n            // tested is also the drain on this device\n            if (battery > tested) tested++;\n        }\n        return tested;\n    }\n};",
+     "java": "class Solution {\n    public int countTestedDevices(int[] batteryPercentages) {\n        int tested = 0;\n        for (int battery : batteryPercentages) {\n            // tested is also the drain on this device\n            if (battery > tested) tested++;\n        }\n        return tested;\n    }\n}",
+     "python": "class Solution:\n    def countTestedDevices(self, batteryPercentages: List[int]) -> int:\n        tested = 0\n        for battery in batteryPercentages:\n            # tested is also the drain on this device\n            if battery > tested:\n                tested += 1\n        return tested",
+     "javascript": "/**\n * @param {number[]} batteryPercentages\n * @return {number}\n */\nvar countTestedDevices = function(batteryPercentages) {\n    let tested = 0;\n    for (const battery of batteryPercentages) {\n        // tested is also the drain on this device\n        if (battery > tested) tested++;\n    }\n    return tested;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), with one comparison per device. Every device must be read, so this is optimal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only one counter is stored."
+  }
+ ]
+}

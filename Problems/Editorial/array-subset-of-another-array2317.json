@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Sorting puts equal values next to each other in both arrays. Then one left-to-right pass over `a` can pair each element of `b` with its own equal element in `a`. An element of `a` is used at most once, so frequencies are respected."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort both arrays. Keep a pointer `j` on the next value of `b` that still needs a partner. Scan `a` from left to right."
+  },
+  {
+   "type": "p5",
+   "text": "If the current value of `a` equals `b[j]`, they form a pair, so move `j` forward. If it is smaller than `b[j]`, skip it. It cannot match any later value of `b`, because those are at least as large. If it is larger than `b[j]`, then `b[j]` is missing, since all remaining values of `a` are even larger."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, sorted `a` is [1, 3, 3, 7, 7, 11, 13, 21] and sorted `b` is [1, 3, 7, 7, 11]. The values 1 and 3 match. The second 3 is smaller than 7, so it is skipped. Then 7, 7 and 11 match. All of `b` is paired, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `a` and `b`.",
+    "Set `j = 0`.",
+    "For each `x` in `a`, stop if `j` has reached the end of `b` or `x > b[j]`.",
+    "If `x == b[j]`, increase `j`.",
+    "Return true only if `j` reached the end of `b`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isSubset(vector<int>& a, vector<int>& b) {\n        sort(a.begin(), a.end());\n        sort(b.begin(), b.end());\n        size_t j = 0; // next element of b to match\n        for (int x : a) {\n            if (j == b.size() || x > b[j]) break;\n            if (x == b[j]) j++;\n        }\n        return j == b.size();\n    }\n};",
+     "java": "class Solution {\n    public boolean isSubset(int[] a, int[] b) {\n        Arrays.sort(a);\n        Arrays.sort(b);\n        int j = 0; // next element of b to match\n        for (int x : a) {\n            if (j == b.length || x > b[j]) break;\n            if (x == b[j]) j++;\n        }\n        return j == b.length;\n    }\n}",
+     "python": "class Solution:\n    def isSubset(self, a: List[int], b: List[int]) -> bool:\n        a.sort()\n        b.sort()\n        j = 0  # next element of b to match\n        for x in a:\n            if j == len(b) or x > b[j]:\n                break\n            if x == b[j]:\n                j += 1\n        return j == len(b)",
+     "javascript": "/**\n * @param {number[]} a\n * @param {number[]} b\n * @return {boolean}\n */\nvar isSubset = function(a, b) {\n    a.sort((x, y) => x - y);\n    b.sort((x, y) => x - y);\n    let j = 0; // next element of b to match\n    for (const x of a) {\n        if (j === b.length || x > b[j]) break;\n        if (x === b[j]) j++;\n    }\n    return j === b.length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + m log m), where sorting dominates the single pass. Here n and m are the sizes of `a` and `b`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) in the worst case for the sorting workspace, depending on the language."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count with Hash Map"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The order of elements does not matter. Only the number of copies of each value matters. Count the copies in `a`, then let each element of `b` use up one of them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build a map from each value to the number of times it appears in `a`. Then go through `b`. For each value, check its remaining count. If the count is zero or the value is absent, `a` does not have enough copies, so return false. Otherwise, subtract one."
+  },
+  {
+   "type": "p5",
+   "text": "Subtracting is what handles duplicates. Two copies of a value in `b` need two copies in `a`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `a` has two copies of 7 and one copy of 11. While reading `b` = [11, 3, 7, 1, 7], the count of 11 drops to 0. The first 7 lowers its count from 2 to 1, and the last 7 lowers it to 0. Every element finds a copy, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count every value of `a` in a hash map.",
+    "Read the values of `b` one by one.",
+    "If a value has no copies left, return false.",
+    "Otherwise, decrease its count by one.",
+    "After the loop, return true."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isSubset(vector<int>& a, vector<int>& b) {\n        unordered_map<int, int> count;\n        for (int x : a) count[x]++;\n        for (int x : b) {\n            // each element of b uses one copy from a\n            if (count[x] == 0) return false;\n            count[x]--;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean isSubset(int[] a, int[] b) {\n        Map<Integer, Integer> count = new HashMap<>();\n        for (int x : a) count.merge(x, 1, Integer::sum);\n        for (int x : b) {\n            // each element of b uses one copy from a\n            int left = count.getOrDefault(x, 0);\n            if (left == 0) return false;\n            count.put(x, left - 1);\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def isSubset(self, a: List[int], b: List[int]) -> bool:\n        count = Counter(a)\n        for x in b:\n            # each element of b uses one copy from a\n            if count[x] == 0:\n                return False\n            count[x] -= 1\n        return True",
+     "javascript": "/**\n * @param {number[]} a\n * @param {number[]} b\n * @return {boolean}\n */\nvar isSubset = function(a, b) {\n    const count = new Map();\n    for (const x of a) count.set(x, (count.get(x) || 0) + 1);\n    for (const x of b) {\n        // each element of b uses one copy from a\n        const left = count.get(x) || 0;\n        if (left === 0) return false;\n        count.set(x, left - 1);\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m) on average, since each element needs a constant number of map operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for at most one map entry per element of `a`."
+  }
+ ]
+}

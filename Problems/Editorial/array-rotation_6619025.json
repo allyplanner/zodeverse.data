@@ -1,0 +1,158 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy to Shifted Positions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Rotating by N positions puts every element back where it started, so only `x % N` matters. After that, you don't need to move elements step by step. You can work out directly which original element belongs at each position."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `k = x % n`. A left rotation by `k` means position `i` gets the element `k` places to its right, wrapping around the end. So `result[i] = nums[(i + k) % n]`."
+  },
+  {
+   "type": "p5",
+   "text": "A right rotation by `k` is the same as a left rotation by `n - k`. Convert it once, and one formula handles both directions."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [1, 2, 4, 3, 5, 6]`, `x = 2`, RIGHT: `k = 2`, so the left shift is `6 - 2 = 4`. Position 0 takes `nums[4] = 5`, position 1 takes `nums[5] = 6`, and position 2 wraps to `nums[0] = 1`. The result is `[5, 6, 1, 2, 4, 3]`."
+  },
+  {
+   "type": "p5",
+   "text": "This also handles a huge `x`. With `n = 1` and `x = 1000000000`, the shift is 0 and the single element stays put."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `k = x % n`.",
+    "If the direction is RIGHT, replace `k` with `(n - k) % n`.",
+    "Create a result array of size `n`.",
+    "For each `i`, set `result[i] = nums[(i + k) % n]`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> rotateArray(int n, vector<int>& nums, int x, string dir) {\n        int k = x % n;\n        // Turn a right rotation into the equivalent left rotation\n        if (dir == \"RIGHT\") k = (n - k) % n;\n        vector<int> result(n);\n        for (int i = 0; i < n; i++) {\n            result[i] = nums[(i + k) % n];\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] rotateArray(int n, int[] nums, int x, String dir) {\n        int k = x % n;\n        // Turn a right rotation into the equivalent left rotation\n        if (dir.equals(\"RIGHT\")) k = (n - k) % n;\n        int[] result = new int[n];\n        for (int i = 0; i < n; i++) {\n            result[i] = nums[(i + k) % n];\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def rotateArray(self, n: int, nums: List[int], x: int, dir: str) -> List[int]:\n        k = x % n\n        # Turn a right rotation into the equivalent left rotation\n        if dir == \"RIGHT\":\n            k = (n - k) % n\n        return [nums[(i + k) % n] for i in range(n)]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} nums\n * @param {number} x\n * @param {string} dir\n * @return {number[]}\n */\nvar rotateArray = function(n, nums, x, dir) {\n    let k = x % n;\n    // Turn a right rotation into the equivalent left rotation\n    if (dir === \"RIGHT\") k = (n - k) % n;\n    const result = new Array(n);\n    for (let i = 0; i < n; i++) {\n        result[i] = nums[(i + k) % n];\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each position is filled once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the result array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Three Reversals In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A left rotation by `k` splits the array into a front part A (the first `k` elements) and the rest B. The goal is to turn AB into BA. Reversing A and B separately, then reversing the whole array, swaps the two blocks and restores the order inside each one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find the left shift `k` as before: `x % n`, converted to `(n - k) % n` for RIGHT. Then reverse three ranges by swapping elements from both ends toward the middle. No second array is needed."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [1, 2, 4, 3, 5, 6]`, `x = 2`, RIGHT, the left shift is `k = 4`."
+  },
+  {
+   "type": "p5",
+   "text": "Reverse the first 4 elements: `[3, 4, 2, 1, 5, 6]`."
+  },
+  {
+   "type": "p5",
+   "text": "Reverse the last 2 elements: `[3, 4, 2, 1, 6, 5]`."
+  },
+  {
+   "type": "p5",
+   "text": "Reverse everything: `[5, 6, 1, 2, 4, 3]`."
+  },
+  {
+   "type": "p5",
+   "text": "The last step moves block B to the front. It also flips each block a second time, so both read in their original order. When `k = 0`, the whole array is reversed twice and stays unchanged."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the left shift `k`.",
+    "Reverse indices `0` to `k - 1`.",
+    "Reverse indices `k` to `n - 1`.",
+    "Reverse the whole array.",
+    "Return `nums`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> rotateArray(int n, vector<int>& nums, int x, string dir) {\n        int k = x % n;\n        // Turn a right rotation into the equivalent left rotation\n        if (dir == \"RIGHT\") k = (n - k) % n;\n        // Reverse both blocks, then the whole array\n        reverse(nums.begin(), nums.begin() + k);\n        reverse(nums.begin() + k, nums.end());\n        reverse(nums.begin(), nums.end());\n        return nums;\n    }\n};",
+     "java": "class Solution {\n    public int[] rotateArray(int n, int[] nums, int x, String dir) {\n        int k = x % n;\n        // Turn a right rotation into the equivalent left rotation\n        if (dir.equals(\"RIGHT\")) k = (n - k) % n;\n        // Reverse both blocks, then the whole array\n        reverse(nums, 0, k - 1);\n        reverse(nums, k, n - 1);\n        reverse(nums, 0, n - 1);\n        return nums;\n    }\n\n    private void reverse(int[] nums, int left, int right) {\n        while (left < right) {\n            int temp = nums[left];\n            nums[left++] = nums[right];\n            nums[right--] = temp;\n        }\n    }\n}",
+     "python": "class Solution:\n    def rotateArray(self, n: int, nums: List[int], x: int, dir: str) -> List[int]:\n        k = x % n\n        # Turn a right rotation into the equivalent left rotation\n        if dir == \"RIGHT\":\n            k = (n - k) % n\n\n        def reverse(left: int, right: int) -> None:\n            while left < right:\n                nums[left], nums[right] = nums[right], nums[left]\n                left += 1\n                right -= 1\n\n        # Reverse both blocks, then the whole array\n        reverse(0, k - 1)\n        reverse(k, n - 1)\n        reverse(0, n - 1)\n        return nums",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} nums\n * @param {number} x\n * @param {string} dir\n * @return {number[]}\n */\nvar rotateArray = function(n, nums, x, dir) {\n    let k = x % n;\n    // Turn a right rotation into the equivalent left rotation\n    if (dir === \"RIGHT\") k = (n - k) % n;\n\n    const reverse = (left, right) => {\n        while (left < right) {\n            const temp = nums[left];\n            nums[left++] = nums[right];\n            nums[right--] = temp;\n        }\n    };\n\n    // Reverse both blocks, then the whole array\n    reverse(0, k - 1);\n    reverse(k, n - 1);\n    reverse(0, n - 1);\n    return nums;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each element is swapped at most twice."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few index variables are used."
+  }
+ ]
+}

@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Re-add Every Prefix"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The ant starts at position 0, which is the boundary. After move `i`, its position is the sum of `nums[0]` through `nums[i]`. So the answer is the number of prefixes whose sum is exactly 0."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Treat right as positive and left as negative. The sign of each number already gives the direction, so adding the numbers gives the position."
+  },
+  {
+   "type": "p5",
+   "text": "For every index `i`, start a fresh sum at 0 and add all elements up to and including `i`. If the sum is 0, the ant is on the boundary after that move, so add one to the count."
+  },
+  {
+   "type": "p5",
+   "text": "Only the position after a full move matters. If a single move carries the ant across the boundary and past it, that does not count."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [2, 3, -5]`, the first prefix is 2 and the second is 2 + 3 = 5. The third is 2 + 3 - 5 = 0. Only one prefix is zero, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "This repeats a lot of addition, but with at most 100 moves it is still fast."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the count to 0.",
+    "For each index `i`, set a sum to 0.",
+    "Add `nums[0]` through `nums[i]` to the sum.",
+    "If the sum is 0, increase the count.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int returnToBoundaryCount(vector<int>& nums) {\n        int count = 0;\n        for (int i = 0; i < nums.size(); i++) {\n            // Position after move i\n            int position = 0;\n            for (int j = 0; j <= i; j++) position += nums[j];\n            if (position == 0) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int returnToBoundaryCount(int[] nums) {\n        int count = 0;\n        for (int i = 0; i < nums.length; i++) {\n            // Position after move i\n            int position = 0;\n            for (int j = 0; j <= i; j++) position += nums[j];\n            if (position == 0) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def returnToBoundaryCount(self, nums: List[int]) -> int:\n        count = 0\n        for i in range(len(nums)):\n            # Position after move i\n            if sum(nums[:i + 1]) == 0:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar returnToBoundaryCount = function(nums) {\n    let count = 0;\n    for (let i = 0; i < nums.length; i++) {\n        // Position after move i\n        let position = 0;\n        for (let j = 0; j <= i; j++) position += nums[j];\n        if (position === 0) count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each of the n prefixes is added up from the start."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Store Prefix Sums"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The position after move `i` is just the position after move `i - 1` plus `nums[i]`. There is no need to add from the start each time. We can build all positions in one pass and then count the zeros."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `positions` of the same length as `nums`. The first entry is `nums[0]`. Every later entry is the previous entry plus the current move. This array is called the prefix sum array."
+  },
+  {
+   "type": "p5",
+   "text": "Once it is built, each entry tells where the ant stood after one move. The starting position is not stored, so it is never counted as a return. Count the entries equal to 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [3, 2, -3, -4]`, the positions are `[3, 5, 2, -2]`. The last move takes the ant from 2 to -2. It crosses the boundary but does not stop there. No entry is 0, so the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "This removes the repeated work, at the cost of an extra array."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an array of positions.",
+    "Keep adding each move to the previous position.",
+    "Save each new position in the array.",
+    "Count the entries that equal 0.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int returnToBoundaryCount(vector<int>& nums) {\n        vector<int> positions(nums.size());\n        // Prefix sums give the position after each move\n        partial_sum(nums.begin(), nums.end(), positions.begin());\n        return count(positions.begin(), positions.end(), 0);\n    }\n};",
+     "java": "class Solution {\n    public int returnToBoundaryCount(int[] nums) {\n        int[] positions = new int[nums.length];\n        positions[0] = nums[0];\n        // Each position builds on the previous one\n        for (int i = 1; i < nums.length; i++) {\n            positions[i] = positions[i - 1] + nums[i];\n        }\n\n        int count = 0;\n        for (int position : positions) {\n            if (position == 0) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def returnToBoundaryCount(self, nums: List[int]) -> int:\n        # Prefix sums give the position after each move\n        from itertools import accumulate\n        positions = list(accumulate(nums))\n        return positions.count(0)",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar returnToBoundaryCount = function(nums) {\n    const positions = [];\n    let current = 0;\n    // Record the position after each move\n    for (const move of nums) {\n        current += move;\n        positions.push(current);\n    }\n    return positions.filter(p => p === 0).length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass to build the positions and one to count."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), the array holds one position per move."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Running Position Counter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each position is needed only twice: to check whether it is 0, and to compute the next one. Both can happen right away. So one variable for the current position replaces the whole array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `position`, starting at 0, and `count`, starting at 0. For each move, add it to `position`. Then check immediately whether `position` is 0, and if so, increase `count`."
+  },
+  {
+   "type": "p5",
+   "text": "The check comes after the addition. This means the starting position is not counted, and passing over the boundary in the middle of a move is ignored."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [2, 3, -5]`, `position` goes from 0 to 2, then to 5, then to 0. Only the third move lands on the boundary, so `count` ends at 1."
+  },
+  {
+   "type": "p5",
+   "text": "Every move must be looked at, because any of them can change where the ant is. That makes one pass with constant extra memory the best possible."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `position` and `count` to 0.",
+    "Loop through the moves in order.",
+    "Add the move to `position`.",
+    "If `position` is 0, increase `count`.",
+    "Return `count`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int returnToBoundaryCount(vector<int>& nums) {\n        int position = 0, count = 0;\n        for (int move : nums) {\n            position += move;\n            // Check only after the full move\n            if (position == 0) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int returnToBoundaryCount(int[] nums) {\n        int position = 0, count = 0;\n        for (int move : nums) {\n            position += move;\n            // Check only after the full move\n            if (position == 0) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def returnToBoundaryCount(self, nums: List[int]) -> int:\n        position = count = 0\n        for move in nums:\n            position += move\n            # Check only after the full move\n            if position == 0:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar returnToBoundaryCount = function(nums) {\n    let position = 0;\n    let count = 0;\n    for (const move of nums) {\n        position += move;\n        // Check only after the full move\n        if (position === 0) count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), each move is processed once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two variables are used."
+  }
+ ]
+}

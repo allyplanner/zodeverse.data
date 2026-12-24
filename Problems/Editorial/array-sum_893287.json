@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Zero's Neighbors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The definition can be followed directly. Each zero's coverage depends only on the four cells around it, so we visit every zero, count the 1s next to it, and add that count to the total."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the matrix cell by cell. Skip the 1s, because only zeros have coverage."
+  },
+  {
+   "type": "p5",
+   "text": "For each zero, look up, down, left and right. A neighbor counts only if it is inside the matrix and holds a 1. Checking the bounds first keeps edge and corner cells safe. A short list of direction offsets avoids writing the same check four times."
+  },
+  {
+   "type": "p5",
+   "text": "Take mat = [[0, 0], [1, 1]]. The zero at (0, 0) has a 0 on its right and a 1 below, so it adds 1. The zero at (0, 1) has a 0 on its left and a 1 below, so it adds 1. The two 1s are skipped. The total is 2."
+  },
+  {
+   "type": "p5",
+   "text": "A 1 that touches several zeros is counted once for each of them. This is correct, since every zero has its own coverage."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the total to 0.",
+    "Visit every cell and skip those holding 1.",
+    "For each zero, try all four directions.",
+    "Add 1 for each in-bounds neighbor equal to 1.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int coverageSum(vector<vector<int>>& mat) {\n        int n = mat.size(), m = mat[0].size();\n        int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};\n        int total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                if (mat[i][j] != 0) continue;  // only zeros have coverage\n                for (auto& d : dirs) {\n                    int r = i + d[0], c = j + d[1];\n                    if (r >= 0 && r < n && c >= 0 && c < m) total += mat[r][c];\n                }\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int coverageSum(int[][] mat) {\n        int n = mat.length, m = mat[0].length;\n        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};\n        int total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                if (mat[i][j] != 0) continue;  // only zeros have coverage\n                for (int[] d : dirs) {\n                    int r = i + d[0], c = j + d[1];\n                    if (r >= 0 && r < n && c >= 0 && c < m) total += mat[r][c];\n                }\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def coverageSum(self, mat: List[List[int]]) -> int:\n        n, m = len(mat), len(mat[0])\n        total = 0\n        for i in range(n):\n            for j in range(m):\n                if mat[i][j] != 0:  # only zeros have coverage\n                    continue\n                for r, c in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):\n                    if 0 <= r < n and 0 <= c < m:\n                        total += mat[r][c]\n        return total",
+     "javascript": "/**\n * @param {number[][]} mat\n * @return {number}\n */\nvar coverageSum = function(mat) {\n    const n = mat.length, m = mat[0].length;\n    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];\n    let total = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = 0; j < m; j++) {\n            if (mat[i][j] !== 0) continue;  // only zeros have coverage\n            for (const [dr, dc] of dirs) {\n                const r = i + dr, c = j + dc;\n                if (r >= 0 && r < n && c >= 0 && c < m) total += mat[r][c];\n            }\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), since each cell is visited once and checks at most four neighbors."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Differing Adjacent Pairs"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every unit of coverage comes from one adjacent pair made of a 0 and a 1. So the answer is the number of neighboring pairs whose values differ. We can count each pair once, without caring which side is the zero."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each pair of neighbors is either horizontal or vertical. From every cell, compare only with the cell to the right and the cell below. This reaches every pair exactly once. The left and upper pairs were already handled by earlier cells."
+  },
+  {
+   "type": "p5",
+   "text": "If the two values differ, one is 0 and the other is 1, so add 1. Pairs of two 0s or two 1s add nothing."
+  },
+  {
+   "type": "p5",
+   "text": "Take mat = [[1, 0], [0, 1]]. At (0, 0), the value 1 differs from both the right 0 and the lower 0, adding 2. At (0, 1), the value 0 differs from the 1 below, adding 1. At (1, 0), the value 0 differs from the 1 on its right, adding 1. The total is 4."
+  },
+  {
+   "type": "p5",
+   "text": "This has the same growth rate as the first approach, but does at most two comparisons per cell and needs no direction list."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the total to 0.",
+    "Visit every cell.",
+    "If a right neighbor exists and differs, add 1.",
+    "If a lower neighbor exists and differs, add 1.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int coverageSum(vector<vector<int>>& mat) {\n        int n = mat.size(), m = mat[0].size();\n        int total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                // each pair is checked once: right and down\n                if (j + 1 < m && mat[i][j] != mat[i][j + 1]) total++;\n                if (i + 1 < n && mat[i][j] != mat[i + 1][j]) total++;\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int coverageSum(int[][] mat) {\n        int n = mat.length, m = mat[0].length;\n        int total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < m; j++) {\n                // each pair is checked once: right and down\n                if (j + 1 < m && mat[i][j] != mat[i][j + 1]) total++;\n                if (i + 1 < n && mat[i][j] != mat[i + 1][j]) total++;\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def coverageSum(self, mat: List[List[int]]) -> int:\n        n, m = len(mat), len(mat[0])\n        total = 0\n        for i in range(n):\n            for j in range(m):\n                # each pair is checked once: right and down\n                if j + 1 < m and mat[i][j] != mat[i][j + 1]:\n                    total += 1\n                if i + 1 < n and mat[i][j] != mat[i + 1][j]:\n                    total += 1\n        return total",
+     "javascript": "/**\n * @param {number[][]} mat\n * @return {number}\n */\nvar coverageSum = function(mat) {\n    const n = mat.length, m = mat[0].length;\n    let total = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = 0; j < m; j++) {\n            // each pair is checked once: right and down\n            if (j + 1 < m && mat[i][j] !== mat[i][j + 1]) total++;\n            if (i + 1 < n && mat[i][j] !== mat[i + 1][j]) total++;\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), with at most two comparisons per cell. Every cell must be read, so this is optimal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables are used."
+  }
+ ]
+}

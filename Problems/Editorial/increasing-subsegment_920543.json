@@ -1,0 +1,284 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Changed Position"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Pick the one element you are allowed to change, at index k. The rest of the segment keeps its original values, so the part left of k and the part right of k must each already be strictly increasing. The best segment for this k therefore uses the longest increasing run ending just before k and the longest one starting just after k."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each k, walk left from k-1 while the values keep strictly decreasing in that direction. Call the number of elements found L. Walk right from k+1 while the values keep strictly increasing, and call that count R."
+  },
+  {
+   "type": "p5",
+   "text": "There are three ways to use position k:"
+  },
+  {
+   "type": "p5",
+   "text": "- Keep only the left side. Set arr[k] to something larger than its left neighbor. The length is L + 1."
+  },
+  {
+   "type": "p5",
+   "text": "- Keep only the right side. Set arr[k] to something smaller than its right neighbor. The length is R + 1."
+  },
+  {
+   "type": "p5",
+   "text": "- Join both sides. The new value must fit strictly between arr[k-1] and arr[k+1]. Values are integers, so this needs arr[k+1] - arr[k-1] >= 2. The length is L + 1 + R."
+  },
+  {
+   "type": "p5",
+   "text": "A segment that needs no change is also covered, because you can \"change\" its last element to a value that still fits."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [7, 2, 3, 1, 5, 6], take k = 3 (value 1). The left run is [2, 3], so L = 2. The right run is [5, 6], so R = 2. Since 5 - 3 = 2, the value 4 fits, and the length is 5."
+  },
+  {
+   "type": "p5",
+   "text": "One shortcut helps: if the whole array is already strictly increasing, return n at once. Other long runs are still walked again and again, which makes this method slow."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return n if the whole array is strictly increasing.",
+    "For each index k, count the increasing run L ending at k-1.",
+    "Count the increasing run R starting at k+1.",
+    "Update the answer with L + 1 and R + 1.",
+    "If both neighbors exist and differ by at least 2, also use L + 1 + R."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestSubsegment(int n, vector<int>& arr) {\n        // Shortcut: already strictly increasing\n        int s = 1;\n        while (s < n && arr[s - 1] < arr[s]) s++;\n        if (s == n) return n;\n\n        int best = 1;\n        for (int k = 0; k < n; k++) {\n            int L = 0, R = 0;\n            for (int i = k - 1; i >= 0 && (i == k - 1 || arr[i] < arr[i + 1]); i--) L++;\n            for (int i = k + 1; i < n && (i == k + 1 || arr[i - 1] < arr[i]); i++) R++;\n            best = max(best, max(L, R) + 1);\n            if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n                best = max(best, L + 1 + R);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int longestSubsegment(int n, int[] arr) {\n        // Shortcut: already strictly increasing\n        int s = 1;\n        while (s < n && arr[s - 1] < arr[s]) s++;\n        if (s == n) return n;\n\n        int best = 1;\n        for (int k = 0; k < n; k++) {\n            int L = 0, R = 0;\n            for (int i = k - 1; i >= 0 && (i == k - 1 || arr[i] < arr[i + 1]); i--) L++;\n            for (int i = k + 1; i < n && (i == k + 1 || arr[i - 1] < arr[i]); i++) R++;\n            best = Math.max(best, Math.max(L, R) + 1);\n            if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n                best = Math.max(best, L + 1 + R);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def longestSubsegment(self, n: int, arr: List[int]) -> int:\n        # Shortcut: already strictly increasing\n        if all(arr[i - 1] < arr[i] for i in range(1, n)):\n            return n\n\n        best = 1\n        for k in range(n):\n            L = R = 0\n            i = k - 1\n            while i >= 0 and (i == k - 1 or arr[i] < arr[i + 1]):\n                L += 1\n                i -= 1\n            i = k + 1\n            while i < n and (i == k + 1 or arr[i - 1] < arr[i]):\n                R += 1\n                i += 1\n            best = max(best, L + 1, R + 1)\n            if 0 < k < n - 1 and arr[k + 1] - arr[k - 1] >= 2:\n                best = max(best, L + 1 + R)\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar longestSubsegment = function(n, arr) {\n    // Shortcut: already strictly increasing\n    let s = 1;\n    while (s < n && arr[s - 1] < arr[s]) s++;\n    if (s === n) return n;\n\n    let best = 1;\n    for (let k = 0; k < n; k++) {\n        let L = 0, R = 0;\n        for (let i = k - 1; i >= 0 && (i === k - 1 || arr[i] < arr[i + 1]); i--) L++;\n        for (let i = k + 1; i < n && (i === k + 1 || arr[i - 1] < arr[i]); i++) R++;\n        best = Math.max(best, L + 1, R + 1);\n        if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n            best = Math.max(best, L + 1 + R);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^2) in the worst case, since each k may walk across a long run."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few counters."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Precompute Left and Right Runs"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The previous method recounts the same runs for many values of k. A run length follows directly from its neighbor's run length, so all of them can be computed in two passes. After that, each changed position is checked in constant time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build two arrays:"
+  },
+  {
+   "type": "p5",
+   "text": "- left[i] is the length of the strictly increasing run that ends at i. If arr[i-1] < arr[i], it is left[i-1] + 1. Otherwise it is 1."
+  },
+  {
+   "type": "p5",
+   "text": "- right[i] is the length of the strictly increasing run that starts at i. If arr[i] < arr[i+1], it is right[i+1] + 1. Otherwise it is 1."
+  },
+  {
+   "type": "p5",
+   "text": "Now treat each k as the changed element. L is left[k-1], or 0 if k is the first index. R is right[k+1], or 0 if k is the last index."
+  },
+  {
+   "type": "p5",
+   "text": "The choices are the same as before. L + 1 puts the changed element at the end of the segment. R + 1 puts it at the start. L + 1 + R joins both sides, and is allowed only when arr[k+1] - arr[k-1] >= 2, so that an integer fits between them."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [7, 2, 3, 1, 5, 6]:"
+  },
+  {
+   "type": "p5",
+   "text": "left = [1, 1, 2, 1, 2, 3]"
+  },
+  {
+   "type": "p5",
+   "text": "right = [1, 2, 1, 3, 2, 1]"
+  },
+  {
+   "type": "p5",
+   "text": "At k = 3, L = left[2] = 2 and R = right[4] = 2. The neighbors are 3 and 5, so the value 1 can become 4. The length is 2 + 1 + 2 = 5, which is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Fill left from the first index to the last.",
+    "Fill right from the last index to the first.",
+    "For each k, read L and R from the arrays.",
+    "Update the answer with L + 1 and R + 1.",
+    "Use L + 1 + R when the two neighbors differ by at least 2."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestSubsegment(int n, vector<int>& arr) {\n        // Increasing run lengths ending / starting at each index\n        vector<int> left(n, 1), right(n, 1);\n        for (int i = 1; i < n; i++)\n            if (arr[i - 1] < arr[i]) left[i] = left[i - 1] + 1;\n        for (int i = n - 2; i >= 0; i--)\n            if (arr[i] < arr[i + 1]) right[i] = right[i + 1] + 1;\n\n        int best = 1;\n        for (int k = 0; k < n; k++) {\n            int L = k > 0 ? left[k - 1] : 0;\n            int R = k < n - 1 ? right[k + 1] : 0;\n            best = max(best, max(L, R) + 1);\n            if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n                best = max(best, L + 1 + R);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int longestSubsegment(int n, int[] arr) {\n        // Increasing run lengths ending / starting at each index\n        int[] left = new int[n];\n        int[] right = new int[n];\n        for (int i = 0; i < n; i++)\n            left[i] = (i > 0 && arr[i - 1] < arr[i]) ? left[i - 1] + 1 : 1;\n        for (int i = n - 1; i >= 0; i--)\n            right[i] = (i < n - 1 && arr[i] < arr[i + 1]) ? right[i + 1] + 1 : 1;\n\n        int best = 1;\n        for (int k = 0; k < n; k++) {\n            int L = k > 0 ? left[k - 1] : 0;\n            int R = k < n - 1 ? right[k + 1] : 0;\n            best = Math.max(best, Math.max(L, R) + 1);\n            if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n                best = Math.max(best, L + 1 + R);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def longestSubsegment(self, n: int, arr: List[int]) -> int:\n        # Increasing run lengths ending / starting at each index\n        left = [1] * n\n        right = [1] * n\n        for i in range(1, n):\n            if arr[i - 1] < arr[i]:\n                left[i] = left[i - 1] + 1\n        for i in range(n - 2, -1, -1):\n            if arr[i] < arr[i + 1]:\n                right[i] = right[i + 1] + 1\n\n        best = 1\n        for k in range(n):\n            L = left[k - 1] if k > 0 else 0\n            R = right[k + 1] if k < n - 1 else 0\n            best = max(best, L + 1, R + 1)\n            if 0 < k < n - 1 and arr[k + 1] - arr[k - 1] >= 2:\n                best = max(best, L + 1 + R)\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar longestSubsegment = function(n, arr) {\n    // Increasing run lengths ending / starting at each index\n    const left = new Array(n).fill(1);\n    const right = new Array(n).fill(1);\n    for (let i = 1; i < n; i++)\n        if (arr[i - 1] < arr[i]) left[i] = left[i - 1] + 1;\n    for (let i = n - 2; i >= 0; i--)\n        if (arr[i] < arr[i + 1]) right[i] = right[i + 1] + 1;\n\n    let best = 1;\n    for (let k = 0; k < n; k++) {\n        const L = k > 0 ? left[k - 1] : 0;\n        const R = k < n - 1 ? right[k + 1] : 0;\n        best = Math.max(best, L + 1, R + 1);\n        if (k > 0 && k < n - 1 && arr[k + 1] - arr[k - 1] >= 2)\n            best = Math.max(best, L + 1 + R);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), three single passes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the two arrays."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One Pass, Constant Space"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Scan from left to right and remember only the best segments that end at the current element. A segment either has its change still unused, or has spent it on an earlier element. Each new state depends only on the last two positions, so no arrays are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep three numbers before reading arr[i]:"
+  },
+  {
+   "type": "p5",
+   "text": "- run: the strictly increasing run ending at i-1."
+  },
+  {
+   "type": "p5",
+   "text": "- prevRun: the run ending at i-2."
+  },
+  {
+   "type": "p5",
+   "text": "- used: the longest valid segment ending at i-1 whose change is before i-1."
+  },
+  {
+   "type": "p5",
+   "text": "First, we can spend the change on arr[i] itself. This gives run + 1."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise arr[i] keeps its value, and we build the new used:"
+  },
+  {
+   "type": "p5",
+   "text": "- Change arr[i-1] and start the segment there. The length is 2."
+  },
+  {
+   "type": "p5",
+   "text": "- Change arr[i-1] in the middle. It must fit between arr[i-2] and arr[i], so arr[i] - arr[i-2] >= 2. The length is prevRun + 2."
+  },
+  {
+   "type": "p5",
+   "text": "- The change was even earlier. Then arr[i] > arr[i-1] is required, and the length is used + 1."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [7, 2, 3, 1, 5, 6], at i = 4 (value 5) we have run = 1, prevRun = 2 and used = 2. Since 5 - 3 >= 2, we can change the 1 and get prevRun + 2 = 4. At i = 5, 6 > 5, so used + 1 = 5. That is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with run = 1, prevRun = 0, used = 0, best = 1.",
+    "For each i from 1, set next to 2.",
+    "Raise next to prevRun + 2 if arr[i-2] leaves room.",
+    "Raise next to used + 1 if arr[i] > arr[i-1].",
+    "Update best with next and run + 1.",
+    "Shift the runs and set used = next."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestSubsegment(int n, vector<int>& arr) {\n        int run = 1, prevRun = 0, used = 0, best = 1;\n        for (int i = 1; i < n; i++) {\n            bool up = arr[i - 1] < arr[i];\n            int next = 2;  // change arr[i-1], segment starts there\n            if (i >= 2 && arr[i] - arr[i - 2] >= 2) next = prevRun + 2;\n            if (up) next = max(next, used + 1);\n            best = max(best, max(next, run + 1));  // run + 1: change arr[i]\n            prevRun = run;\n            run = up ? run + 1 : 1;\n            used = next;\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int longestSubsegment(int n, int[] arr) {\n        int run = 1, prevRun = 0, used = 0, best = 1;\n        for (int i = 1; i < n; i++) {\n            boolean up = arr[i - 1] < arr[i];\n            int next = 2;  // change arr[i-1], segment starts there\n            if (i >= 2 && arr[i] - arr[i - 2] >= 2) next = prevRun + 2;\n            if (up) next = Math.max(next, used + 1);\n            best = Math.max(best, Math.max(next, run + 1));  // run + 1: change arr[i]\n            prevRun = run;\n            run = up ? run + 1 : 1;\n            used = next;\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def longestSubsegment(self, n: int, arr: List[int]) -> int:\n        run, prev_run, used, best = 1, 0, 0, 1\n        for i in range(1, n):\n            up = arr[i - 1] < arr[i]\n            nxt = 2  # change arr[i-1], segment starts there\n            if i >= 2 and arr[i] - arr[i - 2] >= 2:\n                nxt = prev_run + 2\n            if up:\n                nxt = max(nxt, used + 1)\n            best = max(best, nxt, run + 1)  # run + 1: change arr[i]\n            prev_run = run\n            run = run + 1 if up else 1\n            used = nxt\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar longestSubsegment = function(n, arr) {\n    let run = 1, prevRun = 0, used = 0, best = 1;\n    for (let i = 1; i < n; i++) {\n        const up = arr[i - 1] < arr[i];\n        let next = 2;  // change arr[i-1], segment starts there\n        if (i >= 2 && arr[i] - arr[i - 2] >= 2) next = prevRun + 2;\n        if (up) next = Math.max(next, used + 1);\n        best = Math.max(best, next, run + 1);  // run + 1: change arr[i]\n        prevRun = run;\n        run = up ? run + 1 : 1;\n        used = next;\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

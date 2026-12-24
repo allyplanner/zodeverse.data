@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Rotate the Next Match"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The expected outputs start with a non-negative number, so even indices need a value `>= 0` and odd indices need a negative one. If index `i` holds the wrong sign, the correct value for it is the first later element with the needed sign. Moving that element to `i` and sliding the skipped elements right by one keeps their order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the array from left to right. Everything before index `i` is already in its final place. If `arr[i]` has the needed sign, move on."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, search forward for the first element `arr[j]` with the needed sign. Every element from `i` to `j - 1` has the same wrong sign. Save `arr[j]`, shift that block one step right, and put the saved value at `i`. A plain swap would not work, because it would throw `arr[i]` behind other elements of its own sign."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, -1, -2, -3]`, index 1 needs a negative but holds 2. The first negative after it is -1, so the array becomes `[1, -1, 2, 3, -2, -3]`. Index 2 holds 2, which is correct. Index 3 needs a negative but holds 3, so -2 moves forward and gives `[1, -1, 2, -2, 3, -3]`."
+  },
+  {
+   "type": "p5",
+   "text": "A matching element always exists, because the two signs appear in equal numbers."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop `i` over every index.",
+    "Need a non-negative value if `i` is even, else a negative one.",
+    "If `arr[i]` already matches, continue.",
+    "Find the first later index `j` that matches.",
+    "Shift `arr[i..j-1]` right by one and place the old `arr[j]` at `i`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> rearrangeAlternating(vector<int>& arr) {\n        int n = arr.size();\n        for (int i = 0; i < n; i++) {\n            bool wantPos = i % 2 == 0;\n            if ((arr[i] >= 0) == wantPos) continue;\n            int j = i + 1;\n            while ((arr[j] >= 0) != wantPos) j++;\n            int value = arr[j];\n            // Slide the skipped block right, keeping its order\n            for (int k = j; k > i; k--) arr[k] = arr[k - 1];\n            arr[i] = value;\n        }\n        return arr;\n    }\n};",
+     "java": "class Solution {\n    public int[] rearrangeAlternating(int[] arr) {\n        int n = arr.length;\n        for (int i = 0; i < n; i++) {\n            boolean wantPos = i % 2 == 0;\n            if ((arr[i] >= 0) == wantPos) continue;\n            int j = i + 1;\n            while ((arr[j] >= 0) != wantPos) j++;\n            int value = arr[j];\n            // Slide the skipped block right, keeping its order\n            for (int k = j; k > i; k--) arr[k] = arr[k - 1];\n            arr[i] = value;\n        }\n        return arr;\n    }\n}",
+     "python": "class Solution:\n    def rearrangeAlternating(self, arr: List[int]) -> List[int]:\n        for i in range(len(arr)):\n            want_pos = i % 2 == 0\n            if (arr[i] >= 0) == want_pos:\n                continue\n            j = i + 1\n            while (arr[j] >= 0) != want_pos:\n                j += 1\n            # Move arr[j] to i; the skipped block slides right\n            arr.insert(i, arr.pop(j))\n        return arr",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar rearrangeAlternating = function(arr) {\n    for (let i = 0; i < arr.length; i++) {\n        const wantPos = i % 2 === 0;\n        if ((arr[i] >= 0) === wantPos) continue;\n        let j = i + 1;\n        while ((arr[j] >= 0) !== wantPos) j++;\n        const value = arr[j];\n        // Slide the skipped block right, keeping its order\n        for (let k = j; k > i; k--) arr[k] = arr[k - 1];\n        arr[i] = value;\n    }\n    return arr;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^2), since each of the N positions may search and shift O(N) elements."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the array is rearranged in place."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Split, Then Merge"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The order only matters among numbers of the same sign. If we collect each sign into its own list, both lists are already in the correct order. The answer then takes one value from each list in turn."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Repeated shifting is slow because the same elements move again and again. Extra memory avoids this."
+  },
+  {
+   "type": "p5",
+   "text": "Read the array once. Append each value `>= 0` to a list `pos`, and each negative value to a list `neg`. Appending in reading order preserves the relative order. Zero goes into `pos`."
+  },
+  {
+   "type": "p5",
+   "text": "Both lists have length N / 2. For every `k`, write `pos[k]` and then `neg[k]` to the result."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, -1, -2, -3]`, the split gives `pos = [1, 2, 3]` and `neg = [-1, -2, -3]`. Taking pairs gives `1, -1`, then `2, -2`, then `3, -3`. The result is `[1, -1, 2, -2, 3, -3]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create empty lists `pos` and `neg`.",
+    "Put each element into the list for its sign.",
+    "Loop `k` over the length of `pos`.",
+    "Append `pos[k]`, then `neg[k]`, to the result.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> rearrangeAlternating(vector<int>& arr) {\n        vector<int> pos, neg, res;\n        for (int x : arr) {\n            if (x >= 0) pos.push_back(x);\n            else neg.push_back(x);\n        }\n        // Take one from each list in turn\n        for (size_t k = 0; k < pos.size(); k++) {\n            res.push_back(pos[k]);\n            res.push_back(neg[k]);\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] rearrangeAlternating(int[] arr) {\n        List<Integer> pos = new ArrayList<>();\n        List<Integer> neg = new ArrayList<>();\n        for (int x : arr) {\n            if (x >= 0) pos.add(x);\n            else neg.add(x);\n        }\n        // Take one from each list in turn\n        int[] res = new int[arr.length];\n        for (int k = 0; k < pos.size(); k++) {\n            res[2 * k] = pos.get(k);\n            res[2 * k + 1] = neg.get(k);\n        }\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def rearrangeAlternating(self, arr: List[int]) -> List[int]:\n        pos = [x for x in arr if x >= 0]\n        neg = [x for x in arr if x < 0]\n        res = []\n        # Take one from each list in turn\n        for p, q in zip(pos, neg):\n            res.append(p)\n            res.append(q)\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar rearrangeAlternating = function(arr) {\n    const pos = arr.filter(x => x >= 0);\n    const neg = arr.filter(x => x < 0);\n    const res = [];\n    // Take one from each list in turn\n    for (let k = 0; k < pos.length; k++) {\n        res.push(pos[k], neg[k]);\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), with one pass to split and one to merge."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the two lists and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Direct Placement in One Pass"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We know where every number belongs as soon as we read it. The non-negative values fill indices 0, 2, 4 and so on, in reading order. The negative values fill indices 1, 3, 5 and so on, so the two temporary lists are not needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create a result array of size N. Keep two write positions: `p = 0` for the next non-negative value and `q = 1` for the next negative value."
+  },
+  {
+   "type": "p5",
+   "text": "Read the input once. Write each value at the position for its sign, then advance that position by 2. Each sign is written left to right in reading order, so relative order is preserved. There are N / 2 values of each sign, so both positions fill their slots exactly."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, -1, -2, -3]`, the values 1, 2 and 3 go to indices 0, 2 and 4. Then -1, -2 and -3 go to indices 1, 3 and 5. The result is `[1, -1, 2, -2, 3, -3]`."
+  },
+  {
+   "type": "p5",
+   "text": "This takes one pass and uses no memory beyond the returned array."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a result array of size N.",
+    "Set `p = 0` and `q = 1`.",
+    "For each value `>= 0`, write it at `p` and add 2 to `p`.",
+    "For each negative value, write it at `q` and add 2 to `q`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> rearrangeAlternating(vector<int>& arr) {\n        vector<int> res(arr.size());\n        int p = 0, q = 1;  // next even and odd slots\n        for (int x : arr) {\n            if (x >= 0) {\n                res[p] = x;\n                p += 2;\n            } else {\n                res[q] = x;\n                q += 2;\n            }\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] rearrangeAlternating(int[] arr) {\n        int[] res = new int[arr.length];\n        int p = 0, q = 1;  // next even and odd slots\n        for (int x : arr) {\n            if (x >= 0) {\n                res[p] = x;\n                p += 2;\n            } else {\n                res[q] = x;\n                q += 2;\n            }\n        }\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def rearrangeAlternating(self, arr: List[int]) -> List[int]:\n        res = [0] * len(arr)\n        p, q = 0, 1  # next even and odd slots\n        for x in arr:\n            if x >= 0:\n                res[p] = x\n                p += 2\n            else:\n                res[q] = x\n                q += 2\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar rearrangeAlternating = function(arr) {\n    const res = new Array(arr.length);\n    let p = 0, q = 1;  // next even and odd slots\n    for (const x of arr) {\n        if (x >= 0) {\n            res[p] = x;\n            p += 2;\n        } else {\n            res[q] = x;\n            q += 2;\n        }\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each element is read and written once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the returned array, and O(1) beyond it."
+  }
+ ]
+}

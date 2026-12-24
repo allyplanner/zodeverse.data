@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recompute Each Value Recursively"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The rules already say how to get any single element from elements near half its index. So we can write a function that returns `Arr[i]`, call it for every index from 0 to N, and keep the largest result."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The function has two base cases: `Arr[0] = 0` and `Arr[1] = 1`. For any other index, let `half = i / 2`, rounded down. An even index returns `value(half)`. An odd index returns `value(half) + value(half + 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "The recursion always ends, because for `i >= 2` both `half` and `half + 1` (used only when `i >= 3`) are smaller than `i`."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 5, the indices 0 to 5 give 0, 1, 1, 2, 1, 3. For example, `value(5)` adds `value(2) = 1` and `value(3) = 2` to get 3. That is also the maximum."
+  },
+  {
+   "type": "p5",
+   "text": "The weakness is repeated work. The same small indices are computed again and again."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write `value(i)` with base cases for 0 and 1.",
+    "For even `i`, return `value(i / 2)`.",
+    "For odd `i`, add the values at `i / 2` and `i / 2 + 1`.",
+    "Call it for every index from 0 to N.",
+    "Return the largest value seen."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int getMaximumGenerated(int n) {\n        int best = 0;\n        for (int i = 0; i <= n; i++) {\n            best = max(best, value(i));\n        }\n        return best;\n    }\n\nprivate:\n    // Returns Arr[i] straight from the rules\n    int value(int i) {\n        if (i < 2) return i;\n        int half = i / 2;\n        if (i % 2 == 0) return value(half);\n        return value(half) + value(half + 1);\n    }\n};",
+     "java": "class Solution {\n    public int getMaximumGenerated(int n) {\n        int best = 0;\n        for (int i = 0; i <= n; i++) {\n            best = Math.max(best, value(i));\n        }\n        return best;\n    }\n\n    // Returns Arr[i] straight from the rules\n    private int value(int i) {\n        if (i < 2) return i;\n        int half = i / 2;\n        if (i % 2 == 0) return value(half);\n        return value(half) + value(half + 1);\n    }\n}",
+     "python": "class Solution:\n    def getMaximumGenerated(self, n: int) -> int:\n        # Returns Arr[i] straight from the rules\n        def value(i):\n            if i < 2:\n                return i\n            half = i // 2\n            if i % 2 == 0:\n                return value(half)\n            return value(half) + value(half + 1)\n\n        return max(value(i) for i in range(n + 1))",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar getMaximumGenerated = function(n) {\n    // Returns Arr[i] straight from the rules\n    const value = (i) => {\n        if (i < 2) return i;\n        const half = i >> 1;\n        if (i % 2 === 0) return value(half);\n        return value(half) + value(half + 1);\n    };\n\n    let best = 0;\n    for (let i = 0; i <= n; i++) {\n        best = Math.max(best, value(i));\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^1.7) as an upper bound, since one call branches into at most about O(N^0.7) calls."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N) for the recursion stack, as each call roughly halves the index."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Build the Array Once"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every element depends only on elements at smaller indices. If we fill the array from left to right, the values we need are already stored. Each element then costs constant time instead of a chain of recursive calls."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create an array of length N+1 and set `Arr[1] = 1`. `Arr[0]` is already 0. Since N is at least 1, index 1 always exists."
+  },
+  {
+   "type": "p5",
+   "text": "Visit `i` from 2 to N and let `half = i / 2`, rounded down. Copy `Arr[half]`. If `i` is odd, also add `Arr[half + 1]`. Update the maximum as you go, starting it at 1."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 5, start with `[0, 1]`. Index 2 copies `Arr[1] = 1`. Index 3 is `Arr[1] + Arr[2] = 2`. Index 4 copies `Arr[2] = 1`. Index 5 is `Arr[2] + Arr[3] = 3`. The maximum is 3."
+  },
+  {
+   "type": "p5",
+   "text": "The largest value is not always the last one. For N = 4, the array is `[0, 1, 1, 2, 1]` and the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an array of size N+1 filled with zeros.",
+    "Set `Arr[1] = 1` and the maximum to 1.",
+    "For each `i` from 2 to N, copy `Arr[i / 2]`.",
+    "If `i` is odd, add `Arr[i / 2 + 1]`.",
+    "Update the maximum, then return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int getMaximumGenerated(int n) {\n        vector<int> arr(n + 1, 0);\n        arr[1] = 1;\n        int best = 1;\n        for (int i = 2; i <= n; i++) {\n            // Both source indices are already filled\n            arr[i] = arr[i / 2];\n            if (i % 2 == 1) arr[i] += arr[i / 2 + 1];\n            best = max(best, arr[i]);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int getMaximumGenerated(int n) {\n        int[] arr = new int[n + 1];\n        arr[1] = 1;\n        int best = 1;\n        for (int i = 2; i <= n; i++) {\n            // Both source indices are already filled\n            arr[i] = arr[i / 2];\n            if (i % 2 == 1) arr[i] += arr[i / 2 + 1];\n            best = Math.max(best, arr[i]);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def getMaximumGenerated(self, n: int) -> int:\n        arr = [0] * (n + 1)\n        arr[1] = 1\n        for i in range(2, n + 1):\n            # Both source indices are already filled\n            arr[i] = arr[i // 2]\n            if i % 2 == 1:\n                arr[i] += arr[i // 2 + 1]\n        return max(arr)",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar getMaximumGenerated = function(n) {\n    const arr = new Array(n + 1).fill(0);\n    arr[1] = 1;\n    let best = 1;\n    for (let i = 2; i <= n; i++) {\n        // Both source indices are already filled\n        const half = i >> 1;\n        arr[i] = arr[half];\n        if (i % 2 === 1) arr[i] += arr[half + 1];\n        best = Math.max(best, arr[i]);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), with constant work per index."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the array."
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Common Divisor"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Multiplying the denominators gives a common denominator, so the sum is (num1·den2 + num2·den1) / (den1·den2). A fraction is fully simplified once you divide both parts by their greatest common divisor. The simplest way to find it is to try candidates from largest to smallest, so the first one that divides both is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the numerator `n` and denominator `d`. A common divisor cannot be larger than either number, so start at `g = min(n, d)`. Lower `g` by one until it divides both. The loop always stops, because 1 divides everything."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample 500/1000 + 1000/999, `n = 500·999 + 1000·1000 = 1499500` and `d = 1000·999 = 999000`. Counting down from 999000, the first value that divides both is 500. Dividing by it gives 2999/1998."
+  },
+  {
+   "type": "p5",
+   "text": "The values fit in a normal integer: `n` is at most 2,000,000 and `d` is at most 1,000,000. The weakness is speed. When the fraction is already simplified, the loop runs all the way down to 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `n = num1*den2 + num2*den1` and `d = den1*den2`.",
+    "Set `g` to the smaller of `n` and `d`.",
+    "While `g` does not divide both, decrease `g`.",
+    "Return `n/g` and `d/g` joined by a slash."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        // Largest divisor shared by both\n        int g = min(n, d);\n        while (d % g != 0 || n % g != 0) g--;\n        return to_string(n / g) + \"/\" + to_string(d / g);\n    }\n};",
+     "java": "class Solution {\n    public String addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        // Largest divisor shared by both\n        int g = Math.min(n, d);\n        while (d % g != 0 || n % g != 0) g--;\n        return (n / g) + \"/\" + (d / g);\n    }\n}",
+     "python": "class Solution:\n    def addFraction(self, num1: int, den1: int, num2: int, den2: int) -> str:\n        n = num1 * den2 + num2 * den1\n        d = den1 * den2\n        # Largest divisor shared by both\n        g = min(n, d)\n        while d % g or n % g:\n            g -= 1\n        return f\"{n // g}/{d // g}\"",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} den1\n * @param {number} num2\n * @param {number} den2\n * @return {string}\n */\nvar addFraction = function(num1, den1, num2, den2) {\n    const n = num1 * den2 + num2 * den1;\n    const d = den1 * den2;\n    // Largest divisor shared by both\n    let g = Math.min(n, d);\n    while (d % g !== 0 || n % g !== 0) g--;\n    return `${n / g}/${d / g}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(min(n, d)), since we may test every integer down to 1."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables (not counting the output string)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Cancel Shared Prime Factors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Simplifying a fraction means cancelling every prime factor that the top and bottom share. All shared primes must be factors of the denominator, so we only need to factor the denominator. Trial division does that by testing numbers only up to a square root."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `rest`, the part of the denominator not yet factored. Try `p = 2, 3, 4, ...` while `p·p <= rest`. Each time `p` divides `rest`, remove one copy from `rest`. If `p` also divides the numerator, cancel it from both sides of the fraction. Composite values of `p` never divide `rest`, because their smaller primes were already removed."
+  },
+  {
+   "type": "p5",
+   "text": "When the loop ends, `rest` is either 1 or one last prime. Check that prime too."
+  },
+  {
+   "type": "p5",
+   "text": "For 500/1000 + 1000/999, the fraction starts as 1499500/999000. Two copies of 2 cancel, giving 374875/249750. The prime 3 divides only the denominator. Three copies of 5 cancel, giving 2999/1998. The last prime left in `rest` is 37, which does not divide 2999, so the answer is 2999/1998."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the unsimplified `n` and `d`, and set `rest = d`.",
+    "Try each `p` from 2 while `p*p <= rest`.",
+    "While `p` divides `rest`, remove it, and cancel it if it divides `n`.",
+    "If `rest > 1`, cancel it when it divides `n`.",
+    "Return `n/d`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        int rest = d;  // part of the denominator not yet factored\n        for (int p = 2; p * p <= rest; p++) {\n            while (rest % p == 0) {\n                rest /= p;\n                if (n % p == 0) {\n                    n /= p;\n                    d /= p;\n                }\n            }\n        }\n        // A leftover above 1 is prime\n        if (rest > 1 && n % rest == 0) {\n            n /= rest;\n            d /= rest;\n        }\n        return to_string(n) + \"/\" + to_string(d);\n    }\n};",
+     "java": "class Solution {\n    public String addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        int rest = d;  // part of the denominator not yet factored\n        for (int p = 2; p * p <= rest; p++) {\n            while (rest % p == 0) {\n                rest /= p;\n                if (n % p == 0) {\n                    n /= p;\n                    d /= p;\n                }\n            }\n        }\n        // A leftover above 1 is prime\n        if (rest > 1 && n % rest == 0) {\n            n /= rest;\n            d /= rest;\n        }\n        return n + \"/\" + d;\n    }\n}",
+     "python": "class Solution:\n    def addFraction(self, num1: int, den1: int, num2: int, den2: int) -> str:\n        n = num1 * den2 + num2 * den1\n        d = den1 * den2\n        rest = d  # part of the denominator not yet factored\n        p = 2\n        while p * p <= rest:\n            while rest % p == 0:\n                rest //= p\n                if n % p == 0:\n                    n //= p\n                    d //= p\n            p += 1\n        # A leftover above 1 is prime\n        if rest > 1 and n % rest == 0:\n            n //= rest\n            d //= rest\n        return f\"{n}/{d}\"",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} den1\n * @param {number} num2\n * @param {number} den2\n * @return {string}\n */\nvar addFraction = function(num1, den1, num2, den2) {\n    let n = num1 * den2 + num2 * den1;\n    let d = den1 * den2;\n    let rest = d;  // part of the denominator not yet factored\n    for (let p = 2; p * p <= rest; p++) {\n        while (rest % p === 0) {\n            rest /= p;\n            if (n % p === 0) {\n                n /= p;\n                d /= p;\n            }\n        }\n    }\n    // A leftover above 1 is prime\n    if (rest > 1 && n % rest === 0) {\n        n /= rest;\n        d /= rest;\n    }\n    return `${n}/${d}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√d), for trial division of the denominator."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Euclidean Algorithm"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We can find the greatest common divisor without testing candidates or factoring. Any number that divides both `a` and `b` also divides the remainder `a % b`, and the reverse holds too. So `gcd(a, b) = gcd(b, a % b)`, and the numbers shrink very quickly."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build `n` and `d` as before. Start with `a = n` and `b = d`. Replace the pair `(a, b)` with `(b, a % b)` until `b` is 0. The value left in `a` is the greatest common divisor. Divide both `n` and `d` by it."
+  },
+  {
+   "type": "p5",
+   "text": "For 500/1000 + 1000/999, start with (1499500, 999000). The pairs become (999000, 500500), (500500, 498500), (498500, 2000), (2000, 500) and (500, 0). The divisor is 500, so the answer is 2999/1998."
+  },
+  {
+   "type": "p5",
+   "text": "If `a` is smaller than `b` at the start, the first step simply swaps them. No special case is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `n = num1*den2 + num2*den1` and `d = den1*den2`.",
+    "Copy them into `a` and `b`.",
+    "While `b` is not 0, set `(a, b)` to `(b, a % b)`.",
+    "Divide `n` and `d` by `a`.",
+    "Return `n/d` as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        // Euclid: gcd(a, b) = gcd(b, a % b)\n        int a = n, b = d;\n        while (b != 0) {\n            int r = a % b;\n            a = b;\n            b = r;\n        }\n        return to_string(n / a) + \"/\" + to_string(d / a);\n    }\n};",
+     "java": "class Solution {\n    public String addFraction(int num1, int den1, int num2, int den2) {\n        int n = num1 * den2 + num2 * den1;\n        int d = den1 * den2;\n        // Euclid: gcd(a, b) = gcd(b, a % b)\n        int a = n, b = d;\n        while (b != 0) {\n            int r = a % b;\n            a = b;\n            b = r;\n        }\n        return (n / a) + \"/\" + (d / a);\n    }\n}",
+     "python": "class Solution:\n    def addFraction(self, num1: int, den1: int, num2: int, den2: int) -> str:\n        n = num1 * den2 + num2 * den1\n        d = den1 * den2\n        # Euclid: gcd(a, b) = gcd(b, a % b)\n        a, b = n, d\n        while b:\n            a, b = b, a % b\n        return f\"{n // a}/{d // a}\"",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} den1\n * @param {number} num2\n * @param {number} den2\n * @return {string}\n */\nvar addFraction = function(num1, den1, num2, den2) {\n    const n = num1 * den2 + num2 * den1;\n    const d = den1 * den2;\n    // Euclid: gcd(a, b) = gcd(b, a % b)\n    let a = n, b = d;\n    while (b !== 0) {\n        [a, b] = [b, a % b];\n    }\n    return `${n / a}/${d / a}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log min(n, d)), because the remainders at least halve every two steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the loop uses no recursion."
+  }
+ ]
+}

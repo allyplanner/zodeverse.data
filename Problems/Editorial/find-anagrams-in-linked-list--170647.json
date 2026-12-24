@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An anagram of `str` uses exactly the same letters, the same number of times, in any order. So from a starting node, read `m` nodes (`m` is the length of `str`) and check that each one uses up a letter that `str` still has available. Trying starts from left to right and jumping past each match gives the non-overlapping answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The node values are numbers: 1 means `a`, 2 means `b`, and so on. Count the letters of `str` once in an array called `need`."
+  },
+  {
+   "type": "p5",
+   "text": "For each start node, make a copy of `need` called `left`. Walk forward and subtract 1 for every letter you read. If a count drops below zero, the window has a letter too many, so it cannot be an anagram. If you read `m` letters without that happening, all counts are exactly used up, and you have a match."
+  },
+  {
+   "type": "p5",
+   "text": "After a match, continue from the node right after it, so no node is used twice. Otherwise, move one node ahead. If the list ends while every letter so far was valid, stop. Later starts have even fewer nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Example: the list is `a b c a d b c a` and `str = \"bac\"`. Start 0 reads `a, b, c`, which is a match, so record `a -> b -> c` and jump to index 3. Start 3 reads `a` and then `d`, which is not available. Start 4 fails on `d` at once. Start 5 reads `b, c, a`, so record `b -> c -> a`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the letters of `str` in `need`.",
+    "From the current start, copy `need` and read up to `m` nodes.",
+    "Stop reading when a letter's count would go below zero.",
+    "On a match, save the text and jump past the window.",
+    "Otherwise move one node. Stop if the list ran out."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> anagramsInLinkedList(ListNode* head, string str) {\n        array<int, 27> need{};\n        for (char c : str) need[c - 'a' + 1]++;\n        int m = str.size();\n        vector<string> result;\n        ListNode* start = head;\n        while (start) {\n            array<int, 27> left = need;\n            ListNode* p = start;\n            int len = 0;\n            // Use up letters until one is not available\n            while (len < m && p && left[p->val] > 0) {\n                left[p->val]--;\n                p = p->next;\n                len++;\n            }\n            if (len == m) {\n                string text;\n                for (ListNode* q = start; q != p; q = q->next) {\n                    if (q != start) text += \" -> \";\n                    text += char('a' + q->val - 1);\n                }\n                result.push_back(text);\n                start = p;\n            } else {\n                if (!p) break;\n                start = start->next;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] anagramsInLinkedList(ListNode head, String str) {\n        int[] need = new int[27];\n        for (char c : str.toCharArray()) need[c - 'a' + 1]++;\n        int m = str.length();\n        List<String> result = new ArrayList<>();\n        ListNode start = head;\n        while (start != null) {\n            int[] left = need.clone();\n            ListNode p = start;\n            int len = 0;\n            // Use up letters until one is not available\n            while (len < m && p != null && left[p.val] > 0) {\n                left[p.val]--;\n                p = p.next;\n                len++;\n            }\n            if (len == m) {\n                StringBuilder text = new StringBuilder();\n                for (ListNode q = start; q != p; q = q.next) {\n                    if (q != start) text.append(\" -> \");\n                    text.append((char) ('a' + q.val - 1));\n                }\n                result.add(text.toString());\n                start = p;\n            } else {\n                if (p == null) break;\n                start = start.next;\n            }\n        }\n        return result.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def anagramsInLinkedList(self, head: Optional[ListNode], str: str) -> List[str]:\n        need = [0] * 27\n        for c in str:\n            need[ord(c) - ord('a') + 1] += 1\n        m = len(str)\n        result = []\n        start = head\n        while start:\n            left = need[:]\n            p = start\n            length = 0\n            # Use up letters until one is not available\n            while length < m and p and left[p.val] > 0:\n                left[p.val] -= 1\n                p = p.next\n                length += 1\n            if length == m:\n                letters = []\n                q = start\n                while q is not p:\n                    letters.append(chr(ord('a') + q.val - 1))\n                    q = q.next\n                result.append(\" -> \".join(letters))\n                start = p\n            else:\n                if not p:\n                    break\n                start = start.next\n        return result",
+     "javascript": "var anagramsInLinkedList = function(head, str) {\n    const need = new Array(27).fill(0);\n    for (const c of str) need[c.charCodeAt(0) - 96]++;\n    const m = str.length;\n    const result = [];\n    let start = head;\n    while (start) {\n        const left = need.slice();\n        let p = start;\n        let len = 0;\n        // Use up letters until one is not available\n        while (len < m && p && left[p.val] > 0) {\n            left[p.val]--;\n            p = p.next;\n            len++;\n        }\n        if (len === m) {\n            const letters = [];\n            for (let q = start; q !== p; q = q.next) {\n                letters.push(String.fromCharCode(96 + q.val));\n            }\n            result.push(letters.join(\" -> \"));\n            start = p;\n        } else {\n            if (!p) break;\n            start = start.next;\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * m) because each of the n starts may read up to m nodes (copying 26 counts is a constant cost)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Fixed Size Sliding Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Two neighbouring windows of length `m` share all but two nodes, so recounting them from scratch wastes work. Keep the counts of the current window, add the new node, and remove the oldest one. The window is an anagram when its counts equal the counts of `str`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use two pointers. `right` adds nodes one at a time. `left` marks the first node of the window. `have` holds the letter counts inside the window."
+  },
+  {
+   "type": "p5",
+   "text": "When the window grows beyond `m` nodes, subtract the letter at `left` and move `left` forward. When the window has exactly `m` nodes, compare `have` with `need`. This costs at most 27 checks, no matter how long `str` is."
+  },
+  {
+   "type": "p5",
+   "text": "On a match, save the window and empty it completely. The next window starts after `right`, so matches never overlap. Taking the first match that appears is safe: it ends as early as possible, which leaves the most room for later ones."
+  },
+  {
+   "type": "p5",
+   "text": "Example: the list is `a b c a d b c a` and `str = \"bac\"`. The window `a b c` matches, so save it and empty the window. Next come `a d b`, which does not match. Adding `c` drops `a`, giving `d b c`, still no match. Adding `a` drops `d`, giving `b c a`, which matches."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the letters of `str` in `need`.",
+    "Add the node at `right` to `have`.",
+    "If the window is longer than `m`, remove the node at `left`.",
+    "If the window has `m` nodes and `have` equals `need`, save it.",
+    "After saving, clear the window and set `left` after `right`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> anagramsInLinkedList(ListNode* head, string str) {\n        array<int, 27> need{}, have{};\n        for (char c : str) need[c - 'a' + 1]++;\n        int m = str.size(), len = 0;\n        vector<string> result;\n        ListNode* left = head;\n        for (ListNode* right = head; right; right = right->next) {\n            have[right->val]++;\n            len++;\n            if (len > m) {\n                have[left->val]--;\n                left = left->next;\n                len--;\n            }\n            if (len == m && have == need) {\n                string text;\n                for (ListNode* q = left; q != right->next; q = q->next) {\n                    if (q != left) text += \" -> \";\n                    text += char('a' + q->val - 1);\n                }\n                result.push_back(text);\n                // Start a fresh window after this match\n                have.fill(0);\n                len = 0;\n                left = right->next;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] anagramsInLinkedList(ListNode head, String str) {\n        int[] need = new int[27];\n        int[] have = new int[27];\n        for (char c : str.toCharArray()) need[c - 'a' + 1]++;\n        int m = str.length(), len = 0;\n        List<String> result = new ArrayList<>();\n        ListNode left = head;\n        for (ListNode right = head; right != null; right = right.next) {\n            have[right.val]++;\n            len++;\n            if (len > m) {\n                have[left.val]--;\n                left = left.next;\n                len--;\n            }\n            if (len == m && Arrays.equals(have, need)) {\n                StringBuilder text = new StringBuilder();\n                for (ListNode q = left; q != right.next; q = q.next) {\n                    if (q != left) text.append(\" -> \");\n                    text.append((char) ('a' + q.val - 1));\n                }\n                result.add(text.toString());\n                // Start a fresh window after this match\n                Arrays.fill(have, 0);\n                len = 0;\n                left = right.next;\n            }\n        }\n        return result.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def anagramsInLinkedList(self, head: Optional[ListNode], str: str) -> List[str]:\n        need = [0] * 27\n        for c in str:\n            need[ord(c) - ord('a') + 1] += 1\n        have = [0] * 27\n        m = len(str)\n        length = 0\n        result = []\n        left = right = head\n        while right:\n            have[right.val] += 1\n            length += 1\n            if length > m:\n                have[left.val] -= 1\n                left = left.next\n                length -= 1\n            if length == m and have == need:\n                letters = []\n                q = left\n                while q is not right.next:\n                    letters.append(chr(ord('a') + q.val - 1))\n                    q = q.next\n                result.append(\" -> \".join(letters))\n                # Start a fresh window after this match\n                have = [0] * 27\n                length = 0\n                left = right.next\n            right = right.next\n        return result",
+     "javascript": "var anagramsInLinkedList = function(head, str) {\n    const need = new Array(27).fill(0);\n    const have = new Array(27).fill(0);\n    for (const c of str) need[c.charCodeAt(0) - 96]++;\n    const m = str.length;\n    let len = 0;\n    const result = [];\n    let left = head;\n    for (let right = head; right; right = right.next) {\n        have[right.val]++;\n        len++;\n        if (len > m) {\n            have[left.val]--;\n            left = left.next;\n            len--;\n        }\n        if (len === m && have.every((count, i) => count === need[i])) {\n            const letters = [];\n            for (let q = left; q !== right.next; q = q.next) {\n                letters.push(String.fromCharCode(96 + q.val));\n            }\n            result.push(letters.join(\" -> \"));\n            // Start a fresh window after this match\n            have.fill(0);\n            len = 0;\n            left = right.next;\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(26 * n + m) because each node triggers at most one comparison of the letter counts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra for two fixed-size count arrays, not counting the returned strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Shrink on Excess Letter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a window that never holds more copies of any letter than `str` has. If such a window reaches length `m`, every count must be exactly right, so it is an anagram. This removes the need to compare count arrays."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Add the node at `right` to the window. Only that letter's count went up, so only that letter can now be in excess. While it is, remove nodes from the `left` end."
+  },
+  {
+   "type": "p5",
+   "text": "Removing nodes is safe. Any window that starts earlier and ends here or later would still contain the extra copy, so it can never be an anagram."
+  },
+  {
+   "type": "p5",
+   "text": "A letter that does not appear in `str` has an allowed count of 0. The window then shrinks until it is empty, with no special case needed."
+  },
+  {
+   "type": "p5",
+   "text": "When the length reaches `m`, save the window and clear it, so the next match cannot overlap. Each node enters the window once and leaves at most once by shrinking."
+  },
+  {
+   "type": "p5",
+   "text": "Example: the list is `a b c a d b c a` and `str = \"bac\"`. The window grows to `a b c`, has length 3, and is saved. Then `a` enters. Next `d` enters, but `str` has no `d`, so `a` and then `d` are removed. The window is now empty. It then grows through `b c a`, reaches length 3, and is saved."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the letters of `str` in `need`.",
+    "Add the node at `right` to the window.",
+    "While that letter's count exceeds `need`, remove the node at `left`.",
+    "If the window length is `m`, save its text.",
+    "After saving, clear the window and set `left` after `right`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> anagramsInLinkedList(ListNode* head, string str) {\n        array<int, 27> need{}, have{};\n        for (char c : str) need[c - 'a' + 1]++;\n        int m = str.size(), len = 0;\n        vector<string> result;\n        ListNode* left = head;\n        for (ListNode* right = head; right; right = right->next) {\n            int letter = right->val;\n            have[letter]++;\n            len++;\n            // Shrink until the new letter is no longer in excess\n            while (have[letter] > need[letter]) {\n                have[left->val]--;\n                left = left->next;\n                len--;\n            }\n            if (len == m) {\n                string text;\n                for (ListNode* q = left; q != right->next; q = q->next) {\n                    if (q != left) text += \" -> \";\n                    text += char('a' + q->val - 1);\n                }\n                result.push_back(text);\n                have.fill(0);\n                len = 0;\n                left = right->next;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] anagramsInLinkedList(ListNode head, String str) {\n        int[] need = new int[27];\n        int[] have = new int[27];\n        for (char c : str.toCharArray()) need[c - 'a' + 1]++;\n        int m = str.length(), len = 0;\n        List<String> result = new ArrayList<>();\n        ListNode left = head;\n        for (ListNode right = head; right != null; right = right.next) {\n            int letter = right.val;\n            have[letter]++;\n            len++;\n            // Shrink until the new letter is no longer in excess\n            while (have[letter] > need[letter]) {\n                have[left.val]--;\n                left = left.next;\n                len--;\n            }\n            if (len == m) {\n                StringBuilder text = new StringBuilder();\n                for (ListNode q = left; q != right.next; q = q.next) {\n                    if (q != left) text.append(\" -> \");\n                    text.append((char) ('a' + q.val - 1));\n                }\n                result.add(text.toString());\n                Arrays.fill(have, 0);\n                len = 0;\n                left = right.next;\n            }\n        }\n        return result.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def anagramsInLinkedList(self, head: Optional[ListNode], str: str) -> List[str]:\n        need = [0] * 27\n        for c in str:\n            need[ord(c) - ord('a') + 1] += 1\n        have = [0] * 27\n        m = len(str)\n        length = 0\n        result = []\n        left = right = head\n        while right:\n            letter = right.val\n            have[letter] += 1\n            length += 1\n            # Shrink until the new letter is no longer in excess\n            while have[letter] > need[letter]:\n                have[left.val] -= 1\n                left = left.next\n                length -= 1\n            if length == m:\n                letters = []\n                q = left\n                while q is not right.next:\n                    letters.append(chr(ord('a') + q.val - 1))\n                    q = q.next\n                result.append(\" -> \".join(letters))\n                have = [0] * 27\n                length = 0\n                left = right.next\n            right = right.next\n        return result",
+     "javascript": "var anagramsInLinkedList = function(head, str) {\n    const need = new Array(27).fill(0);\n    const have = new Array(27).fill(0);\n    for (const c of str) need[c.charCodeAt(0) - 96]++;\n    const m = str.length;\n    let len = 0;\n    const result = [];\n    let left = head;\n    for (let right = head; right; right = right.next) {\n        const letter = right.val;\n        have[letter]++;\n        len++;\n        // Shrink until the new letter is no longer in excess\n        while (have[letter] > need[letter]) {\n            have[left.val]--;\n            left = left.next;\n            len--;\n        }\n        if (len === m) {\n            const letters = [];\n            for (let q = left; q !== right.next; q = q.next) {\n                letters.push(String.fromCharCode(96 + q.val));\n            }\n            result.push(letters.join(\" -> \"));\n            have.fill(0);\n            len = 0;\n            left = right.next;\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m) because each node is added once and removed at most once, and matches do not overlap."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra for two fixed-size count arrays, not counting the returned strings."
+  }
+ ]
+}

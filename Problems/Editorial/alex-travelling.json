@@ -1,0 +1,236 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Repeated Edge Relaxation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Alex needs enough money for the most expensive destination, where each city is reached by its cheapest path. So we find the cheapest cost to every city and take the maximum. A cheapest path never repeats a city, so it uses at most `n - 1` flights, and improving costs over all flights `n - 1` times is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `dist[c]`, the cheapest cost found so far from `k` to city `c`. At the start, `dist[k] = 0` and every other city is infinity."
+  },
+  {
+   "type": "p5",
+   "text": "One round looks at every flight `(u, v, w)`. If `dist[u] + w` is smaller than `dist[v]`, we have found a cheaper way to reach `v`, so we update it. This is called relaxing the flight."
+  },
+  {
+   "type": "p5",
+   "text": "After round `r`, every cheapest path with up to `r` flights has been accounted for. If a whole round changes nothing, later rounds cannot change anything either, so we stop early."
+  },
+  {
+   "type": "p5",
+   "text": "Example: in the first sample, `n = 4`, `k = 2`, and the flights are `2→1`, `2→3`, `3→4`, each costing 1. Round 1 sets `dist[1] = 1`, then `dist[3] = 1`, then `dist[4] = 2`. Round 2 changes nothing, so we stop. The maximum is 2."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, a city still at infinity is unreachable, and the answer is -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set all costs to infinity, except `dist[k] = 0`.",
+    "Repeat up to `n - 1` times: relax every flight.",
+    "Stop early if a round makes no change.",
+    "Take the maximum of `dist[1..n]`.",
+    "Return -1 if that maximum is infinity."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumMoneyNeeded(int n, int k, vector<vector<int>>& flights) {\n        const int INF = 1000000000;\n        vector<int> dist(n + 1, INF);\n        dist[k] = 0;\n        for (int round = 1; round < n; round++) {\n            bool changed = false;\n            for (const auto& f : flights) {\n                int cost = dist[f[0]] + f[2];\n                if (cost < dist[f[1]]) {\n                    dist[f[1]] = cost;\n                    changed = true;\n                }\n            }\n            if (!changed) break;\n        }\n        int best = *max_element(dist.begin() + 1, dist.end());\n        return best == INF ? -1 : best;\n    }\n};",
+     "java": "class Solution {\n    public int minimumMoneyNeeded(int n, int k, int[][] flights) {\n        final int INF = 1000000000;\n        int[] dist = new int[n + 1];\n        Arrays.fill(dist, INF);\n        dist[k] = 0;\n        for (int round = 1; round < n; round++) {\n            boolean changed = false;\n            for (int[] f : flights) {\n                int cost = dist[f[0]] + f[2];\n                if (cost < dist[f[1]]) {\n                    dist[f[1]] = cost;\n                    changed = true;\n                }\n            }\n            if (!changed) break;\n        }\n        int best = 0;\n        for (int c = 1; c <= n; c++) best = Math.max(best, dist[c]);\n        return best == INF ? -1 : best;\n    }\n}",
+     "python": "class Solution:\n    def minimumMoneyNeeded(self, n: int, k: int, flights: List[List[int]]) -> int:\n        INF = 10**9\n        dist = [INF] * (n + 1)\n        dist[k] = 0\n        for _ in range(n - 1):\n            changed = False\n            for u, v, w in flights:\n                cost = dist[u] + w\n                if cost < dist[v]:\n                    dist[v] = cost\n                    changed = True\n            if not changed:\n                break\n        best = max(dist[1:])\n        return -1 if best == INF else best",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[][]} flights\n * @return {number}\n */\nvar minimumMoneyNeeded = function(n, k, flights) {\n    const dist = new Array(n + 1).fill(Infinity);\n    dist[k] = 0;\n    for (let round = 1; round < n; round++) {\n        let changed = false;\n        for (const [u, v, w] of flights) {\n            if (dist[u] + w < dist[v]) {\n                dist[v] = dist[u] + w;\n                changed = true;\n            }\n        }\n        if (!changed) break;\n    }\n    let best = 0;\n    for (let c = 1; c <= n; c++) best = Math.max(best, dist[c]);\n    return best === Infinity ? -1 : best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · m), where m is the number of flights, since up to n - 1 rounds each scan all flights."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the cost array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Dijkstra With Min-Heap"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The previous method scans every flight again and again. All costs are positive, so the unfinished city with the smallest known cost can never be improved later: any other route would go through a city that already costs at least as much. That city is final, and its flights only need to be relaxed once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Group the flights by departure city. Keep a min-heap of pairs `(cost, city)`, starting with `(0, k)`."
+  },
+  {
+   "type": "p5",
+   "text": "Repeatedly pop the cheapest pair. A city can be pushed several times as cheaper routes appear. If the popped cost is larger than `dist[city]`, the pair is outdated, so skip it."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise the city's cost is final. Relax each flight leaving it, and push every city whose cost improves."
+  },
+  {
+   "type": "p5",
+   "text": "Example: in the first sample with `k = 2`, we pop `(0, 2)` and push `(1, 1)` and `(1, 3)`. City 1 has no outgoing flights. Popping city 3 pushes `(2, 4)`. Popping city 4 adds nothing. The costs for cities 1 to 4 are 1, 0, 1, 2, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, `k = 3` reaches only city 4. Cities 1 and 2 stay at infinity, so the answer is -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build a list of outgoing flights for each city.",
+    "Push `(0, k)` onto a min-heap.",
+    "Pop the cheapest pair and skip it if outdated.",
+    "Relax that city's flights and push improved cities.",
+    "Return the maximum cost, or -1 if any city is at infinity."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumMoneyNeeded(int n, int k, vector<vector<int>>& flights) {\n        const int INF = 1000000000;\n        vector<vector<pair<int, int>>> graph(n + 1);\n        for (const auto& f : flights) graph[f[0]].push_back({f[1], f[2]});\n        vector<int> dist(n + 1, INF);\n        dist[k] = 0;\n        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;\n        heap.push({0, k});\n        while (!heap.empty()) {\n            auto [d, u] = heap.top();\n            heap.pop();\n            if (d > dist[u]) continue;  // outdated entry\n            for (auto [v, w] : graph[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    heap.push({dist[v], v});\n                }\n            }\n        }\n        int best = *max_element(dist.begin() + 1, dist.end());\n        return best == INF ? -1 : best;\n    }\n};",
+     "java": "class Solution {\n    public int minimumMoneyNeeded(int n, int k, int[][] flights) {\n        final int INF = 1000000000;\n        List<List<int[]>> graph = new ArrayList<>();\n        for (int c = 0; c <= n; c++) graph.add(new ArrayList<>());\n        for (int[] f : flights) graph.get(f[0]).add(new int[]{f[1], f[2]});\n        int[] dist = new int[n + 1];\n        Arrays.fill(dist, INF);\n        dist[k] = 0;\n        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        heap.add(new int[]{0, k});\n        while (!heap.isEmpty()) {\n            int[] top = heap.poll();\n            int d = top[0], u = top[1];\n            if (d > dist[u]) continue;  // outdated entry\n            for (int[] edge : graph.get(u)) {\n                int v = edge[0], cost = d + edge[1];\n                if (cost < dist[v]) {\n                    dist[v] = cost;\n                    heap.add(new int[]{cost, v});\n                }\n            }\n        }\n        int best = 0;\n        for (int c = 1; c <= n; c++) best = Math.max(best, dist[c]);\n        return best == INF ? -1 : best;\n    }\n}",
+     "python": "class Solution:\n    def minimumMoneyNeeded(self, n: int, k: int, flights: List[List[int]]) -> int:\n        INF = 10**9\n        graph = [[] for _ in range(n + 1)]\n        for u, v, w in flights:\n            graph[u].append((v, w))\n        dist = [INF] * (n + 1)\n        dist[k] = 0\n        heap = [(0, k)]\n        while heap:\n            d, u = heapq.heappop(heap)\n            if d > dist[u]:  # outdated entry\n                continue\n            for v, w in graph[u]:\n                if d + w < dist[v]:\n                    dist[v] = d + w\n                    heapq.heappush(heap, (dist[v], v))\n        best = max(dist[1:])\n        return -1 if best == INF else best",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[][]} flights\n * @return {number}\n */\nvar minimumMoneyNeeded = function(n, k, flights) {\n    const graph = Array.from({ length: n + 1 }, () => []);\n    for (const [u, v, w] of flights) graph[u].push([v, w]);\n    const dist = new Array(n + 1).fill(Infinity);\n    dist[k] = 0;\n\n    // Min-heap ordered by cost\n    const heap = [[0, k]];\n    const push = (item) => {\n        let i = heap.length;\n        heap.push(item);\n        while (i > 0) {\n            const p = (i - 1) >> 1;\n            if (heap[p][0] <= item[0]) break;\n            heap[i] = heap[p];\n            i = p;\n        }\n        heap[i] = item;\n    };\n    const pop = () => {\n        const top = heap[0];\n        const last = heap.pop();\n        if (heap.length > 0) {\n            let i = 0;\n            while (2 * i + 1 < heap.length) {\n                let c = 2 * i + 1;\n                if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;\n                if (heap[c][0] >= last[0]) break;\n                heap[i] = heap[c];\n                i = c;\n            }\n            heap[i] = last;\n        }\n        return top;\n    };\n\n    while (heap.length > 0) {\n        const [d, u] = pop();\n        if (d > dist[u]) continue; // outdated entry\n        for (const [v, w] of graph[u]) {\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                push([dist[v], v]);\n            }\n        }\n    }\n    let best = 0;\n    for (let c = 1; c <= n; c++) best = Math.max(best, dist[c]);\n    return best === Infinity ? -1 : best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m log n), since each flight causes at most one heap push."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for the flight lists and the heap."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Dijkstra With Cost Buckets"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Flight costs are whole numbers from 1 to 100, and a cheapest path has at most `n - 1` flights. So every cheapest cost is an integer no larger than `100 · (n - 1)`. Instead of a heap that sorts costs, we can keep one bucket per cost and visit the buckets in increasing order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "`buckets[d]` holds the cities that were given cost `d`. Start with city `k` in bucket 0, then scan `d = 0, 1, 2, ...`."
+  },
+  {
+   "type": "p5",
+   "text": "For each city `u` in bucket `d`, skip it if `dist[u]` is no longer `d`, because a cheaper route was found. Otherwise `d` is final. Relax its flights, and put each improved city `v` into bucket `dist[v]`."
+  },
+  {
+   "type": "p5",
+   "text": "Every flight costs at least 1, so new entries always land in a later bucket. This gives the same processing order as the heap, but each insert takes constant time."
+  },
+  {
+   "type": "p5",
+   "text": "Example: in the first sample, bucket 0 holds city 2. Processing it puts cities 1 and 3 into bucket 1. In bucket 1, city 3 puts city 4 into bucket 2. City 4 is the last one finalized, at cost 2."
+  },
+  {
+   "type": "p5",
+   "text": "We count the finalized cities. The last cost finalized is the maximum. If the count is below `n`, some city is unreachable and the answer is -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build the outgoing flight lists.",
+    "Create buckets for costs 0 to `100 · n`, with `k` in bucket 0.",
+    "Scan buckets in order and skip outdated entries.",
+    "Count each finalized city and record its cost.",
+    "Relax its flights into later buckets.",
+    "Return the last cost if all `n` cities were counted, else -1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumMoneyNeeded(int n, int k, vector<vector<int>>& flights) {\n        vector<vector<pair<int, int>>> graph(n + 1);\n        for (const auto& f : flights) graph[f[0]].push_back({f[1], f[2]});\n        int limit = 100 * n;\n        vector<int> dist(n + 1, INT_MAX);\n        vector<vector<int>> buckets(limit + 1);\n        dist[k] = 0;\n        buckets[0].push_back(k);\n        int visited = 0, best = 0;\n        for (int d = 0; d <= limit; d++) {\n            for (int u : buckets[d]) {\n                if (dist[u] != d) continue;  // outdated entry\n                visited++;\n                best = d;\n                for (auto [v, w] : graph[u]) {\n                    if (d + w < dist[v]) {\n                        dist[v] = d + w;\n                        buckets[d + w].push_back(v);\n                    }\n                }\n            }\n        }\n        return visited == n ? best : -1;\n    }\n};",
+     "java": "class Solution {\n    public int minimumMoneyNeeded(int n, int k, int[][] flights) {\n        List<List<int[]>> graph = new ArrayList<>();\n        for (int c = 0; c <= n; c++) graph.add(new ArrayList<>());\n        for (int[] f : flights) graph.get(f[0]).add(new int[]{f[1], f[2]});\n        int limit = 100 * n;\n        int[] dist = new int[n + 1];\n        Arrays.fill(dist, Integer.MAX_VALUE);\n        List<List<Integer>> buckets = new ArrayList<>();\n        for (int d = 0; d <= limit; d++) buckets.add(new ArrayList<>());\n        dist[k] = 0;\n        buckets.get(0).add(k);\n        int visited = 0, best = 0;\n        for (int d = 0; d <= limit; d++) {\n            for (int u : buckets.get(d)) {\n                if (dist[u] != d) continue;  // outdated entry\n                visited++;\n                best = d;\n                for (int[] edge : graph.get(u)) {\n                    int v = edge[0], cost = d + edge[1];\n                    if (cost < dist[v]) {\n                        dist[v] = cost;\n                        buckets.get(cost).add(v);\n                    }\n                }\n            }\n        }\n        return visited == n ? best : -1;\n    }\n}",
+     "python": "class Solution:\n    def minimumMoneyNeeded(self, n: int, k: int, flights: List[List[int]]) -> int:\n        graph = [[] for _ in range(n + 1)]\n        for u, v, w in flights:\n            graph[u].append((v, w))\n        limit = 100 * n\n        dist = [limit + 1] * (n + 1)\n        buckets = [[] for _ in range(limit + 1)]\n        dist[k] = 0\n        buckets[0].append(k)\n        visited = best = 0\n        for d in range(limit + 1):\n            for u in buckets[d]:\n                if dist[u] != d:  # outdated entry\n                    continue\n                visited += 1\n                best = d\n                for v, w in graph[u]:\n                    if d + w < dist[v]:\n                        dist[v] = d + w\n                        buckets[d + w].append(v)\n        return best if visited == n else -1",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[][]} flights\n * @return {number}\n */\nvar minimumMoneyNeeded = function(n, k, flights) {\n    const graph = Array.from({ length: n + 1 }, () => []);\n    for (const [u, v, w] of flights) graph[u].push([v, w]);\n    const limit = 100 * n;\n    const dist = new Array(n + 1).fill(Infinity);\n    const buckets = Array.from({ length: limit + 1 }, () => []);\n    dist[k] = 0;\n    buckets[0].push(k);\n    let visited = 0, best = 0;\n    for (let d = 0; d <= limit; d++) {\n        for (const u of buckets[d]) {\n            if (dist[u] !== d) continue; // outdated entry\n            visited++;\n            best = d;\n            for (const [v, w] of graph[u]) {\n                if (d + w < dist[v]) {\n                    dist[v] = d + w;\n                    buckets[d + w].push(v);\n                }\n            }\n        }\n    }\n    return visited === n ? best : -1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m + n · W), where W = 100 is the largest flight cost, for the flights plus the bucket scan."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m + n · W) for the flight lists and buckets."
+  }
+ ]
+}

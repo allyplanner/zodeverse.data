@@ -1,0 +1,149 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count by colour changes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Read the balls as a row and colour them from left to right. A new touching point appears only when a ball differs from the one before it. So for the future, all that matters about a partial colouring is how many changes it has used: 0, 1 or 2."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep three counts, `zero`, `one` and `two`. Each is the number of colourings so far with that many changes. The first ball can be red or blue, so start with `zero = 2`."
+  },
+  {
+   "type": "p5",
+   "text": "Each new ball has two choices. Copying the previous colour keeps the change count. Using the other colour adds one change. So the new `two` is the old `two` plus the old `one`. The new `one` is the old `one` plus the old `zero`. `zero` stays 2. A colouring with two changes can only copy, so a third change is never counted."
+  },
+  {
+   "type": "p5",
+   "text": "Update `two` before `one`, so that it reads the old value."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 2, start with `(zero, one, two) = (2, 0, 0)`. The second ball gives `two = 0` and `one = 2`. The total is 2 + 2 + 0 = 4, which matches the sample."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `zero = 2`, `one = 0`, `two = 0`.",
+    "Repeat n - 1 times, once per extra ball.",
+    "Add `one` to `two`.",
+    "Add `zero` to `one`.",
+    "Return `zero + one + two`, using 64-bit integers where needed."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long ballColoring(int n) {\n        // counts of colorings with 0, 1, 2 color changes\n        long long zero = 2, one = 0, two = 0;\n        for (int i = 1; i < n; i++) {\n            two += one;   // uses the old value of one\n            one += zero;\n        }\n        return zero + one + two;\n    }\n};",
+     "java": "class Solution {\n    public long ballColoring(int n) {\n        // counts of colorings with 0, 1, 2 color changes\n        long zero = 2, one = 0, two = 0;\n        for (int i = 1; i < n; i++) {\n            two += one;   // uses the old value of one\n            one += zero;\n        }\n        return zero + one + two;\n    }\n}",
+     "python": "class Solution:\n    def ballColoring(self, n: int) -> int:\n        # counts of colorings with 0, 1, 2 color changes\n        zero, one, two = 2, 0, 0\n        for _ in range(n - 1):\n            two += one   # uses the old value of one\n            one += zero\n        return zero + one + two",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar ballColoring = function(n) {\n    // counts of colorings with 0, 1, 2 color changes\n    let zero = 2, one = 0, two = 0;\n    for (let i = 1; i < n; i++) {\n        two += one;   // uses the old value of one\n        one += zero;\n    }\n    return zero + one + two;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one constant-time update per ball."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only three counts are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Choose the change positions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A colouring is fully decided by two things: the colour of the first ball, and the places where the colour changes. There are n - 1 gaps between neighbouring balls. So we only need to count the ways to pick at most 2 of these gaps."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `m = n - 1` be the number of gaps. We can pick no gap in 1 way, one gap in `m` ways, and two gaps in `m * (m - 1) / 2` ways. The division is exact, because one of two consecutive integers is even."
+  },
+  {
+   "type": "p5",
+   "text": "Each choice of gaps works with either starting colour. Walking from left to right, we flip the colour at every chosen gap. So the answer is `2 * (1 + m + m * (m - 1) / 2)`."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 2 there is one gap, so `m = 1`. The count is 2 * (1 + 1 + 0) = 4: RR, BB, RB and BR."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 99999, `m = 99998` and the result is 9999700004. This does not fit in 32 bits, so the multiplication must use 64-bit integers where the language requires it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `m = n - 1`, the number of gaps.",
+    "Count the choices of 0, 1 and 2 gaps.",
+    "Add the three counts.",
+    "Multiply by 2 for the colour of the first ball."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long ballColoring(int n) {\n        long long m = n - 1;  // gaps between neighbors\n        // choose 0, 1 or 2 change gaps, times 2 starting colors\n        return 2 * (1 + m + m * (m - 1) / 2);\n    }\n};",
+     "java": "class Solution {\n    public long ballColoring(int n) {\n        long m = n - 1;  // gaps between neighbors\n        // choose 0, 1 or 2 change gaps, times 2 starting colors\n        return 2 * (1 + m + m * (m - 1) / 2);\n    }\n}",
+     "python": "class Solution:\n    def ballColoring(self, n: int) -> int:\n        m = n - 1  # gaps between neighbors\n        # choose 0, 1 or 2 change gaps, times 2 starting colors\n        return 2 * (1 + m + m * (m - 1) // 2)",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar ballColoring = function(n) {\n    const m = n - 1;  // gaps between neighbors\n    // choose 0, 1 or 2 change gaps, times 2 starting colors\n    return 2 * (1 + m + m * (m - 1) / 2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a few arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only one variable is stored."
+  }
+ ]
+}

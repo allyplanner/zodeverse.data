@@ -1,0 +1,216 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Multiple"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The rounded amount must be a multiple of 10. Since `purchaseAmount` is between 0 and 100, the only candidates are 0, 10, 20, and so on up to 100. We can try all of them and keep the closest one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each candidate, measure its distance from `purchaseAmount` as the absolute difference. Keep the candidate with the smallest distance seen so far."
+  },
+  {
+   "type": "p5",
+   "text": "Ties need care. A value such as 15 is equally far from 10 and 20, and the larger one must win. We visit candidates from small to large, so we replace the best when the new distance is smaller **or equal**. The later, larger multiple then takes over."
+  },
+  {
+   "type": "p5",
+   "text": "For `purchaseAmount = 15`, candidate 0 has distance 15 and candidate 10 has distance 5, so 10 becomes the best. Candidate 20 also has distance 5. The distances are equal, so 20 replaces 10. All later candidates are farther away. The balance is 100 - 20 = 80."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with 0 as the best multiple.",
+    "Loop over the multiples 10, 20, ..., 100.",
+    "If a multiple is at least as close as the best, make it the best.",
+    "Return 100 minus the best."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int accountBalanceAfterPurchase(int purchaseAmount) {\n        int best = 0;\n        for (int m = 10; m <= 100; m += 10) {\n            // <= lets the larger multiple win a tie\n            if (abs(m - purchaseAmount) <= abs(best - purchaseAmount)) {\n                best = m;\n            }\n        }\n        return 100 - best;\n    }\n};",
+     "java": "class Solution {\n    public int accountBalanceAfterPurchase(int purchaseAmount) {\n        int best = 0;\n        for (int m = 10; m <= 100; m += 10) {\n            // <= lets the larger multiple win a tie\n            if (Math.abs(m - purchaseAmount) <= Math.abs(best - purchaseAmount)) {\n                best = m;\n            }\n        }\n        return 100 - best;\n    }\n}",
+     "python": "class Solution:\n    def accountBalanceAfterPurchase(self, purchaseAmount: int) -> int:\n        best = 0\n        for m in range(10, 101, 10):\n            # <= lets the larger multiple win a tie\n            if abs(m - purchaseAmount) <= abs(best - purchaseAmount):\n                best = m\n        return 100 - best",
+     "javascript": "/**\n * @param {number} purchaseAmount\n * @return {number}\n */\nvar accountBalanceAfterPurchase = function(purchaseAmount) {\n    let best = 0;\n    for (let m = 10; m <= 100; m += 10) {\n        // <= lets the larger multiple win a tie\n        if (Math.abs(m - purchaseAmount) <= Math.abs(best - purchaseAmount)) {\n            best = m;\n        }\n    }\n    return 100 - best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), because there are always at most 11 candidates."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the best multiple is stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Round by Last Digit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to look at every multiple. Only the two around the amount can be nearest: the one just below and the one 10 above it. The last digit tells us which of these is closer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `remainder = purchaseAmount % 10`. This is the distance down to the lower multiple. The distance up to the next multiple is `10 - remainder`."
+  },
+  {
+   "type": "p5",
+   "text": "If `remainder` is less than 5, the lower multiple is closer, so we subtract the remainder. If it is more than 5, the upper multiple is closer. If it is exactly 5, both are equally close and the rule picks the larger. So every remainder of 5 or more rounds up, by adding `10 - remainder`."
+  },
+  {
+   "type": "p5",
+   "text": "For `purchaseAmount = 99`, the remainder is 9. The lower multiple 90 is 9 away, while 100 is only 1 away. We round up to 99 + 1 = 100, and the balance is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For an exact multiple such as 40, the remainder is 0 and the amount stays 40."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Take the last digit with `purchaseAmount % 10`.",
+    "If it is below 5, subtract it from the amount.",
+    "Otherwise, add 10 minus the digit.",
+    "Return 100 minus the rounded amount."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int accountBalanceAfterPurchase(int purchaseAmount) {\n        int remainder = purchaseAmount % 10;\n        // 5 and above rounds up\n        int rounded = remainder < 5 ? purchaseAmount - remainder\n                                    : purchaseAmount + 10 - remainder;\n        return 100 - rounded;\n    }\n};",
+     "java": "class Solution {\n    public int accountBalanceAfterPurchase(int purchaseAmount) {\n        int remainder = purchaseAmount % 10;\n        // 5 and above rounds up\n        int rounded = remainder < 5 ? purchaseAmount - remainder\n                                    : purchaseAmount + 10 - remainder;\n        return 100 - rounded;\n    }\n}",
+     "python": "class Solution:\n    def accountBalanceAfterPurchase(self, purchaseAmount: int) -> int:\n        remainder = purchaseAmount % 10\n        # 5 and above rounds up\n        if remainder < 5:\n            rounded = purchaseAmount - remainder\n        else:\n            rounded = purchaseAmount + 10 - remainder\n        return 100 - rounded",
+     "javascript": "/**\n * @param {number} purchaseAmount\n * @return {number}\n */\nvar accountBalanceAfterPurchase = function(purchaseAmount) {\n    const remainder = purchaseAmount % 10;\n    // 5 and above rounds up\n    const rounded = remainder < 5 ? purchaseAmount - remainder\n                                  : purchaseAmount + 10 - remainder;\n    return 100 - rounded;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a few arithmetic operations and one comparison."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two integers are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Add Five, Then Truncate"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Integer division by 10 drops the last digit, so it always rounds down. If we add 5 first, exactly the amounts ending in 5 through 9 cross into the next group of ten. This gives the required rounding with no condition."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Compute `(purchaseAmount + 5) / 10` using integer division, then multiply by 10."
+  },
+  {
+   "type": "p5",
+   "text": "A last digit from 0 to 4 becomes 5 to 9 after adding 5. The tens part does not change, so the amount rounds down. A last digit from 5 to 9 becomes at least 10, which adds one to the tens part, so the amount rounds up. A tie ends in 5, so it goes up as the rule requires."
+  },
+  {
+   "type": "p5",
+   "text": "For `purchaseAmount = 15`, adding 5 gives 20. Then 20 / 10 = 2, and 2 * 10 = 20. The balance is 80."
+  },
+  {
+   "type": "p5",
+   "text": "For `purchaseAmount = 9`, we get 14, then 1, then 10. The balance is 90."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add 5 to the amount.",
+    "Integer-divide the result by 10.",
+    "Multiply by 10 to get the rounded amount.",
+    "Return 100 minus that value."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int accountBalanceAfterPurchase(int purchaseAmount) {\n        // adding 5 makes truncation round to nearest, ties up\n        return 100 - (purchaseAmount + 5) / 10 * 10;\n    }\n};",
+     "java": "class Solution {\n    public int accountBalanceAfterPurchase(int purchaseAmount) {\n        // adding 5 makes truncation round to nearest, ties up\n        return 100 - (purchaseAmount + 5) / 10 * 10;\n    }\n}",
+     "python": "class Solution:\n    def accountBalanceAfterPurchase(self, purchaseAmount: int) -> int:\n        # adding 5 makes floor division round to nearest, ties up\n        return 100 - (purchaseAmount + 5) // 10 * 10",
+     "javascript": "/**\n * @param {number} purchaseAmount\n * @return {number}\n */\nvar accountBalanceAfterPurchase = function(purchaseAmount) {\n    // adding 5 makes flooring round to nearest, ties up\n    return 100 - Math.floor((purchaseAmount + 5) / 10) * 10;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage is needed."
+  }
+ ]
+}

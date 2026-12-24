@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: DP table per station"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Trying every route means up to 2^N choices, which is far too many. But the future only depends on which line the car is on now, not on how it got there. So for each station and line, we only need the fastest time to finish that station."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[i][j]` be the minimum time to finish station `j` on line `i`. At the first station, `dp[i][0] = e[i] + a[i][0]`."
+  },
+  {
+   "type": "p5",
+   "text": "For a later station, there are two ways to arrive. You can stay on the same line for free. Or you can come from the other line `k` and pay `T[k][j-1]`, because the switch happens after station `j-1` on line `k`. Take the cheaper one, then add `a[i][j]`. At the end, add each line's exit time and take the smaller total."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `a = [[4,5,3,2],[2,10,1,4]]`, `T = [[0,7,4,5],[0,9,2,8]]`, `e = [10,12]` and `x = [18,7]`. Both lines start at 14. The rows become `[14,19,22,24]` and `[14,24,25,29]`. The answer is min(24 + 18, 29 + 7) = 36."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a table with 2 rows and N columns.",
+    "Set the first column to entry time plus station time.",
+    "For each next station, take the cheaper of staying or switching.",
+    "Add the current station time.",
+    "Add the exit times and return the smaller total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minTime(int n, vector<vector<int>>& a, vector<vector<int>>& T, vector<int>& e, vector<int>& x) {\n        // dp[i][j]: fastest time to finish station j on line i\n        vector<vector<long long>> dp(2, vector<long long>(n));\n        for (int i = 0; i < 2; i++) dp[i][0] = (long long)e[i] + a[i][0];\n        for (int j = 1; j < n; j++) {\n            for (int i = 0; i < 2; i++) {\n                int k = 1 - i;\n                dp[i][j] = min(dp[i][j - 1], dp[k][j - 1] + T[k][j - 1]) + a[i][j];\n            }\n        }\n        return min(dp[0][n - 1] + x[0], dp[1][n - 1] + x[1]);\n    }\n};",
+     "java": "class Solution {\n    public long minTime(int n, int[][] a, int[][] T, int[] e, int[] x) {\n        // dp[i][j]: fastest time to finish station j on line i\n        long[][] dp = new long[2][n];\n        for (int i = 0; i < 2; i++) dp[i][0] = (long) e[i] + a[i][0];\n        for (int j = 1; j < n; j++) {\n            for (int i = 0; i < 2; i++) {\n                int k = 1 - i;\n                dp[i][j] = Math.min(dp[i][j - 1], dp[k][j - 1] + T[k][j - 1]) + a[i][j];\n            }\n        }\n        return Math.min(dp[0][n - 1] + x[0], dp[1][n - 1] + x[1]);\n    }\n}",
+     "python": "class Solution:\n    def minTime(self, n: int, a: List[List[int]], T: List[List[int]], e: List[int], x: List[int]) -> int:\n        # dp[i][j]: fastest time to finish station j on line i\n        dp = [[0] * n for _ in range(2)]\n        for i in range(2):\n            dp[i][0] = e[i] + a[i][0]\n        for j in range(1, n):\n            for i in range(2):\n                k = 1 - i\n                dp[i][j] = min(dp[i][j - 1], dp[k][j - 1] + T[k][j - 1]) + a[i][j]\n        return min(dp[0][n - 1] + x[0], dp[1][n - 1] + x[1])",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} a\n * @param {number[][]} T\n * @param {number[]} e\n * @param {number[]} x\n * @return {number}\n */\nvar minTime = function(n, a, T, e, x) {\n    // dp[i][j]: fastest time to finish station j on line i\n    const dp = [new Array(n), new Array(n)];\n    for (let i = 0; i < 2; i++) dp[i][0] = e[i] + a[i][0];\n    for (let j = 1; j < n; j++) {\n        for (let i = 0; i < 2; i++) {\n            const k = 1 - i;\n            dp[i][j] = Math.min(dp[i][j - 1], dp[k][j - 1] + T[k][j - 1]) + a[i][j];\n        }\n    }\n    return Math.min(dp[0][n - 1] + x[0], dp[1][n - 1] + x[1]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each station does a constant amount of work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the table of 2N values."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two rolling variables"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each column of the table is built only from the column just before it. Older columns are never read again. So two numbers are enough: the best time ending on each line."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `first` and `second`, the fastest times to finish the current station on line 0 and line 1. Start them at entry time plus the first station time."
+  },
+  {
+   "type": "p5",
+   "text": "For each next station, compute both new values from both old values. Update them together. If you overwrite `first` before computing `second`, the second formula reads the wrong station."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the pair starts at (14, 14). It then becomes (19, 24), (22, 25) and (24, 29). At the third station, `second` is min(24, 19 + 7) + 1 = 25, so staying beats switching. Adding the exit times gives min(42, 36) = 36."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Initialize both times with entry plus first station.",
+    "Loop from the second station to the last.",
+    "Compute both new times from the old pair.",
+    "Replace the old pair.",
+    "Add the exit times and return the minimum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minTime(int n, vector<vector<int>>& a, vector<vector<int>>& T, vector<int>& e, vector<int>& x) {\n        long long first = (long long)e[0] + a[0][0];\n        long long second = (long long)e[1] + a[1][0];\n        for (int j = 1; j < n; j++) {\n            // both new values use the previous station's pair\n            long long nextFirst = min(first, second + T[1][j - 1]) + a[0][j];\n            long long nextSecond = min(second, first + T[0][j - 1]) + a[1][j];\n            first = nextFirst;\n            second = nextSecond;\n        }\n        return min(first + x[0], second + x[1]);\n    }\n};",
+     "java": "class Solution {\n    public long minTime(int n, int[][] a, int[][] T, int[] e, int[] x) {\n        long first = (long) e[0] + a[0][0];\n        long second = (long) e[1] + a[1][0];\n        for (int j = 1; j < n; j++) {\n            // both new values use the previous station's pair\n            long nextFirst = Math.min(first, second + T[1][j - 1]) + a[0][j];\n            long nextSecond = Math.min(second, first + T[0][j - 1]) + a[1][j];\n            first = nextFirst;\n            second = nextSecond;\n        }\n        return Math.min(first + x[0], second + x[1]);\n    }\n}",
+     "python": "class Solution:\n    def minTime(self, n: int, a: List[List[int]], T: List[List[int]], e: List[int], x: List[int]) -> int:\n        first = e[0] + a[0][0]\n        second = e[1] + a[1][0]\n        for j in range(1, n):\n            # both new values use the previous station's pair\n            first, second = (\n                min(first, second + T[1][j - 1]) + a[0][j],\n                min(second, first + T[0][j - 1]) + a[1][j],\n            )\n        return min(first + x[0], second + x[1])",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} a\n * @param {number[][]} T\n * @param {number[]} e\n * @param {number[]} x\n * @return {number}\n */\nvar minTime = function(n, a, T, e, x) {\n    let first = e[0] + a[0][0];\n    let second = e[1] + a[1][0];\n    for (let j = 1; j < n; j++) {\n        // both new values use the previous station's pair\n        [first, second] = [\n            Math.min(first, second + T[1][j - 1]) + a[0][j],\n            Math.min(second, first + T[0][j - 1]) + a[1][j],\n        ];\n    }\n    return Math.min(first + x[0], second + x[1]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), with one pass over the stations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few variables are stored."
+  }
+ ]
+}

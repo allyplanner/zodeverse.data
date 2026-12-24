@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Step One at a Time"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding `num2` is the same as moving `num2` steps along the number line, starting at `num1`. A positive `num2` means steps to the right, and a negative one means steps to the left. Each step changes the value by exactly 1, so after all the steps you land on the sum."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with `result = num1`. While `num2` is above zero, add 1 to `result` and take 1 from `num2`. While `num2` is below zero, do the opposite: take 1 from `result` and add 1 to `num2`."
+  },
+  {
+   "type": "p5",
+   "text": "In both cases `num2` moves toward zero, and the total `result + num2` never changes. When `num2` reaches zero, `result` alone holds that total. If `num2` starts at zero, neither loop runs."
+  },
+  {
+   "type": "p5",
+   "text": "For `num1 = -10` and `num2 = 4`, `result` goes -9, -8, -7, -6 while `num2` goes 3, 2, 1, 0. The answer is -6."
+  },
+  {
+   "type": "p5",
+   "text": "This is slow compared with the other methods because the work grows with the size of `num2`. It is still fast enough here, since `num2` is at most 100 in either direction."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `result` to `num1`.",
+    "While `num2 > 0`, increase `result` and decrease `num2`.",
+    "While `num2 < 0`, decrease `result` and increase `num2`.",
+    "Return `result`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int sum(int num1, int num2) {\n        int result = num1;\n        // Move one unit at a time until num2 is used up\n        while (num2 > 0) {\n            result++;\n            num2--;\n        }\n        while (num2 < 0) {\n            result--;\n            num2++;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int sum(int num1, int num2) {\n        int result = num1;\n        // Move one unit at a time until num2 is used up\n        while (num2 > 0) {\n            result++;\n            num2--;\n        }\n        while (num2 < 0) {\n            result--;\n            num2++;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def sum(self, num1: int, num2: int) -> int:\n        result = num1\n        # Move one unit at a time until num2 is used up\n        while num2 > 0:\n            result += 1\n            num2 -= 1\n        while num2 < 0:\n            result -= 1\n            num2 += 1\n        return result",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} num2\n * @return {number}\n */\nvar sum = function(num1, num2) {\n    let result = num1;\n    // Move one unit at a time until num2 is used up\n    while (num2 > 0) {\n        result++;\n        num2--;\n    }\n    while (num2 < 0) {\n        result--;\n        num2++;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(|num2|), one loop iteration per unit of `num2`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running result is stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Add Using Bits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Binary addition can be split into two parts. XOR (`^`) adds each pair of bits and ignores carries. AND (`&`) finds where both bits are 1, and shifting that left by one puts each carry where it belongs. The two parts have the same total as the original numbers, so we repeat until there is no carry left."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Treat `num1` as the partial sum and `num2` as what still has to be added. In each round, compute the carry as `(num1 & num2) << 1`. Then set `num1` to `num1 ^ num2` and `num2` to the carry. Each round pushes the lowest carry bit further left, so in 32 bits the carry disappears after at most about 32 rounds."
+  },
+  {
+   "type": "p5",
+   "text": "For `num1 = 12` (1100) and `num2 = 5` (0101), round one gives sum 9 and carry 8. Round two gives sum 1 and carry 16. Round three gives sum 17 and carry 0, so the answer is 17."
+  },
+  {
+   "type": "p5",
+   "text": "Negative numbers work too, because they are stored in two's complement, where the same bit rules apply. Python integers have no fixed width, so we keep only 32 bits with a mask. At the end, a set top bit means the value is negative, and we convert it back."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the carry: common 1 bits, shifted left.",
+    "Set `num1` to `num1 ^ num2`.",
+    "Set `num2` to the carry.",
+    "Repeat while `num2` is not zero.",
+    "Return `num1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int sum(int num1, int num2) {\n        // Unsigned values make the left shift safe\n        unsigned int a = num1;\n        unsigned int b = num2;\n        while (b != 0) {\n            unsigned int carry = (a & b) << 1;\n            a ^= b;       // add without carries\n            b = carry;    // carries still to add\n        }\n        return static_cast<int>(a);\n    }\n};",
+     "java": "class Solution {\n    public int sum(int num1, int num2) {\n        while (num2 != 0) {\n            int carry = (num1 & num2) << 1;\n            num1 ^= num2;   // add without carries\n            num2 = carry;   // carries still to add\n        }\n        return num1;\n    }\n}",
+     "python": "class Solution:\n    def sum(self, num1: int, num2: int) -> int:\n        mask = 0xFFFFFFFF  # keep 32 bits\n        a, b = num1 & mask, num2 & mask\n        while b:\n            # sum without carries, then the carries\n            a, b = a ^ b, ((a & b) << 1) & mask\n        # a set top bit means a negative number\n        return a if a <= 0x7FFFFFFF else ~(a ^ mask)",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} num2\n * @return {number}\n */\nvar sum = function(num1, num2) {\n    while (num2 !== 0) {\n        const carry = (num1 & num2) << 1;\n        num1 ^= num2;   // add without carries\n        num2 = carry;   // carries still to add\n    }\n    return num1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), at most about 32 rounds for 32-bit integers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Direct Addition"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The problem asks for the sum, and every language has an operator that computes it. The processor adds two integers in a single operation, handling all the carries itself. With both values between -100 and 100, the result lies between -200 and 200, so it cannot overflow."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Return `num1 + num2`. There is no need to check signs or special cases. The operator already handles positive numbers, negative numbers and zero."
+  },
+  {
+   "type": "p5",
+   "text": "For `num1 = -10` and `num2 = 4`, the expression `-10 + 4` gives -6. For `num1 = 99` and `num2 = 0`, it gives 99."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best choice in real code. It is the shortest, the clearest and the fastest. The earlier methods are useful for seeing how addition can be built from smaller operations."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add `num1` and `num2`.",
+    "Return the result.",
+    "No special cases are needed."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int sum(int num1, int num2) {\n        // The result is within [-200, 200]\n        return num1 + num2;\n    }\n};",
+     "java": "class Solution {\n    public int sum(int num1, int num2) {\n        // The result is within [-200, 200]\n        return num1 + num2;\n    }\n}",
+     "python": "class Solution:\n    def sum(self, num1: int, num2: int) -> int:\n        # The built-in operator handles all signs\n        return num1 + num2",
+     "javascript": "/**\n * @param {number} num1\n * @param {number} num2\n * @return {number}\n */\nvar sum = function(num1, num2) {\n    // The built-in operator handles all signs\n    return num1 + num2;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a single addition."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage."
+  }
+ ]
+}

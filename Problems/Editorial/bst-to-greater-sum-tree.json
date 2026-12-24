@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort Nodes by Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A node needs the sum of all values larger than its own. If you line up the nodes from largest to smallest, that sum is the total of everything before the node. One running total then answers every node."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, gather every node into a list. A stack is enough for this, and the visiting order does not matter."
+  },
+  {
+   "type": "p5",
+   "text": "Next, sort the list by value, largest first. Walk through it with `total`, the sum of the original values seen so far. For each node, remember its old value, write `total` into the node, then add the old value to `total`. Values are unique, so everything earlier in the list is strictly greater."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `2 1 6 null null 3 7`, the sorted values are 7, 6, 3, 2, 1. The nodes receive 0, 7, 13, 16 and 18. The total grows to 7, 13, 16, 18 and finally 19."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect all nodes using a stack.",
+    "Sort the nodes by value in descending order.",
+    "Start `total` at 0.",
+    "For each node, replace its value with `total`, then add the old value.",
+    "Return the root."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* bstToGst(TreeNode* root) {\n        vector<TreeNode*> nodes;\n        vector<TreeNode*> stack = {root};\n        while (!stack.empty()) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            if (!node) continue;\n            nodes.push_back(node);\n            stack.push_back(node->left);\n            stack.push_back(node->right);\n        }\n        // Largest value first\n        sort(nodes.begin(), nodes.end(), [](TreeNode* a, TreeNode* b) {\n            return a->val > b->val;\n        });\n        int total = 0;\n        for (TreeNode* node : nodes) {\n            int old = node->val;\n            node->val = total;\n            total += old;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode bstToGst(TreeNode root) {\n        List<TreeNode> nodes = new ArrayList<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (root != null) stack.push(root);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            nodes.add(node);\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        // Largest value first\n        nodes.sort((a, b) -> Integer.compare(b.val, a.val));\n        int total = 0;\n        for (TreeNode node : nodes) {\n            int old = node.val;\n            node.val = total;\n            total += old;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def bstToGst(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        nodes = []\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            if node:\n                nodes.append(node)\n                stack.append(node.left)\n                stack.append(node.right)\n        # Largest value first\n        nodes.sort(key=lambda n: n.val, reverse=True)\n        total = 0\n        for node in nodes:\n            old = node.val\n            node.val = total\n            total += old\n        return root",
+     "javascript": "var bstToGst = function(root) {\n    const nodes = [];\n    const stack = [root];\n    while (stack.length) {\n        const node = stack.pop();\n        if (!node) continue;\n        nodes.push(node);\n        stack.push(node.left, node.right);\n    }\n    // Largest value first\n    nodes.sort((a, b) => b.val - a.val);\n    let total = 0;\n    for (const node of nodes) {\n        const old = node.val;\n        node.val = total;\n        total += old;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because of the sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the node list and the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Reverse In-Order Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a BST, everything in the right subtree is larger than the node, and everything in the left subtree is smaller. So visiting right, then node, then left produces values from largest to smallest. The tree is already sorted for us, so no sort is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Do this traversal with an explicit stack. A tree shaped like a long chain can be 10^4 levels deep, which is too deep for recursion in some languages."
+  },
+  {
+   "type": "p5",
+   "text": "From the current node, keep going right and push each node onto the stack. Pop the top node: it is the largest one not yet processed. Give it `total`, add its old value to `total`, then move to its left child and repeat."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `2 1 6 null null 3 7`, we first push 2, 6 and 7. Popping 7 gives it 0. Popping 6 gives it 7, then we move to its left child 3. Node 3 gets 13, node 2 gets 16, and node 1 gets 18."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at the root with an empty stack and `total = 0`.",
+    "Push the current node and keep moving right.",
+    "Pop a node and replace its value with `total`.",
+    "Add its old value to `total`.",
+    "Move to its left child and repeat until nothing is left."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* bstToGst(TreeNode* root) {\n        vector<TreeNode*> stack;\n        TreeNode* cur = root;\n        int total = 0;\n        while (cur || !stack.empty()) {\n            // Larger values are to the right\n            while (cur) {\n                stack.push_back(cur);\n                cur = cur->right;\n            }\n            cur = stack.back();\n            stack.pop_back();\n            int old = cur->val;\n            cur->val = total;\n            total += old;\n            cur = cur->left;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode bstToGst(TreeNode root) {\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        TreeNode cur = root;\n        int total = 0;\n        while (cur != null || !stack.isEmpty()) {\n            // Larger values are to the right\n            while (cur != null) {\n                stack.push(cur);\n                cur = cur.right;\n            }\n            cur = stack.pop();\n            int old = cur.val;\n            cur.val = total;\n            total += old;\n            cur = cur.left;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def bstToGst(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        stack = []\n        cur = root\n        total = 0\n        while cur or stack:\n            # Larger values are to the right\n            while cur:\n                stack.append(cur)\n                cur = cur.right\n            cur = stack.pop()\n            old = cur.val\n            cur.val = total\n            total += old\n            cur = cur.left\n        return root",
+     "javascript": "var bstToGst = function(root) {\n    const stack = [];\n    let cur = root;\n    let total = 0;\n    while (cur || stack.length) {\n        // Larger values are to the right\n        while (cur) {\n            stack.push(cur);\n            cur = cur.right;\n        }\n        cur = stack.pop();\n        const old = cur.val;\n        cur.val = total;\n        total += old;\n        cur = cur.left;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is pushed and popped once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H), where H is the tree height. This is O(N) for a chain."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Morris Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The stack only remembers where to return after finishing a right subtree. The smallest node in that subtree has an empty left pointer. We can borrow that pointer to lead back, which removes the need for a stack. This is called Morris traversal."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At a node with a right child, find its successor: go right once, then left as far as possible."
+  },
+  {
+   "type": "p5",
+   "text": "If the successor's left pointer is empty, point it at the current node and go right. If it already points at the current node, the right subtree is done. Remove the link, process the node, and go left. A node with no right child is processed immediately."
+  },
+  {
+   "type": "p5",
+   "text": "Processing is the same as before: write `total`, then add the old value. All borrowed pointers are removed, so the tree shape is restored."
+  },
+  {
+   "type": "p5",
+   "text": "For `2 1 6 null null 3 7`, node 2 links 3 back to itself, and node 6 links 7 back to itself. Then 7 gets 0 and follows its link to 6, which gets 7. Node 3 gets 13 and follows its link to 2, which gets 16. Finally, 1 gets 18."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If there is no right child, process the node and go left.",
+    "Otherwise, find the leftmost node of the right subtree.",
+    "If its left pointer is empty, link it to the current node and go right.",
+    "If it is already linked, remove the link, process the node and go left.",
+    "Stop when the current node is empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* bstToGst(TreeNode* root) {\n        TreeNode* cur = root;\n        int total = 0;\n        while (cur) {\n            if (cur->right) {\n                TreeNode* succ = cur->right;\n                while (succ->left && succ->left != cur) succ = succ->left;\n                if (!succ->left) {\n                    succ->left = cur; // link back, then do larger values\n                    cur = cur->right;\n                    continue;\n                }\n                succ->left = nullptr; // right subtree is done\n            }\n            int old = cur->val;\n            cur->val = total;\n            total += old;\n            cur = cur->left;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode bstToGst(TreeNode root) {\n        TreeNode cur = root;\n        int total = 0;\n        while (cur != null) {\n            if (cur.right != null) {\n                TreeNode succ = cur.right;\n                while (succ.left != null && succ.left != cur) succ = succ.left;\n                if (succ.left == null) {\n                    succ.left = cur; // link back, then do larger values\n                    cur = cur.right;\n                    continue;\n                }\n                succ.left = null; // right subtree is done\n            }\n            int old = cur.val;\n            cur.val = total;\n            total += old;\n            cur = cur.left;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def bstToGst(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        cur = root\n        total = 0\n        while cur:\n            if cur.right:\n                succ = cur.right\n                while succ.left and succ.left is not cur:\n                    succ = succ.left\n                if not succ.left:\n                    succ.left = cur  # link back, then do larger values\n                    cur = cur.right\n                    continue\n                succ.left = None  # right subtree is done\n            old = cur.val\n            cur.val = total\n            total += old\n            cur = cur.left\n        return root",
+     "javascript": "var bstToGst = function(root) {\n    let cur = root;\n    let total = 0;\n    while (cur) {\n        if (cur.right) {\n            let succ = cur.right;\n            while (succ.left && succ.left !== cur) succ = succ.left;\n            if (!succ.left) {\n                succ.left = cur; // link back, then do larger values\n                cur = cur.right;\n                continue;\n            }\n            succ.left = null; // right subtree is done\n        }\n        const old = cur.val;\n        cur.val = total;\n        total += old;\n        cur = cur.left;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each edge is walked only a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), with only a few variables."
+  }
+ ]
+}

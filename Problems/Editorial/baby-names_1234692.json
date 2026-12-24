@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Relabel the Smaller Group"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Give every name a group label. A synonym pair says two groups are really one, so we rewrite the labels of one group to match the other. Always rewrite the smaller group, so that little work is repeated."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At the start, name `i` has label `i` and is alone in its group. For each pair, compare the two labels. If they match, there is nothing to do. Otherwise, move every member of the smaller group into the larger one. A moved name lands in a group at least twice as big as before, so it can move only about log N times."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the pairs are [1,0], [2,3], [2,4]. The labels go from [0,1,2,3,4] to [1,1,2,3,4], then [1,1,2,2,4], then [1,1,2,2,2]."
+  },
+  {
+   "type": "p5",
+   "text": "Finally, scan the names in their original order. The first name seen with a label represents that group. This gives john 15 + 12 = 27 and chris 13 + 4 + 19 = 36."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Give each index its own label and member list.",
+    "For each pair, read both labels and skip if equal.",
+    "Move the smaller member list into the larger, updating labels.",
+    "Scan indices in order, adding each frequency to its label's total.",
+    "Output each group's first name with its total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> trueFrequency(vector<string>& names, vector<int>& frequency, vector<vector<int>>& synonyms) {\n        int n = names.size();\n        vector<int> group(n);\n        vector<vector<int>> members(n);\n        for (int i = 0; i < n; i++) {\n            group[i] = i;\n            members[i] = {i};\n        }\n        for (auto& p : synonyms) {\n            int a = group[p[0]], b = group[p[1]];\n            if (a == b) continue;\n            if (members[a].size() < members[b].size()) swap(a, b);\n            // move the smaller group b into a\n            for (int x : members[b]) {\n                group[x] = a;\n                members[a].push_back(x);\n            }\n            members[b].clear();\n        }\n        vector<int> total(n, 0);\n        for (int i = 0; i < n; i++) total[group[i]] += frequency[i];\n        vector<string> result;\n        for (int i = 0; i < n; i++) {\n            int g = group[i];\n            if (total[g] > 0) {\n                result.push_back(names[i] + \" \" + to_string(total[g]));\n                total[g] = 0; // report each group once\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] trueFrequency(String[] names, int[] frequency, int[][] synonyms) {\n        int n = names.length;\n        int[] group = new int[n];\n        List<List<Integer>> members = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            group[i] = i;\n            members.add(new ArrayList<>(List.of(i)));\n        }\n        for (int[] p : synonyms) {\n            int a = group[p[0]], b = group[p[1]];\n            if (a == b) continue;\n            if (members.get(a).size() < members.get(b).size()) {\n                int t = a; a = b; b = t;\n            }\n            // move the smaller group b into a\n            for (int x : members.get(b)) {\n                group[x] = a;\n                members.get(a).add(x);\n            }\n            members.get(b).clear();\n        }\n        int[] total = new int[n];\n        for (int i = 0; i < n; i++) total[group[i]] += frequency[i];\n        List<String> result = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            int g = group[i];\n            if (total[g] > 0) {\n                result.add(names[i] + \" \" + total[g]);\n                total[g] = 0; // report each group once\n            }\n        }\n        return result.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def trueFrequency(self, names: List[str], frequency: List[int], synonyms: List[List[int]]) -> List[str]:\n        n = len(names)\n        group = list(range(n))\n        members = [[i] for i in range(n)]\n        for x, y in synonyms:\n            a, b = group[x], group[y]\n            if a == b:\n                continue\n            if len(members[a]) < len(members[b]):\n                a, b = b, a\n            # move the smaller group b into a\n            for i in members[b]:\n                group[i] = a\n            members[a].extend(members[b])\n            members[b] = []\n        total = [0] * n\n        for i in range(n):\n            total[group[i]] += frequency[i]\n        result = []\n        for i in range(n):\n            g = group[i]\n            if total[g] > 0:\n                result.append(f\"{names[i]} {total[g]}\")\n                total[g] = 0  # report each group once\n        return result",
+     "javascript": "/**\n * @param {string[]} names\n * @param {number[]} frequency\n * @param {number[][]} synonyms\n * @return {string[]}\n */\nvar trueFrequency = function(names, frequency, synonyms) {\n    const n = names.length;\n    const group = names.map((_, i) => i);\n    const members = names.map((_, i) => [i]);\n    for (const [x, y] of synonyms) {\n        let a = group[x], b = group[y];\n        if (a === b) continue;\n        if (members[a].length < members[b].length) [a, b] = [b, a];\n        // move the smaller group b into a\n        for (const i of members[b]) {\n            group[i] = a;\n            members[a].push(i);\n        }\n        members[b] = [];\n    }\n    const total = new Array(n).fill(0);\n    for (let i = 0; i < n; i++) total[group[i]] += frequency[i];\n    const result = [];\n    for (let i = 0; i < n; i++) {\n        const g = group[i];\n        if (total[g] > 0) {\n            result.push(`${names[i]} ${total[g]}`);\n            total[g] = 0; // report each group once\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(M + N log N), since each pair is checked once and each name moves at most log N times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for labels, member lists and totals."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Union-Find"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to update every member when two groups merge. Let each name point to a parent, so each group forms a tree with one root. Merging two groups then takes a single pointer change at a root."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "To find a name's group, follow parents until you reach a name that is its own parent. While walking, point each visited name to its grandparent. This shortens later walks. When merging, hang the smaller tree under the larger root, which keeps trees shallow."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, pair [1,0] sets parent[0] = 1. Pair [2,3] sets parent[3] = 2. Pair [2,4] sets parent[4] = 2. The parents are now [1,1,2,2,2]."
+  },
+  {
+   "type": "p5",
+   "text": "Scan the names in order and add each frequency to its root's total. Root 1 gets 27 and root 2 gets 36. Scan again and report each root at its first name: john 27, then chris 36. The root itself may be a later name, such as jon, so we print the first name seen."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set every index as its own parent with size 1.",
+    "For each pair, find both roots.",
+    "If they differ, attach the smaller tree to the larger.",
+    "Add each frequency to its root's total.",
+    "Scan in original order and report each root once."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> trueFrequency(vector<string>& names, vector<int>& frequency, vector<vector<int>>& synonyms) {\n        int n = names.size();\n        vector<int> parent(n), size(n, 1), total(n, 0);\n        iota(parent.begin(), parent.end(), 0);\n        auto find = [&](int x) {\n            while (parent[x] != x) {\n                parent[x] = parent[parent[x]]; // path halving\n                x = parent[x];\n            }\n            return x;\n        };\n        for (auto& p : synonyms) {\n            int a = find(p[0]), b = find(p[1]);\n            if (a == b) continue;\n            if (size[a] < size[b]) swap(a, b);\n            parent[b] = a;\n            size[a] += size[b];\n        }\n        for (int i = 0; i < n; i++) total[find(i)] += frequency[i];\n        vector<string> result;\n        for (int i = 0; i < n; i++) {\n            int r = find(i);\n            if (total[r] > 0) {\n                result.push_back(names[i] + \" \" + to_string(total[r]));\n                total[r] = 0; // report each group once\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] trueFrequency(String[] names, int[] frequency, int[][] synonyms) {\n        int n = names.length;\n        int[] parent = new int[n];\n        int[] size = new int[n];\n        int[] total = new int[n];\n        for (int i = 0; i < n; i++) {\n            parent[i] = i;\n            size[i] = 1;\n        }\n        for (int[] p : synonyms) {\n            int a = find(parent, p[0]), b = find(parent, p[1]);\n            if (a == b) continue;\n            if (size[a] < size[b]) {\n                int t = a; a = b; b = t;\n            }\n            parent[b] = a;\n            size[a] += size[b];\n        }\n        for (int i = 0; i < n; i++) total[find(parent, i)] += frequency[i];\n        List<String> result = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            int r = find(parent, i);\n            if (total[r] > 0) {\n                result.add(names[i] + \" \" + total[r]);\n                total[r] = 0; // report each group once\n            }\n        }\n        return result.toArray(new String[0]);\n    }\n\n    private int find(int[] parent, int x) {\n        while (parent[x] != x) {\n            parent[x] = parent[parent[x]]; // path halving\n            x = parent[x];\n        }\n        return x;\n    }\n}",
+     "python": "class Solution:\n    def trueFrequency(self, names: List[str], frequency: List[int], synonyms: List[List[int]]) -> List[str]:\n        n = len(names)\n        parent = list(range(n))\n        size = [1] * n\n\n        def find(x):\n            while parent[x] != x:\n                parent[x] = parent[parent[x]]  # path halving\n                x = parent[x]\n            return x\n\n        for x, y in synonyms:\n            a, b = find(x), find(y)\n            if a == b:\n                continue\n            if size[a] < size[b]:\n                a, b = b, a\n            parent[b] = a\n            size[a] += size[b]\n\n        total = [0] * n\n        for i in range(n):\n            total[find(i)] += frequency[i]\n        result = []\n        for i in range(n):\n            r = find(i)\n            if total[r] > 0:\n                result.append(f\"{names[i]} {total[r]}\")\n                total[r] = 0  # report each group once\n        return result",
+     "javascript": "/**\n * @param {string[]} names\n * @param {number[]} frequency\n * @param {number[][]} synonyms\n * @return {string[]}\n */\nvar trueFrequency = function(names, frequency, synonyms) {\n    const n = names.length;\n    const parent = names.map((_, i) => i);\n    const size = new Array(n).fill(1);\n    const find = (x) => {\n        while (parent[x] !== x) {\n            parent[x] = parent[parent[x]]; // path halving\n            x = parent[x];\n        }\n        return x;\n    };\n    for (const [x, y] of synonyms) {\n        let a = find(x), b = find(y);\n        if (a === b) continue;\n        if (size[a] < size[b]) [a, b] = [b, a];\n        parent[b] = a;\n        size[a] += size[b];\n    }\n    const total = new Array(n).fill(0);\n    for (let i = 0; i < n; i++) total[find(i)] += frequency[i];\n    const result = [];\n    for (let i = 0; i < n; i++) {\n        const r = find(i);\n        if (total[r] > 0) {\n            result.push(`${names[i]} ${total[r]}`);\n            total[r] = 0; // report each group once\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O((N + M) α(N)), where α(N) grows so slowly that it is at most a small constant in practice."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for parents, sizes and totals."
+  }
+ ]
+}

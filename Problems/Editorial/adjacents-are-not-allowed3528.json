@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recursion with Memo"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The two cells in a column touch each other, so you can take at most one per column, and it should be the larger one. Cells in neighboring columns always touch, so you can never use two columns in a row. The grid becomes a single list, and each column is a simple choice: take it or skip it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `b[i]` be the larger of the two values in column `i`. Picking the smaller one never helps, because both cells block exactly the same other columns."
+  },
+  {
+   "type": "p5",
+   "text": "Define `best(i)` as the largest sum you can get from columns `i` onward. You have two options. Skip column `i` and get `best(i + 1)`. Or take it and get `b[i] + best(i + 2)`. The answer for `i` is the larger of the two, and past the last column it is 0."
+  },
+  {
+   "type": "p5",
+   "text": "Plain recursion solves the same suffix again and again, which takes exponential time. There are only `n` different values of `i`, so store each result the first time you compute it."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `mat = [[1, 20], [1, 46]]`, the list is `b = [1, 46]`. `best(1)` compares skipping (0) with taking 46, so it is 46. `best(0)` compares `best(1) = 46` with `1 + best(2) = 1`. The answer is 46."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Treat each column as one value: the larger of its two cells.",
+    "Return 0 when the index is past the last column.",
+    "Return the stored result if this index was already solved.",
+    "Take the larger of skipping and taking the column.",
+    "Store it, and start the recursion at index 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(int n, vector<vector<int>>& mat) {\n        vector<int> memo(n, -1);\n        return best(0, n, mat, memo);\n    }\n\nprivate:\n    // Largest sum using columns i and onward\n    int best(int i, int n, vector<vector<int>>& mat, vector<int>& memo) {\n        if (i >= n) return 0;\n        if (memo[i] != -1) return memo[i];\n        int skip = best(i + 1, n, mat, memo);\n        int take = max(mat[0][i], mat[1][i]) + best(i + 2, n, mat, memo);\n        return memo[i] = max(skip, take);\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int n, int[][] mat) {\n        int[] memo = new int[n];\n        Arrays.fill(memo, -1);\n        return best(0, n, mat, memo);\n    }\n\n    // Largest sum using columns i and onward\n    private int best(int i, int n, int[][] mat, int[] memo) {\n        if (i >= n) return 0;\n        if (memo[i] != -1) return memo[i];\n        int skip = best(i + 1, n, mat, memo);\n        int take = Math.max(mat[0][i], mat[1][i]) + best(i + 2, n, mat, memo);\n        return memo[i] = Math.max(skip, take);\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, n: int, mat: List[List[int]]) -> int:\n        import sys\n        # The recursion can go n levels deep\n        sys.setrecursionlimit(max(sys.getrecursionlimit(), 3 * n + 1000))\n        memo = [-1] * n\n\n        # Largest sum using columns i and onward\n        def best(i):\n            if i >= n:\n                return 0\n            if memo[i] != -1:\n                return memo[i]\n            skip = best(i + 1)\n            take = max(mat[0][i], mat[1][i]) + best(i + 2)\n            memo[i] = max(skip, take)\n            return memo[i]\n\n        return best(0)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} mat\n * @return {number}\n */\nvar maxSum = function(n, mat) {\n    const memo = new Array(n).fill(-1);\n\n    // Largest sum using columns i and onward\n    const best = (i) => {\n        if (i >= n) return 0;\n        if (memo[i] !== -1) return memo[i];\n        const skip = best(i + 1);\n        const take = Math.max(mat[0][i], mat[1][i]) + best(i + 2);\n        memo[i] = Math.max(skip, take);\n        return memo[i];\n    };\n\n    return best(0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each index is solved once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the stored results and the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Bottom-Up Table"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each answer depends only on answers for smaller subproblems. You can fill them in order with a loop, which removes the recursion and its deep call stack."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "This time, look at prefixes. Let `dp[i]` be the largest sum using only the first `i` columns. With no columns, `dp[0] = 0`."
+  },
+  {
+   "type": "p5",
+   "text": "For column number `i` (counting from 1), let `v` be its larger cell. If you skip it, the sum stays `dp[i - 1]`. If you take it, the column before it is blocked, so you add `v` to `dp[i - 2]`. For the first column there is nothing before it, so taking it gives just `v`."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `mat = [[1, 20], [1, 46]]`, start with `dp[0] = 0`. The first column has `v = 1`, so `dp[1] = 1`. The second has `v = 46`. Skipping gives `dp[1] = 1`, and taking gives `dp[0] + 46 = 46`. So `dp[2] = 46`, which is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a table of size `n + 1`, with `dp[0] = 0`.",
+    "Set `dp[1]` to the larger cell of the first column.",
+    "For each later column, find its larger cell `v`.",
+    "Set `dp[i]` to the larger of `dp[i - 1]` and `dp[i - 2] + v`.",
+    "Return `dp[n]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(int n, vector<vector<int>>& mat) {\n        // dp[i] = largest sum using the first i columns\n        vector<int> dp(n + 1, 0);\n        dp[1] = max(mat[0][0], mat[1][0]);\n        for (int i = 2; i <= n; i++) {\n            int v = max(mat[0][i - 1], mat[1][i - 1]);\n            dp[i] = max(dp[i - 1], dp[i - 2] + v);\n        }\n        return dp[n];\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int n, int[][] mat) {\n        // dp[i] = largest sum using the first i columns\n        int[] dp = new int[n + 1];\n        dp[1] = Math.max(mat[0][0], mat[1][0]);\n        for (int i = 2; i <= n; i++) {\n            int v = Math.max(mat[0][i - 1], mat[1][i - 1]);\n            dp[i] = Math.max(dp[i - 1], dp[i - 2] + v);\n        }\n        return dp[n];\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, n: int, mat: List[List[int]]) -> int:\n        # dp[i] = largest sum using the first i columns\n        dp = [0] * (n + 1)\n        dp[1] = max(mat[0][0], mat[1][0])\n        for i in range(2, n + 1):\n            v = max(mat[0][i - 1], mat[1][i - 1])\n            dp[i] = max(dp[i - 1], dp[i - 2] + v)\n        return dp[n]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} mat\n * @return {number}\n */\nvar maxSum = function(n, mat) {\n    // dp[i] = largest sum using the first i columns\n    const dp = new Array(n + 1).fill(0);\n    dp[1] = Math.max(mat[0][0], mat[1][0]);\n    for (let i = 2; i <= n; i++) {\n        const v = Math.max(mat[0][i - 1], mat[1][i - 1]);\n        dp[i] = Math.max(dp[i - 1], dp[i - 2] + v);\n    }\n    return dp[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass over the columns."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two Running Values"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "To compute the next table entry, you only read the previous two. Everything older is never used again, so two variables can replace the whole table."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `prev1`, the best sum for all columns seen so far. Keep `prev2`, the best sum for all columns except the latest one. Both start at 0."
+  },
+  {
+   "type": "p5",
+   "text": "For each new column with larger cell `v`, the new best is the larger of `prev1` (skip the column) and `prev2 + v` (take it). Then shift forward: the old `prev1` becomes `prev2`, and the new best becomes `prev1`. Starting both at 0 handles the first column without a special case."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `mat = [[1, 20], [1, 46]]`, start with `prev2 = 0` and `prev1 = 0`. The first column has `v = 1`, giving `prev2 = 0` and `prev1 = 1`. The second has `v = 46`. The new best is `max(1, 0 + 46) = 46`, so the answer is 46."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `prev2` and `prev1` to 0.",
+    "For each column, find its larger cell `v`.",
+    "Compute the larger of `prev1` and `prev2 + v`.",
+    "Move `prev1` into `prev2`, then store the new value in `prev1`.",
+    "Return `prev1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(int n, vector<vector<int>>& mat) {\n        int prev2 = 0, prev1 = 0;\n        for (int i = 0; i < n; i++) {\n            int v = max(mat[0][i], mat[1][i]);\n            // Skip this column, or take it on top of prev2\n            int cur = max(prev1, prev2 + v);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int n, int[][] mat) {\n        int prev2 = 0, prev1 = 0;\n        for (int i = 0; i < n; i++) {\n            int v = Math.max(mat[0][i], mat[1][i]);\n            // Skip this column, or take it on top of prev2\n            int cur = Math.max(prev1, prev2 + v);\n            prev2 = prev1;\n            prev1 = cur;\n        }\n        return prev1;\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, n: int, mat: List[List[int]]) -> int:\n        prev2, prev1 = 0, 0\n        for i in range(n):\n            v = max(mat[0][i], mat[1][i])\n            # Skip this column, or take it on top of prev2\n            prev2, prev1 = prev1, max(prev1, prev2 + v)\n        return prev1",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} mat\n * @return {number}\n */\nvar maxSum = function(n, mat) {\n    let prev2 = 0, prev1 = 0;\n    for (let i = 0; i < n; i++) {\n        const v = Math.max(mat[0][i], mat[1][i]);\n        // Skip this column, or take it on top of prev2\n        const cur = Math.max(prev1, prev2 + v);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass over the columns."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

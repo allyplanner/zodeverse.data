@@ -1,0 +1,148 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy From The Back"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The last element of the input is the first element of the answer. The second to last comes next, and so on. So if you read the array from back to front and write each value into a new array, the new array is the reverse."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The statement says to print the elements. In the given function, you return them as an array in reverse order, and the input arrives as an array rather than two iterators."
+  },
+  {
+   "type": "p5",
+   "text": "Make a result of the same length, n. Position i of the result takes the value at position n - 1 - i of the input. As i moves forward from the start, n - 1 - i moves backward from the end."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [1, 2, 3, 4, 5], n is 5. At i = 0 you copy arr[4] = 5. At i = 1 you copy arr[3] = 4. Continuing gives [5, 4, 3, 2, 1]."
+  },
+  {
+   "type": "p5",
+   "text": "A single element, such as [5468382], is copied as it is."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Let n be the length of the array.",
+    "Create a result array of length n.",
+    "For each i from 0 to n - 1, set result[i] to arr[n - 1 - i].",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> backToFront(vector<int>& arr) {\n        int n = arr.size();\n        vector<int> result(n);\n        // Position i mirrors position n - 1 - i\n        for (int i = 0; i < n; i++) {\n            result[i] = arr[n - 1 - i];\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] backToFront(int[] arr) {\n        int n = arr.length;\n        int[] result = new int[n];\n        // Position i mirrors position n - 1 - i\n        for (int i = 0; i < n; i++) {\n            result[i] = arr[n - 1 - i];\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def backToFront(self, arr: List[int]) -> List[int]:\n        n = len(arr)\n        # Position i mirrors position n - 1 - i\n        return [arr[n - 1 - i] for i in range(n)]",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar backToFront = function(arr) {\n    const n = arr.length;\n    const result = new Array(n);\n    // Position i mirrors position n - 1 - i\n    for (let i = 0; i < n; i++) {\n        result[i] = arr[n - 1 - i];\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each element is copied once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Swap With Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Reversing an array means the first and last elements trade places, then the second and second to last, and so on. Each swap puts two elements in their final positions. So you can reverse the array where it is, without a second array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one index, left, at the beginning and another, right, at the end. This matches the two iterators in the statement. Swap the two values, then move both indexes one step inward."
+  },
+  {
+   "type": "p5",
+   "text": "Stop when left is no longer smaller than right. If they swapped past the middle, they would undo earlier work."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [1, 2, 3, 4, 5], first swap positions 0 and 4 to get [5, 2, 3, 4, 1]. Then swap positions 1 and 3 to get [5, 4, 3, 2, 1]. Now left and right are both 2. The middle element is already in place, so the loop ends."
+  },
+  {
+   "type": "p5",
+   "text": "This changes the input array, which is then returned as the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set left to 0 and right to the last index.",
+    "While left is smaller than right, swap arr[left] and arr[right].",
+    "After each swap, add 1 to left and subtract 1 from right.",
+    "Return arr."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> backToFront(vector<int>& arr) {\n        int left = 0;\n        int right = (int)arr.size() - 1;\n        // Swap the ends and move inward\n        while (left < right) {\n            swap(arr[left], arr[right]);\n            left++;\n            right--;\n        }\n        return arr;\n    }\n};",
+     "java": "class Solution {\n    public int[] backToFront(int[] arr) {\n        int left = 0;\n        int right = arr.length - 1;\n        // Swap the ends and move inward\n        while (left < right) {\n            int temp = arr[left];\n            arr[left] = arr[right];\n            arr[right] = temp;\n            left++;\n            right--;\n        }\n        return arr;\n    }\n}",
+     "python": "class Solution:\n    def backToFront(self, arr: List[int]) -> List[int]:\n        left, right = 0, len(arr) - 1\n        # Swap the ends and move inward\n        while left < right:\n            arr[left], arr[right] = arr[right], arr[left]\n            left += 1\n            right -= 1\n        return arr",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar backToFront = function(arr) {\n    let left = 0;\n    let right = arr.length - 1;\n    // Swap the ends and move inward\n    while (left < right) {\n        [arr[left], arr[right]] = [arr[right], arr[left]];\n        left++;\n        right--;\n    }\n    return arr;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since there are about n / 2 swaps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, since only two indexes and a temporary value are needed."
+  }
+ ]
+}

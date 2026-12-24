@@ -1,0 +1,154 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Cut Into Words, Join"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every uppercase letter marks the start of a new word, apart from the first character, which starts a word in either case. So the word boundaries are easy to find. Once you have the words, lowercase each one and join them with single spaces."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `start`, the index where the current word begins. Scan from index 1. When you reach an uppercase letter at index `i`, the current word is everything from `start` up to `i - 1`. Save it in lowercase and set `start = i`."
+  },
+  {
+   "type": "p5",
+   "text": "No uppercase letter follows the last word, so save it when the scan ends."
+  },
+  {
+   "type": "p5",
+   "text": "Joining puts spaces only between words. You never get an extra space at the front or the end."
+  },
+  {
+   "type": "p5",
+   "text": "For `BruceWayneIsBatman`, the scan finds capitals at indices 5, 10 and 12. These cut out `bruce`, `wayne` and `is`. The remaining piece, from index 12, is `batman`. Joining the four words gives `bruce wayne is batman`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `start = 0` and create an empty list of words.",
+    "Scan the string from index 1.",
+    "At each uppercase letter, save the lowercased word from `start` to just before it, then move `start`.",
+    "After the scan, save the last word.",
+    "Join the words with single spaces."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string amendSentence(string s) {\n        vector<string> words;\n        int n = s.size();\n        int start = 0;\n        for (int i = 1; i <= n; i++) {\n            // A word ends before a capital or at the end of the string\n            if (i == n || isupper(s[i])) {\n                string word = s.substr(start, i - start);\n                for (char &c : word) c = tolower(c);\n                words.push_back(word);\n                start = i;\n            }\n        }\n        string result = words[0];\n        for (int i = 1; i < words.size(); i++) {\n            result += ' ';\n            result += words[i];\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String amendSentence(String s) {\n        List<String> words = new ArrayList<>();\n        int n = s.length();\n        int start = 0;\n        for (int i = 1; i <= n; i++) {\n            // A word ends before a capital or at the end of the string\n            if (i == n || Character.isUpperCase(s.charAt(i))) {\n                words.add(s.substring(start, i).toLowerCase());\n                start = i;\n            }\n        }\n        return String.join(\" \", words);\n    }\n}",
+     "python": "class Solution:\n    def amendSentence(self, s: str) -> str:\n        words = []\n        start = 0\n        for i in range(1, len(s)):\n            # A capital ends the previous word\n            if s[i].isupper():\n                words.append(s[start:i].lower())\n                start = i\n        words.append(s[start:].lower())\n        return \" \".join(words)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar amendSentence = function(s) {\n    const words = [];\n    const n = s.length;\n    let start = 0;\n    for (let i = 1; i <= n; i++) {\n        // A word ends before a capital or at the end of the string\n        if (i === n || (s[i] >= \"A\" && s[i] <= \"Z\")) {\n            words.push(s.slice(start, i).toLowerCase());\n            start = i;\n        }\n    }\n    return words.join(\" \");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each character is scanned, copied and joined a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the list of words and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Build in One Pass"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "You do not need to know where a word ends. Each character can be handled on its own: an uppercase letter after the first position needs a space before it, and every letter is written in lowercase. This builds the answer directly, without storing separate words."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read the string from left to right and append to a result buffer."
+  },
+  {
+   "type": "p5",
+   "text": "If the current character is uppercase and its index is greater than 0, append a space first. Then append the character in lowercase."
+  },
+  {
+   "type": "p5",
+   "text": "The index check matters. Without it, a string such as `You` would get a space at the start. A lowercase first character needs no special case, because it is simply appended."
+  },
+  {
+   "type": "p5",
+   "text": "For `BruceWayneIsBatman`, `B` is at index 0, so only `b` is written. The letters `ruce` follow as they are. At index 5, `W` is uppercase, so a space and then `w` are written, giving `bruce w`. The same happens at `I` and `B`, ending with `bruce wayne is batman`."
+  },
+  {
+   "type": "p5",
+   "text": "Use a growable buffer or a list of characters. Creating a new string for every character can copy the whole result again and again."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result buffer.",
+    "Visit each character with its index.",
+    "If it is uppercase and the index is above 0, append a space.",
+    "Append the character in lowercase.",
+    "Return the buffer as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string amendSentence(string s) {\n        string result;\n        result.reserve(2 * s.size());\n        for (int i = 0; i < s.size(); i++) {\n            // A capital after the first position starts a new word\n            if (i > 0 && isupper(s[i])) result += ' ';\n            result += (char)tolower(s[i]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String amendSentence(String s) {\n        StringBuilder result = new StringBuilder();\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            // A capital after the first position starts a new word\n            if (i > 0 && Character.isUpperCase(c)) result.append(' ');\n            result.append(Character.toLowerCase(c));\n        }\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def amendSentence(self, s: str) -> str:\n        result = []\n        for i, c in enumerate(s):\n            # A capital after the first position starts a new word\n            if i > 0 and c.isupper():\n                result.append(\" \")\n            result.append(c.lower())\n        return \"\".join(result)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar amendSentence = function(s) {\n    const result = [];\n    for (let i = 0; i < s.length; i++) {\n        const c = s[i];\n        // A capital after the first position starts a new word\n        if (i > 0 && c >= \"A\" && c <= \"Z\") result.push(\" \");\n        result.push(c.toLowerCase());\n    }\n    return result.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass with constant work per character on average."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result, which has fewer than 2n characters. No list of words is needed."
+  }
+ ]
+}

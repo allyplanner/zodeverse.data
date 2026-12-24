@@ -1,0 +1,170 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Products by Addition"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each area is based on a product of two lengths, and a product is just repeated addition. A rectangle of length L and width W is L rows of W unit squares, so adding W a total of L times counts its area."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The same counting works for all three shapes. For the rectangle, add W to a total L times. For the triangle, add H a total of B times. This gives the area of a B by H rectangle, and the triangle is exactly half of it. For the circle, add R a total of R times to get R squared."
+  },
+  {
+   "type": "p5",
+   "text": "The statement does not name a value for pi or a rounding rule, but the samples show both. They use 3.14 and drop the fractional part. For example, a radius of 1 gives 3."
+  },
+  {
+   "type": "p5",
+   "text": "To avoid decimals, write 3.14 as 314 / 100. Multiply R squared by 314, then use integer division by 100. The triangle also uses integer division, by 2."
+  },
+  {
+   "type": "p5",
+   "text": "With R = 10000, R squared times 314 is about 31 billion. That does not fit in a 32-bit integer, so use a 64-bit type for this step."
+  },
+  {
+   "type": "p5",
+   "text": "Take the sample L = 2, W = 2, B = 4, H = 8, R = 4. The rectangle is 2 + 2 = 4. Adding 8 four times gives 32, and half of that is 16. Adding 4 four times gives 16. Then 16 × 314 = 5024, and dividing by 100 gives 50. The answer is [4, 16, 50]."
+  },
+  {
+   "type": "p5",
+   "text": "This is fast enough here because each loop runs at most 10000 times. The running time still grows with the input values."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add W to a rectangle total, L times.",
+    "Add H to a second total, B times, then halve it.",
+    "Add R to a third total, R times, to get R squared.",
+    "Multiply R squared by 314 in 64 bits, then divide by 100.",
+    "Return the rectangle, triangle and circle areas in that order."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> areas(int L, int W, int B, int H, int R) {\n        int rect = 0, box = 0;\n        long long square = 0;\n        for (int i = 0; i < L; i++) rect += W;\n        for (int i = 0; i < B; i++) box += H;\n        for (int i = 0; i < R; i++) square += R;\n        // pi = 314 / 100, fraction is dropped\n        return {rect, box / 2, (int)(square * 314 / 100)};\n    }\n};",
+     "java": "class Solution {\n    public int[] areas(int L, int W, int B, int H, int R) {\n        int rect = 0, box = 0;\n        long square = 0;\n        for (int i = 0; i < L; i++) rect += W;\n        for (int i = 0; i < B; i++) box += H;\n        for (int i = 0; i < R; i++) square += R;\n        // pi = 314 / 100, fraction is dropped\n        return new int[]{rect, box / 2, (int) (square * 314 / 100)};\n    }\n}",
+     "python": "class Solution:\n    def areas(self, L: int, W: int, B: int, H: int, R: int) -> List[int]:\n        rect = box = square = 0\n        for _ in range(L):\n            rect += W\n        for _ in range(B):\n            box += H\n        for _ in range(R):\n            square += R\n        # pi = 314 / 100, fraction is dropped\n        return [rect, box // 2, square * 314 // 100]",
+     "javascript": "/**\n * @param {number} L\n * @param {number} W\n * @param {number} B\n * @param {number} H\n * @param {number} R\n * @return {number[]}\n */\nvar areas = function(L, W, B, H, R) {\n    let rect = 0, box = 0, square = 0;\n    for (let i = 0; i < L; i++) rect += W;\n    for (let i = 0; i < B; i++) box += H;\n    for (let i = 0; i < R; i++) square += R;\n    // pi = 314 / 100, fraction is dropped\n    return [rect, Math.floor(box / 2), Math.floor(square * 314 / 100)];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L + B + R), one loop for each of these values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few running totals are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Direct Integer Formulas"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each shape has a fixed area formula, so there is no need to count anything. Multiplication gives each product in one step, and integer arithmetic gives the whole-number result without rounding surprises."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The three formulas are:"
+  },
+  {
+   "type": "p5",
+   "text": "Rectangle: L × W."
+  },
+  {
+   "type": "p5",
+   "text": "Right-angled triangle: B × H / 2. The two shorter sides are the base and the height, so the triangle is half of a B by H rectangle."
+  },
+  {
+   "type": "p5",
+   "text": "Circle: 3.14 × R × R, with the fractional part dropped, as the samples show."
+  },
+  {
+   "type": "p5",
+   "text": "You could compute the circle with a floating-point 3.14. However, 3.14 cannot be stored exactly in binary. A result that should be a whole number could land slightly below it, and truncation would then lose 1. Computing 314 × R × R / 100 with integers avoids this problem."
+  },
+  {
+   "type": "p5",
+   "text": "Check the sizes. L × W and B × H are at most 100 million, which fits in a 32-bit integer. The value 314 × R × R can reach about 31 billion, so it needs 64 bits. Make the first operand 64-bit so the whole multiplication is done in that type. The final area is at most 314 million, so it fits in the returned array."
+  },
+  {
+   "type": "p5",
+   "text": "Take the sample L = 32, W = 32, B = 54, H = 12, R = 52. The rectangle is 32 × 32 = 1024. The triangle is 54 × 12 = 648, and half is 324. For the circle, 314 × 52 × 52 = 849056, and integer division by 100 gives 8490. The answer is [1024, 324, 8490]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the rectangle area as L × W.",
+    "Compute the triangle area as B × H divided by 2, using integer division.",
+    "Compute 314 × R × R in 64 bits.",
+    "Divide that value by 100 using integer division.",
+    "Return the three areas in order."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> areas(int L, int W, int B, int H, int R) {\n        // 64-bit product, since 314 * R * R can exceed 32 bits\n        int circle = (int)(314LL * R * R / 100);\n        return {L * W, B * H / 2, circle};\n    }\n};",
+     "java": "class Solution {\n    public int[] areas(int L, int W, int B, int H, int R) {\n        // 64-bit product, since 314 * R * R can exceed 32 bits\n        int circle = (int) (314L * R * R / 100);\n        return new int[]{L * W, B * H / 2, circle};\n    }\n}",
+     "python": "class Solution:\n    def areas(self, L: int, W: int, B: int, H: int, R: int) -> List[int]:\n        # pi = 314 / 100, fraction is dropped\n        return [L * W, B * H // 2, 314 * R * R // 100]",
+     "javascript": "/**\n * @param {number} L\n * @param {number} W\n * @param {number} B\n * @param {number} H\n * @param {number} R\n * @return {number[]}\n */\nvar areas = function(L, W, B, H, R) {\n    // pi = 314 / 100, fraction is dropped\n    return [L * W, Math.floor(B * H / 2), Math.floor(314 * R * R / 100)];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the three results are stored."
+  }
+ ]
+}

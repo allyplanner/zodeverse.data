@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Multiply in Equal Blocks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Multiplying by `x` one step at a time is correct, but it takes `n` steps, up to 10^9, which is too slow. Instead, pick a block size `k` near the square root of `n` and write `n = q * k + r`. Then `x^n` is `x^r` multiplied by the block `x^k` exactly `q` times, and both `k` and `q` are small."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Reducing modulo `m` after every multiplication does not change the final remainder, because `(a * b) % m` equals `((a % m) * (b % m)) % m`. So every stored value stays below `m`, and a product of two of them fits in a 64-bit integer. JavaScript numbers are not exact that far, so its code multiplies in two 16-bit pieces."
+  },
+  {
+   "type": "p5",
+   "text": "Set `k` to the integer square root of `n`, plus 1. Multiply by `x` k times to build the block. Since `r` is smaller than `k`, you pass `x^r` on the way, so save it as the starting answer. Then multiply the answer by the block `q` times."
+  },
+  {
+   "type": "p5",
+   "text": "For x = 4, n = 3, m = 10: k = 2, q = 1 and r = 1. After one multiplication the power is 4, so the answer starts at 4. After the second, the block is 16 % 10 = 6. One block step gives (4 * 6) % 10 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `k = floor(sqrt(n)) + 1`, `q = n / k` and `r = n % k`.",
+    "Start a running power at 1 and multiply it by `x` `r` times.",
+    "Save this value as the answer.",
+    "Continue for `k - r` more multiplications to get the block `x^k`.",
+    "Multiply the answer by the block `q` times, reducing modulo `m` each time."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int modPow(int x, int n, int m) {\n        int k = (int)sqrt((double)n) + 1;\n        int q = n / k, r = n % k;\n        long long p = 1;\n        // Build x^r\n        for (int i = 0; i < r; i++) p = p * x % m;\n        long long ans = p;\n        // Continue up to the block x^k\n        for (int i = r; i < k; i++) p = p * x % m;\n        for (int i = 0; i < q; i++) ans = ans * p % m;\n        return (int)ans;\n    }\n};",
+     "java": "class Solution {\n    public int modPow(int x, int n, int m) {\n        int k = (int) Math.sqrt(n) + 1;\n        int q = n / k, r = n % k;\n        long p = 1;\n        // Build x^r\n        for (int i = 0; i < r; i++) p = p * x % m;\n        long ans = p;\n        // Continue up to the block x^k\n        for (int i = r; i < k; i++) p = p * x % m;\n        for (int i = 0; i < q; i++) ans = ans * p % m;\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def modPow(self, x: int, n: int, m: int) -> int:\n        k = math.isqrt(n) + 1\n        q, r = divmod(n, k)\n        x %= m\n        p = 1\n        # Build x^r\n        for _ in range(r):\n            p = p * x % m\n        ans = p\n        # Continue up to the block x^k\n        for _ in range(k - r):\n            p = p * x % m\n        for _ in range(q):\n            ans = ans * p % m\n        return ans",
+     "javascript": "/**\n * @param {number} x\n * @param {number} n\n * @param {number} m\n * @return {number}\n */\nvar modPow = function(x, n, m) {\n    // Exact (a * b) % m: split b into 16-bit pieces\n    const mul = (a, b) => ((a * (b >>> 16)) % m * 65536 + a * (b & 65535)) % m;\n    const k = Math.floor(Math.sqrt(n)) + 1;\n    const q = Math.floor(n / k), r = n % k;\n    const base = x % m;\n    let p = 1;\n    // Build x^r\n    for (let i = 0; i < r; i++) p = mul(p, base);\n    let ans = p;\n    // Continue up to the block x^k\n    for (let i = r; i < k; i++) p = mul(p, base);\n    for (let i = 0; i < q; i++) ans = mul(ans, p);\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(sqrt(N)), since there are `k` multiplications to build the block and at most about `k` block steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few numbers are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Recursive Halving"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Once you know `h = x^(n/2)`, with the division rounded down, you get `x^n` almost for free. If `n` is even, it is `h * h`. If `n` is odd, it is `h * h * x`. Each call cuts the exponent in half, so very few calls are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The block method still repeats many similar multiplications. Squaring reuses a whole result at once: one multiplication doubles the exponent."
+  },
+  {
+   "type": "p5",
+   "text": "The function calls itself on `n / 2` and stores the answer in `h`. Compute `h` once and reuse it. Calling the function twice would bring the work back to about `n` steps."
+  },
+  {
+   "type": "p5",
+   "text": "The recursion stops at `n = 0`, where the result is `1 % m`. This gives 0 when `m` is 1. Reduce modulo `m` after each multiplication so the numbers stay small."
+  },
+  {
+   "type": "p5",
+   "text": "For x = 4, n = 3, m = 10, the calls use exponents 3, 1 and 0. Exponent 0 returns 1. Exponent 1 is odd, so it returns (1 * 1 * 4) % 10 = 4. Exponent 3 squares that to get 16 % 10 = 6, then multiplies by 4 to get 24 % 10 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `n` is 0, return `1 % m`.",
+    "Recursively compute `h` for exponent `n / 2`.",
+    "Square `h` and reduce modulo `m`.",
+    "If `n` is odd, multiply by `x` once more and reduce.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int modPow(int x, int n, int m) {\n        if (n == 0) return 1 % m;\n        long long h = modPow(x, n / 2, m);\n        long long res = h * h % m;\n        // Odd exponent needs one extra x\n        if (n % 2 == 1) res = res * x % m;\n        return (int)res;\n    }\n};",
+     "java": "class Solution {\n    public int modPow(int x, int n, int m) {\n        if (n == 0) return 1 % m;\n        long h = modPow(x, n / 2, m);\n        long res = h * h % m;\n        // Odd exponent needs one extra x\n        if (n % 2 == 1) res = res * x % m;\n        return (int) res;\n    }\n}",
+     "python": "class Solution:\n    def modPow(self, x: int, n: int, m: int) -> int:\n        if n == 0:\n            return 1 % m\n        h = self.modPow(x, n // 2, m)\n        res = h * h % m\n        # Odd exponent needs one extra x\n        if n % 2 == 1:\n            res = res * x % m\n        return res",
+     "javascript": "/**\n * @param {number} x\n * @param {number} n\n * @param {number} m\n * @return {number}\n */\nvar modPow = function(x, n, m) {\n    if (n === 0) return 1 % m;\n    // Exact (a * b) % m: split b into 16-bit pieces\n    const mul = (a, b) => ((a * (b >>> 16)) % m * 65536 + a * (b & 65535)) % m;\n    const h = modPow(x, Math.floor(n / 2), m);\n    let res = mul(h, h);\n    // Odd exponent needs one extra x\n    if (n % 2 === 1) res = mul(res, x % m);\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log N), since the exponent halves on every call, about 30 calls at most."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N), for the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Iterative Binary Exponentiation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every exponent is a sum of powers of two, given by its binary bits. For example, 13 = 8 + 4 + 1, so `x^13 = x^8 * x^4 * x^1`. Squaring `x` repeatedly produces `x^1, x^2, x^4, x^8`, and you multiply in only those whose bit is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "This gets the same speed as recursive halving without a call stack. It reads the bits of `n` from lowest to highest."
+  },
+  {
+   "type": "p5",
+   "text": "Keep two values. `base` holds `x` raised to the current power of two. `ans` holds the product of the powers picked so far. If the lowest bit of `n` is 1, multiply `ans` by `base`. Then square `base` and shift `n` right by one bit. Both values are reduced modulo `m`, so they never grow large."
+  },
+  {
+   "type": "p5",
+   "text": "For x = 4, n = 3 (binary 11), m = 10: start with ans = 1 and base = 4. The first bit is 1, so ans = 4, and base becomes 16 % 10 = 6. The second bit is 1, so ans = 24 % 10 = 4. Now n is 0, and the answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `ans = 1 % m` and `base = x % m`.",
+    "While `n` is greater than 0, check its lowest bit.",
+    "If the bit is 1, set `ans = ans * base % m`.",
+    "Set `base = base * base % m`.",
+    "Shift `n` right by one, and return `ans` after the loop."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int modPow(int x, int n, int m) {\n        long long ans = 1 % m;\n        long long base = x % m;\n        while (n > 0) {\n            // Use this power of two if its bit is set\n            if (n & 1) ans = ans * base % m;\n            base = base * base % m;\n            n >>= 1;\n        }\n        return (int)ans;\n    }\n};",
+     "java": "class Solution {\n    public int modPow(int x, int n, int m) {\n        long ans = 1 % m;\n        long base = x % m;\n        while (n > 0) {\n            // Use this power of two if its bit is set\n            if ((n & 1) == 1) ans = ans * base % m;\n            base = base * base % m;\n            n >>= 1;\n        }\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def modPow(self, x: int, n: int, m: int) -> int:\n        ans = 1 % m\n        base = x % m\n        while n > 0:\n            # Use this power of two if its bit is set\n            if n & 1:\n                ans = ans * base % m\n            base = base * base % m\n            n >>= 1\n        return ans",
+     "javascript": "/**\n * @param {number} x\n * @param {number} n\n * @param {number} m\n * @return {number}\n */\nvar modPow = function(x, n, m) {\n    // Exact (a * b) % m: split b into 16-bit pieces\n    const mul = (a, b) => ((a * (b >>> 16)) % m * 65536 + a * (b & 65535)) % m;\n    let ans = 1 % m;\n    let base = x % m;\n    while (n > 0) {\n        // Use this power of two if its bit is set\n        if (n & 1) ans = mul(ans, base);\n        base = mul(base, base);\n        n >>= 1;\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log N), one loop turn per bit of `n`, about 30 at most."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two numbers besides the inputs."
+  }
+ ]
+}

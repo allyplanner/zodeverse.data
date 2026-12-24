@@ -1,0 +1,222 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: XOR Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The statement tells us exactly how to build `nums3`, so we can follow it directly. We never need to store `nums3`. XOR can be applied one value at a time, so a single running result is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with `result = 0`. Use two nested loops to visit every pair `(a, b)`, with `a` from `nums1` and `b` from `nums2`. XOR `a ^ b` into `result`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums1 = [2, 1, 3]` and `nums2 = [10, 2, 5, 0]`. For `a = 2`, the pair values are 8, 0, 7 and 2, so `result` becomes 13. For `a = 1`, the values are 11, 3, 4 and 1. They also combine to 13, so `result` drops to 13 ^ 13 = 0. For `a = 3`, the values 9, 1, 6 and 3 combine to 13, which is the final answer."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow. Each array can hold 100,000 numbers, which gives up to 10,000,000,000 pairs. That is far too many to visit in a reasonable time."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `result` to 0.",
+    "Loop over each `a` in `nums1`.",
+    "For each `a`, loop over each `b` in `nums2`.",
+    "XOR `a ^ b` into `result`.",
+    "Return `result`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int xorAllNums(vector<int>& nums1, vector<int>& nums2) {\n        int result = 0;\n        // XOR in the value of every pair\n        for (int a : nums1) {\n            for (int b : nums2) {\n                result ^= a ^ b;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int xorAllNums(int[] nums1, int[] nums2) {\n        int result = 0;\n        // XOR in the value of every pair\n        for (int a : nums1) {\n            for (int b : nums2) {\n                result ^= a ^ b;\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def xorAllNums(self, nums1: List[int], nums2: List[int]) -> int:\n        result = 0\n        # XOR in the value of every pair\n        for a in nums1:\n            for b in nums2:\n                result ^= a ^ b\n        return result",
+     "javascript": "/**\n * @param {number[]} nums1\n * @param {number[]} nums2\n * @return {number}\n */\nvar xorAllNums = function(nums1, nums2) {\n    let result = 0;\n    // XOR in the value of every pair\n    for (const a of nums1) {\n        for (const b of nums2) {\n            result ^= a ^ b;\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m * n), where m and n are the array lengths, because every pair is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only the running result is kept."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Pairs Per Bit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "XOR treats every bit position separately. A bit is set in the answer only if an odd number of pair values have that bit set. We can count those pairs with arithmetic instead of listing them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A pair value `a ^ b` has a given bit set only when exactly one of `a` and `b` has it. Let `c1` be how many numbers in `nums1` have the bit, and `c2` the same for `nums2`. The number of pairs with the bit set is `c1 * (n - c2) + (m - c1) * c2`, where m and n are the array lengths. If this count is odd, set the bit in the answer."
+  },
+  {
+   "type": "p5",
+   "text": "All values are at most 10^9, which is below 2^30, so checking bits 0 to 29 is enough."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums1 = [2, 1, 3]` and `nums2 = [10, 2, 5, 0]`. For bit 0, `c1 = 2` and `c2 = 1`, giving 2 * 3 + 1 * 1 = 7 pairs. That is odd, so the bit is set. Bit 1 gets 6 pairs, so it stays clear. Bits 2 and 3 each get 3 pairs, so both are set. The answer is 1 + 4 + 8 = 13."
+  },
+  {
+   "type": "p5",
+   "text": "The count can reach 10^10, so use a 64-bit integer where the language needs one."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over bit positions 0 to 29.",
+    "Count the numbers in `nums1` that have the bit (`c1`).",
+    "Count the numbers in `nums2` that have the bit (`c2`).",
+    "Compute `c1 * (n - c2) + (m - c1) * c2`.",
+    "If the count is odd, set that bit in the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int xorAllNums(vector<int>& nums1, vector<int>& nums2) {\n        long long m = nums1.size(), n = nums2.size();\n        int result = 0;\n        for (int bit = 0; bit < 30; bit++) {\n            long long c1 = 0, c2 = 0;\n            for (int a : nums1) c1 += (a >> bit) & 1;\n            for (int b : nums2) c2 += (b >> bit) & 1;\n            // pairs where exactly one side has the bit\n            long long pairs = c1 * (n - c2) + (m - c1) * c2;\n            if (pairs % 2 == 1) result |= 1 << bit;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int xorAllNums(int[] nums1, int[] nums2) {\n        long m = nums1.length, n = nums2.length;\n        int result = 0;\n        for (int bit = 0; bit < 30; bit++) {\n            long c1 = 0, c2 = 0;\n            for (int a : nums1) c1 += (a >> bit) & 1;\n            for (int b : nums2) c2 += (b >> bit) & 1;\n            // pairs where exactly one side has the bit\n            long pairs = c1 * (n - c2) + (m - c1) * c2;\n            if (pairs % 2 == 1) result |= 1 << bit;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def xorAllNums(self, nums1: List[int], nums2: List[int]) -> int:\n        m, n = len(nums1), len(nums2)\n        result = 0\n        for bit in range(30):\n            c1 = sum((a >> bit) & 1 for a in nums1)\n            c2 = sum((b >> bit) & 1 for b in nums2)\n            # pairs where exactly one side has the bit\n            pairs = c1 * (n - c2) + (m - c1) * c2\n            if pairs % 2 == 1:\n                result |= 1 << bit\n        return result",
+     "javascript": "/**\n * @param {number[]} nums1\n * @param {number[]} nums2\n * @return {number}\n */\nvar xorAllNums = function(nums1, nums2) {\n    const m = nums1.length, n = nums2.length;\n    let result = 0;\n    for (let bit = 0; bit < 30; bit++) {\n        let c1 = 0, c2 = 0;\n        for (const a of nums1) c1 += (a >> bit) & 1;\n        for (const b of nums2) c2 += (b >> bit) & 1;\n        // pairs where exactly one side has the bit\n        const pairs = c1 * (n - c2) + (m - c1) * c2;\n        if (pairs % 2 === 1) result |= 1 << bit;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(30 * (m + n)), which is O(m + n), since both arrays are scanned once per bit."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few counters are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Use Length Parity"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Write out the XOR of all pairs and reorder the terms, which XOR allows. Each number from `nums1` appears n times, once per partner, and each number from `nums2` appears m times. Since `x ^ x = 0`, copies cancel in twos, so a number survives only if it appears an odd number of times."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Here m is the length of `nums1` and n is the length of `nums2`. The rule applies to a whole array at once:"
+  },
+  {
+   "type": "p5",
+   "text": "If n is odd, every number in `nums1` survives once, so XOR all of `nums1` into the answer. If n is even, all of `nums1` cancels out."
+  },
+  {
+   "type": "p5",
+   "text": "In the same way, XOR all of `nums2` into the answer only if m is odd. Notice that each array depends on the length of the other one."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums1 = [2, 1, 3]` and `nums2 = [10, 2, 5, 0]`. Here n = 4 is even, so 2, 1 and 3 each appear 4 times and vanish. m = 3 is odd, so each number in `nums2` survives. The answer is 10 ^ 2 ^ 5 ^ 0 = 13."
+  },
+  {
+   "type": "p5",
+   "text": "In the sample with `nums1 = [1, 2]` and `nums2 = [3, 4]`, both lengths are even. Everything cancels and the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `result` to 0.",
+    "If `nums2` has odd length, XOR every number of `nums1` into `result`.",
+    "If `nums1` has odd length, XOR every number of `nums2` into `result`.",
+    "Return `result`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int xorAllNums(vector<int>& nums1, vector<int>& nums2) {\n        int result = 0;\n        // nums1 values appear nums2.size() times each\n        if (nums2.size() % 2 == 1) {\n            for (int a : nums1) result ^= a;\n        }\n        // nums2 values appear nums1.size() times each\n        if (nums1.size() % 2 == 1) {\n            for (int b : nums2) result ^= b;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int xorAllNums(int[] nums1, int[] nums2) {\n        int result = 0;\n        // nums1 values appear nums2.length times each\n        if (nums2.length % 2 == 1) {\n            for (int a : nums1) result ^= a;\n        }\n        // nums2 values appear nums1.length times each\n        if (nums1.length % 2 == 1) {\n            for (int b : nums2) result ^= b;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def xorAllNums(self, nums1: List[int], nums2: List[int]) -> int:\n        result = 0\n        # nums1 values appear len(nums2) times each\n        if len(nums2) % 2 == 1:\n            for a in nums1:\n                result ^= a\n        # nums2 values appear len(nums1) times each\n        if len(nums1) % 2 == 1:\n            for b in nums2:\n                result ^= b\n        return result",
+     "javascript": "/**\n * @param {number[]} nums1\n * @param {number[]} nums2\n * @return {number}\n */\nvar xorAllNums = function(nums1, nums2) {\n    let result = 0;\n    // nums1 values appear nums2.length times each\n    if (nums2.length % 2 === 1) {\n        for (const a of nums1) result ^= a;\n    }\n    // nums2 values appear nums1.length times each\n    if (nums1.length % 2 === 1) {\n        for (const b of nums2) result ^= b;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m + n), because each array is scanned at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running result is kept."
+  }
+ ]
+}

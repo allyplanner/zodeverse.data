@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Collect Values, Then Rewrite"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer has the same nodes count and the same letters, only in a new order. So we can read the letters into two groups, vowels and consonants, and write them back into the list. Each group is filled from left to right, so the original order inside it is kept."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk the list once. If a value is a vowel (`a`, `e`, `i`, `o`, `u`), append it to one array. Otherwise append it to a second array. The nodes hold character codes, so the vowels are 97, 101, 105, 111 and 117."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk the list again from the head. Overwrite the node values with all the vowels first, followed by all the consonants. The links never change."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `97 98 97 98 100 101 101 100` (letters `a b a b d e e d`), the vowels are `[97, 97, 101, 101]` and the consonants are `[98, 98, 100, 100]`. Writing them back in that order gives `97 97 101 101 98 98 100 100`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty vowel array and an empty consonant array.",
+    "Traverse the list and append each value to the matching array.",
+    "Join the consonants onto the end of the vowels.",
+    "Traverse the list again and overwrite each value in order.",
+    "Return the original head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* arrangeVowelsFirst(ListNode* head) {\n        vector<int> vowels, consonants;\n        for (ListNode* node = head; node; node = node->next) {\n            int c = node->val;\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')\n                vowels.push_back(c);\n            else\n                consonants.push_back(c);\n        }\n        // Vowels first, then consonants\n        vowels.insert(vowels.end(), consonants.begin(), consonants.end());\n        int i = 0;\n        for (ListNode* node = head; node; node = node->next)\n            node->val = vowels[i++];\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode arrangeVowelsFirst(ListNode head) {\n        List<Integer> vowels = new ArrayList<>();\n        List<Integer> consonants = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            int c = node.val;\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u')\n                vowels.add(c);\n            else\n                consonants.add(c);\n        }\n        // Vowels first, then consonants\n        vowels.addAll(consonants);\n        ListNode node = head;\n        for (int value : vowels) {\n            node.val = value;\n            node = node.next;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def arrangeVowelsFirst(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        vowel_codes = {ord(ch) for ch in \"aeiou\"}\n        vowels, consonants = [], []\n        node = head\n        while node:\n            if node.val in vowel_codes:\n                vowels.append(node.val)\n            else:\n                consonants.append(node.val)\n            node = node.next\n\n        # Vowels first, then consonants\n        node = head\n        for value in vowels + consonants:\n            node.val = value\n            node = node.next\n        return head",
+     "javascript": "var arrangeVowelsFirst = function(head) {\n    const vowelCodes = new Set([97, 101, 105, 111, 117]);\n    const vowels = [];\n    const consonants = [];\n    for (let node = head; node !== null; node = node.next) {\n        if (vowelCodes.has(node.val)) vowels.push(node.val);\n        else consonants.push(node.val);\n    }\n    // Vowels first, then consonants\n    let node = head;\n    for (const group of [vowels, consonants]) {\n        for (const value of group) {\n            node.val = value;\n            node = node.next;\n        }\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because the list is traversed twice."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), because every value is stored in an array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Split Into Two Chains"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A linked list can be reordered by changing links, so we do not need to copy any values. Send each node to the end of a vowel chain or a consonant chain. Nodes are appended in the order we meet them, so both orders are kept. Joining the two chains gives the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start each chain with a dummy node, a placeholder that removes the special case for the first real node. Keep a tail pointer for each chain. For every node, link it after the matching tail and move that tail forward."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, set the consonant tail's `next` to null. It may still point to a later vowel, which would create a cycle. Then link the vowel tail to the first consonant."
+  },
+  {
+   "type": "p5",
+   "text": "For `a b a b d e e d`, the vowel chain becomes `a a e e` and the consonant chain becomes `b b d d`. Joining them gives `a a e e b b d d`. If one chain is empty, the same links still work."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a dummy node and a tail for each chain.",
+    "Traverse the list and append each node to the matching chain.",
+    "End the consonant chain with null.",
+    "Link the vowel tail to the first consonant.",
+    "Return the node after the vowel dummy."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* arrangeVowelsFirst(ListNode* head) {\n        ListNode vowelDummy, consonantDummy;\n        ListNode* vowelTail = &vowelDummy;\n        ListNode* consonantTail = &consonantDummy;\n        for (ListNode* node = head; node; node = node->next) {\n            int c = node->val;\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {\n                vowelTail->next = node;\n                vowelTail = node;\n            } else {\n                consonantTail->next = node;\n                consonantTail = node;\n            }\n        }\n        consonantTail->next = nullptr;          // prevent a cycle\n        vowelTail->next = consonantDummy.next;  // join the chains\n        return vowelDummy.next;\n    }\n};",
+     "java": "class Solution {\n    public ListNode arrangeVowelsFirst(ListNode head) {\n        ListNode vowelDummy = new ListNode();\n        ListNode consonantDummy = new ListNode();\n        ListNode vowelTail = vowelDummy;\n        ListNode consonantTail = consonantDummy;\n        for (ListNode node = head; node != null; node = node.next) {\n            int c = node.val;\n            if (c == 'a' || c == 'e' || c == 'i' || c == 'o' || c == 'u') {\n                vowelTail.next = node;\n                vowelTail = node;\n            } else {\n                consonantTail.next = node;\n                consonantTail = node;\n            }\n        }\n        consonantTail.next = null;              // prevent a cycle\n        vowelTail.next = consonantDummy.next;   // join the chains\n        return vowelDummy.next;\n    }\n}",
+     "python": "class Solution:\n    def arrangeVowelsFirst(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        vowel_codes = {ord(ch) for ch in \"aeiou\"}\n        vowel_dummy, consonant_dummy = ListNode(), ListNode()\n        vowel_tail, consonant_tail = vowel_dummy, consonant_dummy\n        node = head\n        while node:\n            if node.val in vowel_codes:\n                vowel_tail.next = node\n                vowel_tail = node\n            else:\n                consonant_tail.next = node\n                consonant_tail = node\n            node = node.next\n\n        consonant_tail.next = None                # prevent a cycle\n        vowel_tail.next = consonant_dummy.next    # join the chains\n        return vowel_dummy.next",
+     "javascript": "var arrangeVowelsFirst = function(head) {\n    const vowelCodes = new Set([97, 101, 105, 111, 117]);\n    const vowelDummy = new ListNode();\n    const consonantDummy = new ListNode();\n    let vowelTail = vowelDummy;\n    let consonantTail = consonantDummy;\n    for (let node = head; node !== null; node = node.next) {\n        if (vowelCodes.has(node.val)) {\n            vowelTail.next = node;\n            vowelTail = node;\n        } else {\n            consonantTail.next = node;\n            consonantTail = node;\n        }\n    }\n    consonantTail.next = null;              // prevent a cycle\n    vowelTail.next = consonantDummy.next;   // join the chains\n    return vowelDummy.next;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each node is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), because only a few pointers and two dummy nodes are used."
+  }
+ ]
+}

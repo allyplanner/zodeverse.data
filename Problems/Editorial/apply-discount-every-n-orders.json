@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan the Product List"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A bill is the sum of price times quantity over the items in the order. The price of a product sits at the same position as its ID, so searching the ID list from the start always finds the right price. A running customer count tells you when the discount applies."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each operation is a line of text. `Cashier` is followed by n, the discount, the list length, the IDs and then the prices. `getBill` is followed by the order length, the IDs and then the amounts. The constructor produces `null`, and every bill is written with 5 decimals."
+  },
+  {
+   "type": "p5",
+   "text": "For each ordered item, walk the ID list until you find it, then add price times amount. Increase the customer count once per order. If the count is divisible by n, multiply the total by (100 - discount) / 100."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, n = 3 and the discount is 50. The order `getBill 2 3 7 10 10` finds ID 3 at the third position (price 300) and ID 7 at the seventh (price 100). The total is 3000 + 1000 = 4000. This is customer 2, so there is no discount. Customer 3 buys one of each product for 1600 and pays 800."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Read n, the discount, the IDs and the prices from the first operation.",
+    "For each order, increase the customer count.",
+    "Find each ordered ID by scanning, and add price times amount.",
+    "If the count is divisible by n, apply the discount.",
+    "Append the bill with 5 decimals."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> run(vector<string>& ops) {\n        int n = 0, discount = 0, customers = 0;\n        vector<int> ids, prices;\n        vector<string> result;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string name;\n            in >> name;\n            if (name == \"Cashier\") {\n                int m;\n                in >> n >> discount >> m;\n                ids.resize(m);\n                prices.resize(m);\n                for (int& x : ids) in >> x;\n                for (int& x : prices) in >> x;\n                result.push_back(\"null\");\n                continue;\n            }\n            int k;\n            in >> k;\n            vector<int> product(k), amount(k);\n            for (int& x : product) in >> x;\n            for (int& x : amount) in >> x;\n            double total = 0;\n            for (int i = 0; i < k; i++) {\n                // Linear search for the ID\n                for (int j = 0; j < (int)ids.size(); j++) {\n                    if (ids[j] == product[i]) {\n                        total += prices[j] * amount[i];\n                        break;\n                    }\n                }\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            char buf[32];\n            snprintf(buf, sizeof(buf), \"%.5f\", total);\n            result.push_back(buf);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] run(String[] ops) {\n        int n = 0, discount = 0, customers = 0;\n        int[] ids = null, prices = null;\n        String[] result = new String[ops.length];\n        for (int r = 0; r < ops.length; r++) {\n            String[] t = ops[r].trim().split(\"\\\\s+\");\n            if (t[0].equals(\"Cashier\")) {\n                n = Integer.parseInt(t[1]);\n                discount = Integer.parseInt(t[2]);\n                int m = Integer.parseInt(t[3]);\n                ids = new int[m];\n                prices = new int[m];\n                for (int i = 0; i < m; i++) {\n                    ids[i] = Integer.parseInt(t[4 + i]);\n                    prices[i] = Integer.parseInt(t[4 + m + i]);\n                }\n                result[r] = \"null\";\n                continue;\n            }\n            int k = Integer.parseInt(t[1]);\n            double total = 0;\n            for (int i = 0; i < k; i++) {\n                int id = Integer.parseInt(t[2 + i]);\n                int amount = Integer.parseInt(t[2 + k + i]);\n                // Linear search for the ID\n                for (int j = 0; j < ids.length; j++) {\n                    if (ids[j] == id) {\n                        total += prices[j] * amount;\n                        break;\n                    }\n                }\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            result[r] = String.format(Locale.US, \"%.5f\", total);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        n = discount = customers = 0\n        ids, prices, result = [], [], []\n        for op in ops:\n            parts = op.split()\n            nums = [int(x) for x in parts[1:]]\n            if parts[0] == \"Cashier\":\n                n, discount, m = nums[:3]\n                ids = nums[3:3 + m]\n                prices = nums[3 + m:]\n                result.append(\"null\")\n                continue\n            k = nums[0]\n            total = 0\n            for product, amount in zip(nums[1:1 + k], nums[1 + k:]):\n                # Linear search for the ID\n                for j, pid in enumerate(ids):\n                    if pid == product:\n                        total += prices[j] * amount\n                        break\n            customers += 1\n            if customers % n == 0:\n                total = total * (100 - discount) / 100\n            result.append(f\"{total:.5f}\")\n        return result",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let n = 0, discount = 0, customers = 0;\n    let ids = [], prices = [];\n    const result = [];\n    for (const op of ops) {\n        const parts = op.trim().split(/\\s+/);\n        const nums = parts.slice(1).map(Number);\n        if (parts[0] === \"Cashier\") {\n            let m;\n            [n, discount, m] = nums;\n            ids = nums.slice(3, 3 + m);\n            prices = nums.slice(3 + m);\n            result.push(\"null\");\n            continue;\n        }\n        const k = nums[0];\n        let total = 0;\n        for (let i = 0; i < k; i++) {\n            // Linear search for the ID\n            const j = ids.indexOf(nums[1 + i]);\n            total += prices[j] * nums[1 + k + i];\n        }\n        if (++customers % n === 0) total = total * (100 - discount) / 100;\n        result.push(total.toFixed(5));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m * k) per order, where m is the number of products and k is the number of items, since each item may scan the whole list."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) for the IDs and prices, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The product list never changes, but it is searched again and again. If you sort it by ID once, each search can discard half of the remaining products at every comparison."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "In the constructor, pair each ID with its price and sort the pairs by ID. Keeping them as pairs matters, because sorting the IDs alone would separate them from their prices."
+  },
+  {
+   "type": "p5",
+   "text": "For each ordered item, binary search the sorted pairs. If the middle ID is too small, search the right half. Otherwise, search the left half, keeping the middle. The product is guaranteed to exist, so the search ends on it. The customer count and discount work as before."
+  },
+  {
+   "type": "p5",
+   "text": "In the third sample, sorting gives IDs [12, 17, 64, 122, 131, 181] with prices [443, 933, 896, 248, 408, 705]. The first order asks for 419 of ID 131 and 834 of ID 12. Searching for 131 checks 64 (too small), then 131. The total is 408 * 419 + 443 * 834 = 540414."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build (ID, price) pairs and sort them by ID.",
+    "For each order, increase the customer count.",
+    "Binary search for each ordered ID.",
+    "Add price times amount to the total.",
+    "Apply the discount on every nth customer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> run(vector<string>& ops) {\n        int n = 0, discount = 0, customers = 0;\n        vector<pair<int, int>> items;  // (ID, price), sorted by ID\n        vector<string> result;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string name;\n            in >> name;\n            if (name == \"Cashier\") {\n                int m;\n                in >> n >> discount >> m;\n                items.resize(m);\n                for (auto& item : items) in >> item.first;\n                for (auto& item : items) in >> item.second;\n                sort(items.begin(), items.end());\n                result.push_back(\"null\");\n                continue;\n            }\n            int k;\n            in >> k;\n            vector<int> product(k), amount(k);\n            for (int& x : product) in >> x;\n            for (int& x : amount) in >> x;\n            double total = 0;\n            for (int i = 0; i < k; i++) {\n                // First pair whose ID is not below the target\n                auto it = lower_bound(items.begin(), items.end(), make_pair(product[i], 0));\n                total += it->second * amount[i];\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            char buf[32];\n            snprintf(buf, sizeof(buf), \"%.5f\", total);\n            result.push_back(buf);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] run(String[] ops) {\n        int n = 0, discount = 0, customers = 0;\n        int[][] items = null;  // {ID, price}, sorted by ID\n        String[] result = new String[ops.length];\n        for (int r = 0; r < ops.length; r++) {\n            String[] t = ops[r].trim().split(\"\\\\s+\");\n            if (t[0].equals(\"Cashier\")) {\n                n = Integer.parseInt(t[1]);\n                discount = Integer.parseInt(t[2]);\n                int m = Integer.parseInt(t[3]);\n                items = new int[m][2];\n                for (int i = 0; i < m; i++) {\n                    items[i][0] = Integer.parseInt(t[4 + i]);\n                    items[i][1] = Integer.parseInt(t[4 + m + i]);\n                }\n                Arrays.sort(items, (a, b) -> Integer.compare(a[0], b[0]));\n                result[r] = \"null\";\n                continue;\n            }\n            int k = Integer.parseInt(t[1]);\n            double total = 0;\n            for (int i = 0; i < k; i++) {\n                int id = Integer.parseInt(t[2 + i]);\n                int amount = Integer.parseInt(t[2 + k + i]);\n                // Binary search for the ID\n                int lo = 0, hi = items.length - 1;\n                while (lo < hi) {\n                    int mid = (lo + hi) / 2;\n                    if (items[mid][0] < id) lo = mid + 1;\n                    else hi = mid;\n                }\n                total += items[lo][1] * amount;\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            result[r] = String.format(Locale.US, \"%.5f\", total);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        n = discount = customers = 0\n        ids, prices, result = [], [], []\n        for op in ops:\n            parts = op.split()\n            nums = [int(x) for x in parts[1:]]\n            if parts[0] == \"Cashier\":\n                n, discount, m = nums[:3]\n                items = sorted(zip(nums[3:3 + m], nums[3 + m:]))\n                ids = [pid for pid, _ in items]\n                prices = [price for _, price in items]\n                result.append(\"null\")\n                continue\n            k = nums[0]\n            total = 0\n            for product, amount in zip(nums[1:1 + k], nums[1 + k:]):\n                # Binary search for the ID\n                total += prices[bisect.bisect_left(ids, product)] * amount\n            customers += 1\n            if customers % n == 0:\n                total = total * (100 - discount) / 100\n            result.append(f\"{total:.5f}\")\n        return result",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let n = 0, discount = 0, customers = 0;\n    let items = [];  // [ID, price], sorted by ID\n    const result = [];\n    for (const op of ops) {\n        const parts = op.trim().split(/\\s+/);\n        const nums = parts.slice(1).map(Number);\n        if (parts[0] === \"Cashier\") {\n            let m;\n            [n, discount, m] = nums;\n            items = nums.slice(3, 3 + m).map((id, i) => [id, nums[3 + m + i]]);\n            items.sort((a, b) => a[0] - b[0]);\n            result.push(\"null\");\n            continue;\n        }\n        const k = nums[0];\n        let total = 0;\n        for (let i = 0; i < k; i++) {\n            const id = nums[1 + i];\n            // Binary search for the ID\n            let lo = 0, hi = items.length - 1;\n            while (lo < hi) {\n                const mid = (lo + hi) >> 1;\n                if (items[mid][0] < id) lo = mid + 1;\n                else hi = mid;\n            }\n            total += items[lo][1] * nums[1 + k + i];\n        }\n        if (++customers % n === 0) total = total * (100 - discount) / 100;\n        result.push(total.toFixed(5));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m log m) once for sorting, then O(k log m) per order, since each search halves the range."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) for the sorted pairs, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Direct Price Table"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every product ID is between 1 and 200. So the ID itself can be an array index, and `price[id]` gives the price in one step with no searching."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "In the constructor, create an array of size 201. For each product, store its price at the index equal to its ID. Unused slots stay at 0 and are never read, because every ordered product exists."
+  },
+  {
+   "type": "p5",
+   "text": "Each order is then a single pass: look up the price, multiply by the amount and add. Count the customer, and apply the discount when the count is divisible by n."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the table holds price[1] = 100, price[2] = 200 and so on up to price[7] = 100. The order `getBill 2 1 2 1 2` costs price[1] * 1 + price[2] * 2 = 500. This is customer 1 and n = 3, so the bill stays 500.00000. The third customer's total of 1600 is halved to 800."
+  },
+  {
+   "type": "p5",
+   "text": "No method can do better per order, since every ordered item has to be read at least once."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a price array of size 201.",
+    "Store each product's price at its ID.",
+    "For each order, add price[id] times amount for every item.",
+    "Increase the customer count.",
+    "Apply the discount if the count is divisible by n."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> run(vector<string>& ops) {\n        int n = 0, discount = 0, customers = 0;\n        int price[201] = {0};  // price[id]\n        vector<string> result;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string name;\n            in >> name;\n            if (name == \"Cashier\") {\n                int m;\n                in >> n >> discount >> m;\n                vector<int> ids(m);\n                for (int& id : ids) in >> id;\n                for (int id : ids) in >> price[id];\n                result.push_back(\"null\");\n                continue;\n            }\n            int k;\n            in >> k;\n            vector<int> product(k);\n            for (int& id : product) in >> id;\n            double total = 0;\n            for (int id : product) {\n                int amount;\n                in >> amount;\n                total += price[id] * amount;\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            char buf[32];\n            snprintf(buf, sizeof(buf), \"%.5f\", total);\n            result.push_back(buf);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] run(String[] ops) {\n        int n = 0, discount = 0, customers = 0;\n        int[] price = new int[201];  // price[id]\n        String[] result = new String[ops.length];\n        for (int r = 0; r < ops.length; r++) {\n            String[] t = ops[r].trim().split(\"\\\\s+\");\n            if (t[0].equals(\"Cashier\")) {\n                n = Integer.parseInt(t[1]);\n                discount = Integer.parseInt(t[2]);\n                int m = Integer.parseInt(t[3]);\n                for (int i = 0; i < m; i++) {\n                    price[Integer.parseInt(t[4 + i])] = Integer.parseInt(t[4 + m + i]);\n                }\n                result[r] = \"null\";\n                continue;\n            }\n            int k = Integer.parseInt(t[1]);\n            double total = 0;\n            for (int i = 0; i < k; i++) {\n                total += price[Integer.parseInt(t[2 + i])] * Integer.parseInt(t[2 + k + i]);\n            }\n            if (++customers % n == 0) total = total * (100 - discount) / 100;\n            result[r] = String.format(Locale.US, \"%.5f\", total);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        n = discount = customers = 0\n        price = [0] * 201  # price[id]\n        result = []\n        for op in ops:\n            parts = op.split()\n            nums = [int(x) for x in parts[1:]]\n            if parts[0] == \"Cashier\":\n                n, discount, m = nums[:3]\n                for pid, cost in zip(nums[3:3 + m], nums[3 + m:]):\n                    price[pid] = cost\n                result.append(\"null\")\n                continue\n            k = nums[0]\n            total = sum(price[pid] * amount\n                        for pid, amount in zip(nums[1:1 + k], nums[1 + k:]))\n            customers += 1\n            if customers % n == 0:\n                total = total * (100 - discount) / 100\n            result.append(f\"{total:.5f}\")\n        return result",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let n = 0, discount = 0, customers = 0;\n    const price = new Array(201).fill(0);  // price[id]\n    const result = [];\n    for (const op of ops) {\n        const parts = op.trim().split(/\\s+/);\n        const nums = parts.slice(1).map(Number);\n        if (parts[0] === \"Cashier\") {\n            let m;\n            [n, discount, m] = nums;\n            for (let i = 0; i < m; i++) price[nums[3 + i]] = nums[3 + m + i];\n            result.push(\"null\");\n            continue;\n        }\n        const k = nums[0];\n        let total = 0;\n        for (let i = 0; i < k; i++) total += price[nums[1 + i]] * nums[1 + k + i];\n        if (++customers % n === 0) total = total * (100 - discount) / 100;\n        result.push(total.toFixed(5));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m) once to fill the table, then O(k) per order, since each lookup is constant time."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the table always has 201 slots, not counting the output."
+  }
+ ]
+}

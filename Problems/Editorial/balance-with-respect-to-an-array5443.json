@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Scan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "This follows the statement directly. In a sorted array, all values up to `x` come first, so the floor is the last value that is `<= x`. The ceiling is the first value that is `>= x`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array, then walk from left to right. Each value `<= x` replaces the floor, because later values are never smaller. The first value `>= x` becomes the ceiling and is never replaced."
+  },
+  {
+   "type": "p5",
+   "text": "Start both at `-1`, meaning \"not found\". All real values are at least 1, so there is no confusion. If either side is missing, the two differences cannot be compared, so `x` is not balanced."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 8, 10, 10, 12, 19]` and `x = 5`, the values 1 and 2 update the floor, so it ends at 2. The value 8 is the first one `>= 5`, so it is the ceiling. Both differences are 3 (`5 - 2` and `8 - 5`), so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `arr` in non-decreasing order.",
+    "Set `floor` and `ceil` to `-1`.",
+    "For each value `<= x`, store it in `floor`.",
+    "For the first value `>= x`, store it in `ceil`.",
+    "Return true only if both exist and `x - floor == ceil - x`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isBalanced(vector<int>& arr, int x) {\n        sort(arr.begin(), arr.end());\n        int lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n        for (int v : arr) {\n            if (v <= x) lo = v;\n            if (v >= x && hi == -1) hi = v;\n        }\n        return lo != -1 && hi != -1 && x - lo == hi - x;\n    }\n};",
+     "java": "class Solution {\n    public boolean isBalanced(int[] arr, int x) {\n        Arrays.sort(arr);\n        int lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n        for (int v : arr) {\n            if (v <= x) lo = v;\n            if (v >= x && hi == -1) hi = v;\n        }\n        return lo != -1 && hi != -1 && x - lo == hi - x;\n    }\n}",
+     "python": "class Solution:\n    def isBalanced(self, arr: List[int], x: int) -> bool:\n        arr.sort()\n        lo = hi = -1  # floor and ceiling, -1 = not found\n        for v in arr:\n            if v <= x:\n                lo = v\n            if v >= x and hi == -1:\n                hi = v\n        return lo != -1 and hi != -1 and x - lo == hi - x",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @return {boolean}\n */\nvar isBalanced = function(arr, x) {\n    arr.sort((a, b) => a - b);\n    let lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n    for (const v of arr) {\n        if (v <= x) lo = v;\n        if (v >= x && hi === -1) hi = v;\n    }\n    return lo !== -1 && hi !== -1 && x - lo === hi - x;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single scan."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case, for the sort's working memory. The exact amount depends on the language."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Single Pass Without Sorting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The floor and ceiling do not depend on the order of the array. The floor is just the maximum of the values `<= x`. The ceiling is just the minimum of the values `>= x`. One pass can find both, so sorting is unnecessary work."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The statement describes sorting first, but sorting does not change which values are the floor and ceiling. So we can read the array as it is."
+  },
+  {
+   "type": "p5",
+   "text": "For each value `v`, check two things. If `v <= x` and it is larger than the current floor, it is a better floor. If `v >= x` and it is smaller than the current ceiling (or there is none yet), it is a better ceiling. A value equal to `x` sets both to `x`, so both differences are 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 5, 7, 8, 11, 12, 15]` and `x = 9`, the floor improves through 1, 2, 5, 7 and 8. The ceiling becomes 11, and 12 and 15 do not improve it. The differences are `9 - 8 = 1` and `11 - 9 = 2`, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `floor` and `ceil` to `-1`.",
+    "Loop over every value in `arr`.",
+    "If it is `<= x`, keep the larger of it and `floor`.",
+    "If it is `>= x`, keep the smaller of it and `ceil`.",
+    "Return true only if both exist and the differences match."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isBalanced(vector<int>& arr, int x) {\n        int lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n        for (int v : arr) {\n            if (v <= x && v > lo) lo = v;\n            if (v >= x && (hi == -1 || v < hi)) hi = v;\n        }\n        return lo != -1 && hi != -1 && x - lo == hi - x;\n    }\n};",
+     "java": "class Solution {\n    public boolean isBalanced(int[] arr, int x) {\n        int lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n        for (int v : arr) {\n            if (v <= x && v > lo) lo = v;\n            if (v >= x && (hi == -1 || v < hi)) hi = v;\n        }\n        return lo != -1 && hi != -1 && x - lo == hi - x;\n    }\n}",
+     "python": "class Solution:\n    def isBalanced(self, arr: List[int], x: int) -> bool:\n        lo = hi = -1  # floor and ceiling, -1 = not found\n        for v in arr:\n            if v <= x and v > lo:\n                lo = v\n            if v >= x and (hi == -1 or v < hi):\n                hi = v\n        return lo != -1 and hi != -1 and x - lo == hi - x",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @return {boolean}\n */\nvar isBalanced = function(arr, x) {\n    let lo = -1, hi = -1;  // floor and ceiling, -1 = not found\n    for (const v of arr) {\n        if (v <= x && v > lo) lo = v;\n        if (v >= x && (hi === -1 || v < hi)) hi = v;\n    }\n    return lo !== -1 && hi !== -1 && x - lo === hi - x;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each element is checked once. This is optimal, since any unread element could change the answer."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), because only two variables are stored."
+  }
+ ]
+}

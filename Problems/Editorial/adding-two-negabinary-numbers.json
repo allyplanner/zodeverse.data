@@ -1,0 +1,162 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Column Counts and Rewriting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "First add the two numbers column by column without carrying, so some columns hold 2 or more. Then repair the columns from the lowest one upward, using two facts about base -2 that change the digits but not the value. When every column holds 0 or 1, you have the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `count[i]` be the number of ones in the column worth (-2)^i. Index 0 is the rightmost digit. A column with 2 or more needs fixing, and there are two ways to remove 2 from it."
+  },
+  {
+   "type": "p5",
+   "text": "If the next column is not empty, two ones here plus one there cancel out, because 2·(-2)^i + (-2)^(i+1) = 0. So remove 2 from column `i` and 1 from column `i+1`."
+  },
+  {
+   "type": "p5",
+   "text": "If the next column is empty, use 2·(-2)^i = (-2)^(i+2) + (-2)^(i+1). So remove 2 from column `i` and add 1 to each of the next two columns."
+  },
+  {
+   "type": "p5",
+   "text": "Cancelling matters. Without it, the carries can keep moving upward forever."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [1,1,1,1,1] and arr2 = [1,0,1], the counts from low to high are [2,1,2,1,1]. Column 0 has 2 and column 1 has 1, so they cancel: [0,0,2,1,1]. Column 2 cancels with column 3 in the same way: [0,0,0,0,1]. Read from high to low, this is [1,0,0,0,0]."
+  },
+  {
+   "type": "p5",
+   "text": "The sum never needs more than two columns beyond the longer input, so `n + 3` slots are enough."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add both inputs into `count`, lowest digit first.",
+    "Visit the columns from low to high.",
+    "While a column holds at least 2, cancel with the next column if you can.",
+    "Otherwise, move the 2 into the next two columns.",
+    "Skip leading zeros, keeping at least one digit, and output high to low."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addNegabinary(vector<int>& arr1, vector<int>& arr2) {\n        int a = arr1.size(), b = arr2.size();\n        int size = max(a, b) + 3;\n        vector<int> count(size, 0);\n        for (int i = 0; i < a; i++) count[i] += arr1[a - 1 - i];\n        for (int i = 0; i < b; i++) count[i] += arr2[b - 1 - i];\n\n        for (int i = 0; i < size; i++) {\n            while (count[i] >= 2) {\n                count[i] -= 2;\n                if (count[i + 1] > 0) {\n                    count[i + 1]--;      // the three ones cancel\n                } else {\n                    count[i + 1]++;      // rewrite the pair higher up\n                    count[i + 2]++;\n                }\n            }\n        }\n\n        int top = size - 1;\n        while (top > 0 && count[top] == 0) top--;\n        return vector<int>(count.rend() - top - 1, count.rend());\n    }\n};",
+     "java": "class Solution {\n    public int[] addNegabinary(int[] arr1, int[] arr2) {\n        int a = arr1.length, b = arr2.length;\n        int size = Math.max(a, b) + 3;\n        int[] count = new int[size];\n        for (int i = 0; i < a; i++) count[i] += arr1[a - 1 - i];\n        for (int i = 0; i < b; i++) count[i] += arr2[b - 1 - i];\n\n        for (int i = 0; i < size; i++) {\n            while (count[i] >= 2) {\n                count[i] -= 2;\n                if (count[i + 1] > 0) {\n                    count[i + 1]--;      // the three ones cancel\n                } else {\n                    count[i + 1]++;      // rewrite the pair higher up\n                    count[i + 2]++;\n                }\n            }\n        }\n\n        int top = size - 1;\n        while (top > 0 && count[top] == 0) top--;\n        int[] result = new int[top + 1];\n        for (int i = 0; i <= top; i++) result[i] = count[top - i];\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def addNegabinary(self, arr1: List[int], arr2: List[int]) -> List[int]:\n        size = max(len(arr1), len(arr2)) + 3\n        count = [0] * size\n        for arr in (arr1, arr2):\n            for i, bit in enumerate(reversed(arr)):\n                count[i] += bit\n\n        for i in range(size):\n            while count[i] >= 2:\n                count[i] -= 2\n                if count[i + 1] > 0:\n                    count[i + 1] -= 1   # the three ones cancel\n                else:\n                    count[i + 1] += 1   # rewrite the pair higher up\n                    count[i + 2] += 1\n\n        top = size - 1\n        while top > 0 and count[top] == 0:\n            top -= 1\n        return count[top::-1]",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number[]}\n */\nvar addNegabinary = function(arr1, arr2) {\n    const size = Math.max(arr1.length, arr2.length) + 3;\n    const count = new Array(size).fill(0);\n    for (const arr of [arr1, arr2]) {\n        for (let i = 0; i < arr.length; i++) count[i] += arr[arr.length - 1 - i];\n    }\n\n    for (let i = 0; i < size; i++) {\n        while (count[i] >= 2) {\n            count[i] -= 2;\n            if (count[i + 1] > 0) {\n                count[i + 1]--;      // the three ones cancel\n            } else {\n                count[i + 1]++;      // rewrite the pair higher up\n                count[i + 2]++;\n            }\n        }\n    }\n\n    let top = size - 1;\n    while (top > 0 && count[top] === 0) top--;\n    return count.slice(0, top + 1).reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), where n is the longer length, since each column needs only a few fixes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the column counts."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Single Signed Carry"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Add from right to left, as in ordinary addition, keeping one carry. Because the base is -2, moving 2 units to the next column flips their sign: 2 units here equal -1 unit there. So the carry can be negative, but it is still a single small number."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At each column, compute `total = carry + bit1 + bit2`. It is always between -1 and 3."
+  },
+  {
+   "type": "p5",
+   "text": "We need to write `total = digit + (-2) · carry`, where `digit` is 0 or 1. The digit is the parity of `total`, which is `total & 1`. The new carry is `-(total >> 1)`, where `>> 1` divides by 2 and rounds down."
+  },
+  {
+   "type": "p5",
+   "text": "This covers every case. A total of 2 gives digit 0 and carry -1. A total of 3 gives digit 1 and carry -1. A total of -1 gives digit 1 and carry 1."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [1,1,1,1,1] and arr2 = [1,0,1], the rightmost column totals 2, so write 0 and carry -1. The next total is -1 + 1 + 0 = 0, so write 0. The third is 0 + 1 + 1 = 2, so write 0 and carry -1. The fourth is -1 + 1 = 0. The last is 1. Read from high to low, the result is [1,0,0,0,0]."
+  },
+  {
+   "type": "p5",
+   "text": "Keep looping while either array has digits or the carry is not zero. The high columns can cancel to zeros, so remove leading zeros at the end."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at the last index of both arrays with `carry = 0`.",
+    "Add the carry and any remaining bits.",
+    "Store `total & 1` and set `carry = -(total >> 1)`.",
+    "Repeat until both arrays are used up and the carry is 0.",
+    "Remove leading zeros, keeping at least one digit, then reverse."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addNegabinary(vector<int>& arr1, vector<int>& arr2) {\n        vector<int> result;  // lowest digit first\n        int i = arr1.size() - 1, j = arr2.size() - 1, carry = 0;\n\n        while (i >= 0 || j >= 0 || carry != 0) {\n            int total = carry;\n            if (i >= 0) total += arr1[i--];\n            if (j >= 0) total += arr2[j--];\n            result.push_back(total & 1);\n            carry = -(total >> 1);\n        }\n\n        while (result.size() > 1 && result.back() == 0) result.pop_back();\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] addNegabinary(int[] arr1, int[] arr2) {\n        int[] digits = new int[Math.max(arr1.length, arr2.length) + 3];  // lowest first\n        int i = arr1.length - 1, j = arr2.length - 1, carry = 0, len = 0;\n\n        while (i >= 0 || j >= 0 || carry != 0) {\n            int total = carry;\n            if (i >= 0) total += arr1[i--];\n            if (j >= 0) total += arr2[j--];\n            digits[len++] = total & 1;\n            carry = -(total >> 1);\n        }\n\n        while (len > 1 && digits[len - 1] == 0) len--;\n        int[] result = new int[len];\n        for (int k = 0; k < len; k++) result[k] = digits[len - 1 - k];\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def addNegabinary(self, arr1: List[int], arr2: List[int]) -> List[int]:\n        result = []  # lowest digit first\n        i, j, carry = len(arr1) - 1, len(arr2) - 1, 0\n\n        while i >= 0 or j >= 0 or carry != 0:\n            total = carry\n            if i >= 0:\n                total += arr1[i]\n                i -= 1\n            if j >= 0:\n                total += arr2[j]\n                j -= 1\n            result.append(total & 1)\n            carry = -(total >> 1)\n\n        while len(result) > 1 and result[-1] == 0:\n            result.pop()\n        return result[::-1]",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number[]}\n */\nvar addNegabinary = function(arr1, arr2) {\n    const result = [];  // lowest digit first\n    let i = arr1.length - 1, j = arr2.length - 1, carry = 0;\n\n    while (i >= 0 || j >= 0 || carry !== 0) {\n        let total = carry;\n        if (i >= 0) total += arr1[i--];\n        if (j >= 0) total += arr2[j--];\n        result.push(total & 1);\n        carry = -(total >> 1);\n    }\n\n    while (result.length > 1 && result[result.length - 1] === 0) result.pop();\n    return result.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), where n is the longer length, with one pass and at most a few extra columns."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the output; the working variables take O(1)."
+  }
+ ]
+}

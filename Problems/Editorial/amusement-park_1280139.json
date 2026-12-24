@@ -1,0 +1,219 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Both Choices"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "At each ride you either take it or skip it. If you take it, its children are off limits, so the next rides you may choose from are its grandchildren. If you skip it, both children are free, and the answer for this subtree is the better of the two cases."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `maxFun(node)` as the best total inside the subtree rooted at `node`. An empty subtree gives 0."
+  },
+  {
+   "type": "p5",
+   "text": "The \"take\" total is the node's value plus `maxFun` of each of its up to four grandchildren. The \"skip\" total is `maxFun(left) + maxFun(right)`. Return the larger one. The two subtrees of a node share no edge, so their best totals can simply be added."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `3 5 9`, taking the root gives 3, because it has no grandchildren. Skipping it gives `maxFun(5) + maxFun(9) = 5 + 9 = 14`. The answer is 14."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but repeats work. A grandchild is solved once from its grandparent and again from its parent. The repeats multiply with depth, so this is far too slow for a deep tree with thousands of rides."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return 0 for an empty node.",
+    "Compute `skip` as the sum of the answers of both children.",
+    "Start `take` with the node's value.",
+    "Add the answers of all existing grandchildren to `take`.",
+    "Return the larger of `take` and `skip`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxFun(TreeNode* root) {\n        if (!root) return 0;\n        // Skip this node: children are free\n        int skip = maxFun(root->left) + maxFun(root->right);\n        // Take this node: jump to grandchildren\n        int take = root->val;\n        for (TreeNode* child : {root->left, root->right}) {\n            if (child) take += maxFun(child->left) + maxFun(child->right);\n        }\n        return max(take, skip);\n    }\n};",
+     "java": "class Solution {\n    public int maxFun(TreeNode root) {\n        if (root == null) return 0;\n        // Skip this node: children are free\n        int skip = maxFun(root.left) + maxFun(root.right);\n        // Take this node: jump to grandchildren\n        int take = root.val;\n        if (root.left != null) take += maxFun(root.left.left) + maxFun(root.left.right);\n        if (root.right != null) take += maxFun(root.right.left) + maxFun(root.right.right);\n        return Math.max(take, skip);\n    }\n}",
+     "python": "class Solution:\n    def maxFun(self, root: Optional[TreeNode]) -> int:\n        if not root:\n            return 0\n        # Skip this node: children are free\n        skip = self.maxFun(root.left) + self.maxFun(root.right)\n        # Take this node: jump to grandchildren\n        take = root.val\n        for child in (root.left, root.right):\n            if child:\n                take += self.maxFun(child.left) + self.maxFun(child.right)\n        return max(take, skip)",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxFun = function(root) {\n    if (!root) return 0;\n    // Skip this node: children are free\n    const skip = maxFun(root.left) + maxFun(root.right);\n    // Take this node: jump to grandchildren\n    let take = root.val;\n    for (const child of [root.left, root.right]) {\n        if (child) take += maxFun(child.left) + maxFun(child.right);\n    }\n    return Math.max(take, skip);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1.62^N) in the worst case, a single chain, where the calls grow like Fibonacci numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the recursion stack, where H is the tree height (up to N)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Remember Each Subtree"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The best total for a subtree never changes, no matter who asks for it. So solve each node once, store the result, and reuse it. This removes all the repeated work of the first approach."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the same take-or-skip recursion and add a map from node to its answer. Before solving a node, check the map. After solving it, save the result. The key is the node itself, not its value, because two rides can have the same fun value."
+  },
+  {
+   "type": "p5",
+   "text": "The third sample is a single chain: 10000, 8327, 1519, 7463, 8290 from top to bottom. The stored answers, from the bottom up, are:"
+  },
+  {
+   "type": "p5",
+   "text": "8290 gives 8290. 7463 gives max(7463, 8290) = 8290. 1519 gives max(1519 + 8290, 8290) = 9809. 8327 gives max(8327 + 8290, 9809) = 16617. The root gives max(10000 + 9809, 16617) = 19809."
+  },
+  {
+   "type": "p5",
+   "text": "Each of these is computed once. Later requests are just map lookups."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map from node to best total.",
+    "Return 0 for an empty node, or the stored value if present.",
+    "Compute `skip` from the children.",
+    "Compute `take` from the node and its grandchildren.",
+    "Store and return the larger one."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    unordered_map<TreeNode*, int> memo;\n\npublic:\n    int maxFun(TreeNode* root) {\n        if (!root) return 0;\n        auto it = memo.find(root);\n        if (it != memo.end()) return it->second;\n\n        int skip = maxFun(root->left) + maxFun(root->right);\n        int take = root->val;\n        for (TreeNode* child : {root->left, root->right}) {\n            if (child) take += maxFun(child->left) + maxFun(child->right);\n        }\n        return memo[root] = max(take, skip);\n    }\n};",
+     "java": "class Solution {\n    private final Map<TreeNode, Integer> memo = new HashMap<>();\n\n    public int maxFun(TreeNode root) {\n        if (root == null) return 0;\n        Integer saved = memo.get(root);\n        if (saved != null) return saved;\n\n        int skip = maxFun(root.left) + maxFun(root.right);\n        int take = root.val;\n        if (root.left != null) take += maxFun(root.left.left) + maxFun(root.left.right);\n        if (root.right != null) take += maxFun(root.right.left) + maxFun(root.right.right);\n\n        int best = Math.max(take, skip);\n        memo.put(root, best);\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxFun(self, root: Optional[TreeNode]) -> int:\n        import sys\n        sys.setrecursionlimit(20000)  # the tree can be a long chain\n\n        @functools.cache\n        def best(node):\n            if not node:\n                return 0\n            skip = best(node.left) + best(node.right)\n            take = node.val\n            for child in (node.left, node.right):\n                if child:\n                    take += best(child.left) + best(child.right)\n            return max(take, skip)\n\n        return best(root)",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxFun = function(root) {\n    const memo = new Map();\n\n    const best = (node) => {\n        if (!node) return 0;\n        if (memo.has(node)) return memo.get(node);\n\n        const skip = best(node.left) + best(node.right);\n        let take = node.val;\n        for (const child of [node.left, node.right]) {\n            if (child) take += best(child.left) + best(child.right);\n        }\n        const result = Math.max(take, skip);\n        memo.set(node, result);\n        return result;\n    };\n\n    return best(root);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) on average, since each node is solved once with a constant number of map lookups."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the map and the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Return Two States"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A parent only needs to know two things about a child: the best total if the child is taken, and the best total if it is skipped. If each call returns both, there is no need to look at grandchildren or store a map. One visit per node is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For every node, return a pair `(take, skip)`. An empty node returns `(0, 0)`."
+  },
+  {
+   "type": "p5",
+   "text": "If you take the node, both children must be skipped: `take = val + left.skip + right.skip`. If you skip it, each child is free to be taken or not, so pick the better for each side: `skip = max(left) + max(right)`. The answer is the larger value in the root's pair."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the leaves 1, 3, 5 and 7 each return (1, 0), (3, 0), (5, 0) and (7, 0). Node 2 returns (2, 4) and node 6 returns (6, 12). The root then gets `take = 4 + 4 + 12 = 20` and `skip = 4 + 12 = 16`. The answer is 20."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Visit both children before the node (post-order).",
+    "Return `(0, 0)` for an empty node.",
+    "Set `take` to the value plus both children's `skip`.",
+    "Set `skip` to the sum of each child's larger value.",
+    "At the root, return the larger of the two."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // Returns {best with node taken, best with node skipped}\n    pair<int, int> solve(TreeNode* node) {\n        if (!node) return {0, 0};\n        auto [lTake, lSkip] = solve(node->left);\n        auto [rTake, rSkip] = solve(node->right);\n\n        int take = node->val + lSkip + rSkip;\n        int skip = max(lTake, lSkip) + max(rTake, rSkip);\n        return {take, skip};\n    }\n\npublic:\n    int maxFun(TreeNode* root) {\n        auto [take, skip] = solve(root);\n        return max(take, skip);\n    }\n};",
+     "java": "class Solution {\n    public int maxFun(TreeNode root) {\n        int[] result = solve(root);\n        return Math.max(result[0], result[1]);\n    }\n\n    // Returns {best with node taken, best with node skipped}\n    private int[] solve(TreeNode node) {\n        if (node == null) return new int[]{0, 0};\n        int[] left = solve(node.left);\n        int[] right = solve(node.right);\n\n        int take = node.val + left[1] + right[1];\n        int skip = Math.max(left[0], left[1]) + Math.max(right[0], right[1]);\n        return new int[]{take, skip};\n    }\n}",
+     "python": "class Solution:\n    def maxFun(self, root: Optional[TreeNode]) -> int:\n        import sys\n        sys.setrecursionlimit(20000)  # the tree can be a long chain\n\n        # Returns (best with node taken, best with node skipped)\n        def solve(node):\n            if not node:\n                return 0, 0\n            l_take, l_skip = solve(node.left)\n            r_take, r_skip = solve(node.right)\n\n            take = node.val + l_skip + r_skip\n            skip = max(l_take, l_skip) + max(r_take, r_skip)\n            return take, skip\n\n        return max(solve(root))",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar maxFun = function(root) {\n    // Returns [best with node taken, best with node skipped]\n    const solve = (node) => {\n        if (!node) return [0, 0];\n        const [lTake, lSkip] = solve(node.left);\n        const [rTake, rSkip] = solve(node.right);\n\n        const take = node.val + lSkip + rSkip;\n        const skip = Math.max(lTake, lSkip) + Math.max(rTake, rSkip);\n        return [take, skip];\n    };\n\n    return Math.max(...solve(root));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is visited exactly once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the recursion stack, where H is the tree height (up to N)."
+  }
+ ]
+}

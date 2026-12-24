@@ -1,0 +1,144 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Compare as Strings"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "\"The square ends with the same digits as the number\" is a statement about text. Write both values as strings and check whether the square's string has the number's string as its suffix."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Compute the square of `n`. Since `n` is at most 1000, the square is at most 1,000,000, so it fits in a normal integer."
+  },
+  {
+   "type": "p5",
+   "text": "Convert both `n` and the square to strings. Then compare the last characters of the square with the whole of `n`. The order of the digits is preserved, so a suffix match is exactly the condition in the statement."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 76`, the square is 5776. Its last two characters are \"76\", which equals `n`, so the answer is \"Automorphic\". For `n = 14`, the square is 196. It ends in \"96\", not \"14\", so the answer is \"Not Automorphic\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute `n * n`.",
+    "Convert `n` and the square to strings.",
+    "Check whether the square's string ends with the string of `n`.",
+    "Return \"Automorphic\" if it does, otherwise \"Not Automorphic\"."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string isAutomorphic(int n) {\n        string num = to_string(n);\n        string sq = to_string(n * n);\n        // The square is never shorter than the number\n        bool match = sq.substr(sq.size() - num.size()) == num;\n        return match ? \"Automorphic\" : \"Not Automorphic\";\n    }\n};",
+     "java": "class Solution {\n    public String isAutomorphic(int n) {\n        String num = String.valueOf(n);\n        String sq = String.valueOf(n * n);\n        // Suffix check on the digits\n        return sq.endsWith(num) ? \"Automorphic\" : \"Not Automorphic\";\n    }\n}",
+     "python": "class Solution:\n    def isAutomorphic(self, n: int) -> str:\n        # Suffix check on the digits\n        if str(n * n).endswith(str(n)):\n            return \"Automorphic\"\n        return \"Not Automorphic\"",
+     "javascript": "/**\n * @param {number} n\n * @return {string}\n */\nvar isAutomorphic = function(n) {\n    // Suffix check on the digits\n    const match = String(n * n).endsWith(String(n));\n    return match ? \"Automorphic\" : \"Not Automorphic\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(d), where d is the number of digits in n, to build and compare the strings."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(d) for the two strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Use a Power of Ten"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The last `d` digits of any number are its remainder when divided by 10 to the power `d`. So if `n` has `d` digits, it is automorphic exactly when `(n * n) % 10^d` equals `n`. No strings are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "We need the smallest power of ten that is larger than `n`. Start with `p = 1` and multiply by 10 while `p <= n`. When the loop stops, `p` has one zero for each digit of `n`."
+  },
+  {
+   "type": "p5",
+   "text": "Then take `(n * n) % p`. This keeps only as many trailing digits of the square as `n` has. Compare that value with `n`."
+  },
+  {
+   "type": "p5",
+   "text": "The condition `p <= n` matters for values like `n = 1000`. Here `p` must reach 10000, not stop at 1000. The square is 1000000, and 1000000 % 10000 is 0. That is not 1000, so the answer is \"Not Automorphic\"."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 76`, `p` becomes 100 and 5776 % 100 is 76, so the answer is \"Automorphic\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `p = 1`.",
+    "While `p <= n`, multiply `p` by 10.",
+    "Compute `(n * n) % p`.",
+    "Return \"Automorphic\" if it equals `n`, otherwise \"Not Automorphic\"."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string isAutomorphic(int n) {\n        int p = 1;\n        // Smallest power of ten above n\n        while (p <= n) p *= 10;\n        return (n * n) % p == n ? \"Automorphic\" : \"Not Automorphic\";\n    }\n};",
+     "java": "class Solution {\n    public String isAutomorphic(int n) {\n        int p = 1;\n        // Smallest power of ten above n\n        while (p <= n) p *= 10;\n        return (n * n) % p == n ? \"Automorphic\" : \"Not Automorphic\";\n    }\n}",
+     "python": "class Solution:\n    def isAutomorphic(self, n: int) -> str:\n        p = 1\n        # Smallest power of ten above n\n        while p <= n:\n            p *= 10\n        return \"Automorphic\" if (n * n) % p == n else \"Not Automorphic\"",
+     "javascript": "/**\n * @param {number} n\n * @return {string}\n */\nvar isAutomorphic = function(n) {\n    let p = 1;\n    // Smallest power of ten above n\n    while (p <= n) p *= 10;\n    return (n * n) % p === n ? \"Automorphic\" : \"Not Automorphic\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(d), one loop step per digit of n."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers."
+  }
+ ]
+}

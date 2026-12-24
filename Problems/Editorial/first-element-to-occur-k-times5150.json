@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort Positions by Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The samples show what \"first\" means: scan from the left and take the first element to reach its k-th occurrence. In `[1, 7, 4, 3, 4, 8, 7]` with k = 2, the answer is 4, although 7 starts earlier. Sorting by value, then by position, puts all copies of a value side by side in their original order, so k-th occurrences are easy to spot."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build one key per element: `value * 1000000 + index`. Every index is below 1000000, so sorting the keys orders by value first and index second."
+  },
+  {
+   "type": "p5",
+   "text": "Look at the key k - 1 places before the current one. If both have the same value, the current position has at least k - 1 earlier copies. Among all such positions, keep the smallest index. That is where some value first reaches k copies."
+  },
+  {
+   "type": "p5",
+   "text": "For `[1, 7, 4, 3, 4, 8, 7]` and k = 2, the sorted (value, index) pairs are (1,0), (3,3), (4,2), (4,4), (7,1), (7,6), (8,5). Matching neighbors end at index 4 (value 4) and index 6 (value 7). The smaller index is 4, and `arr[4] = 4`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create the key `arr[i] * 1000000 + i` for every index.",
+    "Sort the keys.",
+    "Compare each key with the one k - 1 places earlier.",
+    "If their values match, keep the smallest current index.",
+    "Return the element at that index, or -1 if none matched."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int atLeastK(vector<int>& arr, int k) {\n        const long long M = 1000000;\n        int n = arr.size();\n        vector<long long> keys(n);\n        for (int i = 0; i < n; i++) keys[i] = arr[i] * M + i;\n        sort(keys.begin(), keys.end());\n\n        int best = n;\n        for (int p = k - 1; p < n; p++) {\n            // same value k-1 places back: at least k copies so far\n            if (keys[p] / M == keys[p - k + 1] / M) {\n                best = min(best, (int)(keys[p] % M));\n            }\n        }\n        return best == n ? -1 : arr[best];\n    }\n};",
+     "java": "class Solution {\n    public int atLeastK(int[] arr, int k) {\n        final long M = 1000000;\n        int n = arr.length;\n        long[] keys = new long[n];\n        for (int i = 0; i < n; i++) keys[i] = arr[i] * M + i;\n        Arrays.sort(keys);\n\n        int best = n;\n        for (int p = k - 1; p < n; p++) {\n            // same value k-1 places back: at least k copies so far\n            if (keys[p] / M == keys[p - k + 1] / M) {\n                best = Math.min(best, (int) (keys[p] % M));\n            }\n        }\n        return best == n ? -1 : arr[best];\n    }\n}",
+     "python": "class Solution:\n    def atLeastK(self, arr: List[int], k: int) -> int:\n        M = 1000000\n        n = len(arr)\n        keys = sorted(x * M + i for i, x in enumerate(arr))\n\n        best = n\n        for p in range(k - 1, n):\n            # same value k-1 places back: at least k copies so far\n            if keys[p] // M == keys[p - k + 1] // M:\n                best = min(best, keys[p] % M)\n        return -1 if best == n else arr[best]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar atLeastK = function(arr, k) {\n    const M = 1000000;\n    const n = arr.length;\n    // typed arrays sort numerically\n    const keys = new Float64Array(n);\n    for (let i = 0; i < n; i++) keys[i] = arr[i] * M + i;\n    keys.sort();\n\n    let best = n;\n    for (let p = k - 1; p < n; p++) {\n        // same value k-1 places back: at least k copies so far\n        if (Math.floor(keys[p] / M) === Math.floor(keys[p - k + 1] / M)) {\n            best = Math.min(best, keys[p] % M);\n        }\n    }\n    return best === n ? -1 : arr[best];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because of the sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the keys."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count While Scanning"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We want the earliest moment when any value has been seen k times. If we scan from left to right and count as we go, the first count to hit k marks that moment. We can stop right there, with no sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Values lie between 0 and 1000000, so an array of 1000001 counters can use the value itself as the index. Each lookup and update takes constant time."
+  },
+  {
+   "type": "p5",
+   "text": "For each element, add one to its counter. If the counter is now k, return the element. No other value reached k earlier, or we would have returned already. If the scan ends, no value appears k times, so return -1."
+  },
+  {
+   "type": "p5",
+   "text": "For `[1, 7, 4, 3, 4, 8, 7]` and k = 2, the values 1, 7, 4 and 3 each get a count of 1. At index 4 we see 4 again. Its count becomes 2, so we return 4. The second 7 comes later and is never read."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create 1000001 counters, all zero.",
+    "Read the elements from left to right.",
+    "Increase the counter of the current value.",
+    "If it equals k, return that value.",
+    "After the loop, return -1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int atLeastK(vector<int>& arr, int k) {\n        vector<int> count(1000001, 0);\n        for (int x : arr) {\n            // the first value to reach k wins\n            if (++count[x] == k) return x;\n        }\n        return -1;\n    }\n};",
+     "java": "class Solution {\n    public int atLeastK(int[] arr, int k) {\n        int[] count = new int[1000001];\n        for (int x : arr) {\n            // the first value to reach k wins\n            if (++count[x] == k) return x;\n        }\n        return -1;\n    }\n}",
+     "python": "class Solution:\n    def atLeastK(self, arr: List[int], k: int) -> int:\n        count = [0] * 1000001\n        for x in arr:\n            count[x] += 1\n            # the first value to reach k wins\n            if count[x] == k:\n                return x\n        return -1",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar atLeastK = function(arr, k) {\n    const count = new Int32Array(1000001);\n    for (const x of arr) {\n        // the first value to reach k wins\n        if (++count[x] === k) return x;\n    }\n    return -1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M), where M = 1000001 is the number of possible values."
+  }
+ ]
+}

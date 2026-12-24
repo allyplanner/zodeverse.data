@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: DP Over Last Segment"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The last student takes some block of books at the end. Once you choose where that block starts, the rest is the same problem with fewer books and one fewer student. Many choices lead to the same smaller problem, so store each answer once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[k][i]` be the smallest possible maximum when the first `i` books go to `k` students. If the last student starts after book `j`, the result is `max(dp[k-1][j], pages of books j+1..i)`. Take the minimum over all `j`. Prefix sums give the pages of any block instantly."
+  },
+  {
+   "type": "p5",
+   "text": "Try `j` from right to left, so the last block only grows. Once that block alone reaches the best value found, moving further left cannot help, so stop. If `m > n`, someone gets no book, so return -1."
+  },
+  {
+   "type": "p5",
+   "text": "For `[12, 34, 67, 90]` with 2 students, one student needs 12, 46 or 113 pages for the first 1, 2 or 3 books. For all 4 books, `j = 3` gives `max(113, 90) = 113`. At `j = 2` the last block is 157, which is already worse, so we stop. The answer is 113."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return -1 if `m > n`.",
+    "Build prefix sums and set the one-student row to them.",
+    "Add one student at a time, keeping only the previous row.",
+    "For each `i`, try split points from right to left.",
+    "Stop when the last block reaches the current best."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long allocateBooks(int n, vector<int>& nums, int m) {\n        if (m > n) return -1;\n        vector<long long> pre(n + 1, 0);\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];\n        vector<long long> prev = pre;\n        for (int k = 2; k <= m; k++) {\n            vector<long long> cur(n + 1, 0);\n            // leave at least one book for each later student\n            for (int i = k; i <= n - m + k; i++) {\n                long long best = LLONG_MAX;\n                for (int j = i - 1; j >= k - 1; j--) {\n                    long long last = pre[i] - pre[j];\n                    if (last >= best) break;\n                    best = min(best, max(prev[j], last));\n                }\n                cur[i] = best;\n            }\n            prev = cur;\n        }\n        return prev[n];\n    }\n};",
+     "java": "class Solution {\n    public long allocateBooks(int n, int[] nums, int m) {\n        if (m > n) return -1;\n        long[] pre = new long[n + 1];\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];\n        long[] prev = pre.clone();\n        for (int k = 2; k <= m; k++) {\n            long[] cur = new long[n + 1];\n            // leave at least one book for each later student\n            for (int i = k; i <= n - m + k; i++) {\n                long best = Long.MAX_VALUE;\n                for (int j = i - 1; j >= k - 1; j--) {\n                    long last = pre[i] - pre[j];\n                    if (last >= best) break;\n                    best = Math.min(best, Math.max(prev[j], last));\n                }\n                cur[i] = best;\n            }\n            prev = cur;\n        }\n        return prev[n];\n    }\n}",
+     "python": "class Solution:\n    def allocateBooks(self, n: int, nums: List[int], m: int) -> int:\n        if m > n:\n            return -1\n        pre = [0]\n        for x in nums:\n            pre.append(pre[-1] + x)\n        prev = pre[:]\n        for k in range(2, m + 1):\n            cur = [0] * (n + 1)\n            # leave at least one book for each later student\n            for i in range(k, n - m + k + 1):\n                best = float(\"inf\")\n                total = pre[i]\n                for j in range(i - 1, k - 2, -1):\n                    last = total - pre[j]\n                    if last >= best:\n                        break\n                    value = prev[j] if prev[j] > last else last\n                    if value < best:\n                        best = value\n                cur[i] = best\n            prev = cur\n        return prev[n]",
+     "javascript": "var allocateBooks = function(n, nums, m) {\n    if (m > n) return -1;\n    const pre = [0];\n    for (const x of nums) pre.push(pre[pre.length - 1] + x);\n    let prev = pre.slice();\n    for (let k = 2; k <= m; k++) {\n        const cur = new Array(n + 1).fill(0);\n        // leave at least one book for each later student\n        for (let i = k; i <= n - m + k; i++) {\n            let best = Infinity;\n            for (let j = i - 1; j >= k - 1; j--) {\n                const last = pre[i] - pre[j];\n                if (last >= best) break;\n                best = Math.min(best, Math.max(prev[j], last));\n            }\n            cur[i] = best;\n        }\n        prev = cur;\n    }\n    return prev[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m · n²), since each of up to `m · n` states tries up to `n` split points."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the prefix sums and two rows."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: DP With Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In the same DP, the two parts of `max(dp[k-1][j], last block)` move in opposite directions. As `j` grows, the earlier students have more books, so `dp[k-1][j]` never decreases. The last block shrinks, so the best split is where the two cross."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For fixed `k` and `i`, binary search for the first `j` where `dp[k-1][j]` is at least the last block's pages. From that point on, the maximum is `dp[k-1][j]`, which only gets larger. Before it, the maximum is the last block, which gets smaller as `j` approaches the crossing."
+  },
+  {
+   "type": "p5",
+   "text": "So only two split points can be best: the crossing and the one just before it. If no crossing exists, the search ends at the rightmost `j`, which is then the best choice."
+  },
+  {
+   "type": "p5",
+   "text": "For `[12, 34, 67, 90]` with 2 students and `i = 4`, the one-student values are 12, 46, 113 for `j = 1, 2, 3`. At `j = 2`, 46 is less than the last block of 157, so search to the right. At `j = 3`, 113 is at least 90, so this is the crossing. Compare `j = 3` (113) with `j = 2` (157). The answer is 113."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return -1 if `m > n`.",
+    "Build prefix sums and set the one-student row.",
+    "For each new state, binary search for the crossing split.",
+    "Evaluate the crossing and the split before it.",
+    "Keep the smaller value and move to the next row."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long allocateBooks(int n, vector<int>& nums, int m) {\n        if (m > n) return -1;\n        vector<long long> pre(n + 1, 0);\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];\n        vector<long long> prev = pre;\n        for (int k = 2; k <= m; k++) {\n            vector<long long> cur(n + 1, 0);\n            for (int i = k; i <= n - m + k; i++) {\n                int lo = k - 1, hi = i - 1;\n                // first split where the earlier part is at least the last block\n                while (lo < hi) {\n                    int mid = (lo + hi) / 2;\n                    if (prev[mid] >= pre[i] - pre[mid]) hi = mid;\n                    else lo = mid + 1;\n                }\n                long long best = max(prev[lo], pre[i] - pre[lo]);\n                if (lo > k - 1) best = min(best, max(prev[lo - 1], pre[i] - pre[lo - 1]));\n                cur[i] = best;\n            }\n            prev = cur;\n        }\n        return prev[n];\n    }\n};",
+     "java": "class Solution {\n    public long allocateBooks(int n, int[] nums, int m) {\n        if (m > n) return -1;\n        long[] pre = new long[n + 1];\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];\n        long[] prev = pre.clone();\n        for (int k = 2; k <= m; k++) {\n            long[] cur = new long[n + 1];\n            for (int i = k; i <= n - m + k; i++) {\n                int lo = k - 1, hi = i - 1;\n                // first split where the earlier part is at least the last block\n                while (lo < hi) {\n                    int mid = (lo + hi) / 2;\n                    if (prev[mid] >= pre[i] - pre[mid]) hi = mid;\n                    else lo = mid + 1;\n                }\n                long best = Math.max(prev[lo], pre[i] - pre[lo]);\n                if (lo > k - 1) best = Math.min(best, Math.max(prev[lo - 1], pre[i] - pre[lo - 1]));\n                cur[i] = best;\n            }\n            prev = cur;\n        }\n        return prev[n];\n    }\n}",
+     "python": "class Solution:\n    def allocateBooks(self, n: int, nums: List[int], m: int) -> int:\n        if m > n:\n            return -1\n        pre = [0]\n        for x in nums:\n            pre.append(pre[-1] + x)\n        prev = pre[:]\n        for k in range(2, m + 1):\n            cur = [0] * (n + 1)\n            for i in range(k, n - m + k + 1):\n                lo, hi = k - 1, i - 1\n                # first split where the earlier part is at least the last block\n                while lo < hi:\n                    mid = (lo + hi) // 2\n                    if prev[mid] >= pre[i] - pre[mid]:\n                        hi = mid\n                    else:\n                        lo = mid + 1\n                best = max(prev[lo], pre[i] - pre[lo])\n                if lo > k - 1:\n                    best = min(best, max(prev[lo - 1], pre[i] - pre[lo - 1]))\n                cur[i] = best\n            prev = cur\n        return prev[n]",
+     "javascript": "var allocateBooks = function(n, nums, m) {\n    if (m > n) return -1;\n    const pre = [0];\n    for (const x of nums) pre.push(pre[pre.length - 1] + x);\n    let prev = pre.slice();\n    for (let k = 2; k <= m; k++) {\n        const cur = new Array(n + 1).fill(0);\n        for (let i = k; i <= n - m + k; i++) {\n            let lo = k - 1, hi = i - 1;\n            // first split where the earlier part is at least the last block\n            while (lo < hi) {\n                const mid = (lo + hi) >> 1;\n                if (prev[mid] >= pre[i] - pre[mid]) hi = mid;\n                else lo = mid + 1;\n            }\n            let best = Math.max(prev[lo], pre[i] - pre[lo]);\n            if (lo > k - 1) best = Math.min(best, Math.max(prev[lo - 1], pre[i] - pre[lo - 1]));\n            cur[i] = best;\n        }\n        prev = cur;\n    }\n    return prev[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m · n · log n), since each state now needs only a binary search."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the prefix sums and two rows."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Binary Search The Answer"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Guess a page limit and ask whether `m` students are enough to stay within it. If a limit works, every larger limit works too. So we can binary search for the smallest limit that works."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "To test a limit, give books to the current student until the next book would exceed the limit. Then start a new student. Filling each student as far as possible uses the fewest students."
+  },
+  {
+   "type": "p5",
+   "text": "The limit works if this needs at most `m` students. Using fewer is fine when `m <= n`, because we can split blocks until there are exactly `m`. Splitting never raises the maximum."
+  },
+  {
+   "type": "p5",
+   "text": "The answer is at least the largest book and at most the total pages. For `[12, 34, 67, 90]` with 2 students, the range is 90 to 203. A limit of 146 needs 2 students, so try lower. A limit of 104 needs 3 students (`[12, 34]`, `[67]`, `[90]`), so try higher. The search ends at 113, where the groups are `[12, 34, 67]` and `[90]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return -1 if `m > n`.",
+    "Set `low` to the largest book and `high` to the total.",
+    "Count the students needed for the middle limit.",
+    "If the count is at most `m`, set `high` to the middle.",
+    "Otherwise set `low` to middle plus one.",
+    "Return `low` when the two meet."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long allocateBooks(int n, vector<int>& nums, int m) {\n        if (m > n) return -1;\n        long long low = 0, high = 0;\n        for (int x : nums) {\n            low = max(low, (long long)x);\n            high += x;\n        }\n        while (low < high) {\n            long long mid = low + (high - low) / 2;\n            int students = 1;\n            long long pages = 0;\n            for (int x : nums) {\n                if (pages + x > mid) {\n                    students++;\n                    pages = 0;\n                }\n                pages += x;\n            }\n            if (students <= m) high = mid;\n            else low = mid + 1;\n        }\n        return low;\n    }\n};",
+     "java": "class Solution {\n    public long allocateBooks(int n, int[] nums, int m) {\n        if (m > n) return -1;\n        long low = 0, high = 0;\n        for (int x : nums) {\n            low = Math.max(low, x);\n            high += x;\n        }\n        while (low < high) {\n            long mid = low + (high - low) / 2;\n            int students = 1;\n            long pages = 0;\n            for (int x : nums) {\n                if (pages + x > mid) {\n                    students++;\n                    pages = 0;\n                }\n                pages += x;\n            }\n            if (students <= m) high = mid;\n            else low = mid + 1;\n        }\n        return low;\n    }\n}",
+     "python": "class Solution:\n    def allocateBooks(self, n: int, nums: List[int], m: int) -> int:\n        if m > n:\n            return -1\n        low, high = max(nums), sum(nums)\n        while low < high:\n            mid = (low + high) // 2\n            students, pages = 1, 0\n            for x in nums:\n                if pages + x > mid:\n                    students += 1\n                    pages = 0\n                pages += x\n            if students <= m:\n                high = mid\n            else:\n                low = mid + 1\n        return low",
+     "javascript": "var allocateBooks = function(n, nums, m) {\n    if (m > n) return -1;\n    let low = 0, high = 0;\n    for (const x of nums) {\n        low = Math.max(low, x);\n        high += x;\n    }\n    while (low < high) {\n        // totals can exceed 32 bits, so avoid bit shifts\n        const mid = Math.floor((low + high) / 2);\n        let students = 1, pages = 0;\n        for (const x of nums) {\n            if (pages + x > mid) {\n                students++;\n                pages = 0;\n            }\n            pages += x;\n        }\n        if (students <= m) high = mid;\n        else low = mid + 1;\n    }\n    return low;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · log S), where `S` is the total pages, with one pass per guess."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

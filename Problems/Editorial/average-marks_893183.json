@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Up to Average"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The integer part of the average is the largest whole number `q` such that `3 * q` does not exceed the total. Marks are never negative, so we can start at 0 and count upward until the next number would be too big."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Add the three marks into `total`. Start with `q = 0`. While three copies of `q + 1` still fit inside `total`, increase `q` by one. When the loop stops, `q` fits but `q + 1` does not, so `q` is the average with the fraction dropped."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `A, 3, 4, 6`, the total is 13. The values 1, 2, 3 and 4 fit because 3, 6, 9 and 12 are at most 13. The value 5 needs 15, which is too big. So `q = 4` and the answer is `\"A 4\"`."
+  },
+  {
+   "type": "p5",
+   "text": "The average is at most 100, so the loop is short."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add the three marks.",
+    "Start the average at 0.",
+    "Increase it while `3 * (q + 1) <= total`.",
+    "Return the letter, a space, and the average."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string averageMarks(string firstLetterOfName, int m1, int m2, int m3) {\n        int total = m1 + m2 + m3;\n        int q = 0;\n        // Find the largest q with 3 * q <= total\n        while (3 * (q + 1) <= total) q++;\n        return firstLetterOfName + \" \" + to_string(q);\n    }\n};",
+     "java": "class Solution {\n    public String averageMarks(String firstLetterOfName, int m1, int m2, int m3) {\n        int total = m1 + m2 + m3;\n        int q = 0;\n        // Find the largest q with 3 * q <= total\n        while (3 * (q + 1) <= total) q++;\n        return firstLetterOfName + \" \" + q;\n    }\n}",
+     "python": "class Solution:\n    def averageMarks(self, firstLetterOfName: str, m1: int, m2: int, m3: int) -> str:\n        total = m1 + m2 + m3\n        q = 0\n        # Find the largest q with 3 * q <= total\n        while 3 * (q + 1) <= total:\n            q += 1\n        return f\"{firstLetterOfName} {q}\"",
+     "javascript": "/**\n * @param {string} firstLetterOfName\n * @param {number} m1\n * @param {number} m2\n * @param {number} m3\n * @return {string}\n */\nvar averageMarks = function(firstLetterOfName, m1, m2, m3) {\n    const total = m1 + m2 + m3;\n    let q = 0;\n    // Find the largest q with 3 * q <= total\n    while (3 * (q + 1) <= total) q++;\n    return firstLetterOfName + \" \" + q;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(A), where A is the average, at most 100 loop steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two numbers are stored besides the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Integer Division"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Counting how many times 3 fits into the total is exactly what integer division does. The total is never negative, so dropping the fraction gives the integer part of the average in one step."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Add the three marks, divide by 3, and discard the remainder. Then join the letter and the result with a single space, which is the format the samples show."
+  },
+  {
+   "type": "p5",
+   "text": "Divide only once, after adding. Dividing each mark first loses the fractions too early. For marks 7, 3, 8, that gives 2 + 1 + 2 = 5, which is wrong."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `T, 7, 3, 8`, the total is 18 and `18 / 3 = 6`, so the answer is `\"T 6\"`. For `G, 0, 1, 99`, the total is 100. The exact average is 33.33..., and the integer part is 33, giving `\"G 33\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add the three marks.",
+    "Divide the total by 3, dropping the fraction.",
+    "Join the letter, a space, and the result.",
+    "Return that string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string averageMarks(string firstLetterOfName, int m1, int m2, int m3) {\n        // Integer division drops the fraction\n        int average = (m1 + m2 + m3) / 3;\n        return firstLetterOfName + \" \" + to_string(average);\n    }\n};",
+     "java": "class Solution {\n    public String averageMarks(String firstLetterOfName, int m1, int m2, int m3) {\n        // Integer division drops the fraction\n        int average = (m1 + m2 + m3) / 3;\n        return firstLetterOfName + \" \" + average;\n    }\n}",
+     "python": "class Solution:\n    def averageMarks(self, firstLetterOfName: str, m1: int, m2: int, m3: int) -> str:\n        # Floor division drops the fraction\n        average = (m1 + m2 + m3) // 3\n        return f\"{firstLetterOfName} {average}\"",
+     "javascript": "/**\n * @param {string} firstLetterOfName\n * @param {number} m1\n * @param {number} m2\n * @param {number} m3\n * @return {string}\n */\nvar averageMarks = function(firstLetterOfName, m1, m2, m3) {\n    // Math.floor drops the fraction\n    const average = Math.floor((m1 + m2 + m3) / 3);\n    return firstLetterOfName + \" \" + average;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), the output string has at most a letter, a space and three digits."
+  }
+ ]
+}

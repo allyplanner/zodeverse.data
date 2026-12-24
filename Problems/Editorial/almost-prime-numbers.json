@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Level by Level"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every number with `level + 1` prime factors is a prime times a number with `level` prime factors. To get the first `n` numbers of the next level, you only need the first `n` numbers of the current level. If `y` is not among them, there are `n` smaller values `y'`, so `p * y` already has `n` smaller numbers `p * y'` ahead of it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Testing every integer one by one is too slow here, because the answers can reach tens of billions when `k = 20`. Instead, build the answers directly. Level 1 is the first `n` primes. Each round multiplies the current list by primes to get the next level."
+  },
+  {
+   "type": "p5",
+   "text": "Most products are too large to matter. Doubling each of the `n` current values gives `n` different numbers of the next level. So the `n`-th answer is at most `2 * last`, where `last` is the largest current value. Skip every product above that bound. Because both lists are sorted, you can break out of a loop as soon as a product is too big. This bound also shows that the first `n` primes are enough as multipliers."
+  },
+  {
+   "type": "p5",
+   "text": "The same number can appear twice, such as `2 * 3` and `3 * 2`. Sort the products, remove duplicates and keep the first `n`."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 5, k = 2`, level 1 is `[2, 3, 5, 7, 11]` and the bound is `22`. The distinct products up to `22` are `4, 6, 9, 10, 14, 15, 21, 22`. The first five are `4, 6, 9, 10, 14`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the primes and take the first `n` as level 1.",
+    "Set the bound to twice the largest value in the level.",
+    "Collect every `prime * value` that is within the bound.",
+    "Sort, remove duplicates and keep the first `n`.",
+    "Repeat until you reach level `k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<long long> almostPrimes(int n, int k) {\n        const int S = 110000;\n        vector<bool> composite(S + 1, false);\n        vector<long long> primes;\n        for (int i = 2; i <= S && (int)primes.size() < n; i++) {\n            if (composite[i]) continue;\n            primes.push_back(i);\n            for (long long j = 1LL * i * i; j <= S; j += i) composite[j] = true;\n        }\n        vector<long long> cur = primes;\n        for (int level = 2; level <= k; level++) {\n            long long bound = 2 * cur.back();\n            vector<long long> next;\n            for (long long p : primes) {\n                if (p * cur[0] > bound) break;\n                for (long long y : cur) {\n                    if (p * y > bound) break;\n                    next.push_back(p * y);\n                }\n            }\n            sort(next.begin(), next.end());\n            next.erase(unique(next.begin(), next.end()), next.end());\n            next.resize(n);\n            cur = next;\n        }\n        return cur;\n    }\n};",
+     "java": "class Solution {\n    public long[] almostPrimes(int n, int k) {\n        int S = 110000;\n        boolean[] composite = new boolean[S + 1];\n        long[] primes = new long[n];\n        int count = 0;\n        for (int i = 2; count < n; i++) {\n            if (composite[i]) continue;\n            primes[count++] = i;\n            for (long j = (long) i * i; j <= S; j += i) composite[(int) j] = true;\n        }\n        long[] cur = primes.clone();\n        for (int level = 2; level <= k; level++) {\n            long bound = 2 * cur[n - 1];\n            int size = 0;\n            long[] next = new long[1024];\n            for (long p : primes) {\n                if (p * cur[0] > bound) break;\n                for (long y : cur) {\n                    if (p * y > bound) break;\n                    if (size == next.length) next = Arrays.copyOf(next, size * 2);\n                    next[size++] = p * y;\n                }\n            }\n            Arrays.sort(next, 0, size);\n            long[] first = new long[n];\n            int m = 0;\n            for (int i = 0; m < n; i++) {\n                if (m == 0 || next[i] != first[m - 1]) first[m++] = next[i];\n            }\n            cur = first;\n        }\n        return cur;\n    }\n}",
+     "python": "class Solution:\n    def almostPrimes(self, n: int, k: int) -> List[int]:\n        S = 110000\n        composite = bytearray(S + 1)\n        primes = []\n        for i in range(2, S + 1):\n            if composite[i]:\n                continue\n            primes.append(i)\n            if len(primes) == n:\n                break\n            for j in range(i * i, S + 1, i):\n                composite[j] = 1\n\n        cur = primes\n        for _ in range(2, k + 1):\n            bound = 2 * cur[-1]\n            products = set()\n            for p in primes:\n                if p * cur[0] > bound:\n                    break\n                end = bisect.bisect_right(cur, bound // p)\n                products.update([p * y for y in cur[:end]])\n            cur = sorted(products)[:n]\n        return cur",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number[]}\n */\nvar almostPrimes = function(n, k) {\n    const S = 110000;\n    const composite = new Uint8Array(S + 1);\n    const primes = [];\n    for (let i = 2; primes.length < n; i++) {\n        if (composite[i]) continue;\n        primes.push(i);\n        for (let j = i * i; j <= S; j += i) composite[j] = 1;\n    }\n    let cur = primes;\n    for (let level = 2; level <= k; level++) {\n        const bound = 2 * cur[n - 1];\n        const products = [];\n        for (const p of primes) {\n            if (p * cur[0] > bound) break;\n            for (const y of cur) {\n                if (p * y > bound) break;\n                products.push(p * y);\n            }\n        }\n        const sorted = Float64Array.from(products).sort();\n        const next = [];\n        for (let i = 0; next.length < n; i++) {\n            if (i === 0 || sorted[i] !== sorted[i - 1]) next.push(sorted[i]);\n        }\n        cur = next;\n    }\n    return cur;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k · C log C), where C is the number of products within the bound in one round, since each round sorts them."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(C + S), for the products and a sieve of size S."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Merge with a Heap"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For each prime `p`, the values `p * cur[0]`, `p * cur[1]`, and so on are already sorted. The next level is the merge of these sorted lists. A min-heap merges them in order, so you can stop after exactly `n` distinct values instead of generating extra products and sorting them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the same level-by-level idea. A heap entry is `(value, i, j)`, meaning `value = primes[i] * cur[j]`. Pop the smallest entry. Append its value if it differs from the last value appended. Then push `primes[i] * cur[j + 1]`, the next item in that prime's list."
+  },
+  {
+   "type": "p5",
+   "text": "You do not need to start all the lists at once. The first item of prime `i + 1` is larger than the first item of prime `i`. So add prime `i + 1` only when the first item of prime `i` is popped. This keeps the heap small."
+  },
+  {
+   "type": "p5",
+   "text": "Duplicates come out of the heap one after another, so comparing with the last appended value removes them. A duplicate entry must still push its successor."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 5, k = 2`, `cur = [2, 3, 5, 7, 11]`. The heap starts with `4 = 2 * 2`. Popping it adds `6 = 2 * 3` and `6 = 3 * 2`. The first `6` is appended and the second is skipped. Continuing gives `9`, then `10` twice, then `14`. The result is `4, 6, 9, 10, 14`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start level 1 with the first `n` primes.",
+    "For each new level, push `primes[0] * cur[0]` into a min-heap.",
+    "Pop the smallest and append it if it is new.",
+    "Push the next item for that prime, and start the next prime if `j = 0`.",
+    "Stop at `n` values, then move to the next level."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<long long> almostPrimes(int n, int k) {\n        const int S = 110000;\n        vector<bool> composite(S + 1, false);\n        vector<long long> primes;\n        for (int i = 2; i <= S && (int)primes.size() < n; i++) {\n            if (composite[i]) continue;\n            primes.push_back(i);\n            for (long long j = 1LL * i * i; j <= S; j += i) composite[j] = true;\n        }\n        vector<long long> cur = primes;\n        typedef tuple<long long, int, int> Entry;\n        for (int level = 2; level <= k; level++) {\n            priority_queue<Entry, vector<Entry>, greater<Entry>> heap;\n            heap.push({primes[0] * cur[0], 0, 0});\n            vector<long long> next;\n            while ((int)next.size() < n) {\n                auto [value, i, j] = heap.top();\n                heap.pop();\n                if (next.empty() || next.back() != value) next.push_back(value);\n                if (j + 1 < n) heap.push({primes[i] * cur[j + 1], i, j + 1});\n                if (j == 0 && i + 1 < n) heap.push({primes[i + 1] * cur[0], i + 1, 0});\n            }\n            cur = next;\n        }\n        return cur;\n    }\n};",
+     "java": "class Solution {\n    public long[] almostPrimes(int n, int k) {\n        int S = 110000;\n        boolean[] composite = new boolean[S + 1];\n        long[] primes = new long[n];\n        int count = 0;\n        for (int i = 2; count < n; i++) {\n            if (composite[i]) continue;\n            primes[count++] = i;\n            for (long j = (long) i * i; j <= S; j += i) composite[(int) j] = true;\n        }\n        long[] cur = primes.clone();\n        for (int level = 2; level <= k; level++) {\n            // entry: {value, prime index, list index}\n            PriorityQueue<long[]> heap = new PriorityQueue<>((a, b) -> Long.compare(a[0], b[0]));\n            heap.add(new long[]{primes[0] * cur[0], 0, 0});\n            long[] next = new long[n];\n            int size = 0;\n            while (size < n) {\n                long[] top = heap.poll();\n                int i = (int) top[1], j = (int) top[2];\n                if (size == 0 || next[size - 1] != top[0]) next[size++] = top[0];\n                if (j + 1 < n) heap.add(new long[]{primes[i] * cur[j + 1], i, j + 1});\n                if (j == 0 && i + 1 < n) heap.add(new long[]{primes[i + 1] * cur[0], i + 1, 0});\n            }\n            cur = next;\n        }\n        return cur;\n    }\n}",
+     "python": "class Solution:\n    def almostPrimes(self, n: int, k: int) -> List[int]:\n        S = 110000\n        composite = bytearray(S + 1)\n        primes = []\n        for i in range(2, S + 1):\n            if composite[i]:\n                continue\n            primes.append(i)\n            if len(primes) == n:\n                break\n            for j in range(i * i, S + 1, i):\n                composite[j] = 1\n\n        cur = primes\n        for _ in range(2, k + 1):\n            heap = [(primes[0] * cur[0], 0, 0)]\n            nxt = []\n            while len(nxt) < n:\n                value, i, j = heapq.heappop(heap)\n                if not nxt or nxt[-1] != value:\n                    nxt.append(value)\n                if j + 1 < n:\n                    heapq.heappush(heap, (primes[i] * cur[j + 1], i, j + 1))\n                if j == 0 and i + 1 < n:\n                    heapq.heappush(heap, (primes[i + 1] * cur[0], i + 1, 0))\n            cur = nxt\n        return cur",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number[]}\n */\nvar almostPrimes = function(n, k) {\n    const S = 110000;\n    const composite = new Uint8Array(S + 1);\n    const primes = [];\n    for (let i = 2; primes.length < n; i++) {\n        if (composite[i]) continue;\n        primes.push(i);\n        for (let j = i * i; j <= S; j += i) composite[j] = 1;\n    }\n\n    // min-heap of [value, primeIndex, listIndex]\n    const push = (heap, item) => {\n        let c = heap.length;\n        heap.push(item);\n        while (c > 0) {\n            const parent = (c - 1) >> 1;\n            if (heap[parent][0] <= item[0]) break;\n            heap[c] = heap[parent];\n            c = parent;\n        }\n        heap[c] = item;\n    };\n    const pop = (heap) => {\n        const top = heap[0];\n        const last = heap.pop();\n        if (heap.length > 0) {\n            let p = 0;\n            while (2 * p + 1 < heap.length) {\n                let c = 2 * p + 1;\n                if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++;\n                if (heap[c][0] >= last[0]) break;\n                heap[p] = heap[c];\n                p = c;\n            }\n            heap[p] = last;\n        }\n        return top;\n    };\n\n    let cur = primes;\n    for (let level = 2; level <= k; level++) {\n        const heap = [[primes[0] * cur[0], 0, 0]];\n        const next = [];\n        while (next.length < n) {\n            const [value, i, j] = pop(heap);\n            if (next.length === 0 || next[next.length - 1] !== value) next.push(value);\n            if (j + 1 < n) push(heap, [primes[i] * cur[j + 1], i, j + 1]);\n            if (j === 0 && i + 1 < n) push(heap, [primes[i + 1] * cur[0], i + 1, 0]);\n        }\n        cur = next;\n    }\n    return cur;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k · n · d · log n), where d is the small average number of times a value is popped because of duplicates."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + S), for the lists, the heap and a sieve of size S."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Search Under a Limit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Pick a limit and list every number up to it that has exactly `k` prime factors. If you choose the factors in non-decreasing order, each number is produced exactly once. If the list has fewer than `n` numbers, double the limit and try again. No intermediate levels or duplicate removal are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A depth-first search picks one prime at a time. Each next prime must be at least as large as the previous one."
+  },
+  {
+   "type": "p5",
+   "text": "Pruning makes this fast. Suppose `left` factors are still needed and the next one is `p`. All later factors are at least `p`, so the smallest possible completion multiplies by `p^left`. If that exceeds the room left under the limit, stop the loop. Larger primes will not fit either. Every branch that survives leads to at least one answer. When only one factor is left, each fitting prime gives an answer directly."
+  },
+  {
+   "type": "p5",
+   "text": "Start with the limit `2^k`, the smallest number with `k` prime factors. Sieving up to `210000` covers every prime the search can need. The `n`-th answer is at most `2^(k-1)` times the `n`-th prime, and doubling overshoots it by less than a factor of 2."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 5, k = 4`, limit `16` finds only `16`. Limit `32` finds `16, 24`. Limit `64` finds `16, 24, 36, 40, 56, 60, 54` in search order. That is at least five, so sort and keep `16, 24, 36, 40, 54`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the primes and set the limit to `2^k`.",
+    "Search for factors in non-decreasing order.",
+    "Stop a loop when `p^left` no longer fits.",
+    "If fewer than `n` numbers were found, double the limit and search again.",
+    "Sort the numbers and return the first `n`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    vector<int> primes;\n    vector<long long> found;\n\n    // rem is how much the remaining factors may multiply to\n    void dfs(int start, int left, long long prod, long long rem) {\n        for (int i = start; i < (int)primes.size(); i++) {\n            long long p = primes[i];\n            if (pow((double)p, left) > rem) break;\n            if (left == 1) found.push_back(prod * p);\n            else dfs(i, left - 1, prod * p, rem / p);\n        }\n    }\n\npublic:\n    vector<long long> almostPrimes(int n, int k) {\n        const int S = 210000;\n        vector<bool> composite(S + 1, false);\n        for (int i = 2; i <= S; i++) {\n            if (composite[i]) continue;\n            primes.push_back(i);\n            for (long long j = 1LL * i * i; j <= S; j += i) composite[j] = true;\n        }\n        long long limit = 1LL << k;\n        while (true) {\n            found.clear();\n            dfs(0, k, 1, limit);\n            if ((int)found.size() >= n) break;\n            limit *= 2;\n        }\n        sort(found.begin(), found.end());\n        found.resize(n);\n        return found;\n    }\n};",
+     "java": "class Solution {\n    private final List<Integer> primes = new ArrayList<>();\n    private final List<Long> found = new ArrayList<>();\n\n    // rem is how much the remaining factors may multiply to\n    private void dfs(int start, int left, long prod, long rem) {\n        for (int i = start; i < primes.size(); i++) {\n            long p = primes.get(i);\n            if (Math.pow(p, left) > rem) break;\n            if (left == 1) found.add(prod * p);\n            else dfs(i, left - 1, prod * p, rem / p);\n        }\n    }\n\n    public long[] almostPrimes(int n, int k) {\n        int S = 210000;\n        boolean[] composite = new boolean[S + 1];\n        for (int i = 2; i <= S; i++) {\n            if (composite[i]) continue;\n            primes.add(i);\n            for (long j = (long) i * i; j <= S; j += i) composite[(int) j] = true;\n        }\n        long limit = 1L << k;\n        while (true) {\n            found.clear();\n            dfs(0, k, 1, limit);\n            if (found.size() >= n) break;\n            limit *= 2;\n        }\n        Collections.sort(found);\n        long[] result = new long[n];\n        for (int i = 0; i < n; i++) result[i] = found.get(i);\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def almostPrimes(self, n: int, k: int) -> List[int]:\n        S = 210000\n        composite = bytearray(S + 1)\n        primes = []\n        for i in range(2, S + 1):\n            if composite[i]:\n                continue\n            primes.append(i)\n            for j in range(i * i, S + 1, i):\n                composite[j] = 1\n\n        found = []\n\n        # rem is how much the remaining factors may multiply to\n        def dfs(start, left, prod, rem):\n            if left == 1:\n                end = bisect.bisect_right(primes, rem)\n                found.extend([prod * p for p in primes[start:end]])\n                return\n            for i in range(start, len(primes)):\n                p = primes[i]\n                if p ** left > rem:\n                    break\n                dfs(i, left - 1, prod * p, rem // p)\n\n        limit = 1 << k\n        while True:\n            found.clear()\n            dfs(0, k, 1, limit)\n            if len(found) >= n:\n                break\n            limit *= 2\n\n        found.sort()\n        return found[:n]",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number[]}\n */\nvar almostPrimes = function(n, k) {\n    const S = 210000;\n    const composite = new Uint8Array(S + 1);\n    const primes = [];\n    for (let i = 2; i <= S; i++) {\n        if (composite[i]) continue;\n        primes.push(i);\n        for (let j = i * i; j <= S; j += i) composite[j] = 1;\n    }\n\n    let found = [];\n    // rem is how much the remaining factors may multiply to\n    const dfs = (start, left, prod, rem) => {\n        for (let i = start; i < primes.length; i++) {\n            const p = primes[i];\n            if (Math.pow(p, left) > rem) break;\n            if (left === 1) found.push(prod * p);\n            else dfs(i, left - 1, prod * p, Math.floor(rem / p));\n        }\n    };\n\n    let limit = Math.pow(2, k);\n    while (true) {\n        found = [];\n        dfs(0, k, 1, limit);\n        if (found.length >= n) break;\n        limit *= 2;\n    }\n    found.sort((a, b) => a - b);\n    return found.slice(0, n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(S log log S + k · M + M log M), where S is the sieve size and M is the number of values found under the final limit; earlier limits find fewer values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(S + M + k), for the sieve, the results and the recursion."
+  }
+ ]
+}

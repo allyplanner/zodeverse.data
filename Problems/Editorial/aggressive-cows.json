@@ -1,0 +1,224 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Placement"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The most direct method is to try every possible set of k stalls. Each set has a closest pair of cows, and we want the set where that closest gap is largest. No choice is skipped, so the answer is correct."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the stalls first. Then, for any chosen set, the closest two cows are always next to each other in sorted order. So we only need to compare neighbors."
+  },
+  {
+   "type": "p5",
+   "text": "Generate the sets as k increasing indices. To get the next set, find the rightmost index that can still move right. Move it one step, and place all later indices directly after it."
+  },
+  {
+   "type": "p5",
+   "text": "For stalls = [1, 2, 4, 8, 9] and k = 3, there are 10 sets. The set {1, 2, 4} has gaps 1 and 2, so its score is 1. The set {1, 4, 8} has gaps 3 and 4, so its score is 3. No set scores more than 3, so the answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "This is only practical for very small inputs. The number of sets grows extremely fast as the array gets longer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the stalls.",
+    "Start with the first k indices.",
+    "Find the smallest gap between neighboring chosen stalls.",
+    "Keep the largest of these smallest gaps.",
+    "Move to the next set of indices until none is left."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int aggressiveCows(vector<int>& stalls, int k) {\n        sort(stalls.begin(), stalls.end());\n        int n = stalls.size();\n        vector<int> idx(k);\n        for (int i = 0; i < k; i++) idx[i] = i;\n        int best = 0;\n        while (true) {\n            int smallest = INT_MAX;\n            for (int i = 1; i < k; i++)\n                smallest = min(smallest, stalls[idx[i]] - stalls[idx[i - 1]]);\n            best = max(best, smallest);\n            // rightmost index that can still move\n            int i = k - 1;\n            while (i >= 0 && idx[i] == n - k + i) i--;\n            if (i < 0) return best;\n            idx[i]++;\n            for (int j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;\n        }\n    }\n};",
+     "java": "class Solution {\n    public int aggressiveCows(int[] stalls, int k) {\n        Arrays.sort(stalls);\n        int n = stalls.length;\n        int[] idx = new int[k];\n        for (int i = 0; i < k; i++) idx[i] = i;\n        int best = 0;\n        while (true) {\n            int smallest = Integer.MAX_VALUE;\n            for (int i = 1; i < k; i++)\n                smallest = Math.min(smallest, stalls[idx[i]] - stalls[idx[i - 1]]);\n            best = Math.max(best, smallest);\n            // rightmost index that can still move\n            int i = k - 1;\n            while (i >= 0 && idx[i] == n - k + i) i--;\n            if (i < 0) return best;\n            idx[i]++;\n            for (int j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;\n        }\n    }\n}",
+     "python": "class Solution:\n    def aggressiveCows(self, stalls: List[int], k: int) -> int:\n        stalls.sort()\n        best = 0\n        # each combination keeps the sorted order\n        for chosen in itertools.combinations(stalls, k):\n            smallest = min(b - a for a, b in zip(chosen, chosen[1:]))\n            best = max(best, smallest)\n        return best",
+     "javascript": "/**\n * @param {number[]} stalls\n * @param {number} k\n * @return {number}\n */\nvar aggressiveCows = function(stalls, k) {\n    stalls.sort((a, b) => a - b);\n    const n = stalls.length;\n    const idx = Array.from({ length: k }, (_, i) => i);\n    let best = 0;\n    while (true) {\n        let smallest = Infinity;\n        for (let i = 1; i < k; i++)\n            smallest = Math.min(smallest, stalls[idx[i]] - stalls[idx[i - 1]]);\n        best = Math.max(best, smallest);\n        // rightmost index that can still move\n        let i = k - 1;\n        while (i >= 0 && idx[i] === n - k + i) i--;\n        if (i < 0) return best;\n        idx[i]++;\n        for (let j = i + 1; j < k; j++) idx[j] = idx[j - 1] + 1;\n    }\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + C(n, k) * k), because every set of k stalls is checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the chosen indices, not counting sorting space."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Try Every Distance"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Turn the question around: for a given distance d, can we place k cows at least d apart? A greedy scan answers this quickly. Put a cow in the first stall, then in each next stall that is far enough, because placing a cow as early as possible leaves the most room for the rest."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, try d = 1, 2, 3 and so on. If k cows cannot be placed at distance d, they cannot be placed at any larger distance either. So we stop at the first failure."
+  },
+  {
+   "type": "p5",
+   "text": "There is also an upper limit. The k cows create k - 1 gaps, and together these fit between the first and last stall. So d is at most (last - first) / (k - 1), rounded down."
+  },
+  {
+   "type": "p5",
+   "text": "For stalls = [1, 2, 4, 8, 9] and k = 3, the limit is 4. At d = 3, the scan places cows at 1, 4 and 8, so it succeeds. At d = 4, it places cows at 1 and 8 only, since 9 is just 1 away from 8. The answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "This is far better than trying every set. It is still slow when the answer is large, because the stall positions can be up to 10^8 apart."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the stalls.",
+    "Compute the upper limit for the distance.",
+    "For each distance, place cows greedily from left to right.",
+    "Stop at the first distance that fits fewer than k cows.",
+    "Return the last distance that worked."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int aggressiveCows(vector<int>& stalls, int k) {\n        sort(stalls.begin(), stalls.end());\n        int limit = (stalls.back() - stalls[0]) / (k - 1);\n        int best = 0;\n        for (int d = 1; d <= limit; d++) {\n            // greedy placement with gap at least d\n            int cows = 1, last = stalls[0];\n            for (int x : stalls) {\n                if (x - last >= d) {\n                    cows++;\n                    last = x;\n                }\n            }\n            if (cows < k) break;\n            best = d;\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int aggressiveCows(int[] stalls, int k) {\n        Arrays.sort(stalls);\n        int limit = (stalls[stalls.length - 1] - stalls[0]) / (k - 1);\n        int best = 0;\n        for (int d = 1; d <= limit; d++) {\n            // greedy placement with gap at least d\n            int cows = 1, last = stalls[0];\n            for (int x : stalls) {\n                if (x - last >= d) {\n                    cows++;\n                    last = x;\n                }\n            }\n            if (cows < k) break;\n            best = d;\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def aggressiveCows(self, stalls: List[int], k: int) -> int:\n        stalls.sort()\n        limit = (stalls[-1] - stalls[0]) // (k - 1)\n        best = 0\n        for d in range(1, limit + 1):\n            # greedy placement with gap at least d\n            cows, last = 1, stalls[0]\n            for x in stalls:\n                if x - last >= d:\n                    cows += 1\n                    last = x\n            if cows < k:\n                break\n            best = d\n        return best",
+     "javascript": "/**\n * @param {number[]} stalls\n * @param {number} k\n * @return {number}\n */\nvar aggressiveCows = function(stalls, k) {\n    stalls.sort((a, b) => a - b);\n    const limit = Math.floor((stalls[stalls.length - 1] - stalls[0]) / (k - 1));\n    let best = 0;\n    for (let d = 1; d <= limit; d++) {\n        // greedy placement with gap at least d\n        let cows = 1, last = stalls[0];\n        for (const x of stalls) {\n            if (x - last >= d) {\n                cows++;\n                last = x;\n            }\n        }\n        if (cows < k) break;\n        best = d;\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + n * D), where D is the answer, with one scan per distance tried."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting sorting space."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Binary Search on Distance"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The feasibility results have a fixed shape: every distance up to the answer works, and every larger distance fails. A placement with gaps of at least d also has gaps of at least any smaller value. So we can binary search for the last distance that works."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a range of distances from lo = 1 to hi = (last - first) / (k - 1). Test the middle value with the same greedy scan as before."
+  },
+  {
+   "type": "p5",
+   "text": "If k cows fit, the answer is at least mid, so search to the right. If they do not fit, mid and everything above it are too large, so search to the left. When the range is empty, hi is the largest distance that works. Distance 1 always works because the stalls are unique."
+  },
+  {
+   "type": "p5",
+   "text": "For stalls = [10, 1, 2, 7, 5] and k = 3, sorting gives [1, 2, 5, 7, 10] and hi = 4. First mid = 2 works with cows at 1, 5 and 7, so lo = 3. Then mid = 3 works with cows at 1, 5 and 10, so lo = 4. Finally mid = 4 works with the same stalls, so lo = 5. The range is empty and the answer is hi = 4."
+  },
+  {
+   "type": "p5",
+   "text": "Even with positions up to 10^8, this needs at most about 27 scans."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the stalls.",
+    "Set lo = 1 and hi to the upper limit.",
+    "Greedily count the cows that fit at distance mid.",
+    "If at least k fit, set lo = mid + 1.",
+    "Otherwise, set hi = mid - 1.",
+    "Return hi."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int aggressiveCows(vector<int>& stalls, int k) {\n        sort(stalls.begin(), stalls.end());\n        int lo = 1, hi = (stalls.back() - stalls[0]) / (k - 1);\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            // greedy placement with gap at least mid\n            int cows = 1, last = stalls[0];\n            for (int x : stalls) {\n                if (x - last >= mid) {\n                    cows++;\n                    last = x;\n                }\n            }\n            if (cows >= k) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return hi;\n    }\n};",
+     "java": "class Solution {\n    public int aggressiveCows(int[] stalls, int k) {\n        Arrays.sort(stalls);\n        int lo = 1, hi = (stalls[stalls.length - 1] - stalls[0]) / (k - 1);\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            // greedy placement with gap at least mid\n            int cows = 1, last = stalls[0];\n            for (int x : stalls) {\n                if (x - last >= mid) {\n                    cows++;\n                    last = x;\n                }\n            }\n            if (cows >= k) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return hi;\n    }\n}",
+     "python": "class Solution:\n    def aggressiveCows(self, stalls: List[int], k: int) -> int:\n        stalls.sort()\n        lo, hi = 1, (stalls[-1] - stalls[0]) // (k - 1)\n        while lo <= hi:\n            mid = (lo + hi) // 2\n            # greedy placement with gap at least mid\n            cows, last = 1, stalls[0]\n            for x in stalls:\n                if x - last >= mid:\n                    cows += 1\n                    last = x\n            if cows >= k:\n                lo = mid + 1\n            else:\n                hi = mid - 1\n        return hi",
+     "javascript": "/**\n * @param {number[]} stalls\n * @param {number} k\n * @return {number}\n */\nvar aggressiveCows = function(stalls, k) {\n    stalls.sort((a, b) => a - b);\n    let lo = 1;\n    let hi = Math.floor((stalls[stalls.length - 1] - stalls[0]) / (k - 1));\n    while (lo <= hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        // greedy placement with gap at least mid\n        let cows = 1, last = stalls[0];\n        for (const x of stalls) {\n            if (x - last >= mid) {\n                cows++;\n                last = x;\n            }\n        }\n        if (cows >= k) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return hi;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + n log M), where M is the gap between the first and last stall, for sorting plus one scan per halving."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting sorting space."
+  }
+ ]
+}

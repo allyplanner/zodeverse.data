@@ -1,0 +1,231 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Subsequence"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A subsequence is decided by a yes or no choice for each position: take it or leave it. If we try every combination of choices and keep those with no odd number, we count exactly what the problem asks for."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep an array `pick` of 0s and 1s, one per element. Treat it as a binary number and add 1 to it again and again. To add 1, turn the leading 1s into 0s, then turn the next 0 into 1. This visits every non-empty selection exactly once. When the carry runs past the last position, all selections have been seen."
+  },
+  {
+   "type": "p5",
+   "text": "For each selection, look at the chosen elements. Count it only if all of them are even."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, 4, 5]`, there are 31 non-empty selections. Any selection containing 1, 3 or 5 is rejected. Only `[2]`, `[4]` and `[2, 4]` pass, so the answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "Using an array instead of the bits of one integer means nothing overflows when `N` is large. The method is still correct, but the number of selections doubles with each element. It is only practical for about 20 elements, far below the limit of 100,000."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with `pick` all zeros and `count = 0`.",
+    "Add 1 to `pick` as a binary number.",
+    "Stop when the carry goes past the last position.",
+    "If every picked element is even, add 1 to `count` modulo 10^9 + 7.",
+    "Repeat, then return `count`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int evenSubsequences(vector<int>& arr) {\n        const int MOD = 1000000007;\n        int n = arr.size();\n        vector<int> pick(n, 0);\n        int count = 0;\n        while (true) {\n            // Add 1 to the binary number stored in pick\n            int i = 0;\n            while (i < n && pick[i] == 1) pick[i++] = 0;\n            if (i == n) break;\n            pick[i] = 1;\n\n            bool allEven = true;\n            for (int j = 0; j < n && allEven; j++) {\n                if (pick[j] == 1 && arr[j] % 2 != 0) allEven = false;\n            }\n            if (allEven) count = (count + 1) % MOD;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int evenSubsequences(int[] arr) {\n        final int MOD = 1000000007;\n        int n = arr.length;\n        int[] pick = new int[n];\n        int count = 0;\n        while (true) {\n            // Add 1 to the binary number stored in pick\n            int i = 0;\n            while (i < n && pick[i] == 1) pick[i++] = 0;\n            if (i == n) break;\n            pick[i] = 1;\n\n            boolean allEven = true;\n            for (int j = 0; j < n && allEven; j++) {\n                if (pick[j] == 1 && arr[j] % 2 != 0) allEven = false;\n            }\n            if (allEven) count = (count + 1) % MOD;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def evenSubsequences(self, arr: List[int]) -> int:\n        MOD = 1_000_000_007\n        n = len(arr)\n        pick = [0] * n\n        count = 0\n        while True:\n            # Add 1 to the binary number stored in pick\n            i = 0\n            while i < n and pick[i] == 1:\n                pick[i] = 0\n                i += 1\n            if i == n:\n                break\n            pick[i] = 1\n\n            if all(x % 2 == 0 for x, p in zip(arr, pick) if p):\n                count = (count + 1) % MOD\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar evenSubsequences = function(arr) {\n    const MOD = 1000000007;\n    const n = arr.length;\n    const pick = new Array(n).fill(0);\n    let count = 0;\n    while (true) {\n        // Add 1 to the binary number stored in pick\n        let i = 0;\n        while (i < n && pick[i] === 1) pick[i++] = 0;\n        if (i === n) break;\n        pick[i] = 1;\n\n        let allEven = true;\n        for (let j = 0; j < n && allEven; j++) {\n            if (pick[j] === 1 && arr[j] % 2 !== 0) allEven = false;\n        }\n        if (allEven) count = (count + 1) % MOD;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * 2^N), because there are 2^N selections and checking one can take N steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the `pick` array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Grow the Count"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to build the subsequences, only to know how many there are. Suppose `total` valid subsequences exist so far and a new even number arrives. The old ones remain, each can also be extended with the new number, and the new number can stand alone."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The new count is `total` (without the new number) plus `total` (with it appended) plus 1 (the new number alone). That is `2 * total + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "An odd number can never be part of a valid subsequence, so it leaves `total` unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [3, 2, 2, 1, 6]`, start with `total = 0`. The 3 is skipped. The first 2 gives 1. The second 2 gives 3. The 1 is skipped. The 6 gives 7, which is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "The two 2s are counted separately because subsequences are chosen by position, not by value."
+  },
+  {
+   "type": "p5",
+   "text": "The count roughly doubles with every even number, so it soon becomes huge. Take the remainder modulo 10^9 + 7 after each update. Doubling and adding 1 give the same remainder whether we reduce during the process or only at the end."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `total = 0`.",
+    "Read the elements one by one.",
+    "Skip odd elements.",
+    "For an even element, set `total = (2 * total + 1) mod (10^9 + 7)`.",
+    "Return `total`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int evenSubsequences(vector<int>& arr) {\n        const long long MOD = 1000000007;\n        long long total = 0;\n        for (int x : arr) {\n            // Old ones, old ones extended by x, and x alone\n            if (x % 2 == 0) total = (2 * total + 1) % MOD;\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int evenSubsequences(int[] arr) {\n        final long MOD = 1000000007L;\n        long total = 0;\n        for (int x : arr) {\n            // Old ones, old ones extended by x, and x alone\n            if (x % 2 == 0) total = (2 * total + 1) % MOD;\n        }\n        return (int) total;\n    }\n}",
+     "python": "class Solution:\n    def evenSubsequences(self, arr: List[int]) -> int:\n        MOD = 1_000_000_007\n        total = 0\n        for x in arr:\n            # Old ones, old ones extended by x, and x alone\n            if x % 2 == 0:\n                total = (2 * total + 1) % MOD\n        return total",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar evenSubsequences = function(arr) {\n    const MOD = 1000000007;\n    let total = 0;\n    for (const x of arr) {\n        // Old ones, old ones extended by x, and x alone\n        if (x % 2 === 0) total = (2 * total + 1) % MOD;\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only one running number."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count Evens, Then Power"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the even elements can be used, and any non-empty selection of them is valid. With `k` even elements, each is either taken or left, giving 2^k selections. Removing the empty one leaves 2^k - 1."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First count the even elements. Their actual values and positions do not affect the answer."
+  },
+  {
+   "type": "p5",
+   "text": "Then compute 2^k modulo 10^9 + 7 by repeated squaring. Keep `result = 1` and `base = 2`. Look at `k` bit by bit: if the lowest bit is 1, multiply `result` by `base`. Then square `base` and halve `k`. This needs about log k rounds instead of k doublings."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [665319085, 537987626, 184534322, 787548509, 22410932]`, three elements are even, so `k = 3`. In the first round the bit is 1, so `result = 2`, `base = 4` and `k = 1`. In the second round the bit is 1 again, so `result = 8`. The answer is 8 - 1 = 7."
+  },
+  {
+   "type": "p5",
+   "text": "If there are no even elements, `result` stays 1 and the answer is 0 without a special case."
+  },
+  {
+   "type": "p5",
+   "text": "The product of two remainders can be close to 10^18. Use a 64-bit integer, or `BigInt` in JavaScript. The overall time is still linear because every element must be read, but the modular arithmetic drops to a logarithmic number of steps."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the even elements as `k`.",
+    "Set `result = 1` and `base = 2`.",
+    "While `k > 0`, multiply `result` by `base` if `k` is odd.",
+    "Square `base`, halve `k`, and reduce all products modulo 10^9 + 7.",
+    "Return `result - 1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int evenSubsequences(vector<int>& arr) {\n        const long long MOD = 1000000007;\n        int k = 0;\n        for (int x : arr) {\n            if (x % 2 == 0) k++;\n        }\n        // Fast exponentiation: 2^k mod MOD\n        long long result = 1, base = 2;\n        while (k > 0) {\n            if (k & 1) result = result * base % MOD;\n            base = base * base % MOD;\n            k >>= 1;\n        }\n        return result - 1;\n    }\n};",
+     "java": "class Solution {\n    public int evenSubsequences(int[] arr) {\n        final long MOD = 1000000007L;\n        int k = 0;\n        for (int x : arr) {\n            if (x % 2 == 0) k++;\n        }\n        // Fast exponentiation: 2^k mod MOD\n        long result = 1, base = 2;\n        while (k > 0) {\n            if ((k & 1) == 1) result = result * base % MOD;\n            base = base * base % MOD;\n            k >>= 1;\n        }\n        return (int) (result - 1);\n    }\n}",
+     "python": "class Solution:\n    def evenSubsequences(self, arr: List[int]) -> int:\n        MOD = 1_000_000_007\n        k = sum(1 for x in arr if x % 2 == 0)\n        # Built-in pow does fast modular exponentiation\n        return pow(2, k, MOD) - 1",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar evenSubsequences = function(arr) {\n    const MOD = 1000000007n;\n    let k = 0;\n    for (const x of arr) {\n        if (x % 2 === 0) k++;\n    }\n    // Fast exponentiation: 2^k mod MOD\n    let result = 1n, base = 2n;\n    while (k > 0) {\n        if (k & 1) result = result * base % MOD;\n        base = base * base % MOD;\n        k >>= 1;\n    }\n    return Number(result - 1n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass to count plus O(log N) for the power."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), a few variables."
+  }
+ ]
+}

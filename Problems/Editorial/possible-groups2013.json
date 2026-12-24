@@ -1,0 +1,275 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Group"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A group is just a choice of 2 or 3 different positions in the array. We can generate every such choice, add up its values, and count the ones divisible by 3. Nothing is missed, so the count is correct."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use three nested loops with increasing indices `i < j < k`. The order matters: it makes each group appear exactly once, so `(i, j)` is never counted again as `(j, i)`."
+  },
+  {
+   "type": "p5",
+   "text": "The first two loops pick a pair. Test that pair, then let the third loop extend it with every later element to form the triples."
+  },
+  {
+   "type": "p5",
+   "text": "Equal values at different positions are different elements. In the third sample, eight copies of the same number give many separate groups."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [3, 6, 7, 2, 9]`, the valid pairs are `(3,6)`, `(3,9)`, `(6,9)` and `(7,2)`. The valid triples are `(3,6,9)`, `(3,7,2)`, `(6,7,2)` and `(7,2,9)`. That gives 4 + 4 = 8."
+  },
+  {
+   "type": "p5",
+   "text": "This is far too slow for the largest input. With 10^6 elements there are about 1.7 × 10^17 triples. It is still a useful baseline for checking faster solutions on small arrays."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a counter at 0.",
+    "Loop over every pair of positions `i < j`.",
+    "If the pair's sum is divisible by 3, add 1.",
+    "For every `k > j`, add 1 if the triple's sum is divisible by 3.",
+    "Return the counter."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long possibleGroups(vector<int>& arr) {\n        int n = arr.size();\n        long long count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int pairSum = arr[i] + arr[j];\n                if (pairSum % 3 == 0) count++;\n                // extend the pair to triples\n                for (int k = j + 1; k < n; k++) {\n                    if ((pairSum + arr[k]) % 3 == 0) count++;\n                }\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long possibleGroups(int[] arr) {\n        int n = arr.length;\n        long count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int pairSum = arr[i] + arr[j];\n                if (pairSum % 3 == 0) count++;\n                // extend the pair to triples\n                for (int k = j + 1; k < n; k++) {\n                    if ((pairSum + arr[k]) % 3 == 0) count++;\n                }\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def possibleGroups(self, arr: List[int]) -> int:\n        n = len(arr)\n        count = 0\n        for i in range(n):\n            for j in range(i + 1, n):\n                pair_sum = arr[i] + arr[j]\n                if pair_sum % 3 == 0:\n                    count += 1\n                # extend the pair to triples\n                for k in range(j + 1, n):\n                    if (pair_sum + arr[k]) % 3 == 0:\n                        count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar possibleGroups = function(arr) {\n    const n = arr.length;\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            const pairSum = arr[i] + arr[j];\n            if (pairSum % 3 === 0) count++;\n            // extend the pair to triples\n            for (let k = j + 1; k < n; k++) {\n                if ((pairSum + arr[k]) % 3 === 0) count++;\n            }\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3), because every triple of positions is checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the counter and loop indices."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Fix One, Count Remainders"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only remainders modulo 3 decide whether a sum is divisible by 3. Once two elements of a triple are chosen, the remainder of the missing one is forced. So we do not need to search for it: we only need to know how many elements with that remainder are available."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Fix the first element `arr[i]`. Scan the later elements `arr[j]` from left to right. Keep `seen[r]`, the number of elements strictly between `i` and `j` that have remainder `r`."
+  },
+  {
+   "type": "p5",
+   "text": "At each `j`, first check the pair `(i, j)`. Then compute the remainder the third element needs: `need = (3 - (arr[i] + arr[j]) % 3) % 3`. Every element counted in `seen[need]` completes a valid triple, so add that number."
+  },
+  {
+   "type": "p5",
+   "text": "Only after that, record `arr[j]` in `seen`. This stops an element from being used twice. Each triple is counted once, when `j` is its last position."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [3, 6, 7, 2, 9]` and `i = 0` (value 3):"
+  },
+  {
+   "type": "p5",
+   "text": "- `6` makes a valid pair."
+  },
+  {
+   "type": "p5",
+   "text": "- `7` adds nothing."
+  },
+  {
+   "type": "p5",
+   "text": "- `2` needs remainder 1, and `7` was seen, giving `(3,7,2)`."
+  },
+  {
+   "type": "p5",
+   "text": "- `9` makes a valid pair. It also needs remainder 0, and `6` was seen, giving `(3,6,9)`."
+  },
+  {
+   "type": "p5",
+   "text": "So `i = 0` contributes 4 groups. The later starting points contribute 2, 2, 0 and 0, for a total of 8."
+  },
+  {
+   "type": "p5",
+   "text": "This removes one whole loop, but 10^6 elements still mean about 5 × 10^11 pairs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over each first position `i`.",
+    "Reset `seen` to three zeros.",
+    "For each `j > i`, count the pair if its sum is divisible by 3.",
+    "Add `seen[need]` to count the triples ending at `j`.",
+    "Increase `seen[arr[j] % 3]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long possibleGroups(vector<int>& arr) {\n        int n = arr.size();\n        long long count = 0;\n        for (int i = 0; i < n; i++) {\n            long long seen[3] = {0, 0, 0};  // remainders between i and j\n            for (int j = i + 1; j < n; j++) {\n                int rem = (arr[i] + arr[j]) % 3;\n                if (rem == 0) count++;\n                count += seen[(3 - rem) % 3];  // triples ending at j\n                seen[arr[j] % 3]++;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long possibleGroups(int[] arr) {\n        int n = arr.length;\n        long count = 0;\n        for (int i = 0; i < n; i++) {\n            long[] seen = new long[3];  // remainders between i and j\n            for (int j = i + 1; j < n; j++) {\n                int rem = (arr[i] + arr[j]) % 3;\n                if (rem == 0) count++;\n                count += seen[(3 - rem) % 3];  // triples ending at j\n                seen[arr[j] % 3]++;\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def possibleGroups(self, arr: List[int]) -> int:\n        n = len(arr)\n        count = 0\n        for i in range(n):\n            seen = [0, 0, 0]  # remainders between i and j\n            for j in range(i + 1, n):\n                rem = (arr[i] + arr[j]) % 3\n                if rem == 0:\n                    count += 1\n                count += seen[(3 - rem) % 3]  # triples ending at j\n                seen[arr[j] % 3] += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar possibleGroups = function(arr) {\n    const n = arr.length;\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        const seen = [0, 0, 0];  // remainders between i and j\n        for (let j = i + 1; j < n; j++) {\n            const rem = (arr[i] + arr[j]) % 3;\n            if (rem === 0) count++;\n            count += seen[(3 - rem) % 3];  // triples ending at j\n            seen[arr[j] % 3]++;\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), one scan of the later elements for each starting position."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only three remainder counts."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count With Combinations"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Elements with the same remainder are interchangeable for this test. So we can count how many fall in each of the three classes, then ask which mixes of remainders add to a multiple of 3. The number of groups for each mix follows directly from the class sizes."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `c0`, `c1` and `c2` be the number of elements with remainder 0, 1 and 2."
+  },
+  {
+   "type": "p5",
+   "text": "A pair is valid in two cases:"
+  },
+  {
+   "type": "p5",
+   "text": "- Both remainders are 0: `c0 * (c0 - 1) / 2` ways."
+  },
+  {
+   "type": "p5",
+   "text": "- One is 1 and the other is 2: `c1 * c2` ways."
+  },
+  {
+   "type": "p5",
+   "text": "A triple is valid in two cases:"
+  },
+  {
+   "type": "p5",
+   "text": "- All three remainders are the same (sums 0, 3 or 6): choose 3 from one class, `c * (c - 1) * (c - 2) / 6` ways."
+  },
+  {
+   "type": "p5",
+   "text": "- All three remainders differ (sum 3): `c0 * c1 * c2` ways."
+  },
+  {
+   "type": "p5",
+   "text": "Every other mix, such as 0, 0, 1, leaves a nonzero remainder. The cases do not overlap, so we simply add them."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [3, 6, 7, 2, 9]`, the counts are `c0 = 3`, `c1 = 1`, `c2 = 1`. Pairs give 3 + 1 = 4. Triples give 1 from choosing all of 3, 6 and 9, plus 3 × 1 × 1 = 3 mixed ones. The total is 8."
+  },
+  {
+   "type": "p5",
+   "text": "The answer can be about 1.7 × 10^17, so it needs 64-bit integers. In JavaScript, regular numbers cannot hold every integer that large, so the arithmetic uses `BigInt`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the elements in each remainder class.",
+    "Add the pairs from two 0s, and from a 1 with a 2.",
+    "For each class, add the ways to choose 3 of its elements.",
+    "Add `c0 * c1 * c2` for the mixed triples.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long possibleGroups(vector<int>& arr) {\n        long long c[3] = {0, 0, 0};\n        for (int x : arr) c[x % 3]++;\n\n        // pairs: (0,0) and (1,2)\n        long long total = c[0] * (c[0] - 1) / 2 + c[1] * c[2];\n        // triples with equal remainders\n        for (int r = 0; r < 3; r++) {\n            total += c[r] * (c[r] - 1) * (c[r] - 2) / 6;\n        }\n        // triples with one of each remainder\n        total += c[0] * c[1] * c[2];\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long possibleGroups(int[] arr) {\n        long[] c = new long[3];\n        for (int x : arr) c[x % 3]++;\n\n        // pairs: (0,0) and (1,2)\n        long total = c[0] * (c[0] - 1) / 2 + c[1] * c[2];\n        // triples with equal remainders\n        for (long m : c) {\n            total += m * (m - 1) * (m - 2) / 6;\n        }\n        // triples with one of each remainder\n        total += c[0] * c[1] * c[2];\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def possibleGroups(self, arr: List[int]) -> int:\n        c = [0, 0, 0]\n        for x in arr:\n            c[x % 3] += 1\n\n        # pairs: (0,0) and (1,2)\n        total = c[0] * (c[0] - 1) // 2 + c[1] * c[2]\n        # triples with equal remainders\n        for m in c:\n            total += m * (m - 1) * (m - 2) // 6\n        # triples with one of each remainder\n        total += c[0] * c[1] * c[2]\n        return total",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar possibleGroups = function(arr) {\n    const counts = [0, 0, 0];\n    for (const x of arr) counts[x % 3]++;\n    const [a, b, c] = counts.map(v => BigInt(v));\n\n    // pairs: (0,0) and (1,2)\n    let total = a * (a - 1n) / 2n + b * c;\n    // triples with equal remainders\n    for (const m of [a, b, c]) {\n        total += m * (m - 1n) * (m - 2n) / 6n;\n    }\n    // triples with one of each remainder\n    total += a * b * c;\n    // keep BigInt only when a regular number would lose precision\n    return total <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(total) : total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass to count, then a fixed amount of arithmetic."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only three counts."
+  }
+ ]
+}

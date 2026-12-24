@@ -1,0 +1,216 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Middle Element"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, the elements we make equal can be taken as one contiguous block, and the cheapest target for a block is its median. So we can let each element take a turn as the median and ask how large a block around it fits within `k`. A bigger block never costs less, so we can binary search its size."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array. For a middle index `m` and a length `len`, use the block from `l = m - (len - 1) / 2` to `r = m + len / 2`, with integer division. Each longer block contains the shorter one and keeps `m` as its median. That is why the cost only grows."
+  },
+  {
+   "type": "p5",
+   "text": "Prefix sums give the cost in constant time. With `t = nums[m]`, the left side costs `t * (m - l)` minus the sum of the left elements. The right side costs the sum of the right elements minus `t * (r - m)`."
+  },
+  {
+   "type": "p5",
+   "text": "The block must stay inside the array, so `len` is at most `min(2m + 2, 2(n - m) - 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `nums = [1, 2, 6, 4]` and `k = 3` sorts to `[1, 2, 4, 6]`. Take `m = 1` (value 2). Length 3 is `[1, 2, 4]` and costs 1 + 2 = 3, which fits. Length 4 is `[1, 2, 4, 6]` and costs 1 + 2 + 4 = 7, which does not. The best for this middle is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `nums` and build prefix sums.",
+    "Take each index `m` as the median.",
+    "Binary search the largest block length that fits inside the array and costs at most `k`.",
+    "Return the largest length found."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxFrequencyScore(vector<int>& nums, long long k) {\n        sort(nums.begin(), nums.end());\n        int n = nums.size();\n        vector<long long> p(n + 1, 0);\n        for (int i = 0; i < n; i++) p[i + 1] = p[i] + nums[i];\n\n        int best = 1;\n        for (int m = 0; m < n; m++) {\n            long long t = nums[m];\n            int lo = 1, hi = min(2 * m + 2, 2 * (n - m) - 1);\n            while (lo < hi) {\n                int len = (lo + hi + 1) / 2;\n                int l = m - (len - 1) / 2, r = m + len / 2;\n                // cost of moving both sides to the median\n                long long cost = t * (m - l) - (p[m] - p[l])\n                               + (p[r + 1] - p[m + 1]) - t * (r - m);\n                if (cost <= k) lo = len;\n                else hi = len - 1;\n            }\n            best = max(best, lo);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int maxFrequencyScore(int[] nums, long k) {\n        Arrays.sort(nums);\n        int n = nums.length;\n        long[] p = new long[n + 1];\n        for (int i = 0; i < n; i++) p[i + 1] = p[i] + nums[i];\n\n        int best = 1;\n        for (int m = 0; m < n; m++) {\n            long t = nums[m];\n            int lo = 1, hi = Math.min(2 * m + 2, 2 * (n - m) - 1);\n            while (lo < hi) {\n                int len = (lo + hi + 1) / 2;\n                int l = m - (len - 1) / 2, r = m + len / 2;\n                // cost of moving both sides to the median\n                long cost = t * (m - l) - (p[m] - p[l])\n                          + (p[r + 1] - p[m + 1]) - t * (r - m);\n                if (cost <= k) lo = len;\n                else hi = len - 1;\n            }\n            best = Math.max(best, lo);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxFrequencyScore(self, nums: List[int], k: int) -> int:\n        nums.sort()\n        n = len(nums)\n        p = [0]\n        for x in nums:\n            p.append(p[-1] + x)\n\n        best = 1\n        for m in range(n):\n            t = nums[m]\n            lo, hi = 1, min(2 * m + 2, 2 * (n - m) - 1)\n            while lo < hi:\n                size = (lo + hi + 1) // 2\n                l = m - (size - 1) // 2\n                r = m + size // 2\n                # cost of moving both sides to the median\n                cost = (t * (m - l) - (p[m] - p[l])\n                        + (p[r + 1] - p[m + 1]) - t * (r - m))\n                if cost <= k:\n                    lo = size\n                else:\n                    hi = size - 1\n            best = max(best, lo)\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxFrequencyScore = function(nums, k) {\n    nums.sort((a, b) => a - b);\n    const n = nums.length;\n    const p = [0];\n    for (const x of nums) p.push(p[p.length - 1] + x);\n\n    let best = 1;\n    for (let m = 0; m < n; m++) {\n        const t = nums[m];\n        let lo = 1, hi = Math.min(2 * m + 2, 2 * (n - m) - 1);\n        while (lo < hi) {\n            const len = Math.floor((lo + hi + 1) / 2);\n            const l = m - Math.floor((len - 1) / 2);\n            const r = m + Math.floor(len / 2);\n            // cost of moving both sides to the median\n            const cost = t * (m - l) - (p[m] - p[l])\n                       + (p[r + 1] - p[m + 1]) - t * (r - m);\n            if (cost <= k) lo = len;\n            else hi = len - 1;\n        }\n        best = Math.max(best, lo);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), for sorting plus one binary search per index."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the prefix sums."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Search the Answer"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If we can make `len` elements equal, we can also make any smaller number of them equal. So the answers that work form an unbroken range starting at 1. We can binary search for its end with a single search, instead of one search per element."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array and build prefix sums. To test a length `len`, slide over every block of that size. Each block has its median at `m = l + (len - 1) / 2`, and prefix sums give its cost in constant time. The length works if any block costs at most `k`."
+  },
+  {
+   "type": "p5",
+   "text": "If it works, search larger lengths. If not, search smaller ones. Length 1 always works because it costs nothing."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `[1, 2, 4, 6]` with `k = 3`. The search first tries length 3. The block `[1, 2, 4]` has median 2 and costs 3, so 3 works. It then tries length 4. The only block, `[1, 2, 4, 6]`, costs 7, so 4 fails. The answer is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `nums` and build prefix sums.",
+    "Binary search `len` between 1 and `n`.",
+    "For each `len`, check every block of that size against `k`.",
+    "Keep the largest length that works."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxFrequencyScore(vector<int>& nums, long long k) {\n        sort(nums.begin(), nums.end());\n        int n = nums.size();\n        vector<long long> p(n + 1, 0);\n        for (int i = 0; i < n; i++) p[i + 1] = p[i] + nums[i];\n\n        // does any block of this length cost at most k?\n        auto fits = [&](int len) {\n            for (int l = 0; l + len <= n; l++) {\n                int r = l + len - 1, m = l + (len - 1) / 2;\n                long long t = nums[m];\n                long long cost = t * (m - l) - (p[m] - p[l])\n                               + (p[r + 1] - p[m + 1]) - t * (r - m);\n                if (cost <= k) return true;\n            }\n            return false;\n        };\n\n        int lo = 1, hi = n;\n        while (lo < hi) {\n            int mid = (lo + hi + 1) / 2;\n            if (fits(mid)) lo = mid;\n            else hi = mid - 1;\n        }\n        return lo;\n    }\n};",
+     "java": "class Solution {\n    public int maxFrequencyScore(int[] nums, long k) {\n        Arrays.sort(nums);\n        int n = nums.length;\n        long[] p = new long[n + 1];\n        for (int i = 0; i < n; i++) p[i + 1] = p[i] + nums[i];\n\n        int lo = 1, hi = n;\n        while (lo < hi) {\n            int mid = (lo + hi + 1) / 2;\n            if (fits(nums, p, mid, k)) lo = mid;\n            else hi = mid - 1;\n        }\n        return lo;\n    }\n\n    // does any block of this length cost at most k?\n    private boolean fits(int[] nums, long[] p, int len, long k) {\n        for (int l = 0; l + len <= nums.length; l++) {\n            int r = l + len - 1, m = l + (len - 1) / 2;\n            long t = nums[m];\n            long cost = t * (m - l) - (p[m] - p[l])\n                      + (p[r + 1] - p[m + 1]) - t * (r - m);\n            if (cost <= k) return true;\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def maxFrequencyScore(self, nums: List[int], k: int) -> int:\n        nums.sort()\n        n = len(nums)\n        p = [0]\n        for x in nums:\n            p.append(p[-1] + x)\n\n        # does any block of this length cost at most k?\n        def fits(size):\n            for l in range(n - size + 1):\n                r = l + size - 1\n                m = l + (size - 1) // 2\n                t = nums[m]\n                cost = (t * (m - l) - (p[m] - p[l])\n                        + (p[r + 1] - p[m + 1]) - t * (r - m))\n                if cost <= k:\n                    return True\n            return False\n\n        lo, hi = 1, n\n        while lo < hi:\n            mid = (lo + hi + 1) // 2\n            if fits(mid):\n                lo = mid\n            else:\n                hi = mid - 1\n        return lo",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxFrequencyScore = function(nums, k) {\n    nums.sort((a, b) => a - b);\n    const n = nums.length;\n    const p = [0];\n    for (const x of nums) p.push(p[p.length - 1] + x);\n\n    // does any block of this length cost at most k?\n    const fits = (len) => {\n        for (let l = 0; l + len <= n; l++) {\n            const r = l + len - 1;\n            const m = l + Math.floor((len - 1) / 2);\n            const t = nums[m];\n            const cost = t * (m - l) - (p[m] - p[l])\n                       + (p[r + 1] - p[m + 1]) - t * (r - m);\n            if (cost <= k) return true;\n        }\n        return false;\n    };\n\n    let lo = 1, hi = n;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi + 1) / 2);\n        if (fits(mid)) lo = mid;\n        else hi = mid - 1;\n    }\n    return lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), since sorting is O(n log n) and there are O(log n) checks of O(n) each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the prefix sums."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sliding Window, Running Cost"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Growing a block never lowers its cost, and shrinking it never raises it. So one window can move left to right: extend the right end, and move the left end only when the cost exceeds `k`. The cost can be updated in constant time, so no prefix sums are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array and keep `cost`, the price of making the window `[l, r]` equal to its median."
+  },
+  {
+   "type": "p5",
+   "text": "When `nums[r]` joins, add `nums[r] - nums[(l + r) / 2]`. This is its distance to the new median. Moving the median costs nothing extra, because in the cases where it moves, the elements on both sides of it balance out."
+  },
+  {
+   "type": "p5",
+   "text": "While `cost > k`, drop `nums[l]`. Subtract its distance to the median, `nums[(l + r + 1) / 2] - nums[l]`. For an even-sized window, this uses the upper of the two middle values."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `[1, 2, 4, 6]` with `k = 3`. Adding 1, 2 and 4 gives costs 0, 1 and 3, so the best length is 3. Adding 6 raises the cost to 7. Dropping 1 leaves 4, still too high. Dropping 2 leaves 2 for `[4, 6]`. The answer stays 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `nums`.",
+    "Move `r` across the array and add the new element's distance to the median.",
+    "While the cost exceeds `k`, remove `nums[l]` and advance `l`.",
+    "Record the largest window size."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxFrequencyScore(vector<int>& nums, long long k) {\n        sort(nums.begin(), nums.end());\n        int n = nums.size();\n        long long cost = 0;\n        int l = 0, best = 1;\n        for (int r = 0; r < n; r++) {\n            cost += nums[r] - nums[(l + r) / 2];\n            while (cost > k) {\n                cost -= nums[(l + r + 1) / 2] - nums[l];\n                l++;\n            }\n            best = max(best, r - l + 1);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int maxFrequencyScore(int[] nums, long k) {\n        Arrays.sort(nums);\n        long cost = 0;\n        int l = 0, best = 1;\n        for (int r = 0; r < nums.length; r++) {\n            cost += nums[r] - nums[(l + r) / 2];\n            while (cost > k) {\n                cost -= nums[(l + r + 1) / 2] - nums[l];\n                l++;\n            }\n            best = Math.max(best, r - l + 1);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxFrequencyScore(self, nums: List[int], k: int) -> int:\n        nums.sort()\n        cost = 0\n        l = 0\n        best = 1\n        for r in range(len(nums)):\n            cost += nums[r] - nums[(l + r) // 2]\n            while cost > k:\n                cost -= nums[(l + r + 1) // 2] - nums[l]\n                l += 1\n            best = max(best, r - l + 1)\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxFrequencyScore = function(nums, k) {\n    nums.sort((a, b) => a - b);\n    let cost = 0, l = 0, best = 1;\n    for (let r = 0; r < nums.length; r++) {\n        cost += nums[r] - nums[Math.floor((l + r) / 2)];\n        while (cost > k) {\n            cost -= nums[Math.floor((l + r + 1) / 2)] - nums[l];\n            l++;\n        }\n        best = Math.max(best, r - l + 1);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting; the window pass is O(n) because each end only moves forward."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra variables, plus whatever the sort uses internally."
+  }
+ ]
+}

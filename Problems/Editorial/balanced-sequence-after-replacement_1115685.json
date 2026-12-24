@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Stack Search with Memory"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Read the string from left to right and keep a stack of the brackets still open. An X may open any of the three types, but if it closes, it can only close the bracket on top of the stack. Whether the rest can succeed depends only on the position and the stack, so a failed pair never needs to be tried again."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A fixed opening bracket is pushed. A fixed closing bracket must match the top of the stack. For an X, try the three pushes, and also try popping the top."
+  },
+  {
+   "type": "p5",
+   "text": "Each open bracket needs one later character to close it. So if the stack is longer than the remaining text, stop. This limits the stack to 10 brackets. An odd length can never be balanced."
+  },
+  {
+   "type": "p5",
+   "text": "For `{[X(X)]}`, reading `{[` gives stack `{[`. The first X tries `(`, giving `{[(`. The next `(` gives `{[((`. The second X cannot open, because too few characters would remain. It closes as `)`. Then `)`, `]` and `}` empty the stack, so the answer is Valid."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return \"Invalid\" if the length is odd.",
+    "Search by position and stack. Succeed at the end with an empty stack.",
+    "Stop if the stack is longer than the remaining text, or this state already failed.",
+    "Push opening brackets. Pop for a matching closing bracket. Try both roles for X.",
+    "Remember every state that fails."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    string s;\n    unordered_set<string> failed;\n\n    bool solve(int i, const string& st) {\n        int n = s.size();\n        if ((int)st.size() > n - i) return false;\n        if (i == n) return true;\n        string key = to_string(i) + \":\" + st;\n        if (failed.count(key)) return false;\n\n        string open = \"([{\", close = \")]}\";\n        char c = s[i];\n        // c opens a bracket\n        for (char o : open) {\n            if ((c == o || c == 'X') && solve(i + 1, st + o)) return true;\n        }\n        // c closes the top bracket\n        if (!st.empty()) {\n            char need = close[open.find(st.back())];\n            if ((c == need || c == 'X') && solve(i + 1, st.substr(0, st.size() - 1))) return true;\n        }\n        failed.insert(key);\n        return false;\n    }\n\npublic:\n    string canBalance(string str) {\n        s = str;\n        failed.clear();\n        return s.size() % 2 == 0 && solve(0, \"\") ? \"Valid\" : \"Invalid\";\n    }\n};",
+     "java": "class Solution {\n    private String s;\n    private Set<String> failed;\n\n    public String canBalance(String str) {\n        s = str;\n        failed = new HashSet<>();\n        return s.length() % 2 == 0 && solve(0, \"\") ? \"Valid\" : \"Invalid\";\n    }\n\n    private boolean solve(int i, String st) {\n        int n = s.length();\n        if (st.length() > n - i) return false;\n        if (i == n) return true;\n        String key = i + \":\" + st;\n        if (failed.contains(key)) return false;\n\n        String open = \"([{\", close = \")]}\";\n        char c = s.charAt(i);\n        // c opens a bracket\n        for (char o : open.toCharArray()) {\n            if ((c == o || c == 'X') && solve(i + 1, st + o)) return true;\n        }\n        // c closes the top bracket\n        if (!st.isEmpty()) {\n            char need = close.charAt(open.indexOf(st.charAt(st.length() - 1)));\n            if ((c == need || c == 'X') && solve(i + 1, st.substring(0, st.length() - 1))) return true;\n        }\n        failed.add(key);\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def canBalance(self, str: str) -> str:\n        s, n = str, len(str)\n        pairs = {\"(\": \")\", \"[\": \"]\", \"{\": \"}\"}\n\n        @functools.lru_cache(maxsize=None)\n        def solve(i, st):\n            if len(st) > n - i:\n                return False\n            if i == n:\n                return True\n            c = s[i]\n            # c opens a bracket\n            for o in pairs:\n                if (c == o or c == \"X\") and solve(i + 1, st + o):\n                    return True\n            # c closes the top bracket\n            if st and (c == pairs[st[-1]] or c == \"X\"):\n                return solve(i + 1, st[:-1])\n            return False\n\n        return \"Valid\" if n % 2 == 0 and solve(0, \"\") else \"Invalid\"",
+     "javascript": "/**\n * @param {string} str\n * @return {string}\n */\nvar canBalance = function(str) {\n    const n = str.length;\n    const pairs = { \"(\": \")\", \"[\": \"]\", \"{\": \"}\" };\n    const failed = new Set();\n\n    const solve = (i, st) => {\n        if (st.length > n - i) return false;\n        if (i === n) return true;\n        const key = i + \":\" + st;\n        if (failed.has(key)) return false;\n\n        const c = str[i];\n        // c opens a bracket\n        for (const o in pairs) {\n            if ((c === o || c === \"X\") && solve(i + 1, st + o)) return true;\n        }\n        // c closes the top bracket\n        if (st.length > 0) {\n            const need = pairs[st[st.length - 1]];\n            if ((c === need || c === \"X\") && solve(i + 1, st.slice(0, -1))) return true;\n        }\n        failed.add(key);\n        return false;\n    };\n\n    return n % 2 === 0 && solve(0, \"\") ? \"Valid\" : \"Invalid\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N² · 3^(N/2)), since there are at most about N · 3^(N/2) states, and each copies a string of length up to N."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N² · 3^(N/2)) for the remembered states."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Interval Dynamic Programming"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a balanced sequence, the first bracket has exactly one partner. That partner splits the string into the part inside the pair and the part after it, and both must be balanced on their own. So we only need to know which substrings can be balanced, not what the stack holds."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[i][j]` be true if the characters from `i` up to, but not including, `j` can be balanced. An empty range is true."
+  },
+  {
+   "type": "p5",
+   "text": "For a non-empty range, try every partner `k` for position `i`. The two characters must be able to form a pair. Then `dp[i+1][k]` and `dp[k+1][j]` must both be true. The two parts share no characters, so their X choices never conflict. The inside must have even length, so `k` moves in steps of 2."
+  },
+  {
+   "type": "p5",
+   "text": "For `{[X(X)]}`, `{` pairs with the final `}`. Inside it, `[` pairs with `]`. That leaves `X(X)`: the first X pairs with `)` as `(`, and the inside `(X` becomes `()`. Every part works, so the answer is Valid."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set every empty range to true.",
+    "Process start positions `i` from right to left, so smaller ranges are ready.",
+    "For each even-length range, try partners `k = i+1, i+3, ...`.",
+    "Mark the range true if the pair matches and both parts are true.",
+    "The answer is `dp[0][n]`. It stays false for odd lengths."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // can a and b form an opening and closing pair?\n    bool match(char a, char b) {\n        string open = \"([{\", close = \")]}\";\n        for (int t = 0; t < 3; t++) {\n            if ((a == open[t] || a == 'X') && (b == close[t] || b == 'X')) return true;\n        }\n        return false;\n    }\n\npublic:\n    string canBalance(string str) {\n        int n = str.size();\n        vector<vector<bool>> dp(n + 1, vector<bool>(n + 1, false));\n        for (int i = n; i >= 0; i--) {\n            dp[i][i] = true;\n            for (int j = i + 2; j <= n; j += 2) {\n                // k is the partner of position i\n                for (int k = i + 1; k < j; k += 2) {\n                    if (match(str[i], str[k]) && dp[i + 1][k] && dp[k + 1][j]) {\n                        dp[i][j] = true;\n                        break;\n                    }\n                }\n            }\n        }\n        return dp[0][n] ? \"Valid\" : \"Invalid\";\n    }\n};",
+     "java": "class Solution {\n    public String canBalance(String str) {\n        int n = str.length();\n        boolean[][] dp = new boolean[n + 1][n + 1];\n        for (int i = n; i >= 0; i--) {\n            dp[i][i] = true;\n            for (int j = i + 2; j <= n; j += 2) {\n                // k is the partner of position i\n                for (int k = i + 1; k < j; k += 2) {\n                    if (match(str.charAt(i), str.charAt(k)) && dp[i + 1][k] && dp[k + 1][j]) {\n                        dp[i][j] = true;\n                        break;\n                    }\n                }\n            }\n        }\n        return dp[0][n] ? \"Valid\" : \"Invalid\";\n    }\n\n    // can a and b form an opening and closing pair?\n    private boolean match(char a, char b) {\n        String open = \"([{\", close = \")]}\";\n        for (int t = 0; t < 3; t++) {\n            if ((a == open.charAt(t) || a == 'X') && (b == close.charAt(t) || b == 'X')) return true;\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def canBalance(self, str: str) -> str:\n        n = len(str)\n\n        # can a and b form an opening and closing pair?\n        def match(a, b):\n            return any(a in (o, \"X\") and b in (c, \"X\") for o, c in (\"()\", \"[]\", \"{}\"))\n\n        dp = [[False] * (n + 1) for _ in range(n + 1)]\n        for i in range(n, -1, -1):\n            dp[i][i] = True\n            for j in range(i + 2, n + 1, 2):\n                # k is the partner of position i\n                dp[i][j] = any(\n                    match(str[i], str[k]) and dp[i + 1][k] and dp[k + 1][j]\n                    for k in range(i + 1, j, 2)\n                )\n\n        return \"Valid\" if dp[0][n] else \"Invalid\"",
+     "javascript": "/**\n * @param {string} str\n * @return {string}\n */\nvar canBalance = function(str) {\n    const n = str.length;\n\n    // can a and b form an opening and closing pair?\n    const match = (a, b) =>\n        [\"()\", \"[]\", \"{}\"].some(([o, c]) => (a === o || a === \"X\") && (b === c || b === \"X\"));\n\n    const dp = Array.from({ length: n + 1 }, () => new Array(n + 1).fill(false));\n    for (let i = n; i >= 0; i--) {\n        dp[i][i] = true;\n        for (let j = i + 2; j <= n; j += 2) {\n            // k is the partner of position i\n            for (let k = i + 1; k < j; k += 2) {\n                if (match(str[i], str[k]) && dp[i + 1][k] && dp[k + 1][j]) {\n                    dp[i][j] = true;\n                    break;\n                }\n            }\n        }\n    }\n    return dp[0][n] ? \"Valid\" : \"Invalid\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N³), since there are O(N²) ranges and up to N partners for each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N²) for the table."
+  }
+ ]
+}

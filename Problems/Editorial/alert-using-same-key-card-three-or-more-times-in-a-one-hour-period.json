@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Triple"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An alert means that some three uses by the same person fit inside one hour. So we can group the times by name and try to find such a triple directly. Three times fit inside an hour exactly when every pair of them is at most 60 minutes apart."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First turn each \"HH:MM\" into minutes since midnight, so \"10:40\" becomes 640. Then subtracting two times gives the gap between them. Collect the minutes for each name in a hash map."
+  },
+  {
+   "type": "p5",
+   "text": "For each person, pick a first and a second time. If they are more than 60 minutes apart, no third time can rescue them, so skip the pair. Otherwise, look for a third time within 60 minutes of both. Stop as soon as one is found."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, daniel has [600, 640, 660]. The pair 600 and 640 is 40 minutes apart. The third time 660 is 60 minutes from 600 and 20 from 640, so daniel is alerted. A gap of exactly 60 counts. luis has [540, 660, 780, 900]. Every pair is at least 120 apart, so every pair is skipped."
+  },
+  {
+   "type": "p5",
+   "text": "The names are unique keys in the map, so none is added twice. Sort the result at the end."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Convert each time to minutes and group by name.",
+    "For each name, loop over pairs of times.",
+    "Skip pairs more than 60 minutes apart.",
+    "Look for a third time close to both.",
+    "Collect alerted names and sort them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> alertNames(vector<string>& keyName, vector<string>& keyTime) {\n        unordered_map<string, vector<int>> times;\n        for (int i = 0; i < keyName.size(); i++) {\n            int t = stoi(keyTime[i].substr(0, 2)) * 60 + stoi(keyTime[i].substr(3));\n            times[keyName[i]].push_back(t);\n        }\n        // Is there a triple with all pairs within 60 minutes?\n        auto hasTriple = [](const vector<int>& a) {\n            int k = a.size();\n            for (int i = 0; i < k; i++)\n                for (int j = i + 1; j < k; j++) {\n                    if (abs(a[i] - a[j]) > 60) continue;\n                    for (int m = j + 1; m < k; m++)\n                        if (abs(a[i] - a[m]) <= 60 && abs(a[j] - a[m]) <= 60) return true;\n                }\n            return false;\n        };\n        vector<string> result;\n        for (auto& [name, a] : times)\n            if (hasTriple(a)) result.push_back(name);\n        sort(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] alertNames(String[] keyName, String[] keyTime) {\n        Map<String, List<Integer>> times = new HashMap<>();\n        for (int i = 0; i < keyName.length; i++) {\n            int t = Integer.parseInt(keyTime[i].substring(0, 2)) * 60\n                  + Integer.parseInt(keyTime[i].substring(3));\n            times.computeIfAbsent(keyName[i], x -> new ArrayList<>()).add(t);\n        }\n        List<String> result = new ArrayList<>();\n        for (Map.Entry<String, List<Integer>> e : times.entrySet()) {\n            int[] a = e.getValue().stream().mapToInt(Integer::intValue).toArray();\n            if (hasTriple(a)) result.add(e.getKey());\n        }\n        Collections.sort(result);\n        return result.toArray(new String[0]);\n    }\n\n    // Is there a triple with all pairs within 60 minutes?\n    private boolean hasTriple(int[] a) {\n        for (int i = 0; i < a.length; i++)\n            for (int j = i + 1; j < a.length; j++) {\n                if (Math.abs(a[i] - a[j]) > 60) continue;\n                for (int m = j + 1; m < a.length; m++)\n                    if (Math.abs(a[i] - a[m]) <= 60 && Math.abs(a[j] - a[m]) <= 60) return true;\n            }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def alertNames(self, keyName: List[str], keyTime: List[str]) -> List[str]:\n        times = collections.defaultdict(list)\n        for name, s in zip(keyName, keyTime):\n            times[name].append(int(s[:2]) * 60 + int(s[3:]))\n\n        # Is there a triple with all pairs within 60 minutes?\n        def has_triple(a):\n            k = len(a)\n            for i in range(k):\n                x = a[i]\n                for j in range(i + 1, k):\n                    y = a[j]\n                    if abs(x - y) > 60:\n                        continue\n                    for m in range(j + 1, k):\n                        if abs(x - a[m]) <= 60 and abs(y - a[m]) <= 60:\n                            return True\n            return False\n\n        return sorted(name for name, a in times.items() if has_triple(a))",
+     "javascript": "var alertNames = function(keyName, keyTime) {\n    const times = new Map();\n    for (let i = 0; i < keyName.length; i++) {\n        const t = Number(keyTime[i].slice(0, 2)) * 60 + Number(keyTime[i].slice(3));\n        if (!times.has(keyName[i])) times.set(keyName[i], []);\n        times.get(keyName[i]).push(t);\n    }\n    // Is there a triple with all pairs within 60 minutes?\n    const hasTriple = (a) => {\n        for (let i = 0; i < a.length; i++) {\n            for (let j = i + 1; j < a.length; j++) {\n                if (Math.abs(a[i] - a[j]) > 60) continue;\n                for (let m = j + 1; m < a.length; m++) {\n                    if (Math.abs(a[i] - a[m]) <= 60 && Math.abs(a[j] - a[m]) <= 60) return true;\n                }\n            }\n        }\n        return false;\n    };\n    const result = [];\n    for (const [name, a] of times) {\n        if (hasTriple(a)) result.push(name);\n    }\n    return result.sort();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * k^2) in the worst case, where k is the most uses by one person. k is at most 1440 because each name and time pair is unique. Sorting names adds O(n log n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the grouped times."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort Each Person's Times"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Once a person's times are sorted, the tightest group of three is always three neighbors. Any other choice with the same first time ends later. So we only need to compare each time with the one two places after it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Group the times by name, converted to minutes since midnight. Sort each person's list."
+  },
+  {
+   "type": "p5",
+   "text": "Now scan the list. For each index i, look at times[i] and times[i + 2]. The time between them, times[i + 1], lies inside that range because the list is sorted. So if times[i + 2] - times[i] is at most 60, all three uses happened within one hour. If no such index exists, no three uses fit in an hour."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, bob has [1260, 1280, 1290, 1380], which is 21:00, 21:20, 21:30 and 23:00. At i = 0 the difference is 1290 - 1260 = 30, so bob is alerted. alice has [720, 721, 1080]. The only check is 1080 - 720 = 360, so she is not."
+  },
+  {
+   "type": "p5",
+   "text": "A person with fewer than three uses has no index to check and is never alerted. Finally, sort the alerted names."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Convert each time to minutes and group by name.",
+    "Sort each person's times.",
+    "Check whether times[i + 2] - times[i] is at most 60.",
+    "Stop at the first match and keep the name.",
+    "Sort the alerted names."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> alertNames(vector<string>& keyName, vector<string>& keyTime) {\n        unordered_map<string, vector<int>> times;\n        for (int i = 0; i < keyName.size(); i++) {\n            int t = stoi(keyTime[i].substr(0, 2)) * 60 + stoi(keyTime[i].substr(3));\n            times[keyName[i]].push_back(t);\n        }\n        vector<string> result;\n        for (auto& [name, a] : times) {\n            sort(a.begin(), a.end());\n            // Three neighbors within an hour\n            for (int i = 0; i + 2 < a.size(); i++) {\n                if (a[i + 2] - a[i] <= 60) {\n                    result.push_back(name);\n                    break;\n                }\n            }\n        }\n        sort(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] alertNames(String[] keyName, String[] keyTime) {\n        Map<String, List<Integer>> times = new HashMap<>();\n        for (int i = 0; i < keyName.length; i++) {\n            int t = Integer.parseInt(keyTime[i].substring(0, 2)) * 60\n                  + Integer.parseInt(keyTime[i].substring(3));\n            times.computeIfAbsent(keyName[i], x -> new ArrayList<>()).add(t);\n        }\n        List<String> result = new ArrayList<>();\n        for (Map.Entry<String, List<Integer>> e : times.entrySet()) {\n            List<Integer> a = e.getValue();\n            Collections.sort(a);\n            // Three neighbors within an hour\n            for (int i = 0; i + 2 < a.size(); i++) {\n                if (a.get(i + 2) - a.get(i) <= 60) {\n                    result.add(e.getKey());\n                    break;\n                }\n            }\n        }\n        Collections.sort(result);\n        return result.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def alertNames(self, keyName: List[str], keyTime: List[str]) -> List[str]:\n        times = collections.defaultdict(list)\n        for name, s in zip(keyName, keyTime):\n            times[name].append(int(s[:2]) * 60 + int(s[3:]))\n\n        result = []\n        for name, a in times.items():\n            a.sort()\n            # Three neighbors within an hour\n            if any(a[i + 2] - a[i] <= 60 for i in range(len(a) - 2)):\n                result.append(name)\n        return sorted(result)",
+     "javascript": "var alertNames = function(keyName, keyTime) {\n    const times = new Map();\n    for (let i = 0; i < keyName.length; i++) {\n        const t = Number(keyTime[i].slice(0, 2)) * 60 + Number(keyTime[i].slice(3));\n        if (!times.has(keyName[i])) times.set(keyName[i], []);\n        times.get(keyName[i]).push(t);\n    }\n    const result = [];\n    for (const [name, a] of times) {\n        a.sort((x, y) => x - y);\n        // Three neighbors within an hour\n        for (let i = 0; i + 2 < a.length; i++) {\n            if (a[i + 2] - a[i] <= 60) {\n                result.push(name);\n                break;\n            }\n        }\n    }\n    return result.sort();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting the times and the names."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the grouped times."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sweep Minute Buckets"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A day has only 1440 minutes, so we can order all records by time without comparison sorting. While visiting records in time order, a new use triggers an alert if the same person's use two steps back was at most 60 minutes earlier. That means we only remember two past times per person."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make 1440 buckets, one for each minute. Put each name into the bucket for its time. Then walk the buckets from minute 0 to minute 1439. This visits every person's uses in increasing order."
+  },
+  {
+   "type": "p5",
+   "text": "For each name, store its latest time and the one before it. When a new time t arrives, compare it with the one before the latest. If t minus that value is at most 60, three uses fit within an hour. Then shift the stored pair forward to include t."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, bob's uses arrive as 1260, 1280, then 1290. At 1290 the stored pair is (1260, 1280). Since 1290 - 1260 = 30, bob goes into the alerted set. For alice, the uses arrive as 720, 721, 1080. At 1080 the difference is 1080 - 720 = 360, so there is no alert."
+  },
+  {
+   "type": "p5",
+   "text": "Start both stored times at a very negative value, such as -1000, so missing history never triggers an alert. A set keeps each alerted name once. Only those names need sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Place each name in the bucket for its minute.",
+    "Visit the buckets in time order.",
+    "Compare the current minute with the person's second-last time.",
+    "Add the name to a set if the gap is at most 60.",
+    "Update the two stored times, then sort the set."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> alertNames(vector<string>& keyName, vector<string>& keyTime) {\n        vector<vector<int>> buckets(1440);\n        for (int i = 0; i < keyName.size(); i++) {\n            int t = stoi(keyTime[i].substr(0, 2)) * 60 + stoi(keyTime[i].substr(3));\n            buckets[t].push_back(i);\n        }\n        // name -> {second-last time, last time}\n        unordered_map<string, pair<int, int>> last;\n        set<string> alerted;\n        for (int t = 0; t < 1440; t++) {\n            for (int i : buckets[t]) {\n                auto it = last.try_emplace(keyName[i], -1000, -1000).first;\n                auto& [older, newer] = it->second;\n                if (t - older <= 60) alerted.insert(keyName[i]);\n                older = newer;\n                newer = t;\n            }\n        }\n        return vector<string>(alerted.begin(), alerted.end());\n    }\n};",
+     "java": "class Solution {\n    public String[] alertNames(String[] keyName, String[] keyTime) {\n        List<List<String>> buckets = new ArrayList<>();\n        for (int t = 0; t < 1440; t++) buckets.add(new ArrayList<>());\n        for (int i = 0; i < keyName.length; i++) {\n            int t = Integer.parseInt(keyTime[i].substring(0, 2)) * 60\n                  + Integer.parseInt(keyTime[i].substring(3));\n            buckets.get(t).add(keyName[i]);\n        }\n        // name -> {second-last time, last time}\n        Map<String, int[]> last = new HashMap<>();\n        Set<String> alerted = new TreeSet<>();\n        for (int t = 0; t < 1440; t++) {\n            for (String name : buckets.get(t)) {\n                int[] p = last.computeIfAbsent(name, x -> new int[] {-1000, -1000});\n                if (t - p[0] <= 60) alerted.add(name);\n                p[0] = p[1];\n                p[1] = t;\n            }\n        }\n        return alerted.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def alertNames(self, keyName: List[str], keyTime: List[str]) -> List[str]:\n        buckets = [[] for _ in range(1440)]\n        for name, s in zip(keyName, keyTime):\n            buckets[int(s[:2]) * 60 + int(s[3:])].append(name)\n\n        last = {}  # name -> (second-last time, last time)\n        alerted = set()\n        for t, names in enumerate(buckets):\n            for name in names:\n                older, newer = last.get(name, (-1000, -1000))\n                if t - older <= 60:\n                    alerted.add(name)\n                last[name] = (newer, t)\n        return sorted(alerted)",
+     "javascript": "var alertNames = function(keyName, keyTime) {\n    const buckets = Array.from({ length: 1440 }, () => []);\n    for (let i = 0; i < keyName.length; i++) {\n        const t = Number(keyTime[i].slice(0, 2)) * 60 + Number(keyTime[i].slice(3));\n        buckets[t].push(keyName[i]);\n    }\n    // name -> [second-last time, last time]\n    const last = new Map();\n    const alerted = new Set();\n    for (let t = 0; t < 1440; t++) {\n        for (const name of buckets[t]) {\n            const [older, newer] = last.get(name) || [-1000, -1000];\n            if (t - older <= 60) alerted.add(name);\n            last.set(name, [newer, t]);\n        }\n    }\n    return [...alerted].sort();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + 1440 + m log m), where m is the number of alerted names. Names have at most 10 letters, and only alerted names are sorted."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + 1440) for the buckets, the map and the set."
+  }
+ ]
+}

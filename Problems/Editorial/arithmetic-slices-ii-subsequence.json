@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: DP on Last Two"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The last two elements of an arithmetic subsequence fix everything needed to extend it. If it ends in `nums[i], nums[j]`, the element before them must equal `2 * nums[i] - nums[j]`. So we can count slices for each ending pair, building on earlier pairs."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[i][j]` be the number of slices (length 3 or more) whose last two elements are at indices `i < j`. A map from each value to its indices finds every valid earlier index `k < i`."
+  },
+  {
+   "type": "p5",
+   "text": "Each such `k` gives `dp[k][i] + 1` slices. The `dp[k][i]` part extends slices that already end in `k, i`. The `+1` is the new triple `k, i, j`. Add `dp[i][j]` to the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [2, 4, 6, 8, 10]`, the pair `(4, 6)` needs 2. It is found, giving 1 slice. The pair `(6, 8)` needs 4, giving `1 + 1 = 2` slices: `[4,6,8]` and `[2,4,6,8]`. The pair `(8, 10)` gives 3. The pair `(6, 10)` needs 2, giving `[2,6,10]`. The total is `1 + 2 + 3 + 1 = 7`."
+  },
+  {
+   "type": "p5",
+   "text": "The needed value can fall outside the 32-bit range, so compute it with a wider type."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Map each value to its indices, in increasing order.",
+    "Loop over the second-last index `i`, then the last index `j > i`.",
+    "Compute the needed value `2 * nums[i] - nums[j]`.",
+    "For each index `k < i` with that value, add `dp[k][i] + 1` to `dp[i][j]`.",
+    "Add `dp[i][j]` to the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfArithmeticSlices(vector<int>& nums) {\n        int n = nums.size();\n        unordered_map<long long, vector<int>> pos;\n        for (int i = 0; i < n; i++) pos[nums[i]].push_back(i);\n        // dp[i][j]: slices whose last two indices are i, j\n        vector<vector<long long>> dp(n, vector<long long>(n, 0));\n        long long total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                long long need = 2LL * nums[i] - nums[j];\n                auto it = pos.find(need);\n                if (it == pos.end()) continue;\n                for (int k : it->second) {\n                    if (k >= i) break;\n                    dp[i][j] += dp[k][i] + 1;\n                }\n                total += dp[i][j];\n            }\n        }\n        return (int)total;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfArithmeticSlices(int[] nums) {\n        int n = nums.length;\n        Map<Long, List<Integer>> pos = new HashMap<>();\n        for (int i = 0; i < n; i++) {\n            pos.computeIfAbsent((long) nums[i], x -> new ArrayList<>()).add(i);\n        }\n        // dp[i][j]: slices whose last two indices are i, j\n        long[][] dp = new long[n][n];\n        long total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                long need = 2L * nums[i] - nums[j];\n                List<Integer> list = pos.get(need);\n                if (list == null) continue;\n                for (int k : list) {\n                    if (k >= i) break;\n                    dp[i][j] += dp[k][i] + 1;\n                }\n                total += dp[i][j];\n            }\n        }\n        return (int) total;\n    }\n}",
+     "python": "class Solution:\n    def numberOfArithmeticSlices(self, nums: List[int]) -> int:\n        n = len(nums)\n        pos = collections.defaultdict(list)\n        for i, x in enumerate(nums):\n            pos[x].append(i)\n        # dp[i][j]: slices whose last two indices are i, j\n        dp = [[0] * n for _ in range(n)]\n        total = 0\n        for i in range(n):\n            for j in range(i + 1, n):\n                need = 2 * nums[i] - nums[j]\n                if need not in pos:\n                    continue\n                for k in pos[need]:\n                    if k >= i:\n                        break\n                    dp[i][j] += dp[k][i] + 1\n                total += dp[i][j]\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar numberOfArithmeticSlices = function(nums) {\n    const n = nums.length;\n    const pos = new Map();\n    for (let i = 0; i < n; i++) {\n        if (!pos.has(nums[i])) pos.set(nums[i], []);\n        pos.get(nums[i]).push(i);\n    }\n    // dp[i][j]: slices whose last two indices are i, j\n    const dp = Array.from({ length: n }, () => new Array(n).fill(0));\n    let total = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            const list = pos.get(2 * nums[i] - nums[j]);\n            if (list === undefined) continue;\n            for (const k of list) {\n                if (k >= i) break;\n                dp[i][j] += dp[k][i] + 1;\n            }\n            total += dp[i][j];\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2 + T), where T is the number of matching triples `k, i, j`. T is at most O(n^3)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2) for the pair table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: DP by Difference"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "To extend a subsequence, we only need its last element and its difference. All earlier subsequences that share both can be grouped into one count. This removes the search for the third element."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each index `i`, keep a map from difference `d` to the number of subsequences of length 2 or more that end at `i` with that difference."
+  },
+  {
+   "type": "p5",
+   "text": "For each earlier index `j`, let `d = nums[i] - nums[j]` and let `c` be the count for `d` at `j`. Appending `nums[i]` to those `c` subsequences makes each one at least 3 long, so add `c` to the answer. At `i`, add `c + 1` for difference `d`. The extra 1 is the new pair `j, i`, which is not a slice yet but may grow into one."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [2, 4, 6, 8, 10]` and `d = 2`, the counts at 4, 6 and 8 are 1, 2 and 3. Reaching 6, 8 and 10 therefore adds `1 + 2 + 3 = 6`. For `d = 4`, the pair `(2, 6)` extends to 10, adding 1. The total is 7."
+  },
+  {
+   "type": "p5",
+   "text": "Differences can exceed the 32-bit range, so use a wider type for them."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create one empty map per index.",
+    "For each `i`, loop over all `j < i`.",
+    "Compute `d = nums[i] - nums[j]`.",
+    "Read `c`, the count for `d` at `j` (0 if absent).",
+    "Add `c` to the answer and `c + 1` to the count for `d` at `i`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfArithmeticSlices(vector<int>& nums) {\n        int n = nums.size();\n        // cnt[i][d]: subsequences (length >= 2) ending at i with difference d\n        vector<unordered_map<long long, long long>> cnt(n);\n        long long total = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < i; j++) {\n                long long d = (long long)nums[i] - nums[j];\n                auto it = cnt[j].find(d);\n                long long c = it == cnt[j].end() ? 0 : it->second;\n                total += c;\n                cnt[i][d] += c + 1;\n            }\n        }\n        return (int)total;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfArithmeticSlices(int[] nums) {\n        int n = nums.length;\n        // cnt.get(i): difference -> subsequences (length >= 2) ending at i\n        List<Map<Long, Long>> cnt = new ArrayList<>();\n        long total = 0;\n        for (int i = 0; i < n; i++) {\n            Map<Long, Long> cur = new HashMap<>();\n            for (int j = 0; j < i; j++) {\n                long d = (long) nums[i] - nums[j];\n                long c = cnt.get(j).getOrDefault(d, 0L);\n                total += c;\n                cur.merge(d, c + 1, Long::sum);\n            }\n            cnt.add(cur);\n        }\n        return (int) total;\n    }\n}",
+     "python": "class Solution:\n    def numberOfArithmeticSlices(self, nums: List[int]) -> int:\n        # cnt[i][d]: subsequences (length >= 2) ending at i with difference d\n        cnt = []\n        total = 0\n        for i, x in enumerate(nums):\n            cur = {}\n            for j in range(i):\n                d = x - nums[j]\n                c = cnt[j].get(d, 0)\n                total += c\n                cur[d] = cur.get(d, 0) + c + 1\n            cnt.append(cur)\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar numberOfArithmeticSlices = function(nums) {\n    // cnt[i]: difference -> subsequences (length >= 2) ending at i\n    const cnt = [];\n    let total = 0;\n    for (let i = 0; i < nums.length; i++) {\n        const cur = new Map();\n        for (let j = 0; j < i; j++) {\n            const d = nums[i] - nums[j];\n            const c = cnt[j].get(d) || 0;\n            total += c;\n            cur.set(d, (cur.get(d) || 0) + c + 1);\n        }\n        cnt.push(cur);\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2) on average, one map lookup and update per pair."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2), at most one map entry per pair."
+  }
+ ]
+}

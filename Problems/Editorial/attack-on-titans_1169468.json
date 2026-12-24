@@ -1,0 +1,146 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and measure gaps"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A titan blocks its whole row and column, so an undefended rectangle can only use a block of consecutive free rows and a block of consecutive free columns. Any free row block can be paired with any free column block, because no titan touches either one. So the answer is the longest free row block times the longest free column block."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Rows and columns can be solved separately. Collect the titan rows and sort them. The free rows between two neighboring titan rows `prev` and `x` number `x - prev - 1`."
+  },
+  {
+   "type": "p5",
+   "text": "Start with `prev = 0`, just before the first row. After the last titan, there are `length - prev` free rows left. Do the same for columns with `breadth`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the grid is 6 by 6 and the titans are at (2, 5) and (5, 2). The sorted rows are [2, 5]. The free blocks have sizes 1, 2 and 1, so the longest is 2. The sorted columns are also [2, 5], giving 2. The answer is 2 × 2 = 4."
+  },
+  {
+   "type": "p5",
+   "text": "With no titans, the only gap is the whole side."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect all titan rows and all titan columns.",
+    "Sort each list.",
+    "Walk each list and track the largest gap between neighbors.",
+    "Also check the gap after the last titan.",
+    "Multiply the two largest gaps."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxUndefendedArea(int length, int breadth, int n, vector<vector<int>>& coordinates) {\n        vector<int> rows, cols;\n        for (auto& c : coordinates) {\n            rows.push_back(c[0]);\n            cols.push_back(c[1]);\n        }\n        return longestGap(rows, length) * longestGap(cols, breadth);\n    }\n\nprivate:\n    int longestGap(vector<int>& lines, int size) {\n        sort(lines.begin(), lines.end());\n        int best = 0, prev = 0;\n        for (int x : lines) {\n            best = max(best, x - prev - 1);\n            prev = x;\n        }\n        return max(best, size - prev); // block after the last titan\n    }\n};",
+     "java": "class Solution {\n    public int maxUndefendedArea(int length, int breadth, int n, int[][] coordinates) {\n        int[] rows = new int[coordinates.length];\n        int[] cols = new int[coordinates.length];\n        for (int i = 0; i < coordinates.length; i++) {\n            rows[i] = coordinates[i][0];\n            cols[i] = coordinates[i][1];\n        }\n        return longestGap(rows, length) * longestGap(cols, breadth);\n    }\n\n    private int longestGap(int[] lines, int size) {\n        Arrays.sort(lines);\n        int best = 0, prev = 0;\n        for (int x : lines) {\n            best = Math.max(best, x - prev - 1);\n            prev = x;\n        }\n        return Math.max(best, size - prev); // block after the last titan\n    }\n}",
+     "python": "class Solution:\n    def maxUndefendedArea(self, length: int, breadth: int, n: int, coordinates: List[List[int]]) -> int:\n        def longest_gap(lines, size):\n            best = prev = 0\n            for x in sorted(lines):\n                best = max(best, x - prev - 1)\n                prev = x\n            return max(best, size - prev)  # block after the last titan\n\n        rows = [c[0] for c in coordinates]\n        cols = [c[1] for c in coordinates]\n        return longest_gap(rows, length) * longest_gap(cols, breadth)",
+     "javascript": "/**\n * @param {number} length\n * @param {number} breadth\n * @param {number} n\n * @param {number[][]} coordinates\n * @return {number}\n */\nvar maxUndefendedArea = function(length, breadth, n, coordinates) {\n    const longestGap = (lines, size) => {\n        lines.sort((a, b) => a - b);\n        let best = 0, prev = 0;\n        for (const x of lines) {\n            best = Math.max(best, x - prev - 1);\n            prev = x;\n        }\n        return Math.max(best, size - prev); // block after the last titan\n    };\n\n    const rows = coordinates.map(c => c[0]);\n    const cols = coordinates.map(c => c[1]);\n    return longestGap(rows, length) * longestGap(cols, breadth);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because of sorting the two lists."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the two lists."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mark lines and scan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Row and column numbers are small, at most 3000. Instead of sorting the titan positions, we can mark them in an array indexed by position. Reading that array from left to right visits the titans in order for free."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make a boolean array for the rows and another for the columns. For each titan, mark its row and its column."
+  },
+  {
+   "type": "p5",
+   "text": "Then scan each array while keeping a counter `run`, the number of free lines in a row ending here. A marked line resets `run` to 0. A free line adds 1. The largest value `run` ever reaches is the longest free block. This also covers the blocks at both edges, so no extra check is needed."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, rows 2 and 5 of 6 are marked. Scanning rows 1 to 6 gives `run` = 1, 0, 1, 2, 0, 1. The maximum is 2. Columns 2 and 5 are marked too, so their maximum is also 2. The answer is 2 × 2 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create two boolean arrays, of sizes `length + 1` and `breadth + 1`.",
+    "Mark each titan's row and column.",
+    "Scan each array from index 1, counting consecutive unmarked lines.",
+    "Keep the largest count for rows and for columns.",
+    "Multiply the two counts."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxUndefendedArea(int length, int breadth, int n, vector<vector<int>>& coordinates) {\n        vector<bool> row(length + 1), col(breadth + 1);\n        for (auto& c : coordinates) {\n            row[c[0]] = true;\n            col[c[1]] = true;\n        }\n        return longestRun(row) * longestRun(col);\n    }\n\nprivate:\n    int longestRun(const vector<bool>& used) {\n        int best = 0, run = 0;\n        for (int i = 1; i < (int)used.size(); i++) {\n            run = used[i] ? 0 : run + 1; // a titan breaks the block\n            best = max(best, run);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int maxUndefendedArea(int length, int breadth, int n, int[][] coordinates) {\n        boolean[] row = new boolean[length + 1];\n        boolean[] col = new boolean[breadth + 1];\n        for (int[] c : coordinates) {\n            row[c[0]] = true;\n            col[c[1]] = true;\n        }\n        return longestRun(row) * longestRun(col);\n    }\n\n    private int longestRun(boolean[] used) {\n        int best = 0, run = 0;\n        for (int i = 1; i < used.length; i++) {\n            run = used[i] ? 0 : run + 1; // a titan breaks the block\n            best = Math.max(best, run);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxUndefendedArea(self, length: int, breadth: int, n: int, coordinates: List[List[int]]) -> int:\n        row = [False] * (length + 1)\n        col = [False] * (breadth + 1)\n        for c in coordinates:\n            row[c[0]] = True\n            col[c[1]] = True\n\n        def longest_run(used):\n            best = run = 0\n            for i in range(1, len(used)):\n                run = 0 if used[i] else run + 1  # a titan breaks the block\n                best = max(best, run)\n            return best\n\n        return longest_run(row) * longest_run(col)",
+     "javascript": "/**\n * @param {number} length\n * @param {number} breadth\n * @param {number} n\n * @param {number[][]} coordinates\n * @return {number}\n */\nvar maxUndefendedArea = function(length, breadth, n, coordinates) {\n    const row = new Array(length + 1).fill(false);\n    const col = new Array(breadth + 1).fill(false);\n    for (const [x, y] of coordinates) {\n        row[x] = true;\n        col[y] = true;\n    }\n\n    const longestRun = used => {\n        let best = 0, run = 0;\n        for (let i = 1; i < used.length; i++) {\n            run = used[i] ? 0 : run + 1; // a titan breaks the block\n            best = Math.max(best, run);\n        }\n        return best;\n    };\n\n    return longestRun(row) * longestRun(col);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L + B + N), one pass over the titans and one over each side."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(L + B) for the two arrays."
+  }
+ ]
+}

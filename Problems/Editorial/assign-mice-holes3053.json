@@ -1,0 +1,149 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Binary search the time"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Flip the question: given a time limit `T`, can every mouse reach its own hole within `T` minutes? If a limit works, every larger limit works too, so we can binary search for the smallest one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the mice and the holes. For a fixed `T`, a mouse at `m` can use any hole from `m - T` to `m + T`. Handle mice from left to right, and give each one the leftmost unused hole in its range."
+  },
+  {
+   "type": "p5",
+   "text": "Holes left of `m - T` can be skipped for good, because later mice are even further right. Taking the leftmost usable hole keeps the holes further right free for those later mice. If the next hole is beyond `m + T`, or no hole is left, `T` is too small."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted mice are `[-4, 2, 4]` and the sorted holes are `[0, 4, 5]`. For `T = 3`, the mouse at -4 can only reach up to -1, but the first hole is at 0, so it fails. For `T = 4`, the mice take holes 0, 4 and 5, so it works. The answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Positions lie between -100000 and 100000, so the answer is between 0 and 200000."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort both arrays.",
+    "Set the search range to 0 through 200000.",
+    "Check the middle value `T` with the greedy matching.",
+    "If it works, keep `T` and everything below; otherwise search above it.",
+    "Return the value where the range closes."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int assignMiceHoles(int n, vector<int>& M, vector<int>& H) {\n        sort(M.begin(), M.end());\n        sort(H.begin(), H.end());\n\n        // Can every mouse get its own hole within t minutes?\n        auto works = [&](int t) {\n            int j = 0;\n            for (int m : M) {\n                while (j < n && H[j] < m - t) j++;\n                if (j == n || H[j] > m + t) return false;\n                j++;\n            }\n            return true;\n        };\n\n        int lo = 0, hi = 200000;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (works(mid)) hi = mid;\n            else lo = mid + 1;\n        }\n        return lo;\n    }\n};",
+     "java": "class Solution {\n    public int assignMiceHoles(int n, int[] M, int[] H) {\n        Arrays.sort(M);\n        Arrays.sort(H);\n\n        int lo = 0, hi = 200000;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (works(M, H, mid)) hi = mid;\n            else lo = mid + 1;\n        }\n        return lo;\n    }\n\n    // Can every mouse get its own hole within t minutes?\n    private boolean works(int[] M, int[] H, int t) {\n        int j = 0;\n        for (int m : M) {\n            while (j < H.length && H[j] < m - t) j++;\n            if (j == H.length || H[j] > m + t) return false;\n            j++;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def assignMiceHoles(self, n: int, M: List[int], H: List[int]) -> int:\n        M.sort()\n        H.sort()\n\n        # Can every mouse get its own hole within t minutes?\n        def works(t):\n            j = 0\n            for m in M:\n                while j < n and H[j] < m - t:\n                    j += 1\n                if j == n or H[j] > m + t:\n                    return False\n                j += 1\n            return True\n\n        lo, hi = 0, 200000\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if works(mid):\n                hi = mid\n            else:\n                lo = mid + 1\n        return lo",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} M\n * @param {number[]} H\n * @return {number}\n */\nvar assignMiceHoles = function(n, M, H) {\n    M.sort((a, b) => a - b);\n    H.sort((a, b) => a - b);\n\n    // Can every mouse get its own hole within t minutes?\n    const works = (t) => {\n        let j = 0;\n        for (const m of M) {\n            while (j < n && H[j] < m - t) j++;\n            if (j === n || H[j] > m + t) return false;\n            j++;\n        }\n        return true;\n    };\n\n    let lo = 0, hi = 200000;\n    while (lo < hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        if (works(mid)) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N + N log D), where D = 200000. Sorting comes first, then each of the log D checks is O(N)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) in the worst case for sorting. The search itself uses O(1)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The i-th mouse from the left should go to the i-th hole from the left. Crossing paths never help, so after sorting, the pairing is fixed and no search is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Take two mice `a <= b` and two holes `x <= y`. Suppose they cross: `a` goes to `y` and `b` goes to `x`. Swap them, so `a` goes to `x` and `b` goes to `y`."
+  },
+  {
+   "type": "p5",
+   "text": "The new distance `|a - x|` is never larger than the bigger of the two old distances, because `x` lies left of `y` and `a` lies left of `b`. The same holds for `|b - y|`. So a swap never increases the maximum time. We can remove every crossing this way and end with the sorted pairing."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, sorting gives mice `[-4, 2, 4]` and holes `[0, 4, 5]`. The pairs are (-4, 0), (2, 4) and (4, 5). Their times are 4, 2 and 1, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Each mouse moves independently, so the total time needed is just the largest of these distances."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the mouse positions.",
+    "Sort the hole positions.",
+    "Compute `|M[i] - H[i]|` for every index `i`.",
+    "Return the largest of these values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int assignMiceHoles(int n, vector<int>& M, vector<int>& H) {\n        sort(M.begin(), M.end());\n        sort(H.begin(), H.end());\n\n        // Pair by rank and keep the longest trip\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            best = max(best, abs(M[i] - H[i]));\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int assignMiceHoles(int n, int[] M, int[] H) {\n        Arrays.sort(M);\n        Arrays.sort(H);\n\n        // Pair by rank and keep the longest trip\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            best = Math.max(best, Math.abs(M[i] - H[i]));\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def assignMiceHoles(self, n: int, M: List[int], H: List[int]) -> int:\n        M.sort()\n        H.sort()\n        # Pair by rank and keep the longest trip\n        return max(abs(m - h) for m, h in zip(M, H))",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} M\n * @param {number[]} H\n * @return {number}\n */\nvar assignMiceHoles = function(n, M, H) {\n    M.sort((a, b) => a - b);\n    H.sort((a, b) => a - b);\n\n    // Pair by rank and keep the longest trip\n    let best = 0;\n    for (let i = 0; i < n; i++) {\n        best = Math.max(best, Math.abs(M[i] - H[i]));\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N). Sorting dominates the single O(N) pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) in the worst case for sorting."
+  }
+ ]
+}

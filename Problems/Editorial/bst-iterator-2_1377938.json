@@ -1,0 +1,149 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Flatten Into an Array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An inorder traversal of a BST visits the values in increasing order. If we store that order in an array once, the iterator is just an index into it. Moving forward or backward means adding or subtracting one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The constructor runs a recursive inorder traversal: left subtree, node, right subtree. It saves every value in `vals` and sets `i = -1`, which means \"before the first element\"."
+  },
+  {
+   "type": "p5",
+   "text": "`hasNext` checks that `i + 1` is inside the array, and `next` increases `i` and returns `vals[i]`. `hasPrev` checks `i > 0`, and `prev` decreases `i` and returns `vals[i]`."
+  },
+  {
+   "type": "p5",
+   "text": "The required function returns the whole inorder sequence, so it calls `next` while `hasNext` is true."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample tree `10 5 null 2 null`, 5 is the left child of 10 and 2 is the left child of 5. The traversal gives `vals = [2, 5, 10]`. Two calls to `next` return 2 and then 5. A call to `prev` would now return 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Traverse the tree in inorder and store each value.",
+    "Start the index at -1.",
+    "For `next` and `prev`, move the index and read the array.",
+    "Collect values with `next` until `hasNext` is false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class BSTIterator {\n    vector<int> vals;\n    int i = -1; // before the first element\n\n    void inorder(TreeNode* node) {\n        if (!node) return;\n        inorder(node->left);\n        vals.push_back(node->val);\n        inorder(node->right);\n    }\n\npublic:\n    BSTIterator(TreeNode* root) { inorder(root); }\n    bool hasNext() { return i + 1 < (int)vals.size(); }\n    int next() { return vals[++i]; }\n    bool hasPrev() { return i > 0; }\n    int prev() { return vals[--i]; }\n};\n\nclass Solution {\npublic:\n    vector<int> bstIteratorInorder(TreeNode* root) {\n        BSTIterator it(root);\n        vector<int> result;\n        while (it.hasNext()) result.push_back(it.next());\n        return result;\n    }\n};",
+     "java": "class BSTIterator {\n    private final List<Integer> vals = new ArrayList<>();\n    private int i = -1; // before the first element\n\n    BSTIterator(TreeNode root) { inorder(root); }\n\n    private void inorder(TreeNode node) {\n        if (node == null) return;\n        inorder(node.left);\n        vals.add(node.val);\n        inorder(node.right);\n    }\n\n    boolean hasNext() { return i + 1 < vals.size(); }\n    int next() { return vals.get(++i); }\n    boolean hasPrev() { return i > 0; }\n    int prev() { return vals.get(--i); }\n}\n\nclass Solution {\n    public int[] bstIteratorInorder(TreeNode root) {\n        BSTIterator it = new BSTIterator(root);\n        List<Integer> result = new ArrayList<>();\n        while (it.hasNext()) result.add(it.next());\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "import sys\n\nclass BSTIterator:\n    def __init__(self, root):\n        sys.setrecursionlimit(30000)  # the tree can be a long chain\n        self.vals = []\n        self.i = -1  # before the first element\n        self._inorder(root)\n\n    def _inorder(self, node):\n        if not node:\n            return\n        self._inorder(node.left)\n        self.vals.append(node.val)\n        self._inorder(node.right)\n\n    def hasNext(self):\n        return self.i + 1 < len(self.vals)\n\n    def next(self):\n        self.i += 1\n        return self.vals[self.i]\n\n    def hasPrev(self):\n        return self.i > 0\n\n    def prev(self):\n        self.i -= 1\n        return self.vals[self.i]\n\nclass Solution:\n    def bstIteratorInorder(self, root: Optional[TreeNode]) -> List[int]:\n        it = BSTIterator(root)\n        result = []\n        while it.hasNext():\n            result.append(it.next())\n        return result",
+     "javascript": "class BSTIterator {\n    constructor(root) {\n        this.vals = [];\n        this.i = -1; // before the first element\n        this.inorder(root);\n    }\n\n    inorder(node) {\n        if (!node) return;\n        this.inorder(node.left);\n        this.vals.push(node.val);\n        this.inorder(node.right);\n    }\n\n    hasNext() { return this.i + 1 < this.vals.length; }\n    next() { return this.vals[++this.i]; }\n    hasPrev() { return this.i > 0; }\n    prev() { return this.vals[--this.i]; }\n}\n\nvar bstIteratorInorder = function(root) {\n    const it = new BSTIterator(root);\n    const result = [];\n    while (it.hasNext()) result.push(it.next());\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n) to build the array, then O(1) per operation."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the array, plus the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Lazy Stack With History"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Building the whole array is wasted work if the caller only asks for a few values. A stack can pause an inorder traversal and resume it when a new value is needed. Values already produced are saved, so going back never touches the tree."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The stack holds nodes that are still waiting to be visited, with the next one on top. At the start, push the root and all its left descendants. The list `seen` stores visited values, and `i` is the current position."
+  },
+  {
+   "type": "p5",
+   "text": "`next` increases `i`. If `seen[i]` does not exist yet, pop a node, append its value, and push its right child along with that child's left descendants. Those nodes come right after the popped node in inorder. `prev` only decreases `i`."
+  },
+  {
+   "type": "p5",
+   "text": "`hasNext` is true if there is a saved value ahead or the stack is not empty."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample tree `2 1 3`, the stack starts as `[2, 1]`. The first `next` pops 1. The second pops 2 and pushes 3. Now `seen = [1, 2]`. Calling `prev` returns 1, and `next` then reads 2 from `seen` without using the stack."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the root and its chain of left children.",
+    "On `next`, move forward in `seen`.",
+    "If the value is new, pop a node and save its value.",
+    "Push the left chain of its right child.",
+    "On `prev`, step back in `seen`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class BSTIterator {\n    stack<TreeNode*> st; // nodes waiting to be visited\n    vector<int> seen;    // values already produced\n    int i = -1;\n\n    void pushLeft(TreeNode* node) {\n        for (; node; node = node->left) st.push(node);\n    }\n\npublic:\n    BSTIterator(TreeNode* root) { pushLeft(root); }\n\n    bool hasNext() { return i + 1 < (int)seen.size() || !st.empty(); }\n\n    int next() {\n        if (++i == (int)seen.size()) {\n            TreeNode* node = st.top();\n            st.pop();\n            seen.push_back(node->val);\n            pushLeft(node->right);\n        }\n        return seen[i];\n    }\n\n    bool hasPrev() { return i > 0; }\n    int prev() { return seen[--i]; }\n};\n\nclass Solution {\npublic:\n    vector<int> bstIteratorInorder(TreeNode* root) {\n        BSTIterator it(root);\n        vector<int> result;\n        while (it.hasNext()) result.push_back(it.next());\n        return result;\n    }\n};",
+     "java": "class BSTIterator {\n    private final Deque<TreeNode> stack = new ArrayDeque<>(); // waiting nodes\n    private final List<Integer> seen = new ArrayList<>(); // produced values\n    private int i = -1;\n\n    BSTIterator(TreeNode root) { pushLeft(root); }\n\n    private void pushLeft(TreeNode node) {\n        for (; node != null; node = node.left) stack.push(node);\n    }\n\n    boolean hasNext() { return i + 1 < seen.size() || !stack.isEmpty(); }\n\n    int next() {\n        if (++i == seen.size()) {\n            TreeNode node = stack.pop();\n            seen.add(node.val);\n            pushLeft(node.right);\n        }\n        return seen.get(i);\n    }\n\n    boolean hasPrev() { return i > 0; }\n    int prev() { return seen.get(--i); }\n}\n\nclass Solution {\n    public int[] bstIteratorInorder(TreeNode root) {\n        BSTIterator it = new BSTIterator(root);\n        List<Integer> result = new ArrayList<>();\n        while (it.hasNext()) result.add(it.next());\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class BSTIterator:\n    def __init__(self, root):\n        self.stack = []  # nodes waiting to be visited\n        self.seen = []   # values already produced\n        self.i = -1\n        self._push_left(root)\n\n    def _push_left(self, node):\n        while node:\n            self.stack.append(node)\n            node = node.left\n\n    def hasNext(self):\n        return self.i + 1 < len(self.seen) or bool(self.stack)\n\n    def next(self):\n        self.i += 1\n        if self.i == len(self.seen):\n            node = self.stack.pop()\n            self.seen.append(node.val)\n            self._push_left(node.right)\n        return self.seen[self.i]\n\n    def hasPrev(self):\n        return self.i > 0\n\n    def prev(self):\n        self.i -= 1\n        return self.seen[self.i]\n\nclass Solution:\n    def bstIteratorInorder(self, root: Optional[TreeNode]) -> List[int]:\n        it = BSTIterator(root)\n        result = []\n        while it.hasNext():\n            result.append(it.next())\n        return result",
+     "javascript": "class BSTIterator {\n    constructor(root) {\n        this.stack = []; // nodes waiting to be visited\n        this.seen = [];  // values already produced\n        this.i = -1;\n        this.pushLeft(root);\n    }\n\n    pushLeft(node) {\n        for (; node; node = node.left) this.stack.push(node);\n    }\n\n    hasNext() {\n        return this.i + 1 < this.seen.length || this.stack.length > 0;\n    }\n\n    next() {\n        if (++this.i === this.seen.length) {\n            const node = this.stack.pop();\n            this.seen.push(node.val);\n            this.pushLeft(node.right);\n        }\n        return this.seen[this.i];\n    }\n\n    hasPrev() { return this.i > 0; }\n    prev() { return this.seen[--this.i]; }\n}\n\nvar bstIteratorInorder = function(root) {\n    const it = new BSTIterator(root);\n    const result = [];\n    while (it.hasNext()) result.push(it.next());\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(h) to start, where h is the tree height. `next` is O(1) on average since each node is pushed and popped once, and `prev` is O(1)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h) for the stack and O(k) for the k values visited, which is O(n) at most."
+  }
+ ]
+}

@@ -1,0 +1,146 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Measure Blocks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The order of the characters in `s` does not matter, only how many of each we have. Sorting puts equal letters into one continuous block. The length of a block is the count of that letter, and binary search finds where it starts and ends."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "One \"balloon\" needs 1 `b`, 1 `a`, 2 `l`, 2 `o` and 1 `n`. Sort the string. For each needed letter, find the first position holding that letter or a larger one. Do the same for the next letter of the alphabet. The difference is the count."
+  },
+  {
+   "type": "p5",
+   "text": "Divide each count by the amount one word needs, rounding down. The smallest result is the answer, because that letter runs out first."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"loonbalxballpoon\"`, sorting gives `\"aabbllllnnoooopx\"`. The block of `l` starts at index 4 and ends before index 8, so there are 4. The counts for `b, a, l, o, n` are 2, 2, 4, 4, 2. After dividing, they are 2, 2, 2, 2, 2, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the characters of `s`.",
+    "Binary search for the start of each needed letter's block.",
+    "Binary search for the start of the next letter, and subtract.",
+    "Halve the counts of `l` and `o`.",
+    "Return the smallest of the five values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxNumberOfBalloons(string s) {\n        sort(s.begin(), s.end());\n        // Length of the block of letter c\n        auto count = [&](char c) {\n            auto start = lower_bound(s.begin(), s.end(), c);\n            auto end = lower_bound(s.begin(), s.end(), char(c + 1));\n            return int(end - start);\n        };\n        return min({count('b'), count('a'), count('l') / 2,\n                    count('o') / 2, count('n')});\n    }\n};",
+     "java": "class Solution {\n    public int maxNumberOfBalloons(String s) {\n        char[] a = s.toCharArray();\n        Arrays.sort(a);\n        int single = Math.min(count(a, 'b'), Math.min(count(a, 'a'), count(a, 'n')));\n        int pairs = Math.min(count(a, 'l'), count(a, 'o')) / 2;\n        return Math.min(single, pairs);\n    }\n\n    // Length of the block of letter c\n    private int count(char[] a, char c) {\n        return lowerBound(a, (char) (c + 1)) - lowerBound(a, c);\n    }\n\n    // First index holding a letter >= c\n    private int lowerBound(char[] a, char c) {\n        int lo = 0, hi = a.length;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (a[mid] < c) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
+     "python": "class Solution:\n    def maxNumberOfBalloons(self, s: str) -> int:\n        a = sorted(s)\n\n        # Length of the block of letter c\n        def count(c):\n            return bisect.bisect_right(a, c) - bisect.bisect_left(a, c)\n\n        return min(count('b'), count('a'), count('l') // 2,\n                   count('o') // 2, count('n'))",
+     "javascript": "/**\n * @param {string} s\n * @return {number}\n */\nvar maxNumberOfBalloons = function(s) {\n    const a = s.split('').sort();\n\n    // First index holding a letter >= c\n    const lowerBound = (c) => {\n        let lo = 0, hi = a.length;\n        while (lo < hi) {\n            const mid = (lo + hi) >> 1;\n            if (a[mid] < c) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    };\n\n    // Length of the block of letter c\n    const count = (c) =>\n        lowerBound(String.fromCharCode(c.charCodeAt(0) + 1)) - lowerBound(c);\n\n    return Math.min(count('b'), count('a'), Math.floor(count('l') / 2),\n                    Math.floor(count('o') / 2), count('n'));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the few binary searches."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for a sorted copy of the string. Sorting in place can use less in some languages."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Letters Once"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need five totals, so arranging the whole string is wasted work. One pass can count every letter. Each needed letter then limits how many words we can build, and the tightest limit wins."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The string has only lowercase letters, so an array of 26 counters is enough. Read each character and add 1 to its counter."
+  },
+  {
+   "type": "p5",
+   "text": "The word \"balloon\" uses `b`, `a` and `n` once, and `l` and `o` twice. So `b`, `a` and `n` allow as many words as their counts. `l` and `o` allow only half their counts, rounded down. Every word needs all five letters, so take the minimum."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"nlaebolko\"`, the pass gives `b = 1`, `a = 1`, `l = 2`, `o = 2`, `n = 1`. The letters `e` and `k` are counted but never used. The limits are 1, 1, 1, 1, 1, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"s\"`, all five counts are 0, so the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create 26 counters set to zero.",
+    "Scan `s` and count each letter.",
+    "Read the counts of `b`, `a`, `l`, `o` and `n`.",
+    "Halve the counts of `l` and `o`.",
+    "Return the minimum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxNumberOfBalloons(string s) {\n        int freq[26] = {0};\n        for (char c : s) freq[c - 'a']++;\n        // l and o are needed twice per word\n        return min({freq['b' - 'a'], freq['a' - 'a'], freq['l' - 'a'] / 2,\n                    freq['o' - 'a'] / 2, freq['n' - 'a']});\n    }\n};",
+     "java": "class Solution {\n    public int maxNumberOfBalloons(String s) {\n        int[] freq = new int[26];\n        for (int i = 0; i < s.length(); i++) freq[s.charAt(i) - 'a']++;\n        // l and o are needed twice per word\n        int single = Math.min(freq['b' - 'a'], Math.min(freq['a' - 'a'], freq['n' - 'a']));\n        int pairs = Math.min(freq['l' - 'a'], freq['o' - 'a']) / 2;\n        return Math.min(single, pairs);\n    }\n}",
+     "python": "class Solution:\n    def maxNumberOfBalloons(self, s: str) -> int:\n        freq = collections.Counter(s) if False else {}\n        for c in s:\n            freq[c] = freq.get(c, 0) + 1\n        # l and o are needed twice per word\n        return min(freq.get('b', 0), freq.get('a', 0), freq.get('l', 0) // 2,\n                   freq.get('o', 0) // 2, freq.get('n', 0))",
+     "javascript": "/**\n * @param {string} s\n * @return {number}\n */\nvar maxNumberOfBalloons = function(s) {\n    const freq = new Array(26).fill(0);\n    const base = 'a'.charCodeAt(0);\n    for (let i = 0; i < s.length; i++) freq[s.charCodeAt(i) - base]++;\n    const get = (c) => freq[c.charCodeAt(0) - base];\n    // l and o are needed twice per word\n    return Math.min(get('b'), get('a'), Math.floor(get('l') / 2),\n                    Math.floor(get('o') / 2), get('n'));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass over the string."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since there are always 26 counters."
+  }
+ ]
+}

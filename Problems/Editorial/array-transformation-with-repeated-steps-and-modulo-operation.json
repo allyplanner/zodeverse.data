@@ -1,0 +1,145 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Elements by Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The samples show that the append rule applies to each element: every element equal to 80 adds one new 0 in that step, and the answer is the final length. Elements with the same value always behave the same way, so we only need to know how many elements hold each value from 0 to 80."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The statement says \"every arr[i] equals 80\", which can sound like the whole array must be 80. The first sample rules that out: `[65, 2, 80, 4]` grows to length 5. The new 0 is not increased until the next step."
+  },
+  {
+   "type": "p5",
+   "text": "Keep `count[v]`, the number of elements with value `v`. In one step, each value moves up by one and 80 wraps to 0. The `count[80]` elements that wrap also create the same number of new zeros. So the new `count[0]` is twice the old `count[80]`."
+  },
+  {
+   "type": "p5",
+   "text": "For `[80, 80, 79, 79]` with k = 2, we start with two 80s and two 79s. Step 1 gives four 0s and two 80s. Step 2 gives four 1s and four 0s. The length is 8."
+  },
+  {
+   "type": "p5",
+   "text": "Simulating the array itself would be too slow, because it can grow to millions of elements."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count how many elements have each value from 0 to 80.",
+    "For each of the k steps, save `count[80]`.",
+    "Shift every count up by one position.",
+    "Set `count[0]` to twice the saved number.",
+    "Return the sum of all counts."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayTransformation(vector<int>& arr, int k) {\n        vector<int> count(81, 0);\n        for (int x : arr) count[x]++;\n        while (k-- > 0) {\n            int wrapped = count[80];\n            // every value moves up by one\n            for (int v = 80; v > 0; v--) count[v] = count[v - 1];\n            // 80 wraps to 0\n            count[0] = wrapped;\n            // appended zeros are incremented in the same step\n            count[1] += wrapped;\n        }\n        return accumulate(count.begin(), count.end(), 0);\n    }\n};",
+     "java": "class Solution {\n    public int arrayTransformation(int[] arr, int k) {\n        int[] count = new int[81];\n        for (int x : arr) count[x]++;\n        while (k-- > 0) {\n            int wrapped = count[80];\n            // every value moves up by one\n            for (int v = 80; v > 0; v--) count[v] = count[v - 1];\n            count[0] = wrapped;\n            // appended zeros are also incremented in the same step\n            count[1] += wrapped;\n        }\n        int total = 0;\n        for (int c : count) total += c;\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def arrayTransformation(self, arr: List[int], k: int) -> int:\n        count = [0] * 81\n        for x in arr:\n            count[x] += 1\n        for _ in range(k):\n            # every value moves up by one, and 80 wraps to 0\n            wrapped = count.pop()\n            count.insert(0, wrapped)\n            # the appended 0 is also increased in the same step, so it becomes 1\n            count[1] += wrapped\n        return sum(count)",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar arrayTransformation = function(arr, k) {\n    const count = new Array(81).fill(0);\n    for (const x of arr) count[x]++;\n    for (let step = 0; step < k; step++) {\n        // every value moves up by one\n        const wrapped = count.pop();\n        // each 80 becomes 0\n        count.unshift(wrapped);\n        // the appended 0 is also incremented in this step, so it becomes 1\n        count[1] += wrapped;\n    }\n    return count.reduce((total, c) => total + c, 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + 81k), since each step shifts 81 counts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(81), which is constant."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Doublings per Element"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When an element wraps from 80 to 0, its new copy is also 0. From then on, the two always hold the same value. So one original element and all its descendants form a group that doubles in size every time it wraps."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "An element that starts at `v` is increased k times. It wraps once for every full 81 it passes, so it wraps `(v + k) / 81` times, using integer division. Each wrap doubles its group, so the group ends with `2^((v + k) / 81)` elements. The groups never affect each other, so we add their sizes."
+  },
+  {
+   "type": "p5",
+   "text": "For `[1, 1]` with k = 500, each element wraps `501 / 81 = 6` times. Each group has `2^6 = 64` elements, so the answer is 128."
+  },
+  {
+   "type": "p5",
+   "text": "The result fits in a 32-bit integer. An element wraps at most `1080 / 81 = 13` times, so the total is at most 1000 × 8192."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start the total at 0.",
+    "For each value `v`, compute `(v + k) / 81`, rounded down.",
+    "Add 2 raised to that number to the total.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayTransformation(vector<int>& arr, int k) {\n        // count[x]: size of the group grown from a value 0 after x steps\n        vector<int> count(k + 81, 1);\n        // at step 81 it splits into values 0 (81 steps used) and 1 (80 steps ahead)\n        for (int x = 81; x < k + 81; x++) {\n            count[x] = count[x - 81] + count[x - 80];\n        }\n        int total = 0;\n        // a value v after k steps behaves like 0 after v + k steps\n        for (int v : arr) total += count[v + k];\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int arrayTransformation(int[] arr, int k) {\n        // size[m]: elements produced by a value 0 with m steps left\n        int[] size = new int[k + 81];\n        for (int m = 0; m < size.length; m++) {\n            // at its first wrap it splits into a 0 and a 1\n            size[m] = m <= 80 ? 1 : size[m - 81] + size[m - 80];\n        }\n        int total = 0;\n        // value v with k steps acts like value 0 with v + k steps\n        for (int v : arr) total += size[v + k];\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def arrayTransformation(self, arr: List[int], k: int) -> int:\n        # zero[r], one[r]: final count from one element of value 0 or 1 with r steps left.\n        # A split leaves the old element at 0 and the appended one at 1.\n        zero = [1] * (k + 1)\n        one = [1] * (k + 1)\n        for r in range(80, k + 1):\n            one[r] = zero[r - 80] + one[r - 80]\n            if r >= 81:\n                zero[r] = zero[r - 81] + one[r - 81]\n\n        total = 0\n        for v in arr:\n            r = k - (81 - v)  # steps left after the first split\n            total += zero[r] + one[r] if r >= 0 else 1\n        return total",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar arrayTransformation = function(arr, k) {\n    // len[s] = number of elements grown from a single 0-valued element after s steps\n    const len = new Array(k + 81).fill(1);\n    // after 81 steps a 0 has become two elements, valued 0 and 1\n    for (let s = 81; s < len.length; s++) {\n        len[s] = len[s - 81] + len[s - 80];\n    }\n    // an element v after k steps behaves like a 0 after v + k steps\n    let total = 0;\n    for (const v of arr) total += len[v + k];\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only the total is stored."
+  }
+ ]
+}

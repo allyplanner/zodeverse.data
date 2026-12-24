@@ -1,0 +1,228 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Rebuild After Every Insert"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A tree built by always picking the middle of a sorted list as the root is as balanced as it can be. The two sides of every node differ in size by at most one, so their heights differ by at most one. So we can keep the values sorted and rebuild a valid AVL tree after each insertion, with no rotations."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a sorted list of the values seen so far. For each new value, put it in its correct position. Then build a fresh tree: the middle element becomes the root, the elements before it form the left subtree, and the elements after it form the right subtree. Apply the same rule to each side."
+  },
+  {
+   "type": "p5",
+   "text": "After all insertions, an inorder traversal (left, node, right) of the last tree gives the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For `values = [5, 1, 4]`, the sorted list grows as `[5]`, then `[1, 5]`, then `[1, 4, 5]`. The last rebuild picks `4` as the root, with `1` on the left and `5` on the right. The inorder traversal is `1 4 5`."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but wasteful. Each insertion throws away the whole tree, even though only one value changed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Keep a sorted list of inserted values.",
+    "Insert each new value at its sorted position.",
+    "Rebuild the tree, using the middle element of each range as its root.",
+    "After the last insertion, collect the values with an inorder traversal."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    struct Node {\n        int val;\n        Node* left;\n        Node* right;\n    };\n\n    // Build a balanced tree from keys[lo, hi)\n    Node* build(const vector<int>& keys, int lo, int hi) {\n        if (lo >= hi) return nullptr;\n        int mid = (lo + hi) / 2;\n        return new Node{keys[mid], build(keys, lo, mid), build(keys, mid + 1, hi)};\n    }\n\n    void destroy(Node* node) {\n        if (!node) return;\n        destroy(node->left);\n        destroy(node->right);\n        delete node;\n    }\n\n    void inorder(Node* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\n\npublic:\n    vector<int> insertAVL(vector<int>& values) {\n        vector<int> keys;\n        Node* root = nullptr;\n        for (int v : values) {\n            keys.insert(upper_bound(keys.begin(), keys.end(), v), v);\n            destroy(root);\n            root = build(keys, 0, keys.size());\n        }\n        vector<int> out;\n        inorder(root, out);\n        return out;\n    }\n};",
+     "java": "class Solution {\n    private static class Node {\n        int val;\n        Node left, right;\n        Node(int val) { this.val = val; }\n    }\n\n    // Build a balanced tree from keys[lo, hi)\n    private Node build(List<Integer> keys, int lo, int hi) {\n        if (lo >= hi) return null;\n        int mid = (lo + hi) / 2;\n        Node node = new Node(keys.get(mid));\n        node.left = build(keys, lo, mid);\n        node.right = build(keys, mid + 1, hi);\n        return node;\n    }\n\n    private void inorder(Node node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n\n    public int[] insertAVL(int[] values) {\n        List<Integer> keys = new ArrayList<>();\n        Node root = null;\n        for (int v : values) {\n            int pos = Collections.binarySearch(keys, v);\n            if (pos < 0) pos = -pos - 1;\n            keys.add(pos, v);\n            root = build(keys, 0, keys.size());\n        }\n        List<Integer> out = new ArrayList<>();\n        inorder(root, out);\n        return out.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\nclass Solution:\n    def insertAVL(self, values: List[int]) -> List[int]:\n        keys = []\n\n        # Build a balanced tree from keys[lo:hi]\n        def build(lo, hi):\n            if lo >= hi:\n                return None\n            mid = (lo + hi) // 2\n            node = Node(keys[mid])\n            node.left = build(lo, mid)\n            node.right = build(mid + 1, hi)\n            return node\n\n        root = None\n        for v in values:\n            bisect.insort(keys, v)\n            root = build(0, len(keys))\n\n        out = []\n\n        def inorder(node):\n            if node:\n                inorder(node.left)\n                out.append(node.val)\n                inorder(node.right)\n\n        inorder(root)\n        return out",
+     "javascript": "/**\n * @param {number[]} values\n * @return {number[]}\n */\nvar insertAVL = function(values) {\n    const keys = [];\n\n    // Build a balanced tree from keys[lo, hi)\n    const build = (lo, hi) => {\n        if (lo >= hi) return null;\n        const mid = (lo + hi) >> 1;\n        return { val: keys[mid], left: build(lo, mid), right: build(mid + 1, hi) };\n    };\n\n    let root = null;\n    for (const v of values) {\n        let i = keys.length;\n        while (i > 0 && keys[i - 1] > v) i--;\n        keys.splice(i, 0, v);\n        root = build(0, keys.length);\n    }\n\n    const out = [];\n    const inorder = (node) => {\n        if (!node) return;\n        inorder(node.left);\n        out.push(node.val);\n        inorder(node.right);\n    };\n    inorder(root);\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), because the k-th insertion rebuilds a tree of k nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the sorted list and the tree."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Rotations With Computed Heights"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A new value only changes the subtrees on the path from the root to its new leaf. So only those nodes can become unbalanced. A rotation fixes an unbalanced node by moving a child up, and it keeps the inorder order unchanged."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Insert as in a normal binary search tree: go left for smaller values and right otherwise. As the recursion returns, check each node on the path. Its balance is the height of the left subtree minus the height of the right subtree. Here we count the height from scratch each time."
+  },
+  {
+   "type": "p5",
+   "text": "If the balance is 2, the left side is too tall. A right rotation lifts the left child. But if that child is taller on its right, a right rotation would only move the extra height to the other side. So first rotate the child left. A balance of -2 is the mirror case."
+  },
+  {
+   "type": "p5",
+   "text": "For `values = [5, 1, 4]`, `1` goes left of `5`, and `4` goes right of `1`. Node `5` now has balance 2, and its child `1` leans right. Rotating left at `1` gives the chain `5, 4, 1` down the left side. Rotating right at `5` makes `4` the root, with children `1` and `5`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Insert the value as in a binary search tree.",
+    "On the way back up, compute the heights of both subtrees.",
+    "If the balance is 2, rotate right, first rotating the left child left if it leans right.",
+    "If the balance is -2, do the mirror image.",
+    "Return the new subtree root to the parent.",
+    "Finish with an inorder traversal."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    struct Node {\n        int val;\n        Node* left = nullptr;\n        Node* right = nullptr;\n    };\n\n    int height(Node* n) {\n        if (!n) return 0;\n        return 1 + max(height(n->left), height(n->right));\n    }\n\n    Node* rotateRight(Node* y) {\n        Node* x = y->left;\n        y->left = x->right;\n        x->right = y;\n        return x;\n    }\n\n    Node* rotateLeft(Node* x) {\n        Node* y = x->right;\n        x->right = y->left;\n        y->left = x;\n        return y;\n    }\n\n    Node* insert(Node* node, int v) {\n        if (!node) return new Node{v};\n        if (v < node->val) node->left = insert(node->left, v);\n        else node->right = insert(node->right, v);\n\n        int balance = height(node->left) - height(node->right);\n        if (balance > 1) {\n            if (height(node->left->left) < height(node->left->right))\n                node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node->right->right) < height(node->right->left))\n                node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    void inorder(Node* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\n\npublic:\n    vector<int> insertAVL(vector<int>& values) {\n        Node* root = nullptr;\n        for (int v : values) root = insert(root, v);\n        vector<int> out;\n        inorder(root, out);\n        return out;\n    }\n};",
+     "java": "class Solution {\n    private static class Node {\n        int val;\n        Node left, right;\n        Node(int val) { this.val = val; }\n    }\n\n    private int height(Node n) {\n        if (n == null) return 0;\n        return 1 + Math.max(height(n.left), height(n.right));\n    }\n\n    private Node rotateRight(Node y) {\n        Node x = y.left;\n        y.left = x.right;\n        x.right = y;\n        return x;\n    }\n\n    private Node rotateLeft(Node x) {\n        Node y = x.right;\n        x.right = y.left;\n        y.left = x;\n        return y;\n    }\n\n    private Node insert(Node node, int v) {\n        if (node == null) return new Node(v);\n        if (v < node.val) node.left = insert(node.left, v);\n        else node.right = insert(node.right, v);\n\n        int balance = height(node.left) - height(node.right);\n        if (balance > 1) {\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    private void inorder(Node node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n\n    public int[] insertAVL(int[] values) {\n        Node root = null;\n        for (int v : values) root = insert(root, v);\n        List<Integer> out = new ArrayList<>();\n        inorder(root, out);\n        return out.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\nclass Solution:\n    def insertAVL(self, values: List[int]) -> List[int]:\n        def height(n):\n            if not n:\n                return 0\n            return 1 + max(height(n.left), height(n.right))\n\n        def rotate_right(y):\n            x = y.left\n            y.left = x.right\n            x.right = y\n            return x\n\n        def rotate_left(x):\n            y = x.right\n            x.right = y.left\n            y.left = x\n            return y\n\n        def insert(node, v):\n            if not node:\n                return Node(v)\n            if v < node.val:\n                node.left = insert(node.left, v)\n            else:\n                node.right = insert(node.right, v)\n\n            balance = height(node.left) - height(node.right)\n            if balance > 1:\n                if height(node.left.left) < height(node.left.right):\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if balance < -1:\n                if height(node.right.right) < height(node.right.left):\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        root = None\n        for v in values:\n            root = insert(root, v)\n\n        out = []\n\n        def inorder(node):\n            if node:\n                inorder(node.left)\n                out.append(node.val)\n                inorder(node.right)\n\n        inorder(root)\n        return out",
+     "javascript": "/**\n * @param {number[]} values\n * @return {number[]}\n */\nvar insertAVL = function(values) {\n    const height = (n) => n ? 1 + Math.max(height(n.left), height(n.right)) : 0;\n\n    const rotateRight = (y) => {\n        const x = y.left;\n        y.left = x.right;\n        x.right = y;\n        return x;\n    };\n\n    const rotateLeft = (x) => {\n        const y = x.right;\n        x.right = y.left;\n        y.left = x;\n        return y;\n    };\n\n    const insert = (node, v) => {\n        if (!node) return { val: v, left: null, right: null };\n        if (v < node.val) node.left = insert(node.left, v);\n        else node.right = insert(node.right, v);\n\n        const balance = height(node.left) - height(node.right);\n        if (balance > 1) {\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    };\n\n    let root = null;\n    for (const v of values) root = insert(root, v);\n\n    const out = [];\n    const inorder = (node) => {\n        if (!node) return;\n        inorder(node.left);\n        out.push(node.val);\n        inorder(node.right);\n    };\n    inorder(root);\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), because measuring heights visits whole subtrees, which costs O(N) per insertion."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the tree, plus O(log N) recursion depth."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Store Height In Nodes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The previous method spends its time counting the same heights again and again. A node's height depends only on the heights of its two children. If every node stores its height, we can read it instantly and update it in constant time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each node keeps a `height` field, and a new leaf has height 1. Insertion and rotations work as before. After inserting below a node, recompute its height from its children. A rotation changes the children of only two nodes, so update the lower one first and then the new top one."
+  },
+  {
+   "type": "p5",
+   "text": "For `values = [21, 26, 30, 9, 4, 14, 28]`:"
+  },
+  {
+   "type": "p5",
+   "text": "Adding `30` unbalances `21`, so a left rotation makes `26` the root. Adding `4` unbalances `21`, so a right rotation puts `9` above `4` and `21`."
+  },
+  {
+   "type": "p5",
+   "text": "Adding `14` gives `26` a balance of 2, and its child `9` leans right. Rotate left at `9`, then right at `26`. Now `21` is the root."
+  },
+  {
+   "type": "p5",
+   "text": "Adding `28` gives `26` a balance of -2, and its child `30` leans left. Rotate right at `30`, then left at `26`. The inorder traversal is `4 9 14 21 26 28 30`."
+  },
+  {
+   "type": "p5",
+   "text": "An AVL tree has height O(log N), so each insertion does only O(log N) work."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Store a height in every node, starting at 1.",
+    "Insert recursively as in a binary search tree.",
+    "On the way back up, update the node's height.",
+    "If the balance is 2 or -2, apply one or two rotations.",
+    "Update the heights of the rotated nodes, lower node first.",
+    "Finish with an inorder traversal."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    struct Node {\n        int val;\n        int height = 1;\n        Node* left = nullptr;\n        Node* right = nullptr;\n    };\n\n    int height(Node* n) {\n        return n ? n->height : 0;\n    }\n\n    void update(Node* n) {\n        n->height = 1 + max(height(n->left), height(n->right));\n    }\n\n    Node* rotateRight(Node* y) {\n        Node* x = y->left;\n        y->left = x->right;\n        x->right = y;\n        update(y);\n        update(x);\n        return x;\n    }\n\n    Node* rotateLeft(Node* x) {\n        Node* y = x->right;\n        x->right = y->left;\n        y->left = x;\n        update(x);\n        update(y);\n        return y;\n    }\n\n    Node* insert(Node* node, int v) {\n        if (!node) return new Node{v};\n        if (v < node->val) node->left = insert(node->left, v);\n        else node->right = insert(node->right, v);\n        update(node);\n\n        int balance = height(node->left) - height(node->right);\n        if (balance > 1) {\n            if (height(node->left->left) < height(node->left->right))\n                node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node->right->right) < height(node->right->left))\n                node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    void inorder(Node* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\n\npublic:\n    vector<int> insertAVL(vector<int>& values) {\n        Node* root = nullptr;\n        for (int v : values) root = insert(root, v);\n        vector<int> out;\n        inorder(root, out);\n        return out;\n    }\n};",
+     "java": "class Solution {\n    private static class Node {\n        int val;\n        int height = 1;\n        Node left, right;\n        Node(int val) { this.val = val; }\n    }\n\n    private int height(Node n) {\n        return n == null ? 0 : n.height;\n    }\n\n    private void update(Node n) {\n        n.height = 1 + Math.max(height(n.left), height(n.right));\n    }\n\n    private Node rotateRight(Node y) {\n        Node x = y.left;\n        y.left = x.right;\n        x.right = y;\n        update(y);\n        update(x);\n        return x;\n    }\n\n    private Node rotateLeft(Node x) {\n        Node y = x.right;\n        x.right = y.left;\n        y.left = x;\n        update(x);\n        update(y);\n        return y;\n    }\n\n    private Node insert(Node node, int v) {\n        if (node == null) return new Node(v);\n        if (v < node.val) node.left = insert(node.left, v);\n        else node.right = insert(node.right, v);\n        update(node);\n\n        int balance = height(node.left) - height(node.right);\n        if (balance > 1) {\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    private void inorder(Node node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n\n    public int[] insertAVL(int[] values) {\n        Node root = null;\n        for (int v : values) root = insert(root, v);\n        List<Integer> out = new ArrayList<>();\n        inorder(root, out);\n        return out.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Node:\n    def __init__(self, val):\n        self.val = val\n        self.height = 1\n        self.left = None\n        self.right = None\n\nclass Solution:\n    def insertAVL(self, values: List[int]) -> List[int]:\n        def height(n):\n            return n.height if n else 0\n\n        def update(n):\n            n.height = 1 + max(height(n.left), height(n.right))\n\n        def rotate_right(y):\n            x = y.left\n            y.left = x.right\n            x.right = y\n            update(y)\n            update(x)\n            return x\n\n        def rotate_left(x):\n            y = x.right\n            x.right = y.left\n            y.left = x\n            update(x)\n            update(y)\n            return y\n\n        def insert(node, v):\n            if not node:\n                return Node(v)\n            if v < node.val:\n                node.left = insert(node.left, v)\n            else:\n                node.right = insert(node.right, v)\n            update(node)\n\n            balance = height(node.left) - height(node.right)\n            if balance > 1:\n                if height(node.left.left) < height(node.left.right):\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if balance < -1:\n                if height(node.right.right) < height(node.right.left):\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        root = None\n        for v in values:\n            root = insert(root, v)\n\n        out = []\n\n        def inorder(node):\n            if node:\n                inorder(node.left)\n                out.append(node.val)\n                inorder(node.right)\n\n        inorder(root)\n        return out",
+     "javascript": "/**\n * @param {number[]} values\n * @return {number[]}\n */\nvar insertAVL = function(values) {\n    const height = (n) => n ? n.height : 0;\n\n    const update = (n) => {\n        n.height = 1 + Math.max(height(n.left), height(n.right));\n    };\n\n    const rotateRight = (y) => {\n        const x = y.left;\n        y.left = x.right;\n        x.right = y;\n        update(y);\n        update(x);\n        return x;\n    };\n\n    const rotateLeft = (x) => {\n        const y = x.right;\n        x.right = y.left;\n        y.left = x;\n        update(x);\n        update(y);\n        return y;\n    };\n\n    const insert = (node, v) => {\n        if (!node) return { val: v, height: 1, left: null, right: null };\n        if (v < node.val) node.left = insert(node.left, v);\n        else node.right = insert(node.right, v);\n        update(node);\n\n        const balance = height(node.left) - height(node.right);\n        if (balance > 1) {\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (balance < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    };\n\n    let root = null;\n    for (const v of values) root = insert(root, v);\n\n    const out = [];\n    const inorder = (node) => {\n        if (!node) return;\n        inorder(node.left);\n        out.push(node.val);\n        inorder(node.right);\n    };\n    inorder(root);\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because each of the N insertions follows one path of length O(log N)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the tree, plus O(log N) recursion depth."
+  }
+ ]
+}

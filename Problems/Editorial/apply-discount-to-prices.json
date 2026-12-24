@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Split and check words"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Words are separated by exactly one space, and whether a word is a price depends only on that word. So we can split the sentence, rewrite the prices, and join the words again. A word is a price when it is a `$` followed by one or more digits and nothing else."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "To avoid rounding errors, work in cents using whole numbers. A price of `p` dollars with `discount` percent off costs `p * (100 - discount)` cents. This is exact, because one percent of a dollar is one cent."
+  },
+  {
+   "type": "p5",
+   "text": "A 10-digit price gives at most about 10^12 cents, so use a 64-bit integer where the language needs one. To print, write `cents / 100`, a dot, and then the two digits of `cents % 100`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `discount = 50`. The word `$1` becomes 1 * 50 = 50 cents, printed as `$0.50`. The word `$2` becomes 100 cents, printed as `$1.00`. The word `5$` does not start with `$`, so it stays."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Split the sentence on spaces.",
+    "For each word, check for `$` followed only by digits.",
+    "If it matches, compute the new price in cents.",
+    "Replace the word with `$`, dollars, a dot, and two cent digits.",
+    "Join the words with single spaces."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string applyDiscount(string sentence, int discount) {\n        string result;\n        size_t start = 0;\n        while (true) {\n            // Cut at every single space, so the original spacing is kept\n            size_t end = sentence.find(' ', start);\n            string word = sentence.substr(start, end == string::npos ? string::npos : end - start);\n            // A price is '$' followed only by digits\n            if (word.size() > 1 && word[0] == '$' &&\n                word.find_first_not_of(\"0123456789\", 1) == string::npos) {\n                long long cents = stoll(word.substr(1)) * (100 - discount);\n                word = \"$\" + to_string(cents / 100) + \".\" +\n                       to_string(cents % 100 / 10) + to_string(cents % 10);\n            }\n            result += word;\n            if (end == string::npos) break;\n            result += ' ';\n            start = end + 1;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String applyDiscount(String sentence, int discount) {\n        String[] words = sentence.split(\" \");\n        for (int i = 0; i < words.length; i++) {\n            // A price is '$' followed only by digits\n            if (words[i].matches(\"\\\\$[0-9]+\")) {\n                long cents = Long.parseLong(words[i].substring(1)) * (100 - discount);\n                words[i] = \"$\" + cents / 100 + \".\" + cents % 100 / 10 + cents % 10;\n            }\n        }\n        return String.join(\" \", words);\n    }\n}",
+     "python": "class Solution:\n    def applyDiscount(self, sentence: str, discount: int) -> str:\n        words = sentence.split(\" \")\n        for i, word in enumerate(words):\n            # A price is '$' followed only by digits.\n            # startswith is safe even if a piece is empty.\n            if word.startswith(\"$\") and word[1:].isdigit():\n                cents = int(word[1:]) * (100 - discount)\n                words[i] = f\"${cents // 100}.{cents % 100:02d}\"\n        return \" \".join(words)",
+     "javascript": "/**\n * @param {string} sentence\n * @param {number} discount\n * @return {string}\n */\nvar applyDiscount = function(sentence, discount) {\n    return sentence.split(\" \").map(word => {\n        // A price is '$' followed only by digits\n        if (!/^\\$[0-9]+$/.test(word)) return word;\n        const cents = Number(word.slice(1)) * (100 - discount);\n        const rest = String(cents % 100).padStart(2, \"0\");\n        return `$${Math.floor(cents / 100)}.${rest}`;\n    }).join(\" \");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each character is handled a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the list of words and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Single pass scan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to store a list of words. A price can only begin at a `$` that starts a word. From there, we read the digits and check that the word ends right after them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the sentence with index `i` and build the result as you go. When `i` is at a word start and holds `$`, move a second index `j` past all the digits."
+  },
+  {
+   "type": "p5",
+   "text": "It is a price only if there is at least one digit and `j` is at a space or at the end. In that case, append the discounted price and jump to `j`. Otherwise, copy the current character and move on by one. Convert the digits to a number only after this check, because a non-price word may hold a very long run of digits. Prices are computed in whole cents, `p * (100 - discount)`, so there is no rounding."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, `discount = 100`. At `$3`, `j` stops at a space, so it becomes `$0.00`. At `$10$`, `j` stops at `$`, so the word is copied unchanged."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Scan the sentence from left to right.",
+    "At a `$` that starts a word, move `j` over the digits.",
+    "Check for at least one digit, then a space or the end.",
+    "If valid, append the new price and set `i = j`.",
+    "Otherwise, append the current character and advance `i`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string applyDiscount(string sentence, int discount) {\n        string result;\n        int n = sentence.size(), i = 0;\n        while (i < n) {\n            if (sentence[i] == '$' && (i == 0 || sentence[i - 1] == ' ')) {\n                int j = i + 1;\n                while (j < n && isdigit(sentence[j])) j++;\n                // Valid only if digits exist and the word ends here\n                if (j > i + 1 && (j == n || sentence[j] == ' ')) {\n                    long long cents = stoll(sentence.substr(i + 1, j - i - 1)) * (100 - discount);\n                    result += \"$\" + to_string(cents / 100) + \".\" +\n                              to_string(cents % 100 / 10) + to_string(cents % 10);\n                    i = j;\n                    continue;\n                }\n            }\n            result += sentence[i++];\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String applyDiscount(String sentence, int discount) {\n        StringBuilder result = new StringBuilder();\n        int n = sentence.length(), i = 0;\n        while (i < n) {\n            if (sentence.charAt(i) == '$' && (i == 0 || sentence.charAt(i - 1) == ' ')) {\n                int j = i + 1;\n                while (j < n && Character.isDigit(sentence.charAt(j))) j++;\n                // Valid only if digits exist and the word ends here\n                if (j > i + 1 && (j == n || sentence.charAt(j) == ' ')) {\n                    long cents = Long.parseLong(sentence.substring(i + 1, j)) * (100 - discount);\n                    result.append('$').append(cents / 100).append('.')\n                          .append(cents % 100 / 10).append(cents % 10);\n                    i = j;\n                    continue;\n                }\n            }\n            result.append(sentence.charAt(i++));\n        }\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def applyDiscount(self, sentence: str, discount: int) -> str:\n        result = []\n        n = len(sentence)\n        i = 0\n        while i < n:\n            if sentence[i] == \"$\" and (i == 0 or sentence[i - 1] == \" \"):\n                j = i + 1\n                while j < n and sentence[j].isdigit():\n                    j += 1\n                # Valid only if digits exist and the word ends here\n                if j > i + 1 and (j == n or sentence[j] == \" \"):\n                    cents = int(sentence[i + 1:j]) * (100 - discount)\n                    result.append(f\"${cents // 100}.{cents % 100:02d}\")\n                    i = j\n                    continue\n            result.append(sentence[i])\n            i += 1\n        return \"\".join(result)",
+     "javascript": "/**\n * @param {string} sentence\n * @param {number} discount\n * @return {string}\n */\nvar applyDiscount = function(sentence, discount) {\n    const result = [];\n    const n = sentence.length;\n    const isDigit = c => c >= \"0\" && c <= \"9\";\n    let i = 0;\n    while (i < n) {\n        if (sentence[i] === \"$\" && (i === 0 || sentence[i - 1] === \" \")) {\n            let j = i + 1;\n            while (j < n && isDigit(sentence[j])) j++;\n            // Valid only if digits exist and the word ends here\n            if (j > i + 1 && (j === n || sentence[j] === \" \")) {\n                const cents = Number(sentence.slice(i + 1, j)) * (100 - discount);\n                const rest = String(cents % 100).padStart(2, \"0\");\n                result.push(`$${Math.floor(cents / 100)}.${rest}`);\n                i = j;\n                continue;\n            }\n        }\n        result.push(sentence[i++]);\n    }\n    return result.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each digit run is scanned at most twice."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result, with no list of words."
+  }
+ ]
+}

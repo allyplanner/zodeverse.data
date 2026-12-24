@@ -1,0 +1,218 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Update every element"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what each operation says on a plain array. An update walks from `l` to `r` and adds a value that grows by 1 at each step. A query walks its range and adds up the elements."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each entry in `ops` is one command in text form. `NumArray` gives the size and then the values. Split the string on spaces, run the command, and record `\"null\"` for the constructor and updates, or the sum for a query."
+  },
+  {
+   "type": "p5",
+   "text": "For an update, index `i` receives `val + (i - l)`."
+  },
+  {
+   "type": "p5",
+   "text": "In the third sample, the array starts as `[197336, 141119, 77149]`. The two updates on index 2 change only the last element. `update 1 1 641530` turns 141119 into 782649. Then `rangeSum 0 1` is 197336 + 782649 = 979985."
+  },
+  {
+   "type": "p5",
+   "text": "Sums can be far larger than a 32-bit integer, so use a 64-bit type. JavaScript numbers are exact only up to about 9 × 10^15, so large totals are moved into a `BigInt`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Read the initial values into an array.",
+    "For `update`, add `val + i - l` to each index `i` in `[l, r]`.",
+    "For `rangeSum`, add up the elements in `[l, r]`.",
+    "Record one output string per operation."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> run(vector<string>& ops) {\n        vector<long long> a;\n        vector<string> out;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string cmd;\n            in >> cmd;\n            if (cmd == \"NumArray\") {\n                int n;\n                in >> n;\n                a.assign(n, 0);\n                for (auto& x : a) in >> x;\n            } else if (cmd == \"update\") {\n                int l, r;\n                long long val;\n                in >> l >> r >> val;\n                // Add val, val+1, ... across the range\n                for (int i = l; i <= r; i++) a[i] += val + i - l;\n                out.push_back(\"null\");\n            } else {\n                int l, r;\n                in >> l >> r;\n                long long s = 0;\n                for (int i = l; i <= r; i++) s += a[i];\n                out.push_back(to_string(s));\n            }\n        }\n        return out;\n    }\n};",
+     "java": "class Solution {\n    public String[] run(String[] ops) {\n        long[] a = new long[0];\n        List<String> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] p = op.trim().split(\"\\\\s+\");\n            if (p[0].equals(\"NumArray\")) {\n                a = new long[Integer.parseInt(p[1])];\n                for (int i = 0; i < a.length; i++) a[i] = Long.parseLong(p[i + 2]);\n                continue;\n            }\n            int l = Integer.parseInt(p[1]);\n            int r = Integer.parseInt(p[2]);\n            if (p[0].equals(\"update\")) {\n                long val = Long.parseLong(p[3]);\n                for (int i = l; i <= r; i++) a[i] += val + i - l;\n                out.add(\"null\");\n            } else {\n                long s = 0;\n                for (int i = l; i <= r; i++) s += a[i];\n                out.add(Long.toString(s));\n            }\n        }\n        return out.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        a = []\n        out = []\n        for op in ops:\n            p = op.split()\n            if p[0] == \"NumArray\":\n                a = [int(x) for x in p[2:]]\n            elif p[0] == \"update\":\n                l, r, val = int(p[1]), int(p[2]), int(p[3])\n                # element i gets val + (i - l)\n                a[l:r + 1] = [x + v for v, x in enumerate(a[l:r + 1], val)]\n                out.append(\"null\")\n            else:\n                l, r = int(p[1]), int(p[2])\n                out.append(str(sum(a[l:r + 1])))\n        return out",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let a = [];\n    const out = [];\n    for (const op of ops) {\n        const p = op.trim().split(/\\s+/);\n        if (p[0] === \"NumArray\") {\n            // the constructor produces no output\n            a = p.slice(2).map(Number);\n        } else if (p[0] === \"update\") {\n            const l = Number(p[1]), r = Number(p[2]), val = Number(p[3]);\n            for (let i = l; i <= r; i++) a[i] += val + i - l;\n            out.push(\"null\");\n        } else if (p[0] === \"rangeSum\") {\n            const l = Number(p[1]), r = Number(p[2]);\n            let big = 0n, small = 0;\n            for (let i = l; i <= r; i++) {\n                small += a[i];\n                // move to BigInt before precision is lost\n                if (small > 1e15) {\n                    big += BigInt(small);\n                    small = 0;\n                }\n            }\n            out.push(String(big + BigInt(small)));\n        }\n    }\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) per operation, O(N · Q) in total, which is slow at the largest limits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the array, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Square root blocks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Cut the array into blocks of about √N elements. Adding two progressions gives another progression, so all updates that cover a whole block can be remembered as just two numbers: a first term and a step. Only the two blocks at the ends of a range need element-by-element work."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each block keep `total` (its true sum), `first` and `step`. The true value at index `i` is `a[i] + first + step * (i - start)`, where `start` is the block's first index."
+  },
+  {
+   "type": "p5",
+   "text": "When an update covers a whole block, its term at `start` is `val + start - l`. Add that to `first`, and add 1 to `step`. With `len` elements, `total` grows by `term * len + len * (len - 1) / 2`."
+  },
+  {
+   "type": "p5",
+   "text": "For a partly covered block, change `a[i]` and `total` directly. A query takes `total` for whole blocks and computes true values elsewhere."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the blocks are `[1, 1]` and `[1, 0]`. `update 3 3 1` covers half of the second block, so `a[3]` becomes 1 and its total becomes 2. `rangeSum 2 3` covers that whole block and returns 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the block size to about √N and compute each block's total.",
+    "Visit only the blocks that overlap `[l, r]`.",
+    "Whole block on update: change `first`, `step` and `total`.",
+    "Partial block on update: change the elements and `total`.",
+    "On query, use `total` or the true element values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> run(vector<string>& ops) {\n        vector<long long> a, total, first, step;\n        int n = 0, B = 1;\n        vector<string> out;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string cmd;\n            in >> cmd;\n            if (cmd == \"NumArray\") {\n                in >> n;\n                B = max(1, (int)ceil(sqrt((double)n)));\n                a.assign(n, 0);\n                total.assign(n / B + 1, 0);\n                first = total;\n                step = total;\n                for (int i = 0; i < n; i++) {\n                    in >> a[i];\n                    total[i / B] += a[i];\n                }\n                continue;\n            }\n            int l, r;\n            in >> l >> r;\n            bool isUpdate = cmd == \"update\";\n            long long val = 0, s = 0;\n            if (isUpdate) in >> val;\n            for (int b = l / B; b <= r / B; b++) {\n                int start = b * B, end = min(n, start + B) - 1;\n                int lo = max(l, start), hi = min(r, end);\n                bool whole = lo == start && hi == end;\n                long long len = end - start + 1;\n                if (isUpdate && whole) {\n                    long long term = val + start - l;\n                    first[b] += term;\n                    step[b]++;\n                    total[b] += term * len + len * (len - 1) / 2;\n                } else if (isUpdate) {\n                    for (int i = lo; i <= hi; i++) {\n                        a[i] += val + i - l;\n                        total[b] += val + i - l;\n                    }\n                } else if (whole) {\n                    s += total[b];\n                } else {\n                    for (int i = lo; i <= hi; i++)\n                        s += a[i] + first[b] + step[b] * (i - start);\n                }\n            }\n            out.push_back(isUpdate ? \"null\" : to_string(s));\n        }\n        return out;\n    }\n};",
+     "java": "class Solution {\n    public String[] run(String[] ops) {\n        long[] a = new long[0], total = a, first = a, step = a;\n        int n = 0, B = 1;\n        List<String> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] p = op.trim().split(\"\\\\s+\");\n            if (p[0].equals(\"NumArray\")) {\n                n = Integer.parseInt(p[1]);\n                B = Math.max(1, (int) Math.ceil(Math.sqrt(n)));\n                a = new long[n];\n                total = new long[n / B + 1];\n                first = new long[n / B + 1];\n                step = new long[n / B + 1];\n                for (int i = 0; i < n; i++) {\n                    a[i] = Long.parseLong(p[i + 2]);\n                    total[i / B] += a[i];\n                }\n                continue;\n            }\n            int l = Integer.parseInt(p[1]);\n            int r = Integer.parseInt(p[2]);\n            boolean isUpdate = p[0].equals(\"update\");\n            long val = isUpdate ? Long.parseLong(p[3]) : 0;\n            long s = 0;\n            for (int b = l / B; b <= r / B; b++) {\n                int start = b * B, end = Math.min(n, start + B) - 1;\n                int lo = Math.max(l, start), hi = Math.min(r, end);\n                boolean whole = lo == start && hi == end;\n                long len = end - start + 1;\n                if (isUpdate && whole) {\n                    // Store the block's added progression lazily\n                    long term = val + start - l;\n                    first[b] += term;\n                    step[b]++;\n                    total[b] += term * len + len * (len - 1) / 2;\n                } else if (isUpdate) {\n                    for (int i = lo; i <= hi; i++) {\n                        a[i] += val + i - l;\n                        total[b] += val + i - l;\n                    }\n                } else if (whole) {\n                    s += total[b];\n                } else {\n                    for (int i = lo; i <= hi; i++)\n                        s += a[i] + first[b] + step[b] * (i - start);\n                }\n            }\n            out.add(isUpdate ? \"null\" : Long.toString(s));\n        }\n        return out.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        out = []\n        a, total, first, step = [], [], [], []\n        n, B = 0, 1\n        for op in ops:\n            p = op.split()\n            if not p:\n                continue\n            if p[0] == \"NumArray\":\n                n = int(p[1])\n                a = [int(x) for x in p[2:2 + n]]\n                B = math.isqrt(n - 1) + 1\n                total = [sum(a[i:i + B]) for i in range(0, n, B)]\n                first = [0] * len(total)  # pending first term per block\n                step = [0] * len(total)   # pending common difference per block\n                continue\n            l, r = int(p[1]), int(p[2])\n            is_update = p[0] == \"update\"\n            val = int(p[3]) if is_update else 0\n            s = 0\n            for b in range(l // B, r // B + 1):\n                start = b * B\n                end = min(n, start + B) - 1\n                lo, hi = max(l, start), min(r, end)\n                length = end - start + 1\n                count = hi - lo + 1\n                whole = count == length\n                if is_update:\n                    term = val + lo - l\n                    total[b] += count * term + count * (count - 1) // 2\n                    if whole:\n                        first[b] += term\n                        step[b] += 1\n                    else:\n                        for i in range(lo, hi + 1):\n                            a[i] += val + i - l\n                elif whole:\n                    s += total[b]\n                else:\n                    offsets = (lo - start) + (hi - start)\n                    s += sum(a[lo:hi + 1]) + first[b] * count + step[b] * offsets * count // 2\n            out.append(\"null\" if is_update else str(s))\n        return out",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let a, total, first, step;\n    let n = 0, B = 1;\n    const out = [];\n    for (const op of ops) {\n        const p = op.trim().split(/\\s+/);\n        if (p[0] === \"NumArray\") {\n            n = Number(p[1]);\n            B = Math.max(1, Math.ceil(Math.sqrt(n)));\n            a = p.slice(2).map(Number);\n            const m = Math.ceil(n / B);\n            total = new Array(m).fill(0);\n            first = new Array(m).fill(0);\n            step = new Array(m).fill(0);\n            for (let i = 0; i < n; i++) total[Math.floor(i / B)] += a[i];\n            // the constructor produces no output line\n            continue;\n        }\n        if (p[0] !== \"update\" && p[0] !== \"rangeSum\") continue;\n        const l = Number(p[1]), r = Number(p[2]);\n        const isUpdate = p[0] === \"update\";\n        const val = isUpdate ? Number(p[3]) : 0;\n        let big = 0n, small = 0;\n        // keep the running sum exact\n        const add = (x) => {\n            small += x;\n            if (small > 1e15) {\n                big += BigInt(small);\n                small = 0;\n            }\n        };\n        for (let b = Math.floor(l / B); b <= Math.floor(r / B); b++) {\n            const start = b * B, end = Math.min(n, start + B) - 1;\n            const lo = Math.max(l, start), hi = Math.min(r, end);\n            const whole = lo === start && hi === end;\n            const len = end - start + 1;\n            if (isUpdate && whole) {\n                const term = val + start - l;\n                first[b] += term;\n                step[b]++;\n                total[b] += term * len + len * (len - 1) / 2;\n            } else if (isUpdate) {\n                for (let i = lo; i <= hi; i++) {\n                    a[i] += val + i - l;\n                    total[b] += val + i - l;\n                }\n            } else if (whole) {\n                add(total[b]);\n            } else {\n                for (let i = lo; i <= hi; i++)\n                    add(a[i] + first[b] + step[b] * (i - start));\n            }\n        }\n        out.push(isUpdate ? \"null\" : String(big + BigInt(small)));\n    }\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√N) per operation, since it touches O(√N) blocks and at most two partial blocks. Building takes O(N)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the array and O(√N) for the block data."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Lazy segment tree"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A segment tree stores the sum of each half, quarter and so on, so any range splits into O(log N) stored pieces. A whole piece can be updated at once, because the sum of a progression has a formula. The pending change stays on that node as `(first, step)`, and two such changes simply add together."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A node covering `[lo, hi]` has `len` elements. Applying `(f, d)` adds `f + d * k` to its k-th element, so its sum grows by `f * len + d * len * (len - 1) / 2`."
+  },
+  {
+   "type": "p5",
+   "text": "An update that fully covers a node applies `f = val + lo - l` and `d = 1`. Before going below a node, push its pending pair down. The left child gets `(f, d)`. The right child starts `leftLen` positions later, so it gets `(f + d * leftLen, d)`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the root holds 3 for `[1, 1, 1, 0]`. `update 3 3 1` walks down to leaf 3 and adds 1. On the way back, node `[2, 3]` becomes 2 and the root becomes 4. `rangeSum 2 3` stops at node `[2, 3]` and returns 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build the tree of range sums from the initial array.",
+    "Write `apply` to change a node's sum and pending pair.",
+    "Push pending pairs to the children before visiting them.",
+    "Update: apply on fully covered nodes, then recompute parent sums.",
+    "Query: add the sums of fully covered nodes."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    vector<long long> a, sum, first, step;\n\n    // Add an AP with first term f and difference d to a whole node.\n    void apply(int node, long long len, long long f, long long d) {\n        sum[node] += f * len + d * len * (len - 1) / 2;\n        first[node] += f;\n        step[node] += d;\n    }\n\n    void push(int node, int lo, int mid, int hi) {\n        if (step[node] == 0) return;\n        long long leftLen = mid - lo + 1;\n        apply(2 * node, leftLen, first[node], step[node]);\n        apply(2 * node + 1, hi - mid, first[node] + step[node] * leftLen, step[node]);\n        first[node] = step[node] = 0;\n    }\n\n    void build(int node, int lo, int hi) {\n        if (lo == hi) {\n            sum[node] = a[lo];\n            return;\n        }\n        int mid = (lo + hi) / 2;\n        build(2 * node, lo, mid);\n        build(2 * node + 1, mid + 1, hi);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    }\n\n    void update(int node, int lo, int hi, int l, int r, long long val) {\n        if (r < lo || hi < l) return;\n        if (l <= lo && hi <= r) {\n            apply(node, hi - lo + 1, val + lo - l, 1);\n            return;\n        }\n        int mid = (lo + hi) / 2;\n        push(node, lo, mid, hi);\n        update(2 * node, lo, mid, l, r, val);\n        update(2 * node + 1, mid + 1, hi, l, r, val);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    }\n\n    long long query(int node, int lo, int hi, int l, int r) {\n        if (r < lo || hi < l) return 0;\n        if (l <= lo && hi <= r) return sum[node];\n        int mid = (lo + hi) / 2;\n        push(node, lo, mid, hi);\n        return query(2 * node, lo, mid, l, r) + query(2 * node + 1, mid + 1, hi, l, r);\n    }\n\npublic:\n    vector<string> run(vector<string>& ops) {\n        int n = 0;\n        vector<string> out;\n        for (const string& op : ops) {\n            istringstream in(op);\n            string cmd;\n            in >> cmd;\n            if (cmd == \"NumArray\") {\n                in >> n;\n                a.assign(n, 0);\n                for (auto& x : a) in >> x;\n                sum.assign(4 * n, 0);\n                first = sum;\n                step = sum;\n                build(1, 0, n - 1);\n                continue;\n            }\n            int l, r;\n            in >> l >> r;\n            if (cmd == \"update\") {\n                long long val;\n                in >> val;\n                update(1, 0, n - 1, l, r, val);\n                out.push_back(\"null\");\n            } else {\n                out.push_back(to_string(query(1, 0, n - 1, l, r)));\n            }\n        }\n        return out;\n    }\n};",
+     "java": "class Solution {\n    private long[] a, sum, first, step;\n\n    private void apply(int node, long len, long f, long d) {\n        sum[node] += f * len + d * len * (len - 1) / 2;\n        first[node] += f;\n        step[node] += d;\n    }\n\n    private void push(int node, int lo, int mid, int hi) {\n        if (step[node] == 0) return;\n        long leftLen = mid - lo + 1;\n        apply(2 * node, leftLen, first[node], step[node]);\n        apply(2 * node + 1, hi - mid, first[node] + step[node] * leftLen, step[node]);\n        first[node] = 0;\n        step[node] = 0;\n    }\n\n    private void build(int node, int lo, int hi) {\n        if (lo == hi) {\n            sum[node] = a[lo];\n            return;\n        }\n        int mid = (lo + hi) / 2;\n        build(2 * node, lo, mid);\n        build(2 * node + 1, mid + 1, hi);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    }\n\n    private void update(int node, int lo, int hi, int l, int r, long val) {\n        if (r < lo || hi < l) return;\n        if (l <= lo && hi <= r) {\n            apply(node, hi - lo + 1, val + lo - l, 1);\n            return;\n        }\n        int mid = (lo + hi) / 2;\n        push(node, lo, mid, hi);\n        update(2 * node, lo, mid, l, r, val);\n        update(2 * node + 1, mid + 1, hi, l, r, val);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    }\n\n    private long query(int node, int lo, int hi, int l, int r) {\n        if (r < lo || hi < l) return 0;\n        if (l <= lo && hi <= r) return sum[node];\n        int mid = (lo + hi) / 2;\n        push(node, lo, mid, hi);\n        return query(2 * node, lo, mid, l, r) + query(2 * node + 1, mid + 1, hi, l, r);\n    }\n\n    public String[] run(String[] ops) {\n        int n = 0;\n        List<String> out = new ArrayList<>();\n        for (String op : ops) {\n            String[] p = op.trim().split(\"\\\\s+\");\n            if (p[0].equals(\"NumArray\")) {\n                n = Integer.parseInt(p[1]);\n                a = new long[n];\n                for (int i = 0; i < n; i++) a[i] = Long.parseLong(p[i + 2]);\n                sum = new long[4 * n];\n                first = new long[4 * n];\n                step = new long[4 * n];\n                build(1, 0, n - 1);\n                continue;\n            }\n            int l = Integer.parseInt(p[1]);\n            int r = Integer.parseInt(p[2]);\n            if (p[0].equals(\"update\")) {\n                update(1, 0, n - 1, l, r, Long.parseLong(p[3]));\n                out.add(\"null\");\n            } else {\n                out.add(Long.toString(query(1, 0, n - 1, l, r)));\n            }\n        }\n        return out.toArray(new String[0]);\n    }\n}",
+     "python": "class Solution:\n    def run(self, ops: List[str]) -> List[str]:\n        a, total, first, step = [], [], [], []\n\n        def apply(node, length, f, d):\n            total[node] += f * length + d * length * (length - 1) // 2\n            first[node] += f\n            step[node] += d\n\n        def push(node, lo, mid, hi):\n            d = step[node]\n            if d == 0:\n                return\n            f = first[node]\n            left_len = mid - lo + 1\n            apply(2 * node, left_len, f, d)\n            apply(2 * node + 1, hi - mid, f + d * left_len, d)\n            first[node] = step[node] = 0\n\n        def build(node, lo, hi):\n            if lo == hi:\n                total[node] = a[lo]\n                return\n            mid = (lo + hi) // 2\n            build(2 * node, lo, mid)\n            build(2 * node + 1, mid + 1, hi)\n            total[node] = total[2 * node] + total[2 * node + 1]\n\n        def update(node, lo, hi, l, r, val):\n            if l <= lo and hi <= r:\n                apply(node, hi - lo + 1, val + lo - l, 1)\n                return\n            mid = (lo + hi) // 2\n            push(node, lo, mid, hi)\n            if l <= mid:\n                update(2 * node, lo, mid, l, r, val)\n            if r > mid:\n                update(2 * node + 1, mid + 1, hi, l, r, val)\n            total[node] = total[2 * node] + total[2 * node + 1]\n\n        def query(node, lo, hi, l, r):\n            if l <= lo and hi <= r:\n                return total[node]\n            mid = (lo + hi) // 2\n            push(node, lo, mid, hi)\n            res = 0\n            if l <= mid:\n                res += query(2 * node, lo, mid, l, r)\n            if r > mid:\n                res += query(2 * node + 1, mid + 1, hi, l, r)\n            return res\n\n        out = []\n        n = 0\n        for op in ops:\n            p = op.split()\n            if p[0] == \"NumArray\":\n                n = int(p[1])\n                a = [int(x) for x in p[2:]]\n                total = [0] * (4 * n)\n                first = [0] * (4 * n)\n                step = [0] * (4 * n)\n                build(1, 0, n - 1)\n            elif p[0] == \"update\":\n                update(1, 0, n - 1, int(p[1]), int(p[2]), int(p[3]))\n                out.append(\"null\")\n            else:\n                out.append(str(query(1, 0, n - 1, int(p[1]), int(p[2]))))\n        return out",
+     "javascript": "/**\n * @param {string[]} ops\n * @return {string[]}\n */\nvar run = function(ops) {\n    let a, sum, first, step;\n\n    // add the progression f, f+d, f+2d, ... to a node of length len\n    // sums are BigInt because they can pass the exact Number range\n    const apply = (node, len, f, d) => {\n        sum[node] += BigInt(f) * BigInt(len) + BigInt(d * len * (len - 1) / 2);\n        first[node] += f;\n        step[node] += d;\n    };\n    const push = (node, lo, mid, hi) => {\n        const f = first[node], d = step[node];\n        if (d === 0) return;\n        const leftLen = mid - lo + 1;\n        apply(2 * node, leftLen, f, d);\n        apply(2 * node + 1, hi - mid, f + d * leftLen, d);\n        first[node] = 0;\n        step[node] = 0;\n    };\n    const build = (node, lo, hi) => {\n        if (lo === hi) {\n            sum[node] = BigInt(a[lo]);\n            return;\n        }\n        const mid = (lo + hi) >> 1;\n        build(2 * node, lo, mid);\n        build(2 * node + 1, mid + 1, hi);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    };\n    const update = (node, lo, hi, l, r, val) => {\n        if (r < lo || hi < l) return;\n        if (l <= lo && hi <= r) {\n            apply(node, hi - lo + 1, val + lo - l, 1);\n            return;\n        }\n        const mid = (lo + hi) >> 1;\n        push(node, lo, mid, hi);\n        update(2 * node, lo, mid, l, r, val);\n        update(2 * node + 1, mid + 1, hi, l, r, val);\n        sum[node] = sum[2 * node] + sum[2 * node + 1];\n    };\n    const query = (node, lo, hi, l, r) => {\n        if (r < lo || hi < l) return 0n;\n        if (l <= lo && hi <= r) return sum[node];\n        const mid = (lo + hi) >> 1;\n        push(node, lo, mid, hi);\n        return query(2 * node, lo, mid, l, r) + query(2 * node + 1, mid + 1, hi, l, r);\n    };\n\n    const out = [];\n    let n = 0;\n    for (const op of ops) {\n        const p = op.trim().split(/\\s+/);\n        if (p[0] === \"NumArray\") {\n            n = Number(p[1]);\n            a = p.slice(2).map(Number);\n            sum = new Array(4 * n).fill(0n);\n            first = new Array(4 * n).fill(0);\n            step = new Array(4 * n).fill(0);\n            build(1, 0, n - 1);\n        } else if (p[0] === \"update\") {\n            update(1, 0, n - 1, Number(p[1]), Number(p[2]), Number(p[3]));\n            out.push(\"null\");\n        } else if (p[0] === \"rangeSum\") {\n            out.push(String(query(1, 0, n - 1, Number(p[1]), Number(p[2]))));\n        }\n    }\n    return out;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log N) per operation, as only O(log N) nodes are visited. Building takes O(N)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the tree arrays."
+  }
+ ]
+}

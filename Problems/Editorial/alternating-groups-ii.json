@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only `n` possible groups, one starting at each tile. A group is valid exactly when all of its `k - 1` neighboring pairs have different colors, so we can test each group directly."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each start `i`, look at the pairs `(i, i+1)`, `(i+1, i+2)`, and so on, for `k - 1` pairs. Take every index modulo `n`, so a group that runs past the end continues at the front."
+  },
+  {
+   "type": "p5",
+   "text": "If any pair has equal colors, stop checking this start. If no pair does, count it."
+  },
+  {
+   "type": "p5",
+   "text": "For `colors = [0,1,0,0,1,0,1]` and `k = 6`, start `i = 0` passes the pairs `(0,1)` and `(1,0)`, then fails on tiles 2 and 3, which are both 0. Start `i = 3` covers tiles `3,4,5,6,0,1` with colors `0,1,0,1,0,1`, so it counts. Start `i = 4` also counts, giving 2."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but repeats work, because neighboring groups share almost all of their pairs. With large `n` and `k`, it is too slow."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Try every tile as the start of a group.",
+    "Compare the `k - 1` neighboring pairs, using indices modulo `n`.",
+    "Stop early at the first equal pair.",
+    "Count the start if every pair differs."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfAlternatingGroups(vector<int>& colors, int k) {\n        int n = colors.size();\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            int j = 0;\n            // advance while the next pair differs\n            while (j < k - 1 && colors[(i + j) % n] != colors[(i + j + 1) % n]) j++;\n            if (j == k - 1) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfAlternatingGroups(int[] colors, int k) {\n        int n = colors.length;\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            int j = 0;\n            // advance while the next pair differs\n            while (j < k - 1 && colors[(i + j) % n] != colors[(i + j + 1) % n]) j++;\n            if (j == k - 1) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numberOfAlternatingGroups(self, colors: List[int], k: int) -> int:\n        n = len(colors)\n        count = 0\n        for i in range(n):\n            # check the k - 1 pairs of this group\n            for j in range(i, i + k - 1):\n                if colors[j % n] == colors[(j + 1) % n]:\n                    break\n            else:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} colors\n * @param {number} k\n * @return {number}\n */\nvar numberOfAlternatingGroups = function(colors, k) {\n    const n = colors.length;\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        let j = 0;\n        // advance while the next pair differs\n        while (j < k - 1 && colors[(i + j) % n] !== colors[(i + j + 1) % n]) j++;\n        if (j === k - 1) count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · k), since each of the n starts may check k - 1 pairs. This can reach about 10^10 checks and may exceed the time limit."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Prefix Count of Breaks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Call a neighboring pair with equal colors a \"break\". A group is valid exactly when it contains no break. A prefix sum tells us the number of breaks in any range in O(1), so no pair has to be compared twice."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Unroll the circle into a line of length `n + k - 1`, reading tile `t` as `colors[t % n]`. Every circular group is now an ordinary window in this line."
+  },
+  {
+   "type": "p5",
+   "text": "Build `prefix`, where `prefix[t]` is the number of breaks among the first `t` pairs. The group starting at `i` uses pairs `i` through `i + k - 2`. It is valid when `prefix[i + k - 1] - prefix[i]` is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `colors = [0,1,0,0,1,0,1]` and `k = 6`, the unrolled line has breaks at pairs 2 and 9. This gives `prefix = [0,0,0,1,1,1,1,1,1,1,2,2]`. At `i = 3`, `prefix[8] - prefix[3] = 1 - 1 = 0`, so the group counts. At `i = 4`, `prefix[9] - prefix[4] = 0`, so it counts too. Every other start has a difference of 1, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Make a prefix array of size `n + k - 1`, starting at 0.",
+    "For each pair in the unrolled line, add 1 if its colors are equal.",
+    "For each start `i` below `n`, subtract `prefix[i]` from `prefix[i + k - 1]`.",
+    "Count the starts where the difference is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfAlternatingGroups(vector<int>& colors, int k) {\n        int n = colors.size();\n        vector<int> prefix(n + k - 1, 0);\n        // prefix[t] = equal pairs among the first t pairs\n        for (int t = 0; t < n + k - 2; t++) {\n            prefix[t + 1] = prefix[t] + (colors[t % n] == colors[(t + 1) % n] ? 1 : 0);\n        }\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            if (prefix[i + k - 1] == prefix[i]) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfAlternatingGroups(int[] colors, int k) {\n        int n = colors.length;\n        int[] prefix = new int[n + k - 1];\n        // prefix[t] = equal pairs among the first t pairs\n        for (int t = 0; t < n + k - 2; t++) {\n            prefix[t + 1] = prefix[t] + (colors[t % n] == colors[(t + 1) % n] ? 1 : 0);\n        }\n        int count = 0;\n        for (int i = 0; i < n; i++) {\n            if (prefix[i + k - 1] == prefix[i]) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numberOfAlternatingGroups(self, colors: List[int], k: int) -> int:\n        n = len(colors)\n        # prefix[t] = equal pairs among the first t pairs\n        prefix = [0]\n        for t in range(n + k - 2):\n            prefix.append(prefix[-1] + (colors[t % n] == colors[(t + 1) % n]))\n        return sum(prefix[i + k - 1] == prefix[i] for i in range(n))",
+     "javascript": "/**\n * @param {number[]} colors\n * @param {number} k\n * @return {number}\n */\nvar numberOfAlternatingGroups = function(colors, k) {\n    const n = colors.length;\n    const prefix = new Array(n + k - 1).fill(0);\n    // prefix[t] = equal pairs among the first t pairs\n    for (let t = 0; t < n + k - 2; t++) {\n        prefix[t + 1] = prefix[t] + (colors[t % n] === colors[(t + 1) % n] ? 1 : 0);\n    }\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        if (prefix[i + k - 1] === prefix[i]) count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), one pass to build the sums and one to test the starts. Since k ≤ n, this is O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + k) for the prefix array, which is O(n)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Running Alternating Streak"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Look at where a group ends instead of where it starts. The group ending at a tile is valid exactly when the alternating streak ending there has at least `k` tiles. That streak can be updated from the previous one with a single comparison."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `run`, the length of the alternating stretch that ends at the current tile. If the current tile differs from the one before it, add 1. Otherwise reset `run` to 1, because no group can cross two equal neighbors."
+  },
+  {
+   "type": "p5",
+   "text": "Walk positions `1` through `n + k - 2`, using indices modulo `n`. Whenever `run >= k`, one valid group ends here. Only positions `k - 1` and later can reach that length, and there are exactly `n` of them, one for each circular group. So nothing is counted twice."
+  },
+  {
+   "type": "p5",
+   "text": "For `colors = [0,1,0,0,1,0,1]` and `k = 6`, `run` goes `2, 3`, then resets to 1 at position 3. It then climbs `2, 3, 4, 5, 6, 7` over positions 4 to 9. The values 6 and 7 each count a group. It resets at position 10 and reaches only 2 at position 11. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with `run = 1` and `count = 0`.",
+    "Visit positions `1` to `n + k - 2`, wrapping with modulo.",
+    "Grow `run` if the colors differ, otherwise reset it to 1.",
+    "Add 1 to `count` when `run >= k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfAlternatingGroups(vector<int>& colors, int k) {\n        int n = colors.size();\n        int run = 1, count = 0;\n        for (int i = 1; i < n + k - 1; i++) {\n            // extend the streak or restart it\n            run = colors[i % n] != colors[(i - 1) % n] ? run + 1 : 1;\n            if (run >= k) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfAlternatingGroups(int[] colors, int k) {\n        int n = colors.length;\n        int run = 1, count = 0;\n        for (int i = 1; i < n + k - 1; i++) {\n            // extend the streak or restart it\n            run = colors[i % n] != colors[(i - 1) % n] ? run + 1 : 1;\n            if (run >= k) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numberOfAlternatingGroups(self, colors: List[int], k: int) -> int:\n        n = len(colors)\n        run, count = 1, 0\n        for i in range(1, n + k - 1):\n            # extend the streak or restart it\n            run = run + 1 if colors[i % n] != colors[(i - 1) % n] else 1\n            if run >= k:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} colors\n * @param {number} k\n * @return {number}\n */\nvar numberOfAlternatingGroups = function(colors, k) {\n    const n = colors.length;\n    let run = 1, count = 0;\n    for (let i = 1; i < n + k - 1; i++) {\n        // extend the streak or restart it\n        run = colors[i % n] !== colors[(i - 1) % n] ? run + 1 : 1;\n        if (run >= k) count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), one comparison per position. Since k ≤ n, this is O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the streak and the count."
+  }
+ ]
+}

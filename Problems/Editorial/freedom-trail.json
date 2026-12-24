@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Memoized Search Over Positions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For each letter of the key, the only real choice is which copy of that letter to bring to 12:00. What happens next depends only on two things: how many letters are already spelled and where the ring stopped. Many different choices lead to the same pair, so we solve each pair once and save the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `solve(i, pos)` as the fewest steps needed to spell `key[i..]` when `ring[pos]` is at 12:00. Try every index `j` where `ring[j]` equals `key[i]`. Turning from `pos` to `j` costs `d = |pos - j|` one way, or `n - d` the other way around the circle. Take the smaller one, add 1 for the button, then add `solve(i + 1, j)`. When `i` reaches the end of the key, the cost is 0."
+  },
+  {
+   "type": "p5",
+   "text": "Take `ring = \"godding\"` and `key = \"gd\"`. The letter `g` is at indices 0 and 6, and `d` is at indices 2 and 3. `solve(1, 0)` is min(2+1, 3+1) = 3. `solve(1, 6)` is min(3+1, 3+1) = 4. So `solve(0, 0)` is min(0+1+3, 1+1+4) = 4."
+  },
+  {
+   "type": "p5",
+   "text": "The sample `ring = \"bbbbb\"`, `key = \"bc\"` has no `c` and expects 1000000000. We start every minimum at that value, so it is returned when no choice works. Any path through a dead end costs more than that and never replaces it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a memo table indexed by key position and ring position.",
+    "Return 0 once every key letter is spelled.",
+    "Try each ring index that holds the current letter.",
+    "Add the shorter rotation, 1 press, and the rest of the key.",
+    "Save the minimum and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findRotateSteps(string ring, string key) {\n        vector<vector<int>> memo(key.size(), vector<int>(ring.size(), -1));\n        return solve(ring, key, 0, 0, memo);\n    }\n\nprivate:\n    int solve(const string& ring, const string& key, int i, int pos, vector<vector<int>>& memo) {\n        if (i == (int)key.size()) return 0;\n        if (memo[i][pos] != -1) return memo[i][pos];\n        int n = ring.size();\n        int best = 1000000000;  // stays if the letter cannot be spelled\n        for (int j = 0; j < n; j++) {\n            if (ring[j] != key[i]) continue;\n            int d = abs(pos - j);\n            int turn = min(d, n - d);\n            best = min(best, turn + 1 + solve(ring, key, i + 1, j, memo));\n        }\n        return memo[i][pos] = best;\n    }\n};",
+     "java": "class Solution {\n    public int findRotateSteps(String ring, String key) {\n        Integer[][] memo = new Integer[key.length()][ring.length()];\n        return solve(ring, key, 0, 0, memo);\n    }\n\n    private int solve(String ring, String key, int i, int pos, Integer[][] memo) {\n        if (i == key.length()) return 0;\n        if (memo[i][pos] != null) return memo[i][pos];\n        int n = ring.length();\n        int best = 1000000000;  // stays if the letter cannot be spelled\n        for (int j = 0; j < n; j++) {\n            if (ring.charAt(j) != key.charAt(i)) continue;\n            int d = Math.abs(pos - j);\n            int turn = Math.min(d, n - d);\n            best = Math.min(best, turn + 1 + solve(ring, key, i + 1, j, memo));\n        }\n        memo[i][pos] = best;\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n = len(ring)\n        memo = {}\n\n        def solve(i, pos):\n            if i == len(key):\n                return 0\n            if (i, pos) in memo:\n                return memo[(i, pos)]\n            best = 10**9  # stays if the letter cannot be spelled\n            for j in range(n):\n                if ring[j] == key[i]:\n                    d = abs(pos - j)\n                    best = min(best, min(d, n - d) + 1 + solve(i + 1, j))\n            memo[(i, pos)] = best\n            return best\n\n        return solve(0, 0)",
+     "javascript": "/**\n * @param {string} ring\n * @param {string} key\n * @return {number}\n */\nvar findRotateSteps = function(ring, key) {\n    const n = ring.length;\n    const memo = Array.from({ length: key.length }, () => new Array(n).fill(-1));\n\n    function solve(i, pos) {\n        if (i === key.length) return 0;\n        if (memo[i][pos] !== -1) return memo[i][pos];\n        let best = 1000000000;  // stays if the letter cannot be spelled\n        for (let j = 0; j < n; j++) {\n            if (ring[j] !== key[i]) continue;\n            const d = Math.abs(pos - j);\n            best = Math.min(best, Math.min(d, n - d) + 1 + solve(i + 1, j));\n        }\n        memo[i][pos] = best;\n        return best;\n    }\n\n    return solve(0, 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m · n²), where n is the ring length and m the key length. There are m · n states and each scans the ring."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m · n) for the memo table, plus O(m) for recursion."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Breadth-First Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every action costs exactly one step: turn left, turn right, or press the button. So this is a shortest path problem in a graph where all edges have length 1. Breadth-first search reaches states in order of step count, so the first finished state it meets is optimal."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A state is `(i, pos)`: `i` letters are spelled and `ring[pos]` is at 12:00. From it we can move to `(i, pos - 1)` or `(i, pos + 1)`, wrapping around the circle. If `ring[pos]` equals `key[i]`, we can also press and move to `(i + 1, pos)`. We never need to jump between copies of a letter, because single turns get us there. This removes the inner scan over the ring."
+  },
+  {
+   "type": "p5",
+   "text": "Take `ring = \"godding\"` and `key = \"gd\"`. We start at `(0, 0)`. The letter there is `g`, so one press reaches `(1, 0)` after 1 step. Two turns reach `(1, 2)` after 3 steps. That letter is `d`, so a press reaches `(2, 2)` after 4 steps. Both letters are spelled, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "If the queue empties first, the key cannot be finished, as with the missing `c` in `\"bbbbb\"`. We then return 1000000000, the output that sample expects."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start the queue with state (0, 0) and mark it visited.",
+    "Process the queue one level, meaning one step count, at a time.",
+    "Return the step count when a state has all letters spelled.",
+    "Add unvisited neighbors: both turns, and a press if letters match.",
+    "Return 1000000000 if the queue runs out."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findRotateSteps(string ring, string key) {\n        int n = ring.size(), m = key.size();\n        // state id = lettersSpelled * n + position\n        vector<bool> seen((m + 1) * n, false);\n        vector<int> level = {0};\n        seen[0] = true;\n        for (int steps = 0; !level.empty(); steps++) {\n            vector<int> next;\n            auto add = [&](int s) {\n                if (!seen[s]) {\n                    seen[s] = true;\n                    next.push_back(s);\n                }\n            };\n            for (int s : level) {\n                int i = s / n, p = s % n;\n                if (i == m) return steps;\n                add(i * n + (p + 1) % n);\n                add(i * n + (p + n - 1) % n);\n                if (ring[p] == key[i]) add(s + n);  // press\n            }\n            level = next;\n        }\n        return 1000000000;\n    }\n};",
+     "java": "class Solution {\n    public int findRotateSteps(String ring, String key) {\n        int n = ring.length(), m = key.length();\n        // state id = lettersSpelled * n + position\n        boolean[] seen = new boolean[(m + 1) * n];\n        ArrayDeque<Integer> queue = new ArrayDeque<>();\n        queue.add(0);\n        seen[0] = true;\n        for (int steps = 0; !queue.isEmpty(); steps++) {\n            for (int size = queue.size(); size > 0; size--) {\n                int s = queue.poll();\n                int i = s / n, p = s % n;\n                if (i == m) return steps;\n                int[] moves = {\n                    i * n + (p + 1) % n,\n                    i * n + (p + n - 1) % n,\n                    ring.charAt(p) == key.charAt(i) ? s + n : s  // press\n                };\n                for (int t : moves) {\n                    if (!seen[t]) {\n                        seen[t] = true;\n                        queue.add(t);\n                    }\n                }\n            }\n        }\n        return 1000000000;\n    }\n}",
+     "python": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        n, m = len(ring), len(key)\n        level = [(0, 0)]  # (letters spelled, position)\n        seen = {(0, 0)}\n        steps = 0\n        while level:\n            nxt = []\n            for i, p in level:\n                if i == m:\n                    return steps\n                moves = [(i, (p + 1) % n), (i, (p - 1) % n)]\n                if ring[p] == key[i]:\n                    moves.append((i + 1, p))  # press\n                for state in moves:\n                    if state not in seen:\n                        seen.add(state)\n                        nxt.append(state)\n            level = nxt\n            steps += 1\n        return 10**9",
+     "javascript": "/**\n * @param {string} ring\n * @param {string} key\n * @return {number}\n */\nvar findRotateSteps = function(ring, key) {\n    const n = ring.length, m = key.length;\n    // state id = lettersSpelled * n + position\n    const seen = new Array((m + 1) * n).fill(false);\n    let level = [0];\n    seen[0] = true;\n    for (let steps = 0; level.length > 0; steps++) {\n        const next = [];\n        const add = (s) => {\n            if (!seen[s]) {\n                seen[s] = true;\n                next.push(s);\n            }\n        };\n        for (const s of level) {\n            const i = Math.floor(s / n), p = s % n;\n            if (i === m) return steps;\n            add(i * n + (p + 1) % n);\n            add(i * n + (p + n - 1) % n);\n            if (ring[p] === key[i]) add(s + n);  // press\n        }\n        level = next;\n    }\n    return 1000000000;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m · n), since each of the (m + 1) · n states is visited once with at most 3 moves."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m · n) for the visited array and queue."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two Sweeps Per Letter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need the best cost for each ring position after the previous letter. A turn moves one place at a time, so costs can be passed from neighbor to neighbor. One sweep in each direction updates all positions at once, instead of comparing every start with every target."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `cost[p]` be the fewest steps to spell the letters so far and end with position `p` at 12:00. At the start, `cost[0] = 0` and all others are 1000000000, which means unreachable."
+  },
+  {
+   "type": "p5",
+   "text": "For each key letter, sweep clockwise with `cost[j] = min(cost[j], cost[j-1] + 1)`. Then sweep the other way using `cost[j+1]`. Each sweep goes around twice, so a cheap value can wrap past the end of the array. Now `cost[j]` is the cheapest way to turn to `j`. Keep it, plus 1 for the press, only where `ring[j]` is the wanted letter. Reset every other position to unreachable."
+  },
+  {
+   "type": "p5",
+   "text": "Take `ring = \"godding\"` and `key = \"gd\"`. For `g`, the sweeps give `[0,1,2,3,3,2,1]`, so index 0 costs 1 and index 6 costs 2. For `d`, sweeping from those two values gives 3 at index 2 and 4 at index 3. After pressing they cost 4 and 5. The answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "For `\"bbbbb\"` and `\"bc\"`, no position holds `c`, so everything stays unreachable and the result is 1000000000."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set cost to 0 at position 0 and unreachable elsewhere.",
+    "For each letter, sweep clockwise for two laps.",
+    "Sweep counterclockwise for two laps.",
+    "Add 1 at matching positions and reset the rest.",
+    "Return the smallest cost, capped at 1000000000."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findRotateSteps(string ring, string key) {\n        const int INF = 1000000000;\n        int n = ring.size();\n        vector<int> cost(n, INF);\n        cost[0] = 0;\n        for (char c : key) {\n            // clockwise, then counterclockwise, two laps each\n            for (int k = 1; k < 2 * n; k++) {\n                int j = k % n;\n                cost[j] = min(cost[j], cost[(j + n - 1) % n] + 1);\n            }\n            for (int k = 2 * n - 2; k >= 0; k--) {\n                int j = k % n;\n                cost[j] = min(cost[j], cost[(j + 1) % n] + 1);\n            }\n            // keep only positions that can press this letter\n            for (int j = 0; j < n; j++) {\n                cost[j] = ring[j] == c ? cost[j] + 1 : INF;\n            }\n        }\n        return min(INF, *min_element(cost.begin(), cost.end()));\n    }\n};",
+     "java": "class Solution {\n    public int findRotateSteps(String ring, String key) {\n        final int INF = 1000000000;\n        int n = ring.length();\n        int[] cost = new int[n];\n        Arrays.fill(cost, INF);\n        cost[0] = 0;\n        for (char c : key.toCharArray()) {\n            // clockwise, then counterclockwise, two laps each\n            for (int k = 1; k < 2 * n; k++) {\n                int j = k % n;\n                cost[j] = Math.min(cost[j], cost[(j + n - 1) % n] + 1);\n            }\n            for (int k = 2 * n - 2; k >= 0; k--) {\n                int j = k % n;\n                cost[j] = Math.min(cost[j], cost[(j + 1) % n] + 1);\n            }\n            // keep only positions that can press this letter\n            for (int j = 0; j < n; j++) {\n                cost[j] = ring.charAt(j) == c ? cost[j] + 1 : INF;\n            }\n        }\n        int best = INF;\n        for (int value : cost) best = Math.min(best, value);\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def findRotateSteps(self, ring: str, key: str) -> int:\n        INF = 10**9\n        n = len(ring)\n        cost = [INF] * n\n        cost[0] = 0\n        for c in key:\n            # clockwise, then counterclockwise, two laps each\n            for k in range(1, 2 * n):\n                j = k % n\n                cost[j] = min(cost[j], cost[j - 1] + 1)\n            for k in range(2 * n - 2, -1, -1):\n                j = k % n\n                cost[j] = min(cost[j], cost[(j + 1) % n] + 1)\n            # keep only positions that can press this letter\n            cost = [cost[j] + 1 if ring[j] == c else INF for j in range(n)]\n        return min(INF, min(cost))",
+     "javascript": "/**\n * @param {string} ring\n * @param {string} key\n * @return {number}\n */\nvar findRotateSteps = function(ring, key) {\n    const INF = 1000000000;\n    const n = ring.length;\n    const cost = new Array(n).fill(INF);\n    cost[0] = 0;\n    for (const c of key) {\n        // clockwise, then counterclockwise, two laps each\n        for (let k = 1; k < 2 * n; k++) {\n            const j = k % n;\n            cost[j] = Math.min(cost[j], cost[(j + n - 1) % n] + 1);\n        }\n        for (let k = 2 * n - 2; k >= 0; k--) {\n            const j = k % n;\n            cost[j] = Math.min(cost[j], cost[(j + 1) % n] + 1);\n        }\n        // keep only positions that can press this letter\n        for (let j = 0; j < n; j++) {\n            cost[j] = ring[j] === c ? cost[j] + 1 : INF;\n        }\n    }\n    return Math.min(INF, ...cost);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m · n), since each letter needs a fixed number of passes over the ring."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for a single cost array."
+  }
+ ]
+}

@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Number"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A divisor of N is a number that divides N with remainder 0. Every divisor lies between 1 and N, so testing each number in that range cannot miss any. Testing them from small to large also gives ascending order for free."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop `i` from 1 to N. If `N % i` equals 0, add `i` to the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 20, `i = 1` and `i = 2` leave no remainder, so both are added. `i = 3` leaves remainder 2, so it is skipped. The loop continues up to 20 and collects 1, 2, 4, 5, 10, 20."
+  },
+  {
+   "type": "p5",
+   "text": "This does at most 100,000 checks here, which is fast enough. Still, most of those checks find nothing. For N = 21191, the loop tests every number up to 21191 to find only two divisors. The next approaches remove that waste."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list.",
+    "Loop `i` from 1 to N.",
+    "If `N % i == 0`, append `i`.",
+    "Return the list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allDivisors(int n) {\n        vector<int> result;\n        // Test every candidate in ascending order\n        for (int i = 1; i <= n; i++) {\n            if (n % i == 0) result.push_back(i);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] allDivisors(int n) {\n        List<Integer> result = new ArrayList<>();\n        // Test every candidate in ascending order\n        for (int i = 1; i <= n; i++) {\n            if (n % i == 0) result.add(i);\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def allDivisors(self, n: int) -> List[int]:\n        # Test every candidate in ascending order\n        return [i for i in range(1, n + 1) if n % i == 0]",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allDivisors = function(n) {\n    const result = [];\n    // Test every candidate in ascending order\n    for (let i = 1; i <= n; i++) {\n        if (n % i === 0) result.push(i);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one remainder check for each number from 1 to N."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Find Pairs, Then Sort"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Divisors come in pairs: if `i` divides N, then `N / i` also divides N. The two numbers in a pair multiply to N, so they cannot both be larger than the square root of N. So checking `i` only while `i * i <= N` finds every pair."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each `i` up to the square root, test `N % i`. When it is 0, add both `i` and `N / i`."
+  },
+  {
+   "type": "p5",
+   "text": "There is one special case. If N is a perfect square, such as 16, then `i = 4` gives `N / i = 4` too. Add it only once."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 20, `i = 1` adds 1 and 20. `i = 2` adds 2 and 10. `i = 3` does not divide 20. `i = 4` adds 4 and 5. Next, `i = 5` gives 25, which is greater than 20, so the loop stops."
+  },
+  {
+   "type": "p5",
+   "text": "The list is now 1, 20, 2, 10, 4, 5. All divisors are there but in the wrong order, so sort the list before returning it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list.",
+    "Loop `i` from 1 while `i * i <= N`.",
+    "If `i` divides N, append `i`.",
+    "Also append `N / i` if it differs from `i`.",
+    "Sort the list and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allDivisors(int n) {\n        vector<int> result;\n        for (int i = 1; i * i <= n; i++) {\n            if (n % i == 0) {\n                result.push_back(i);\n                // Avoid adding a square root twice\n                if (i != n / i) result.push_back(n / i);\n            }\n        }\n        sort(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] allDivisors(int n) {\n        List<Integer> result = new ArrayList<>();\n        for (int i = 1; i * i <= n; i++) {\n            if (n % i == 0) {\n                result.add(i);\n                // Avoid adding a square root twice\n                if (i != n / i) result.add(n / i);\n            }\n        }\n        Collections.sort(result);\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def allDivisors(self, n: int) -> List[int]:\n        result = []\n        i = 1\n        while i * i <= n:\n            if n % i == 0:\n                result.append(i)\n                # Avoid adding a square root twice\n                if i != n // i:\n                    result.append(n // i)\n            i += 1\n        result.sort()\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allDivisors = function(n) {\n    const result = [];\n    for (let i = 1; i * i <= n; i++) {\n        if (n % i === 0) {\n            result.push(i);\n            // Avoid adding a square root twice\n            if (i !== n / i) result.push(n / i);\n        }\n    }\n    // Compare as numbers, not as strings\n    return result.sort((a, b) => a - b);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√N + d log d), where d is the number of divisors: the loop, then the sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned list and the sort's internal memory, which is at most O(d)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two Ordered Halves"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The pairs are already found in a useful order, so sorting is not needed. As `i` grows, the smaller divisors `i` increase, while their partners `N / i` decrease. Keep the two groups apart, then attach the partners in reverse."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use the same loop up to the square root of N. Put each `i` into a list called `small`. Put each partner `N / i` into a list called `large`, unless it equals `i`."
+  },
+  {
+   "type": "p5",
+   "text": "Every value in `small` is at most the square root of N. Every value in `large` is greater than it. So the answer is `small` followed by `large` read backwards."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 20, `i = 1` gives `small = [1]` and `large = [20]`. After `i = 2`, they are `[1, 2]` and `[20, 10]`. After `i = 4`, they are `[1, 2, 4]` and `[20, 10, 5]`. Reversing `large` gives `[5, 10, 20]`. Joining the two gives 1, 2, 4, 5, 10, 20."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create two empty lists, `small` and `large`.",
+    "Loop `i` from 1 while `i * i <= N`.",
+    "If `i` divides N, append `i` to `small`.",
+    "Append `N / i` to `large` if it differs from `i`.",
+    "Append `large`, in reverse, to `small` and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allDivisors(int n) {\n        vector<int> small, large;\n        for (int i = 1; i * i <= n; i++) {\n            if (n % i == 0) {\n                small.push_back(i);\n                if (i != n / i) large.push_back(n / i);\n            }\n        }\n        // Partners were found largest first, so add them in reverse\n        small.insert(small.end(), large.rbegin(), large.rend());\n        return small;\n    }\n};",
+     "java": "class Solution {\n    public int[] allDivisors(int n) {\n        List<Integer> small = new ArrayList<>();\n        List<Integer> large = new ArrayList<>();\n        for (int i = 1; i * i <= n; i++) {\n            if (n % i == 0) {\n                small.add(i);\n                if (i != n / i) large.add(n / i);\n            }\n        }\n        // Partners were found largest first, so add them in reverse\n        for (int j = large.size() - 1; j >= 0; j--) {\n            small.add(large.get(j));\n        }\n        return small.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def allDivisors(self, n: int) -> List[int]:\n        small, large = [], []\n        i = 1\n        while i * i <= n:\n            if n % i == 0:\n                small.append(i)\n                if i != n // i:\n                    large.append(n // i)\n            i += 1\n        # Partners were found largest first, so add them in reverse\n        return small + large[::-1]",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allDivisors = function(n) {\n    const small = [];\n    const large = [];\n    for (let i = 1; i * i <= n; i++) {\n        if (n % i === 0) {\n            small.push(i);\n            if (i !== n / i) large.push(n / i);\n        }\n    }\n    // Partners were found largest first, so add them in reverse\n    return small.concat(large.reverse());\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√N), since the loop runs about √N times and there are at most 2√N divisors to join."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(√N) extra in the worst case, for the `large` list."
+  }
+ ]
+}

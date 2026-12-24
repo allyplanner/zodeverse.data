@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan and Filter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A cell belongs to the submatrix exactly when its row is between X1 and X2 and its column is between Y1 and Y2. So we can look at every cell of the matrix and add only the ones that pass this test. Each wanted cell is visited once, so it is counted once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk over all N rows and M columns. The loops use 0-based indices, but the corners are 1-based. So the cell at `Arr[i][j]` is in row `i + 1` and column `j + 1`. Add its value if `X1 <= i + 1 <= X2` and `Y1 <= j + 1 <= Y2`. Both ends are included."
+  },
+  {
+   "type": "p5",
+   "text": "Take the matrix with rows [9, 8, 7], [4, 2, 1], [6, 5, 3], with X1 = 1, X2 = 3, Y1 = 2, Y2 = 3. All three rows are in range, but only columns 2 and 3 are. In the first row, 9 is skipped and 8 and 7 are added. The other rows add 2, 1, 5 and 3. The total is 26."
+  },
+  {
+   "type": "p5",
+   "text": "The sum can reach 10^6 cells times 10^6 each, which is 10^12. This does not fit in a 32-bit integer, so use a 64-bit total where the language requires it."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct, but it also visits cells that can never count. A small rectangle in a 1000 x 1000 matrix still costs a million checks."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a 64-bit total at 0.",
+    "Loop over every row and every column.",
+    "Convert the indices to 1-based by adding 1.",
+    "If both are inside the given ranges, add the cell.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long sumSubmatrix(int N, int M, vector<vector<int>>& Arr, int X1, int X2, int Y1, int Y2) {\n        long long total = 0;\n        for (int i = 0; i < N; i++) {\n            for (int j = 0; j < M; j++) {\n                // i + 1 and j + 1 are the 1-based position\n                if (i + 1 >= X1 && i + 1 <= X2 && j + 1 >= Y1 && j + 1 <= Y2) {\n                    total += Arr[i][j];\n                }\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long sumSubmatrix(int N, int M, int[][] Arr, int X1, int X2, int Y1, int Y2) {\n        long total = 0;\n        for (int i = 0; i < N; i++) {\n            for (int j = 0; j < M; j++) {\n                // i + 1 and j + 1 are the 1-based position\n                if (i + 1 >= X1 && i + 1 <= X2 && j + 1 >= Y1 && j + 1 <= Y2) {\n                    total += Arr[i][j];\n                }\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def sumSubmatrix(self, N: int, M: int, Arr: List[List[int]], X1: int, X2: int, Y1: int, Y2: int) -> int:\n        total = 0\n        for i in range(N):\n            for j in range(M):\n                # i + 1 and j + 1 are the 1-based position\n                if X1 <= i + 1 <= X2 and Y1 <= j + 1 <= Y2:\n                    total += Arr[i][j]\n        return total",
+     "javascript": "/**\n * @param {number} N\n * @param {number} M\n * @param {number[][]} Arr\n * @param {number} X1\n * @param {number} X2\n * @param {number} Y1\n * @param {number} Y2\n * @return {number}\n */\nvar sumSubmatrix = function(N, M, Arr, X1, X2, Y1, Y2) {\n    let total = 0;\n    for (let i = 0; i < N; i++) {\n        for (let j = 0; j < M; j++) {\n            // i + 1 and j + 1 are the 1-based position\n            if (i + 1 >= X1 && i + 1 <= X2 && j + 1 >= Y1 && j + 1 <= Y2) {\n                total += Arr[i][j];\n            }\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), because every cell is checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the total and the loop indices."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Loop Over the Rectangle"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The corners already tell us which cells we need, so there is no reason to search for them. Start the loops at the top-left corner and stop at the bottom-right corner. Every cell we touch belongs to the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Convert the 1-based corners to 0-based indices. Rows run from `X1 - 1` to `X2 - 1`, and columns run from `Y1 - 1` to `Y2 - 1`. In a loop this is written as `i` from `X1 - 1` while `i < X2`, and the same for columns."
+  },
+  {
+   "type": "p5",
+   "text": "Take the 5 x 6 matrix holding 1 to 30 in order, with X1 = 3, X2 = 4, Y1 = 4, Y2 = 5. The loops visit row indices 2 and 3, and column indices 3 and 4. The first row adds 16 and 17, giving 33. The second adds 22 and 23, giving 78."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best possible for this problem. The values inside the rectangle can be anything, so any correct method must read each of them at least once."
+  },
+  {
+   "type": "p5",
+   "text": "A prefix sum table is useful when there are many rectangle queries on the same matrix. Here there is only one, and building the table would cost more than adding the cells directly."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a 64-bit total at 0.",
+    "Loop rows from index X1 - 1 up to, but not including, X2.",
+    "Loop columns from index Y1 - 1 up to, but not including, Y2.",
+    "Add each visited cell to the total.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long sumSubmatrix(int N, int M, vector<vector<int>>& Arr, int X1, int X2, int Y1, int Y2) {\n        long long total = 0;\n        // Corners are 1-based and inclusive\n        for (int i = X1 - 1; i < X2; i++) {\n            for (int j = Y1 - 1; j < Y2; j++) {\n                total += Arr[i][j];\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long sumSubmatrix(int N, int M, int[][] Arr, int X1, int X2, int Y1, int Y2) {\n        long total = 0;\n        // Corners are 1-based and inclusive\n        for (int i = X1 - 1; i < X2; i++) {\n            for (int j = Y1 - 1; j < Y2; j++) {\n                total += Arr[i][j];\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def sumSubmatrix(self, N: int, M: int, Arr: List[List[int]], X1: int, X2: int, Y1: int, Y2: int) -> int:\n        total = 0\n        # Corners are 1-based and inclusive\n        for i in range(X1 - 1, X2):\n            for j in range(Y1 - 1, Y2):\n                total += Arr[i][j]\n        return total",
+     "javascript": "/**\n * @param {number} N\n * @param {number} M\n * @param {number[][]} Arr\n * @param {number} X1\n * @param {number} X2\n * @param {number} Y1\n * @param {number} Y2\n * @return {number}\n */\nvar sumSubmatrix = function(N, M, Arr, X1, X2, Y1, Y2) {\n    let total = 0;\n    // Corners are 1-based and inclusive\n    for (let i = X1 - 1; i < X2; i++) {\n        for (let j = Y1 - 1; j < Y2; j++) {\n            total += Arr[i][j];\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O((X2 - X1 + 1) * (Y2 - Y1 + 1)), one addition per cell in the rectangle. At most O(N * M)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the total and the loop indices."
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Row by Row"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Row i costs exactly i coins. So build the staircase one row at a time and stop when the remaining coins cannot fill the next row."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the number of coins left and the size of the next row, starting at 1. While the coins left are at least the row size, pay for that row and move to the next one. The number of rows paid for is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 8, row 1 leaves 7 coins, row 2 leaves 5, and row 3 leaves 2. Row 4 needs 4 coins, but only 2 remain, so the answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "Subtracting from n avoids adding up a running total, which could exceed the 32-bit limit. The loop runs about 65,000 times at most, because k rows use k(k+1)/2 coins."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with row = 1.",
+    "While n >= row, subtract row from n.",
+    "After each subtraction, increase row by 1.",
+    "Return row - 1, the last row that was filled."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrangeCoins(int n) {\n        int row = 1;\n        // Pay for each row while enough coins remain\n        while (n >= row) {\n            n -= row;\n            row++;\n        }\n        return row - 1;\n    }\n};",
+     "java": "class Solution {\n    public int arrangeCoins(int n) {\n        int row = 1;\n        // Pay for each row while enough coins remain\n        while (n >= row) {\n            n -= row;\n            row++;\n        }\n        return row - 1;\n    }\n}",
+     "python": "class Solution:\n    def arrangeCoins(self, n: int) -> int:\n        row = 1\n        # Pay for each row while enough coins remain\n        while n >= row:\n            n -= row\n            row += 1\n        return row - 1",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar arrangeCoins = function(n) {\n    let row = 1;\n    // Pay for each row while enough coins remain\n    while (n >= row) {\n        n -= row;\n        row++;\n    }\n    return row - 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√n), since k complete rows need about k²/2 coins."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two numbers are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Search on Rows"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "k complete rows need k(k+1)/2 coins. This cost only grows as k grows, so every row count up to the answer is affordable and every larger one is not. Binary search can find that boundary."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Search k between 1 and n. Take the middle value mid and compute its cost. If the cost is at most n, mid rows fit, so try larger values. Otherwise, try smaller ones. When the range is empty, the upper end is the largest k that fits."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 8, the range is 1 to 8. mid = 4 costs 10, which is too much, so the range becomes 1 to 3. mid = 2 costs 3, which fits, so the range becomes 3 to 3. mid = 3 costs 6, which fits. The low end moves to 4, and the answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "The cost can be far larger than a 32-bit integer, so use 64-bit arithmetic where needed. In JavaScript, costs near the boundary are small enough to be exact. Much larger costs may be rounded, but they still compare as greater than n."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set low = 1 and high = n.",
+    "Take mid between low and high.",
+    "Compute cost = mid * (mid + 1) / 2.",
+    "If cost <= n, set low = mid + 1.",
+    "Otherwise, set high = mid - 1.",
+    "When low passes high, return high."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrangeCoins(int n) {\n        long long low = 1, high = n;\n        while (low <= high) {\n            long long mid = low + (high - low) / 2;\n            // mid rows fit: look for more\n            if (mid * (mid + 1) / 2 <= n) low = mid + 1;\n            else high = mid - 1;\n        }\n        return (int) high;\n    }\n};",
+     "java": "class Solution {\n    public int arrangeCoins(int n) {\n        long low = 1, high = n;\n        while (low <= high) {\n            long mid = low + (high - low) / 2;\n            // mid rows fit: look for more\n            if (mid * (mid + 1) / 2 <= n) low = mid + 1;\n            else high = mid - 1;\n        }\n        return (int) high;\n    }\n}",
+     "python": "class Solution:\n    def arrangeCoins(self, n: int) -> int:\n        low, high = 1, n\n        while low <= high:\n            mid = (low + high) // 2\n            # mid rows fit: look for more\n            if mid * (mid + 1) // 2 <= n:\n                low = mid + 1\n            else:\n                high = mid - 1\n        return high",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar arrangeCoins = function(n) {\n    let low = 1, high = n;\n    while (low <= high) {\n        const mid = Math.floor((low + high) / 2);\n        // mid rows fit: look for more\n        if (mid * (mid + 1) / 2 <= n) low = mid + 1;\n        else high = mid - 1;\n    }\n    return high;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log n), since each step halves the range."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few numbers are stored."
+  }
+ ]
+}

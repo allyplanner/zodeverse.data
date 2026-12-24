@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count by Last Ball"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Build the line from left to right. To add a ball, you only need to know how many balls of each type are used and which type is last. Many different lines share this information, so count them together."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `x`, `y` and `z` count the valid lines that use `i` P, `j` Q and `k` R balls and end in P, Q or R."
+  },
+  {
+   "type": "p5",
+   "text": "A line ending in P is a shorter line ending in Q or R, plus one P. So `x(i,j,k) = y(i-1,j,k) + z(i-1,j,k)`. The other two follow the same rule. A single ball is one valid line."
+  },
+  {
+   "type": "p5",
+   "text": "For p = q = r = 1, using one P and one Q gives two lines: QP ends in P and PQ ends in Q. With all three balls, each ending has 2 lines, so the total is 6."
+  },
+  {
+   "type": "p5",
+   "text": "To save memory, keep one `(j, k)` table and update it for each `i`. Before cell `(j, k)` is overwritten, it still holds the values for `i-1`. Cells with smaller `j` or `k` already hold the values for `i`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop `i` from 0 to `p`, `j` from 0 to `q`, `k` from 0 to `r`.",
+    "Compute each ending from the two other endings, with one ball fewer.",
+    "Set the matching count to 1 when exactly one ball is used.",
+    "Take every sum modulo 10^9 + 7.",
+    "Return `x + y + z` for the cell `(q, r)`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countArrangements(int p, int q, int r) {\n        const int M = 1000000007;\n        int w = r + 1;\n        vector<int> x((q + 1) * w), y(x), z(x);\n        for (int i = 0; i <= p; i++) {\n            for (int j = 0; j <= q; j++) {\n                for (int k = 0; k <= r; k++) {\n                    int c = j * w + k;\n                    // y[c], z[c] still belong to i - 1\n                    int a = i ? (y[c] + z[c]) % M : 0;\n                    int b = j ? (x[c - w] + z[c - w]) % M : 0;\n                    int d = k ? (x[c - 1] + y[c - 1]) % M : 0;\n                    if (i + j + k == 1) {\n                        a = i;\n                        b = j;\n                        d = k;\n                    }\n                    x[c] = a;\n                    y[c] = b;\n                    z[c] = d;\n                }\n            }\n        }\n        return ((long long)x.back() + y.back() + z.back()) % M;\n    }\n};",
+     "java": "class Solution {\n    public int countArrangements(int p, int q, int r) {\n        final int M = 1000000007;\n        int w = r + 1;\n        int size = (q + 1) * w;\n        int[] x = new int[size], y = new int[size], z = new int[size];\n        for (int i = 0; i <= p; i++) {\n            for (int j = 0; j <= q; j++) {\n                for (int k = 0; k <= r; k++) {\n                    int c = j * w + k;\n                    // y[c], z[c] still belong to i - 1\n                    int a = i > 0 ? (y[c] + z[c]) % M : 0;\n                    int b = j > 0 ? (x[c - w] + z[c - w]) % M : 0;\n                    int d = k > 0 ? (x[c - 1] + y[c - 1]) % M : 0;\n                    if (i + j + k == 1) {\n                        a = i;\n                        b = j;\n                        d = k;\n                    }\n                    x[c] = a;\n                    y[c] = b;\n                    z[c] = d;\n                }\n            }\n        }\n        int last = size - 1;\n        return (int) (((long) x[last] + y[last] + z[last]) % M);\n    }\n}",
+     "python": "class Solution:\n    def countArrangements(self, p: int, q: int, r: int) -> int:\n        M = 1000000007\n        w = r + 1\n        size = (q + 1) * w\n        x, y, z = [0] * size, [0] * size, [0] * size\n        for i in range(p + 1):\n            for j in range(q + 1):\n                for k in range(w):\n                    c = j * w + k\n                    # y[c], z[c] still belong to i - 1\n                    a = (y[c] + z[c]) % M if i else 0\n                    b = (x[c - w] + z[c - w]) % M if j else 0\n                    d = (x[c - 1] + y[c - 1]) % M if k else 0\n                    if i + j + k == 1:\n                        a, b, d = i, j, k\n                    x[c], y[c], z[c] = a, b, d\n        return (x[-1] + y[-1] + z[-1]) % M",
+     "javascript": "/**\n * @param {number} p\n * @param {number} q\n * @param {number} r\n * @return {number}\n */\nvar countArrangements = function(p, q, r) {\n    const M = 1000000007;\n    const w = r + 1;\n    const size = (q + 1) * w;\n    const x = new Array(size).fill(0);\n    const y = x.slice();\n    const z = x.slice();\n    for (let i = 0; i <= p; i++) {\n        for (let j = 0; j <= q; j++) {\n            for (let k = 0; k <= r; k++) {\n                const c = j * w + k;\n                // y[c], z[c] still belong to i - 1\n                let a = i ? (y[c] + z[c]) % M : 0;\n                let b = j ? (x[c - w] + z[c - w]) % M : 0;\n                let d = k ? (x[c - 1] + y[c - 1]) % M : 0;\n                if (i + j + k === 1) {\n                    a = i;\n                    b = j;\n                    d = k;\n                }\n                x[c] = a;\n                y[c] = b;\n                z[c] = d;\n            }\n        }\n    }\n    return (x[size - 1] + y[size - 1] + z[size - 1]) % M;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(p·q·r), with constant work per state."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(q·r), for one layer of counts."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Place R Last"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "First arrange only the P and Q balls, allowing equal neighbours. Each equal pair must then be split by an R. The remaining R balls can go into any other gaps, at most one per gap."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Group the P balls into `i` blocks of consecutive P's, and the Q balls into `j` blocks. There are `C(p-1, i-1)` ways to choose the P block sizes and `C(q-1, j-1)` for Q."
+  },
+  {
+   "type": "p5",
+   "text": "Blocks must alternate, so `i` and `j` differ by at most 1. If `i = j`, either letter can start, giving 2 orders. Otherwise there is 1."
+  },
+  {
+   "type": "p5",
+   "text": "This line has `d = p + q - i - j` equal pairs and `p + q + 1` gaps. Put one R in each of the `d` bad gaps. Then choose `r - d` of the other `p + q + 1 - d` gaps."
+  },
+  {
+   "type": "p5",
+   "text": "For p = q = r = 2, `(i,j) = (1,1)` gives PPQQ and QQPP, with 1 way each: 2. `(1,2)` gives QPPQ with 4 ways. `(2,1)` gives PQQP with 4 ways. `(2,2)` gives PQPQ and QPQP with 10 ways each. The total is 30."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build binomial coefficients with Pascal's rule, modulo 10^9 + 7.",
+    "Loop over `i` from 1 to `p`.",
+    "Try `j` equal to `i-1`, `i` and `i+1`, within 1 to `q`.",
+    "Skip the pair if `d > r`.",
+    "Add orders × block choices × gap choices."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countArrangements(int p, int q, int r) {\n        const long long M = 1000000007;\n        int n = p + q + r + 2;\n        vector<vector<int>> C(n, vector<int>(n));\n        for (int a = 0; a < n; a++) {\n            C[a][0] = 1;\n            for (int b = 1; b <= a; b++)\n                C[a][b] = (C[a - 1][b - 1] + C[a - 1][b]) % M;\n        }\n        long long ans = 0;\n        for (int i = 1; i <= p; i++) {\n            for (int j = max(1, i - 1); j <= min(q, i + 1); j++) {\n                int d = p + q - i - j;  // equal pairs to split\n                if (d > r) continue;\n                long long ways = (long long)C[p - 1][i - 1] * C[q - 1][j - 1] % M;\n                ways = ways * C[p + q + 1 - d][r - d] % M;\n                ans = (ans + ways * (i == j ? 2 : 1)) % M;\n            }\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int countArrangements(int p, int q, int r) {\n        final long M = 1000000007L;\n        int n = p + q + r + 2;\n        long[][] C = new long[n][n];\n        for (int a = 0; a < n; a++) {\n            C[a][0] = 1;\n            for (int b = 1; b <= a; b++)\n                C[a][b] = (C[a - 1][b - 1] + C[a - 1][b]) % M;\n        }\n        long ans = 0;\n        for (int i = 1; i <= p; i++) {\n            for (int j = Math.max(1, i - 1); j <= Math.min(q, i + 1); j++) {\n                int d = p + q - i - j;  // equal pairs to split\n                if (d > r) continue;\n                long ways = C[p - 1][i - 1] * C[q - 1][j - 1] % M;\n                ways = ways * C[p + q + 1 - d][r - d] % M;\n                ans = (ans + ways * (i == j ? 2 : 1)) % M;\n            }\n        }\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def countArrangements(self, p: int, q: int, r: int) -> int:\n        M = 1000000007\n        n = p + q + r + 2\n        C = [[0] * n for _ in range(n)]\n        for a in range(n):\n            C[a][0] = 1\n            for b in range(1, a + 1):\n                C[a][b] = (C[a - 1][b - 1] + C[a - 1][b]) % M\n\n        ans = 0\n        for i in range(1, p + 1):\n            for j in range(max(1, i - 1), min(q, i + 1) + 1):\n                d = p + q - i - j  # equal pairs to split\n                if d > r:\n                    continue\n                ways = C[p - 1][i - 1] * C[q - 1][j - 1] * C[p + q + 1 - d][r - d]\n                ans = (ans + ways * (2 if i == j else 1)) % M\n        return ans",
+     "javascript": "/**\n * @param {number} p\n * @param {number} q\n * @param {number} r\n * @return {number}\n */\nvar countArrangements = function(p, q, r) {\n    const M = 1000000007;\n    // split b into halves so products stay exact\n    const mul = (a, b) =>\n        ((a * (b >>> 16)) % M * 65536 + a * (b & 65535)) % M;\n    const n = p + q + r + 2;\n    const C = [];\n    for (let a = 0; a < n; a++) {\n        C.push(new Array(n).fill(0));\n        C[a][0] = 1;\n        for (let b = 1; b <= a; b++)\n            C[a][b] = (C[a - 1][b - 1] + C[a - 1][b]) % M;\n    }\n    let ans = 0;\n    for (let i = 1; i <= p; i++) {\n        for (let j = Math.max(1, i - 1); j <= Math.min(q, i + 1); j++) {\n            const d = p + q - i - j;  // equal pairs to split\n            if (d > r) continue;\n            let ways = mul(C[p - 1][i - 1], C[q - 1][j - 1]);\n            ways = mul(ways, C[p + q + 1 - d][r - d]);\n            ans = (ans + ways * (i === j ? 2 : 1)) % M;\n        }\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O((p+q+r)^2) to build the table; the counting loop is only O(p)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O((p+q+r)^2) for the table."
+  }
+ ]
+}

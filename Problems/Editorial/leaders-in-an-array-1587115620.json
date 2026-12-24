@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Stack of Surviving Candidates"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Read the array from left to right and keep only the values that can still be leaders. A value stops being a candidate as soon as a strictly larger value appears after it. Checking every element against everything on its right also works, but it takes too long for 10^6 elements."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a stack of candidates. Before adding a new value, pop every candidate that is smaller than it. Equal values stay, because a leader may be equal to elements on its right."
+  },
+  {
+   "type": "p5",
+   "text": "The stack never increases from bottom to top. So the smaller candidates are always on top, and you can stop popping at the first value that is large enough. Whatever remains at the end was never beaten, and it is already in the original order."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [16, 17, 4, 3, 5, 2], 16 is pushed and then popped by 17. Next, 4 and 3 are pushed. Then 5 pops both of them. Finally 2 is pushed. The stack is [17, 5, 2], which is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty stack.",
+    "For each value, pop while the top is smaller than it.",
+    "Push the value.",
+    "Return the stack from bottom to top."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> leaders(vector<int>& arr) {\n        vector<int> st;\n        for (int x : arr) {\n            // Smaller values can no longer be leaders\n            while (!st.empty() && st.back() < x) st.pop_back();\n            st.push_back(x);\n        }\n        return st;\n    }\n};",
+     "java": "class Solution {\n    public int[] leaders(int[] arr) {\n        int[] st = new int[arr.length];\n        int size = 0;\n        for (int x : arr) {\n            // Smaller values can no longer be leaders\n            while (size > 0 && st[size - 1] < x) size--;\n            st[size++] = x;\n        }\n        return Arrays.copyOf(st, size);\n    }\n}",
+     "python": "class Solution:\n    def leaders(self, arr: List[int]) -> List[int]:\n        st = []\n        for x in arr:\n            # Smaller values can no longer be leaders\n            while st and st[-1] < x:\n                st.pop()\n            st.append(x)\n        return st",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar leaders = function(arr) {\n    const st = [];\n    for (const x of arr) {\n        // Smaller values can no longer be leaders\n        while (st.length && st[st.length - 1] < x) st.pop();\n        st.push(x);\n    }\n    return st;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each element is pushed once and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Scan From the Right"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An element is a leader exactly when it is at least as large as the maximum of everything on its right. If you walk from right to left, you can keep that maximum in a single variable. Each element then needs only one comparison."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start at the last element and move left. Keep `best`, the largest value seen so far. If the current value is greater than or equal to `best`, it is a leader. Record it and make it the new `best`."
+  },
+  {
+   "type": "p5",
+   "text": "The comparison must include equality, so that repeated leaders are all kept. Leaders are found from right to left, so reverse the list before returning it."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [10, 4, 2, 4, 1], start with best = -1. The value 1 is a leader, and so is 4. The value 2 is smaller than 4, so skip it. The next 4 equals best, so it is a leader. Then 10 is a leader. You collected [1, 4, 4, 10]. Reversed, this is [10, 4, 4, 1]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to -1, which is below every allowed value.",
+    "Visit the elements from last to first.",
+    "If a value is at least `best`, record it and update `best`.",
+    "Reverse the recorded values and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> leaders(vector<int>& arr) {\n        vector<int> res;\n        int best = -1; // largest value to the right\n        for (int i = (int)arr.size() - 1; i >= 0; i--) {\n            if (arr[i] >= best) {\n                best = arr[i];\n                res.push_back(best);\n            }\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] leaders(int[] arr) {\n        int[] res = new int[arr.length];\n        int start = arr.length;\n        int best = -1; // largest value to the right\n        // Fill from the back, so no reversal is needed\n        for (int i = arr.length - 1; i >= 0; i--) {\n            if (arr[i] >= best) {\n                best = arr[i];\n                res[--start] = best;\n            }\n        }\n        return Arrays.copyOfRange(res, start, arr.length);\n    }\n}",
+     "python": "class Solution:\n    def leaders(self, arr: List[int]) -> List[int]:\n        res = []\n        best = -1  # largest value to the right\n        for x in reversed(arr):\n            if x >= best:\n                best = x\n                res.append(x)\n        res.reverse()\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar leaders = function(arr) {\n    const res = [];\n    let best = -1; // largest value to the right\n    for (let i = arr.length - 1; i >= 0; i--) {\n        if (arr[i] >= best) {\n            best = arr[i];\n            res.push(best);\n        }\n    }\n    return res.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), for one pass and one reversal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned list."
+  }
+ ]
+}

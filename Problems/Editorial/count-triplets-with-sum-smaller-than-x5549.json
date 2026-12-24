@@ -1,0 +1,251 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Triplet"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The condition `i < j < k` means every group of three different positions is counted exactly once. So we can build each group, add its three values, and count it if the total is below `sum`. Nothing is skipped, so the count is correct."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use three nested loops. The first picks `i`. The second picks `j` after `i`. The third picks `k` after `j`. Starting each loop just past the previous index stops the same three elements from being counted again in a different order."
+  },
+  {
+   "type": "p5",
+   "text": "Once `i` and `j` are fixed, the third value only has to satisfy `arr[k] < sum - arr[i] - arr[j]`. We can compute that limit once and compare every later element with it."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr = [-2, 0, 1, 3]` with `sum = 2`. There are four triplets. `(-2, 0, 1)` gives -1 and `(-2, 0, 3)` gives 1, so both count. `(-2, 1, 3)` gives 2, which is not strictly smaller. `(0, 1, 3)` gives 4. The answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "This is easy to write, but the work grows with the cube of the size. With 1000 elements there are about 166 million triplets. The largest possible answer is that same number, so a 32-bit integer is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `count` to 0.",
+    "Loop over every first index `i`.",
+    "Loop over every second index `j > i` and compute `need = sum - arr[i] - arr[j]`.",
+    "Loop over every `k > j` and add 1 if `arr[k] < need`.",
+    "Return `count`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTriplets(vector<int>& arr, int sum) {\n        int n = arr.size(), count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int need = sum - arr[i] - arr[j];\n                for (int k = j + 1; k < n; k++) {\n                    if (arr[k] < need) count++;\n                }\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int countTriplets(int[] arr, int sum) {\n        int n = arr.length, count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int need = sum - arr[i] - arr[j];\n                for (int k = j + 1; k < n; k++) {\n                    if (arr[k] < need) count++;\n                }\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countTriplets(self, arr: List[int], sum: int) -> int:\n        n = len(arr)\n        count = 0\n        for i in range(n):\n            for j in range(i + 1, n):\n                need = sum - arr[i] - arr[j]\n                # Count the third elements after j that are small enough\n                count += len([1 for x in arr[j + 1:] if x < need])\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} sum\n * @return {number}\n */\nvar countTriplets = function(arr, sum) {\n    const n = arr.length;\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            const need = sum - arr[i] - arr[j];\n            for (let k = j + 1; k < n; k++) {\n                if (arr[k] < need) count++;\n            }\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3), because every triplet is examined once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra for the C++, Java and JavaScript versions. The Python version builds temporary lists, so it uses O(n)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After fixing two elements, we do not need to test third elements one by one. We only need to know how many are smaller than `sum - arr[i] - arr[j]`. In a sorted array those values sit together at the front of the remaining part, so binary search can find where they end."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First sort the array. This is safe because we are only counting groups of three values. Reordering the array changes their positions, but not which groups exist or what they add up to."
+  },
+  {
+   "type": "p5",
+   "text": "For each pair `i < j`, compute `need = sum - arr[i] - arr[j]`. Search the range after `j` for the first position whose value is at least `need`. Call it `p`. Every position from `j + 1` to `p - 1` works, so add `p - (j + 1)`. If nothing works, `p` equals `j + 1` and we add 0."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr = [5, 1, 3, 4, 7]` with `sum = 12`. Sorted, it is `[1, 3, 4, 5, 7]`."
+  },
+  {
+   "type": "p5",
+   "text": "For the pair `(1, 3)`, `need` is 8. The values after 3 are `4, 5, 7`, and all are below 8, so we add 3."
+  },
+  {
+   "type": "p5",
+   "text": "For the pair `(1, 4)`, `need` is 7. The values after 4 are `5, 7`, and only 5 is below 7, so we add 1."
+  },
+  {
+   "type": "p5",
+   "text": "Every other pair adds 0. The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `arr` in increasing order.",
+    "Loop over every pair `i < j`.",
+    "Compute `need = sum - arr[i] - arr[j]`.",
+    "Binary search after `j` for the first value `>= need`, at position `p`.",
+    "Add `p - j - 1` to the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTriplets(vector<int>& arr, int sum) {\n        sort(arr.begin(), arr.end());\n        int n = arr.size(), count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int need = sum - arr[i] - arr[j];\n                // First position after j with a value >= need\n                auto start = arr.begin() + j + 1;\n                count += lower_bound(start, arr.end(), need) - start;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int countTriplets(int[] arr, int sum) {\n        Arrays.sort(arr);\n        int n = arr.length, count = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                int need = sum - arr[i] - arr[j];\n                // Find the first position after j with a value >= need\n                int lo = j + 1, hi = n;\n                while (lo < hi) {\n                    int mid = (lo + hi) / 2;\n                    if (arr[mid] < need) lo = mid + 1;\n                    else hi = mid;\n                }\n                count += lo - (j + 1);\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countTriplets(self, arr: List[int], sum: int) -> int:\n        arr.sort()\n        n = len(arr)\n        count = 0\n        for i in range(n):\n            for j in range(i + 1, n):\n                need = sum - arr[i] - arr[j]\n                # First position after j with a value >= need\n                p = bisect.bisect_left(arr, need, j + 1)\n                count += p - (j + 1)\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} sum\n * @return {number}\n */\nvar countTriplets = function(arr, sum) {\n    arr.sort((a, b) => a - b);\n    const n = arr.length;\n    let count = 0;\n    for (let i = 0; i < n; i++) {\n        for (let j = i + 1; j < n; j++) {\n            const need = sum - arr[i] - arr[j];\n            // Find the first position after j with a value >= need\n            let lo = j + 1, hi = n;\n            while (lo < hi) {\n                const mid = (lo + hi) >> 1;\n                if (arr[mid] < need) lo = mid + 1;\n                else hi = mid;\n            }\n            count += lo - (j + 1);\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2 log n), because each of the O(n^2) pairs does one binary search."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra beyond what sorting uses internally."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array and fix only the smallest element of the triplet. If the smallest and largest remaining candidates give a sum below `sum`, then every value between them also works as the largest, so we can count them all at once. If the sum is too big, that largest value can be thrown away."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each `i`, put `left` at `i + 1` and `right` at the last index."
+  },
+  {
+   "type": "p5",
+   "text": "If `arr[i] + arr[left] + arr[right] < sum`, keep `left` as the second element. The third can be any position from `left + 1` to `right`, since none of those values exceeds `arr[right]`. Add `right - left`. All triplets using this `left` are now counted, so move `left` forward."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise the sum is too big. `arr[left]` is the smallest partner available, so `arr[right]` cannot work with any other partner either. Move `right` back."
+  },
+  {
+   "type": "p5",
+   "text": "Take the sorted array `[1, 3, 4, 5, 7]` with `sum = 12`, and fix 1."
+  },
+  {
+   "type": "p5",
+   "text": "- `1 + 3 + 7 = 11` works. Add 3 and move `left` to 4."
+  },
+  {
+   "type": "p5",
+   "text": "- `1 + 4 + 7 = 12` is too big. Move `right` to 5."
+  },
+  {
+   "type": "p5",
+   "text": "- `1 + 4 + 5 = 10` works. Add 1 and move `left` to 5."
+  },
+  {
+   "type": "p5",
+   "text": "The pointers now meet. Fixing 3 or 4 finds nothing, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Each step moves one pointer, so one value of `i` costs only a single pass. This removes the binary search used before."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `arr` in increasing order.",
+    "For each `i`, set `left = i + 1` and `right = n - 1`.",
+    "While `left < right`, compute the sum of the three values.",
+    "If it is below `sum`, add `right - left` and increase `left`.",
+    "Otherwise, decrease `right`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countTriplets(vector<int>& arr, int sum) {\n        sort(arr.begin(), arr.end());\n        int n = arr.size(), count = 0;\n        for (int i = 0; i < n - 2; i++) {\n            int left = i + 1, right = n - 1;\n            while (left < right) {\n                if (arr[i] + arr[left] + arr[right] < sum) {\n                    // Every third element in (left, right] works\n                    count += right - left;\n                    left++;\n                } else {\n                    right--;\n                }\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int countTriplets(int[] arr, int sum) {\n        Arrays.sort(arr);\n        int n = arr.length, count = 0;\n        for (int i = 0; i < n - 2; i++) {\n            int left = i + 1, right = n - 1;\n            while (left < right) {\n                if (arr[i] + arr[left] + arr[right] < sum) {\n                    // Every third element in (left, right] works\n                    count += right - left;\n                    left++;\n                } else {\n                    right--;\n                }\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countTriplets(self, arr: List[int], sum: int) -> int:\n        arr.sort()\n        n = len(arr)\n        count = 0\n        for i in range(n - 2):\n            left, right = i + 1, n - 1\n            while left < right:\n                if arr[i] + arr[left] + arr[right] < sum:\n                    # Every third element in (left, right] works\n                    count += right - left\n                    left += 1\n                else:\n                    right -= 1\n        return count",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} sum\n * @return {number}\n */\nvar countTriplets = function(arr, sum) {\n    arr.sort((a, b) => a - b);\n    const n = arr.length;\n    let count = 0;\n    for (let i = 0; i < n - 2; i++) {\n        let left = i + 1, right = n - 1;\n        while (left < right) {\n            if (arr[i] + arr[left] + arr[right] < sum) {\n                // Every third element in (left, right] works\n                count += right - left;\n                left++;\n            } else {\n                right--;\n            }\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each of the n choices of `i` takes one linear pass, after an O(n log n) sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra beyond what sorting uses internally."
+  }
+ ]
+}

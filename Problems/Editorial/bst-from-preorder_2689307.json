@@ -1,0 +1,147 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Split Each Subtree's Range"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Preorder lists the root first, then the whole left subtree, then the whole right subtree. So every subtree is one continuous block of the array. Inside a block, all values smaller than the root come before all larger ones, so binary search can find where the right subtree starts."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a list of unfinished jobs. Each job holds a node and the block `lo..hi` of its subtree, where `preorder[lo]` is the node itself. Search positions `lo+1..hi` for the first value larger than the node. Call that position `mid`. If there is none, `mid = hi+1`."
+  },
+  {
+   "type": "p5",
+   "text": "The left subtree is `lo+1..mid-1` and the right subtree is `mid..hi`. For each non-empty block, create a child from its first value and add a new job. An explicit list avoids deep recursion when the tree is one long chain."
+  },
+  {
+   "type": "p5",
+   "text": "For `preorder = [8, 5, 1, 7, 10, 12]`, root 8 owns positions 0..5. The first larger value is 10 at position 4. So 5 heads the left block 1..3, and 10 heads the right block 4..5. Inside the block of 5, the split is at value 7."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create the root from `preorder[0]` with the block covering the whole array.",
+    "Take one job from the list.",
+    "Binary search its block for the first value larger than the node.",
+    "Create a left child if the left block is non-empty, and add its job.",
+    "Create a right child if the right block is non-empty, and add its job.",
+    "Repeat until no jobs remain."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* bstFromPreorder(vector<int>& preorder) {\n        int n = preorder.size();\n        // nextLarger[i]: first index after i holding a larger value\n        vector<int> nextLarger(n, n), st;\n        for (int i = 0; i < n; i++) {\n            while (!st.empty() && preorder[st.back()] < preorder[i]) {\n                nextLarger[st.back()] = i;\n                st.pop_back();\n            }\n            st.push_back(i);\n        }\n        TreeNode* root = new TreeNode(preorder[0]);\n        // Each job: node and the block [lo, hi] of its subtree\n        vector<tuple<TreeNode*, int, int>> jobs;\n        jobs.push_back({root, 0, n - 1});\n        while (!jobs.empty()) {\n            auto [node, lo, hi] = jobs.back();\n            jobs.pop_back();\n            // The right subtree starts at the first larger value\n            int l = min(nextLarger[lo], hi + 1);\n            if (l > lo + 1) {\n                node->left = new TreeNode(preorder[lo + 1]);\n                jobs.push_back({node->left, lo + 1, l - 1});\n            }\n            if (l <= hi) {\n                node->right = new TreeNode(preorder[l]);\n                jobs.push_back({node->right, l, hi});\n            }\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode bstFromPreorder(int[] preorder) {\n        int n = preorder.length;\n\n        // nextLarger[i] = first index after i with a larger value, or n\n        int[] nextLarger = new int[n];\n        Deque<Integer> waiting = new ArrayDeque<>();\n        Arrays.fill(nextLarger, n);\n        for (int i = 0; i < n; i++) {\n            while (!waiting.isEmpty() && preorder[waiting.peek()] < preorder[i]) {\n                nextLarger[waiting.pop()] = i;\n            }\n            waiting.push(i);\n        }\n\n        TreeNode root = new TreeNode(preorder[0]);\n        // nodes and their blocks [lo, hi] are stored side by side\n        Deque<TreeNode> nodes = new ArrayDeque<>();\n        Deque<int[]> blocks = new ArrayDeque<>();\n        nodes.push(root);\n        blocks.push(new int[]{0, n - 1});\n        while (!nodes.isEmpty()) {\n            TreeNode node = nodes.pop();\n            int[] block = blocks.pop();\n            int lo = block[0], hi = block[1];\n            // The right subtree starts at the first larger value in the block\n            int split = Math.min(nextLarger[lo], hi + 1);\n            if (split > lo + 1) {\n                node.left = new TreeNode(preorder[lo + 1]);\n                nodes.push(node.left);\n                blocks.push(new int[]{lo + 1, split - 1});\n            }\n            if (split <= hi) {\n                node.right = new TreeNode(preorder[split]);\n                nodes.push(node.right);\n                blocks.push(new int[]{split, hi});\n            }\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def bstFromPreorder(self, preorder: List[int]) -> Optional[TreeNode]:\n        n = len(preorder)\n        nodes = [TreeNode(v) for v in preorder]\n        # greater[i] is the first later position with a larger value, or n\n        greater = [n] * n\n        waiting = []\n        for i, v in enumerate(preorder):\n            while waiting and preorder[waiting[-1]] < v:\n                greater[waiting.pop()] = i\n            waiting.append(i)\n        # Each entry (i, end) means positions i..end-1 form the subtree rooted at i\n        todo = [(0, n)]\n        while todo:\n            i, end = todo.pop()\n            split = min(greater[i], end)\n            # Smaller values come first and form the left subtree\n            if i + 1 < split:\n                nodes[i].left = nodes[i + 1]\n                todo.append((i + 1, split))\n            # The rest of the range forms the right subtree\n            if split < end:\n                nodes[i].right = nodes[split]\n                todo.append((split, end))\n        return nodes[0]",
+     "javascript": "var bstFromPreorder = function(preorder) {\n    const n = preorder.length;\n    // nextGreater[i]: first index after i holding a larger value, or n\n    const nextGreater = new Array(n).fill(n);\n    const stack = [];\n    for (let i = 0; i < n; i++) {\n        while (stack.length && preorder[stack[stack.length - 1]] < preorder[i]) {\n            nextGreater[stack.pop()] = i;\n        }\n        stack.push(i);\n    }\n    const root = new TreeNode(preorder[0]);\n    // Each job: node and the block [lo, hi] of its subtree\n    const jobs = [[root, 0, n - 1]];\n    while (jobs.length) {\n        const [node, lo, hi] = jobs.pop();\n        // Start of the right subtree within this block\n        const split = Math.min(nextGreater[lo], hi + 1);\n        if (split > lo + 1) {\n            node.left = new TreeNode(preorder[lo + 1]);\n            jobs.push([node.left, lo + 1, split - 1]);\n        }\n        if (split <= hi) {\n            node.right = new TreeNode(preorder[split]);\n            jobs.push([node.right, split, hi]);\n        }\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), one binary search for each of the N nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the list of jobs and the tree."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Pass With Stack"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each new value in preorder hangs below a node on the path to the previous value. A smaller value becomes the left child of the previous node. A larger value becomes the right child of the last ancestor that is smaller than it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a stack of nodes that can still receive a child. From bottom to top, their values decrease."
+  },
+  {
+   "type": "p5",
+   "text": "For a new value, pop every node smaller than it. If you popped anything, the new node is the right child of the last node popped. That is the largest value still below the new one. If you popped nothing, it is the left child of the top node. Then push the new node."
+  },
+  {
+   "type": "p5",
+   "text": "A popped node never needs to return. All later values come after we have moved into a right subtree, past that node's range."
+  },
+  {
+   "type": "p5",
+   "text": "For `preorder = [10, 5, 1, 7, 40, 50]`, values 10, 5, 1 form a left chain, so the stack is `[10, 5, 1]`. Value 7 pops 1 and 5, and becomes the right child of 5. The stack is now `[10, 7]`. Value 40 pops 7 and 10, and becomes the right child of 10. Value 50 goes right of 40."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create the root and push it on the stack.",
+    "For each later value, create a node.",
+    "Pop while the top value is smaller, remembering the last popped node.",
+    "Attach the new node right of that node, or left of the top if nothing was popped.",
+    "Push the new node."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* bstFromPreorder(vector<int>& preorder) {\n        TreeNode* root = new TreeNode(preorder[0]);\n        vector<TreeNode*> st = {root};\n        for (int i = 1; i < (int)preorder.size(); i++) {\n            TreeNode* node = new TreeNode(preorder[i]);\n            TreeNode* last = nullptr;\n            // Pop all nodes smaller than the new value\n            while (!st.empty() && st.back()->val < node->val) {\n                last = st.back();\n                st.pop_back();\n            }\n            if (last) last->right = node;\n            else st.back()->left = node;\n            st.push_back(node);\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode bstFromPreorder(int[] preorder) {\n        TreeNode root = new TreeNode(preorder[0]);\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        stack.push(root);\n        for (int i = 1; i < preorder.length; i++) {\n            TreeNode node = new TreeNode(preorder[i]);\n            TreeNode last = null;\n            // Pop all nodes smaller than the new value\n            while (!stack.isEmpty() && stack.peek().val < node.val) {\n                last = stack.pop();\n            }\n            if (last != null) last.right = node;\n            else stack.peek().left = node;\n            stack.push(node);\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def bstFromPreorder(self, preorder: List[int]) -> Optional[TreeNode]:\n        root = TreeNode(preorder[0])\n        stack = [root]\n        for i in range(1, len(preorder)):\n            node = TreeNode(preorder[i])\n            last = None\n            # Pop all nodes smaller than the new value\n            while stack and stack[-1].val < node.val:\n                last = stack.pop()\n            if last:\n                last.right = node\n            else:\n                stack[-1].left = node\n            stack.append(node)\n        return root",
+     "javascript": "var bstFromPreorder = function(preorder) {\n    const root = new TreeNode(preorder[0]);\n    const stack = [root];\n    for (let i = 1; i < preorder.length; i++) {\n        const node = new TreeNode(preorder[i]);\n        let last = null;\n        // Pop all nodes smaller than the new value\n        while (stack.length && stack[stack.length - 1].val < node.val) {\n            last = stack.pop();\n        }\n        if (last) last.right = node;\n        else stack[stack.length - 1].left = node;\n        stack.push(node);\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), each node is pushed once and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the stack in the worst case."
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort, take largest boxes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Apples can be split across boxes, so it does not matter which pack they come from. Only the total number of apples matters. To cover that total with as few boxes as possible, use the biggest boxes first."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Add up all the apples. Sort the capacities from largest to smallest. Take boxes one at a time and subtract each capacity from the apples still left. Stop when nothing is left."
+  },
+  {
+   "type": "p5",
+   "text": "Why is this safe? Suppose a solution uses a small box and skips a bigger one. Swapping them never loses space and never adds a box. So some best solution uses exactly the largest boxes."
+  },
+  {
+   "type": "p5",
+   "text": "For apple = [5, 5, 5] and capacity = [2, 4, 2, 7], the total is 15. The sorted boxes are [7, 4, 2, 2]. The apples left go 15, 8, 4, 2, 0. That takes 4 boxes."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sum all values in `apple`.",
+    "Sort `capacity` in descending order.",
+    "Subtract each capacity from the remaining total and count the box.",
+    "Stop once the remaining total is 0 or less.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumBoxes(vector<int>& apple, vector<int>& capacity) {\n        int left = accumulate(apple.begin(), apple.end(), 0);\n        // Largest boxes first\n        sort(capacity.begin(), capacity.end(), greater<int>());\n        int used = 0;\n        for (int size : capacity) {\n            if (left <= 0) break;\n            left -= size;\n            used++;\n        }\n        return used;\n    }\n};",
+     "java": "class Solution {\n    public int minimumBoxes(int[] apple, int[] capacity) {\n        int left = 0;\n        for (int a : apple) left += a;\n        // Sort ascending, then take the largest boxes first\n        Arrays.sort(capacity);\n        int used = 0;\n        while (left > 0 && used < capacity.length) {\n            left -= capacity[capacity.length - 1 - used];\n            used++;\n        }\n        return used;\n    }\n}",
+     "python": "class Solution:\n    def minimumBoxes(self, apple: List[int], capacity: List[int]) -> int:\n        left = sum(apple)\n        used = 0\n        # Largest boxes first\n        for size in sorted(capacity, reverse=True):\n            if left <= 0:\n                break\n            left -= size\n            used += 1\n        return used",
+     "javascript": "/**\n * @param {number[]} apple\n * @param {number[]} capacity\n * @return {number}\n */\nvar minimumBoxes = function(apple, capacity) {\n    let left = apple.reduce((sum, a) => sum + a, 0);\n    // Largest boxes first\n    capacity.sort((a, b) => b - a);\n    let used = 0;\n    while (left > 0 && used < capacity.length) {\n        left -= capacity[used];\n        used++;\n    }\n    return used;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m log m), for summing the apples and sorting the boxes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m), since sorting may need extra memory of up to this size."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count boxes by size"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We still want the largest boxes first, but we do not need a comparison sort to get that order. Every capacity is between 1 and 50. We can count how many boxes have each size, then visit the sizes from 50 down to 1."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `count`, where `count[s]` is the number of boxes with capacity `s`. Add up the apples. Then go through the sizes from largest to smallest. While apples remain and a box of this size is available, use one."
+  },
+  {
+   "type": "p5",
+   "text": "This picks the same boxes as sorting does. The work of ordering them is replaced by a fixed scan over 50 sizes."
+  },
+  {
+   "type": "p5",
+   "text": "For apple = [5, 5, 5] and capacity = [2, 4, 2, 7], we get count[7] = 1, count[4] = 1 and count[2] = 2. Size 7 leaves 8 apples. Size 4 leaves 4. The two boxes of size 2 leave 2 and then 0. The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sum all values in `apple`.",
+    "Record how many boxes there are of each size from 1 to 50.",
+    "Scan the sizes from 50 down to 1.",
+    "Use boxes of the current size while any remain and apples are left.",
+    "Return the number of boxes used."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumBoxes(vector<int>& apple, vector<int>& capacity) {\n        int left = accumulate(apple.begin(), apple.end(), 0);\n        // count[s] = number of boxes with capacity s\n        int count[51] = {0};\n        for (int c : capacity) count[c]++;\n\n        int used = 0;\n        for (int size = 50; size >= 1 && left > 0; size--) {\n            while (count[size] > 0 && left > 0) {\n                left -= size;\n                count[size]--;\n                used++;\n            }\n        }\n        return used;\n    }\n};",
+     "java": "class Solution {\n    public int minimumBoxes(int[] apple, int[] capacity) {\n        int left = 0;\n        for (int a : apple) left += a;\n        // count[s] = number of boxes with capacity s\n        int[] count = new int[51];\n        for (int c : capacity) count[c]++;\n\n        int used = 0;\n        for (int size = 50; size >= 1 && left > 0; size--) {\n            while (count[size] > 0 && left > 0) {\n                left -= size;\n                count[size]--;\n                used++;\n            }\n        }\n        return used;\n    }\n}",
+     "python": "class Solution:\n    def minimumBoxes(self, apple: List[int], capacity: List[int]) -> int:\n        left = sum(apple)\n        # count[s] = number of boxes with capacity s\n        count = [0] * 51\n        for c in capacity:\n            count[c] += 1\n\n        used = 0\n        for size in range(50, 0, -1):\n            while count[size] > 0 and left > 0:\n                left -= size\n                count[size] -= 1\n                used += 1\n        return used",
+     "javascript": "/**\n * @param {number[]} apple\n * @param {number[]} capacity\n * @return {number}\n */\nvar minimumBoxes = function(apple, capacity) {\n    let left = apple.reduce((sum, a) => sum + a, 0);\n    // count[s] = number of boxes with capacity s\n    const count = new Array(51).fill(0);\n    for (const c of capacity) count[c]++;\n\n    let used = 0;\n    for (let size = 50; size >= 1 && left > 0; size--) {\n        while (count[size] > 0 && left > 0) {\n            left -= size;\n            count[size]--;\n            used++;\n        }\n    }\n    return used;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m + V), where V = 50 is the largest capacity."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(V), for the count array."
+  }
+ ]
+}

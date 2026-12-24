@@ -1,0 +1,210 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Replay operations in order"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "One operation on a pair moves every shared or single bit toward the OR side, and the sum of the two numbers stays the same. Since `(x|y) + (x&y) = x + y` and the two results are farther apart, the sum of their squares never gets smaller. So we should keep pushing bits into larger numbers until no operation can change anything."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a list of numbers where each one contains all the bits of the next. Insert the values one at a time, carrying the new value `x` down the list. At a slot holding `t`, operate on the pair: the slot becomes `t | x` and we carry `t & x` onward. Whatever is left at the end becomes a new slot."
+  },
+  {
+   "type": "p5",
+   "text": "Walking every slot would be too slow. A slot that already contains all bits of `x` does not change. Because the slots are nested, those slots form a prefix of the list, so we can binary search past them. After each real operation the carry loses at least one bit, so there are at most 30 of them per value."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [2,6,5,8]`, inserting 2 and 6 gives `[6,2]`. Inserting 5 turns 6 into 7 and carries 4, which turns 2 into 6, giving `[7,6]`. Inserting 8 gives `[15,6]`. With `k = 2` the answer is 225 + 36 = 261."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty list of nested numbers.",
+    "For each value, binary search for the first slot missing one of its bits.",
+    "Put the OR in that slot and carry the AND to later slots.",
+    "If the carry is non-zero and no such slot exists, append it.",
+    "Sum the squares of the first `k` slots, modulo 10^9 + 7."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(vector<int>& nums, int k) {\n        const long long MOD = 1000000007;\n        vector<int> slots;  // each slot contains all bits of the next\n        for (int x : nums) {\n            int start = 0;\n            while (x > 0) {\n                int lo = start, hi = slots.size();\n                while (lo < hi) {  // first slot missing a bit of x\n                    int mid = (lo + hi) / 2;\n                    if ((slots[mid] & x) == x) lo = mid + 1;\n                    else hi = mid;\n                }\n                if (lo == (int)slots.size()) {\n                    slots.push_back(x);\n                    break;\n                }\n                int t = slots[lo];\n                slots[lo] = t | x;\n                x &= t;\n                start = lo + 1;\n            }\n        }\n        long long ans = 0;\n        for (int i = 0; i < min(k, (int)slots.size()); i++) {\n            ans = (ans + 1LL * slots[i] * slots[i]) % MOD;\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int[] nums, int k) {\n        final long MOD = 1000000007L;\n        int[] slots = new int[nums.length];  // each slot contains all bits of the next\n        int size = 0;\n        for (int x : nums) {\n            int start = 0;\n            while (x > 0) {\n                int lo = start, hi = size;\n                while (lo < hi) {  // first slot missing a bit of x\n                    int mid = (lo + hi) / 2;\n                    if ((slots[mid] & x) == x) lo = mid + 1;\n                    else hi = mid;\n                }\n                if (lo == size) {\n                    slots[size++] = x;\n                    break;\n                }\n                int t = slots[lo];\n                slots[lo] = t | x;\n                x &= t;\n                start = lo + 1;\n            }\n        }\n        long ans = 0;\n        for (int i = 0; i < Math.min(k, size); i++) {\n            ans = (ans + (long) slots[i] * slots[i]) % MOD;\n        }\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, nums: List[int], k: int) -> int:\n        slots = []  # each slot contains all bits of the next\n        for x in nums:\n            start = 0\n            while x:\n                lo, hi = start, len(slots)\n                while lo < hi:  # first slot missing a bit of x\n                    mid = (lo + hi) // 2\n                    if slots[mid] & x == x:\n                        lo = mid + 1\n                    else:\n                        hi = mid\n                if lo == len(slots):\n                    slots.append(x)\n                    break\n                t = slots[lo]\n                slots[lo] = t | x\n                x &= t\n                start = lo + 1\n        return sum(v * v for v in slots[:k]) % 1000000007",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxSum = function(nums, k) {\n    const slots = [];  // each slot contains all bits of the next\n    for (let x of nums) {\n        let start = 0;\n        while (x > 0) {\n            let lo = start, hi = slots.length;\n            while (lo < hi) {  // first slot missing a bit of x\n                const mid = (lo + hi) >> 1;\n                if ((slots[mid] & x) === x) lo = mid + 1;\n                else hi = mid;\n            }\n            if (lo === slots.length) {\n                slots.push(x);\n                break;\n            }\n            const t = slots[lo];\n            slots[lo] = t | x;\n            x &= t;\n            start = lo + 1;\n        }\n    }\n    let ans = 0n;\n    for (let i = 0; i < Math.min(k, slots.length); i++) {\n        const v = BigInt(slots[i]);\n        ans += v * v;\n    }\n    return Number(ans % 1000000007n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(30 · n log n), since each value needs at most 30 binary searches."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Deal bits into slots"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An operation never changes how many numbers have a given bit set. It only moves bits around. The best final array packs each bit into the earliest numbers, so we can build that array directly without replaying any operation."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "If bit `b` appears `c` times in `nums`, then in the final array the first `c` numbers have bit `b`. This is reachable: operating on pairs `(i, j)` with OR kept at the earlier index gathers every bit at the front. It is also best, because it makes the large numbers as large as possible."
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `res` of zeros. For each bit, remember the next position that does not have it yet. Every time we see that bit in some value, set it at that position and move the position forward."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [4,5,4,7]`, value 4 gives `res[0]` bit 2. Value 5 gives `res[0]` bit 0 and `res[1]` bit 2. After all four values, `res = [7,5,4,4]`. With `k = 3` the answer is 49 + 25 + 16 = 90."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create `res` with `n` zeros.",
+    "Create 30 pointers, one per bit, all starting at 0.",
+    "For each set bit of each value, write it to `res` at that bit's pointer.",
+    "Advance that pointer.",
+    "Sum the squares of the first `k` entries, modulo 10^9 + 7."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(vector<int>& nums, int k) {\n        const long long MOD = 1000000007;\n        vector<int> res(nums.size(), 0);\n        int next[30] = {0};  // next position lacking each bit\n        for (int x : nums) {\n            for (int b = 0; b < 30; b++) {\n                if (x >> b & 1) res[next[b]++] |= 1 << b;\n            }\n        }\n        long long ans = 0;\n        for (int i = 0; i < k; i++) {\n            ans = (ans + 1LL * res[i] * res[i]) % MOD;\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int[] nums, int k) {\n        final long MOD = 1000000007L;\n        int[] res = new int[nums.length];\n        int[] next = new int[30];  // next position lacking each bit\n        for (int x : nums) {\n            for (int b = 0; b < 30; b++) {\n                if ((x >> b & 1) == 1) res[next[b]++] |= 1 << b;\n            }\n        }\n        long ans = 0;\n        for (int i = 0; i < k; i++) {\n            ans = (ans + (long) res[i] * res[i]) % MOD;\n        }\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, nums: List[int], k: int) -> int:\n        res = [0] * len(nums)\n        nxt = [0] * 30  # next position lacking each bit\n        for x in nums:\n            for b in range(30):\n                if x >> b & 1:\n                    res[nxt[b]] |= 1 << b\n                    nxt[b] += 1\n        return sum(v * v for v in res[:k]) % 1000000007",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxSum = function(nums, k) {\n    const res = new Array(nums.length).fill(0);\n    const next = new Array(30).fill(0);  // next position lacking each bit\n    for (const x of nums) {\n        for (let b = 0; b < 30; b++) {\n            if ((x >> b) & 1) res[next[b]++] |= 1 << b;\n        }\n    }\n    let ans = 0n;\n    for (let i = 0; i < k; i++) {\n        const v = BigInt(res[i]);\n        ans += v * v;\n    }\n    return Number(ans % 1000000007n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(30 · n), checking 30 bits of every value."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the new array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count bits, build greedily"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The final array depends only on how many times each bit appears. So we only need 30 counters. We can then build the `k` largest numbers one at a time, giving each one every bit that is still available."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First count, for each bit, how many values have it. Then build a number: for every bit with a positive count, include it and decrease the count. This number is the largest one possible from the remaining bits. Repeat `k` times."
+  },
+  {
+   "type": "p5",
+   "text": "Taking as much as possible into one number is right for squares. Moving a bit from a smaller number to a larger one keeps the total the same but increases the sum of squares."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [4,5,4,7]`, the counts for bits 0, 1 and 2 are 2, 1 and 4. The first number takes all three bits and is 7, leaving counts 1, 0, 3. The second is 5, leaving 0, 0, 2. The third is 4. With `k = 3` the answer is 49 + 25 + 16 = 90."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count how often each of the 30 bits is set.",
+    "Repeat `k` times, starting each number at 0.",
+    "Add every bit with a positive count and decrease that count.",
+    "Add the number's square to the answer, modulo 10^9 + 7."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxSum(vector<int>& nums, int k) {\n        const long long MOD = 1000000007;\n        int cnt[30] = {0};\n        for (int x : nums) {\n            for (int b = 0; b < 30; b++) cnt[b] += x >> b & 1;\n        }\n        long long ans = 0;\n        while (k--) {\n            long long v = 0;  // largest number from remaining bits\n            for (int b = 0; b < 30; b++) {\n                if (cnt[b] > 0) {\n                    cnt[b]--;\n                    v |= 1 << b;\n                }\n            }\n            ans = (ans + v * v) % MOD;\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int maxSum(int[] nums, int k) {\n        final long MOD = 1000000007L;\n        int[] cnt = new int[30];\n        for (int x : nums) {\n            for (int b = 0; b < 30; b++) cnt[b] += x >> b & 1;\n        }\n        long ans = 0;\n        while (k-- > 0) {\n            long v = 0;  // largest number from remaining bits\n            for (int b = 0; b < 30; b++) {\n                if (cnt[b] > 0) {\n                    cnt[b]--;\n                    v |= 1 << b;\n                }\n            }\n            ans = (ans + v * v) % MOD;\n        }\n        return (int) ans;\n    }\n}",
+     "python": "class Solution:\n    def maxSum(self, nums: List[int], k: int) -> int:\n        cnt = [0] * 30\n        for x in nums:\n            for b in range(30):\n                cnt[b] += x >> b & 1\n        ans = 0\n        for _ in range(k):\n            v = 0  # largest number from remaining bits\n            for b in range(30):\n                if cnt[b]:\n                    cnt[b] -= 1\n                    v |= 1 << b\n            ans = (ans + v * v) % 1000000007\n        return ans",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maxSum = function(nums, k) {\n    const cnt = new Array(30).fill(0);\n    for (const x of nums) {\n        for (let b = 0; b < 30; b++) cnt[b] += (x >> b) & 1;\n    }\n    let ans = 0n;\n    while (k-- > 0) {\n        let v = 0;  // largest number from remaining bits\n        for (let b = 0; b < 30; b++) {\n            if (cnt[b] > 0) {\n                cnt[b]--;\n                v |= 1 << b;\n            }\n        }\n        const big = BigInt(v);\n        ans = (ans + big * big) % 1000000007n;\n    }\n    return Number(ans);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(30 · (n + k)), to count the bits and build `k` numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), just 30 counters."
+  }
+ ]
+}

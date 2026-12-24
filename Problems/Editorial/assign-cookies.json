@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Smallest fitting cookie"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A child should get the smallest cookie that satisfies them, because this keeps larger cookies for greedier children. Serving the least greedy children first also helps, since they are the easiest to satisfy."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the children by greed and sort the cookies by size. For each child, binary search the cookies for the first size that is at least the child's greed. Remove that cookie so no one else can take it, and count the child."
+  },
+  {
+   "type": "p5",
+   "text": "If no cookie is large enough, stop. Every later child is at least as greedy, so none of them can be served either."
+  },
+  {
+   "type": "p5",
+   "text": "For `g = [1, 2]` and `s = [1, 2, 3]`, the child with greed 1 takes size 1, leaving `[2, 3]`. The child with greed 2 takes size 2. Both children are content, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `g` and `s` in increasing order.",
+    "For each greed value, binary search for the first cookie that fits.",
+    "If there is none, stop.",
+    "Otherwise remove that cookie and add 1 to the count.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findContentChildren(vector<int>& g, vector<int>& s) {\n        sort(g.begin(), g.end());\n        vector<int> cookies(s);\n        sort(cookies.begin(), cookies.end());\n        int count = 0;\n        for (int greed : g) {\n            // Smallest remaining cookie that fits\n            auto it = lower_bound(cookies.begin(), cookies.end(), greed);\n            if (it == cookies.end()) break;\n            cookies.erase(it);\n            count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int findContentChildren(int[] g, int[] s) {\n        Arrays.sort(g);\n        Arrays.sort(s);\n        List<Integer> cookies = new ArrayList<>();\n        for (int size : s) cookies.add(size);\n        int count = 0;\n        for (int greed : g) {\n            // Find the first remaining size >= greed\n            int low = 0, high = cookies.size();\n            while (low < high) {\n                int mid = (low + high) >>> 1;\n                if (cookies.get(mid) < greed) low = mid + 1;\n                else high = mid;\n            }\n            if (low == cookies.size()) break;\n            cookies.remove(low);\n            count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def findContentChildren(self, g: List[int], s: List[int]) -> int:\n        cookies = sorted(s)\n        count = 0\n        for greed in sorted(g):\n            # Smallest remaining cookie that fits\n            i = bisect.bisect_left(cookies, greed)\n            if i == len(cookies):\n                break\n            cookies.pop(i)\n            count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} g\n * @param {number[]} s\n * @return {number}\n */\nvar findContentChildren = function(g, s) {\n    g.sort((a, b) => a - b);\n    const cookies = [...s].sort((a, b) => a - b);\n    let count = 0;\n    for (const greed of g) {\n        // Find the first remaining size >= greed\n        let low = 0, high = cookies.length;\n        while (low < high) {\n            const mid = (low + high) >> 1;\n            if (cookies[mid] < greed) low = mid + 1;\n            else high = mid;\n        }\n        if (low === cookies.length) break;\n        cookies.splice(low, 1);\n        count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + m log m + n · m) for n children and m cookies, since each removal can shift up to m cookies."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) for the list of remaining cookies."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and two pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Once both arrays are sorted, a cookie that is too small for the current child is also too small for every later child. It can be skipped forever, so there is no need to search or remove anything."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one pointer on the least greedy child who is still waiting. Walk through the cookies from smallest to largest. If the current cookie satisfies that child, give it to them and move to the next child. If it does not, move on to the next cookie."
+  },
+  {
+   "type": "p5",
+   "text": "The child pointer also equals the number of content children."
+  },
+  {
+   "type": "p5",
+   "text": "For `g = [1, 2, 3]` and `s = [1, 1]`, the first cookie of size 1 satisfies greed 1, so the pointer moves to greed 2. The second cookie of size 1 is too small and is skipped. No cookies remain, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `g` and `s` in increasing order.",
+    "Set `child = 0`.",
+    "Visit each cookie from smallest to largest.",
+    "If it is at least `g[child]`, increase `child`.",
+    "Stop when children or cookies run out, then return `child`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findContentChildren(vector<int>& g, vector<int>& s) {\n        sort(g.begin(), g.end());\n        sort(s.begin(), s.end());\n        int child = 0;\n        for (int size : s) {\n            if (child == (int)g.size()) break;\n            // Serve the waiting child if this cookie fits\n            if (size >= g[child]) child++;\n        }\n        return child;\n    }\n};",
+     "java": "class Solution {\n    public int findContentChildren(int[] g, int[] s) {\n        Arrays.sort(g);\n        Arrays.sort(s);\n        int child = 0;\n        for (int size : s) {\n            if (child == g.length) break;\n            // Serve the waiting child if this cookie fits\n            if (size >= g[child]) child++;\n        }\n        return child;\n    }\n}",
+     "python": "class Solution:\n    def findContentChildren(self, g: List[int], s: List[int]) -> int:\n        g.sort()\n        s.sort()\n        child = 0\n        for size in s:\n            if child == len(g):\n                break\n            # Serve the waiting child if this cookie fits\n            if size >= g[child]:\n                child += 1\n        return child",
+     "javascript": "/**\n * @param {number[]} g\n * @param {number[]} s\n * @return {number}\n */\nvar findContentChildren = function(g, s) {\n    g.sort((a, b) => a - b);\n    s.sort((a, b) => a - b);\n    let child = 0;\n    for (const size of s) {\n        if (child === g.length) break;\n        // Serve the waiting child if this cookie fits\n        if (size >= g[child]) child++;\n    }\n    return child;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + m log m) for sorting, followed by a single O(m) pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, apart from the memory used by sorting."
+  }
+ ]
+}

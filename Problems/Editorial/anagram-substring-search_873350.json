@@ -1,0 +1,217 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Every Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An anagram of `pat` has the same length as `pat` and uses each letter the same number of times. So only substrings of length `m` can match, and order does not matter. Count the letters of each such substring and compare them with the counts of `pat`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build an array of 26 counts for `pat`. Then try every start index `i` from 0 to `n - m`. For each one, build a fresh array of 26 counts from the `m` letters starting at `i`. If the two arrays are equal, record `i`."
+  },
+  {
+   "type": "p5",
+   "text": "If `pat` is longer than `text`, there is no valid start index, so the result is empty."
+  },
+  {
+   "type": "p5",
+   "text": "For `text = \"CBAEBABACD\"` and `pat = \"ABC\"`, the pattern has one A, one B and one C. At `i = 0` the window is \"CBA\", which has exactly those counts, so 0 is recorded. At `i = 1` the window \"BAE\" has an E and no C, so it fails. Later, `i = 6` gives \"BAC\", which matches. The result is `[0, 6]`."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct because it checks every possible position. It is wasteful because neighboring windows share `m - 1` letters, and we count those letters again each time."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the letters of `pat`.",
+    "Loop over each start index `i` from 0 to `n - m`.",
+    "Count the `m` letters of the window starting at `i`.",
+    "If both count arrays are equal, add `i` to the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> findAnagrams(string text, string pat) {\n        int n = text.size(), m = pat.size();\n        vector<int> need(26, 0), result;\n        for (char c : pat) need[c - 'A']++;\n\n        for (int i = 0; i + m <= n; i++) {\n            // Count this window from scratch\n            vector<int> have(26, 0);\n            for (int j = i; j < i + m; j++) have[text[j] - 'A']++;\n            if (have == need) result.push_back(i);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] findAnagrams(String text, String pat) {\n        int n = text.length(), m = pat.length();\n        int[] need = new int[26];\n        for (int i = 0; i < m; i++) need[pat.charAt(i) - 'A']++;\n\n        List<Integer> result = new ArrayList<>();\n        for (int i = 0; i + m <= n; i++) {\n            // Count this window from scratch\n            int[] have = new int[26];\n            for (int j = i; j < i + m; j++) have[text.charAt(j) - 'A']++;\n            if (Arrays.equals(have, need)) result.add(i);\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def findAnagrams(self, text: str, pat: str) -> List[int]:\n        n, m = len(text), len(pat)\n        need = Counter(pat)\n        result = []\n        for i in range(n - m + 1):\n            # Count this window from scratch\n            if Counter(text[i:i + m]) == need:\n                result.append(i)\n        return result",
+     "javascript": "/**\n * @param {string} text\n * @param {string} pat\n * @return {number[]}\n */\nvar findAnagrams = function(text, pat) {\n    const n = text.length, m = pat.length;\n    const need = new Array(26).fill(0);\n    for (let i = 0; i < m; i++) need[pat.charCodeAt(i) - 65]++;\n\n    const result = [];\n    for (let i = 0; i + m <= n; i++) {\n        // Count this window from scratch\n        const have = new Array(26).fill(0);\n        for (let j = i; j < i + m; j++) have[text.charCodeAt(j) - 65]++;\n        if (have.every((count, k) => count === need[k])) result.push(i);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m + (n - m + 1) * (m + 26)), since every window is counted from scratch and then compared."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), two arrays of 26 counts, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sliding Window Counts"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When the window moves one step right, only two letters change. One letter enters on the right and one leaves on the left. So we can update the old counts instead of rebuilding them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one count array for `pat` and one for the current window. Read `text` from left to right and add each letter to the window counts. Once more than `m` letters have been added, subtract the letter that is now `m` positions behind."
+  },
+  {
+   "type": "p5",
+   "text": "After each update, if the window holds `m` letters, compare the two arrays. A match means the window starting at `i - m + 1` is an anagram."
+  },
+  {
+   "type": "p5",
+   "text": "For `text = \"CBAEBABACD\"` and `pat = \"ABC\"`, after reading index 2 the window is \"CBA\". Its counts equal the pattern's, so 0 is recorded. At index 3, E is added and the C at index 0 is removed. The window \"BAE\" now has A, B and E, so it does not match. The same updates continue until \"BAC\" matches at start 6."
+  },
+  {
+   "type": "p5",
+   "text": "Each step now costs a fixed amount of work, however long the pattern is: two updates and one comparison of 26 numbers."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the letters of `pat`.",
+    "Add `text[i]` to the window counts.",
+    "If `i >= m`, remove `text[i - m]` from the window counts.",
+    "If `i >= m - 1` and the arrays are equal, record `i - m + 1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> findAnagrams(string text, string pat) {\n        int n = text.size(), m = pat.size();\n        vector<int> need(26, 0), have(26, 0), result;\n        for (char c : pat) need[c - 'A']++;\n\n        for (int i = 0; i < n; i++) {\n            have[text[i] - 'A']++;                  // letter enters\n            if (i >= m) have[text[i - m] - 'A']--;  // letter leaves\n            if (i >= m - 1 && have == need) result.push_back(i - m + 1);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] findAnagrams(String text, String pat) {\n        int n = text.length(), m = pat.length();\n        int[] need = new int[26];\n        int[] have = new int[26];\n        for (int i = 0; i < m; i++) need[pat.charAt(i) - 'A']++;\n\n        List<Integer> result = new ArrayList<>();\n        for (int i = 0; i < n; i++) {\n            have[text.charAt(i) - 'A']++;                  // letter enters\n            if (i >= m) have[text.charAt(i - m) - 'A']--;  // letter leaves\n            if (i >= m - 1 && Arrays.equals(have, need)) result.add(i - m + 1);\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def findAnagrams(self, text: str, pat: str) -> List[int]:\n        m = len(pat)\n        need = [0] * 26\n        have = [0] * 26\n        for c in pat:\n            need[ord(c) - ord('A')] += 1\n\n        result = []\n        for i, c in enumerate(text):\n            have[ord(c) - ord('A')] += 1  # letter enters\n            if i >= m:\n                have[ord(text[i - m]) - ord('A')] -= 1  # letter leaves\n            if i >= m - 1 and have == need:\n                result.append(i - m + 1)\n        return result",
+     "javascript": "/**\n * @param {string} text\n * @param {string} pat\n * @return {number[]}\n */\nvar findAnagrams = function(text, pat) {\n    const n = text.length, m = pat.length;\n    const need = new Array(26).fill(0);\n    const have = new Array(26).fill(0);\n    for (let i = 0; i < m; i++) need[pat.charCodeAt(i) - 65]++;\n\n    const result = [];\n    for (let i = 0; i < n; i++) {\n        have[text.charCodeAt(i) - 65]++;                  // letter enters\n        if (i >= m) have[text.charCodeAt(i - m) - 65]--;  // letter leaves\n        if (i >= m - 1 && have.every((count, k) => count === need[k])) {\n            result.push(i - m + 1);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m + 26n), since each of the `n` steps compares up to 26 counts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), two arrays of 26 counts, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Track Missing Letters"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Comparing all 26 counts at every step is unnecessary, because only two letters change. Keep a single number, `missing`: how many letters of `pat` the current window still lacks. A window of length `m` with nothing missing must be an exact anagram, since it has no room for extra letters."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use one array, `need`. It starts as the letter counts of `pat`, and `missing` starts at `m`. A positive `need[c]` means the window lacks that many copies of `c`. A negative value means it has too many."
+  },
+  {
+   "type": "p5",
+   "text": "When a letter enters, it reduces `missing` only if `need[c]` was positive. Then decrease `need[c]`. When a letter leaves, increase `need[c]`. If it becomes positive, we lost a letter we required, so `missing` goes up."
+  },
+  {
+   "type": "p5",
+   "text": "For `text = \"CBAEBABACD\"` and `pat = \"ABC\"`, reading C, B, A lowers `missing` from 3 to 0, so 0 is recorded. Next, E enters. It was never needed, so `missing` stays 0. Then C leaves, `need[C]` becomes 1, and `missing` becomes 1. The window \"BAE\" is correctly rejected."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Fill `need` from `pat` and set `missing = m`.",
+    "For the entering letter, lower `missing` if it was needed, then decrease its count.",
+    "If `i >= m`, increase the count of the leaving letter.",
+    "If that count is now positive, raise `missing`.",
+    "If `missing` is 0, record `i - m + 1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> findAnagrams(string text, string pat) {\n        int n = text.size(), m = pat.size();\n        vector<int> need(26, 0), result;\n        for (char c : pat) need[c - 'A']++;\n\n        int missing = m;\n        for (int i = 0; i < n; i++) {\n            // Entering letter: it helps only if it was still needed\n            if (need[text[i] - 'A']-- > 0) missing--;\n            // Leaving letter: it hurts only if it becomes needed again\n            if (i >= m && ++need[text[i - m] - 'A'] > 0) missing++;\n            // missing can reach 0 only once the window has m letters\n            if (missing == 0) result.push_back(i - m + 1);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] findAnagrams(String text, String pat) {\n        int n = text.length(), m = pat.length();\n        int[] need = new int[26];\n        for (int i = 0; i < m; i++) need[pat.charAt(i) - 'A']++;\n\n        List<Integer> result = new ArrayList<>();\n        int missing = m;\n        for (int i = 0; i < n; i++) {\n            // Entering letter: it helps only if it was still needed\n            if (need[text.charAt(i) - 'A']-- > 0) missing--;\n            // Leaving letter: it hurts only if it becomes needed again\n            if (i >= m && ++need[text.charAt(i - m) - 'A'] > 0) missing++;\n            // missing can reach 0 only once the window has m letters\n            if (missing == 0) result.add(i - m + 1);\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def findAnagrams(self, text: str, pat: str) -> List[int]:\n        m = len(pat)\n        need = Counter(pat)\n        missing = m\n        result = []\n\n        for i, c in enumerate(text):\n            # Entering letter: it helps only if it was still needed\n            if need[c] > 0:\n                missing -= 1\n            need[c] -= 1\n\n            # Leaving letter: it hurts only if it becomes needed again\n            if i >= m:\n                left = text[i - m]\n                need[left] += 1\n                if need[left] > 0:\n                    missing += 1\n\n            # missing can reach 0 only once the window has m letters\n            if missing == 0:\n                result.append(i - m + 1)\n        return result",
+     "javascript": "/**\n * @param {string} text\n * @param {string} pat\n * @return {number[]}\n */\nvar findAnagrams = function(text, pat) {\n    const n = text.length, m = pat.length;\n    const need = new Array(26).fill(0);\n    for (let i = 0; i < m; i++) need[pat.charCodeAt(i) - 65]++;\n\n    const result = [];\n    let missing = m;\n    for (let i = 0; i < n; i++) {\n        // Entering letter: it helps only if it was still needed\n        if (need[text.charCodeAt(i) - 65]-- > 0) missing--;\n        // Leaving letter: it hurts only if it becomes needed again\n        if (i >= m && ++need[text.charCodeAt(i - m) - 65] > 0) missing++;\n        // missing can reach 0 only once the window has m letters\n        if (missing === 0) result.push(i - m + 1);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each letter is handled with constant work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), one array of 26 counts, not counting the output."
+  }
+ ]
+}

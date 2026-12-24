@@ -1,0 +1,156 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Set One Bit at a Time"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "OR-ing a number with `1 << i` turns bit `i` on and leaves every other bit alone. If the bit is already 1, it stays 1. So doing this once for each position from 0 to `k` gives exactly the required number."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop `i` from 0 to `k`, including `k`. At each step, build a value with a single 1 at position `i`, and OR it into `n`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `n = 5` (binary `101`) and `k = 2`. At `i = 0`, `5 | 1` stays 5, because bit 0 is already set. At `i = 1`, `5 | 2` becomes 7. At `i = 2`, `7 | 4` stays 7. The answer is 7."
+  },
+  {
+   "type": "p5",
+   "text": "The width of the numbers matters. `k` can be 31, and bit 31 is the sign bit of a 32-bit integer. Setting it there would turn a positive number into a negative one. So the work must be done in 64 bits. For example, `n = 5` with `k = 31` must give 4294967295, which does not fit in a signed 32-bit integer."
+  },
+  {
+   "type": "p5",
+   "text": "Negative values need no special case. They are stored in two's complement, and OR works on those bits directly. For `n = -1`, every bit is already 1, so the result stays -1."
+  },
+  {
+   "type": "p5",
+   "text": "In JavaScript, the normal bitwise operators cut numbers down to 32 bits. The code uses `BigInt` to avoid this, then converts the result back to a number."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over every position `i` from 0 to `k`.",
+    "Build a 64-bit value `1 << i`.",
+    "OR it into `n`.",
+    "Return `n` after the loop."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long setKBits(long long n, int k) {\n        // Turn on bits 0..k one by one\n        for (int i = 0; i <= k; i++) {\n            n |= 1LL << i;\n        }\n        return n;\n    }\n};",
+     "java": "class Solution {\n    public long setKBits(long n, int k) {\n        // Turn on bits 0..k one by one\n        for (int i = 0; i <= k; i++) {\n            n |= 1L << i;\n        }\n        return n;\n    }\n}",
+     "python": "class Solution:\n    def setKBits(self, n: int, k: int) -> int:\n        # Turn on bits 0..k one by one\n        for i in range(k + 1):\n            n |= 1 << i\n        return n",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar setKBits = function(n, k) {\n    // BigInt keeps bits above position 31 correct\n    let result = BigInt(n);\n    for (let i = 0n; i <= BigInt(k); i++) {\n        result |= 1n << i;\n    }\n    return Number(result);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k), one OR for each of the k + 1 positions."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the loop counter and the number itself."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Build One Mask"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "All the bits we want to set are next to each other, starting at position 0. A single number with exactly those bits on can be built directly: `(1 << (k + 1)) - 1`. One OR with this mask replaces the whole loop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Positions 0 to `k` make `k + 1` bits. Shifting 1 left by `k + 1` gives a 1 followed by `k + 1` zeros. Subtracting 1 borrows through all those zeros. The top 1 disappears and the `k + 1` positions below it all become 1."
+  },
+  {
+   "type": "p5",
+   "text": "Take `n = 10` (binary `1010`) and `k = 1`. Shifting gives `1 << 2 = 4`, which is `100`. Subtracting 1 gives the mask 3, which is `11`. Then `1010 | 0011 = 1011`, so the answer is 11."
+  },
+  {
+   "type": "p5",
+   "text": "The OR sets every position covered by the mask. Above position `k`, the mask has only zeros, so those bits of `n` are kept as they were."
+  },
+  {
+   "type": "p5",
+   "text": "The largest shift is 32, when `k = 31`. A 32-bit integer cannot hold that, so the 1 being shifted must be a 64-bit value. The mask is then 4294967295, and the OR is also done in 64 bits."
+  },
+  {
+   "type": "p5",
+   "text": "In JavaScript, `BigInt` is used for the same reason: the normal bitwise operators only work on 32 bits."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Shift a 64-bit 1 left by `k + 1`.",
+    "Subtract 1 to get ones in positions 0 to `k`.",
+    "OR the mask with `n`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long setKBits(long long n, int k) {\n        // Ones in positions 0..k\n        long long mask = (1LL << (k + 1)) - 1;\n        return n | mask;\n    }\n};",
+     "java": "class Solution {\n    public long setKBits(long n, int k) {\n        // Ones in positions 0..k\n        long mask = (1L << (k + 1)) - 1;\n        return n | mask;\n    }\n}",
+     "python": "class Solution:\n    def setKBits(self, n: int, k: int) -> int:\n        # Ones in positions 0..k\n        mask = (1 << (k + 1)) - 1\n        return n | mask",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {number}\n */\nvar setKBits = function(n, k) {\n    // Ones in positions 0..k, using BigInt to go past 32 bits\n    const mask = (1n << BigInt(k + 1)) - 1n;\n    return Number(BigInt(n) | mask);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), one shift, one subtraction and one OR."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the mask is stored."
+  }
+ ]
+}

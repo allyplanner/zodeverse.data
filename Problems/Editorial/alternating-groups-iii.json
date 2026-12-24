@@ -1,0 +1,235 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A group of size `size` is just `size` neighboring tiles, and there is one possible group for each starting tile. So we can test all `n` starts and count those where every adjacent pair differs. Color changes only need to write into the array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For a type 2 query, set `colors[index] = color`."
+  },
+  {
+   "type": "p5",
+   "text": "For a type 1 query, try each start from 0 to `n - 1`. Compare the neighbors inside the window, using `% n` to wrap from the last tile to the first. Stop at the first equal pair."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `colors = [0,1,1,0,1]`. The change makes it `[0,0,1,0,1]`, and then we count groups of size 4. Start 0 fails at once because tiles 0 and 1 are both 0. Start 1 gives `0,1,0,1` and start 2 gives `1,0,1,0`, so both count. Starts 3 and 4 each run into two equal neighbors. The answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow. A large `size` can force almost `n` comparisons for each of the `n` starts."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For a change query, overwrite the tile.",
+    "For a count query, try every starting index.",
+    "Compare the `size - 1` adjacent pairs, wrapping with `% n`.",
+    "Stop early on an equal pair.",
+    "Count the windows with no equal pair."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> countAlternatingGroups(vector<int>& colors, vector<vector<int>>& queries) {\n        int n = colors.size();\n        vector<int> ans;\n        for (auto& q : queries) {\n            if (q[0] == 2) {\n                colors[q[1]] = q[2];\n                continue;\n            }\n            int k = q[1], count = 0;\n            for (int start = 0; start < n; start++) {\n                int j = 1;\n                // extend while neighbors differ\n                while (j < k && colors[(start + j) % n] != colors[(start + j - 1) % n]) j++;\n                if (j == k) count++;\n            }\n            ans.push_back(count);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] countAlternatingGroups(int[] colors, int[][] queries) {\n        int n = colors.length;\n        List<Integer> ans = new ArrayList<>();\n        for (int[] q : queries) {\n            if (q[0] == 2) {\n                colors[q[1]] = q[2];\n                continue;\n            }\n            int k = q[1], count = 0;\n            for (int start = 0; start < n; start++) {\n                int j = 1;\n                // extend while neighbors differ\n                while (j < k && colors[(start + j) % n] != colors[(start + j - 1) % n]) j++;\n                if (j == k) count++;\n            }\n            ans.add(count);\n        }\n        return ans.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def countAlternatingGroups(self, colors: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(colors)\n        ans = []\n        for q in queries:\n            if q[0] == 2:\n                colors[q[1]] = q[2]\n                continue\n            k = q[1]\n            count = 0\n            for start in range(n):\n                # every adjacent pair in the window must differ\n                if all(colors[(start + j) % n] != colors[(start + j - 1) % n] for j in range(1, k)):\n                    count += 1\n            ans.append(count)\n        return ans",
+     "javascript": "var countAlternatingGroups = function(colors, queries) {\n    const n = colors.length;\n    const ans = [];\n    for (const q of queries) {\n        if (q[0] === 2) {\n            colors[q[1]] = q[2];\n            continue;\n        }\n        const k = q[1];\n        let count = 0;\n        for (let start = 0; start < n; start++) {\n            let j = 1;\n            // extend while neighbors differ\n            while (j < k && colors[(start + j) % n] !== colors[(start + j - 1) % n]) j++;\n            if (j === k) count++;\n        }\n        ans.push(count);\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(q · n · size), since each count query checks up to `size` tiles from each of `n` starts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Track the Running Length"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Neighboring windows overlap, so checking each one from scratch repeats work. Instead, track how long the alternating stretch ending at the current tile is. A group of size `size` ends at this tile exactly when that length is at least `size`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk along the tiles and keep `run`. If the current tile differs from the previous one, add 1 to `run`. Otherwise reset it to 1."
+  },
+  {
+   "type": "p5",
+   "text": "The circle needs some extra steps. There are `n` groups to test, and the last one ends `size - 1` tiles past the start of the array. So we visit positions 0 to `n + size - 2`, reading tile `i % n`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, after the change `colors = [0,0,1,0,1]` and `size = 4`. We visit 8 positions with tiles `0,0,1,0,1,0,0,1`. The values of `run` are `1,1,2,3,4,5,1,2`. It reaches at least 4 twice, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "Each count query is now a single pass, whatever the size."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For a change query, overwrite the tile.",
+    "For a count query, start with `run = 1`.",
+    "Visit positions 1 to `n + size - 2`, wrapping with `% n`.",
+    "Grow `run` if the tile differs from the previous one, else reset it.",
+    "Count each position where `run >= size`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> countAlternatingGroups(vector<int>& colors, vector<vector<int>>& queries) {\n        int n = colors.size();\n        vector<int> ans;\n        for (auto& q : queries) {\n            if (q[0] == 2) {\n                colors[q[1]] = q[2];\n                continue;\n            }\n            int k = q[1], run = 1, count = 0, prev = colors[0];\n            for (int i = 1; i < n + k - 1; i++) {\n                int cur = colors[i < n ? i : i - n];\n                run = cur != prev ? run + 1 : 1;\n                prev = cur;\n                if (run >= k) count++;\n            }\n            ans.push_back(count);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] countAlternatingGroups(int[] colors, int[][] queries) {\n        int n = colors.length;\n        List<Integer> ans = new ArrayList<>();\n        for (int[] q : queries) {\n            if (q[0] == 2) {\n                colors[q[1]] = q[2];\n                continue;\n            }\n            int k = q[1], run = 1, count = 0, prev = colors[0];\n            for (int i = 1; i < n + k - 1; i++) {\n                int cur = colors[i < n ? i : i - n];\n                run = cur != prev ? run + 1 : 1;\n                prev = cur;\n                if (run >= k) count++;\n            }\n            ans.add(count);\n        }\n        return ans.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def countAlternatingGroups(self, colors: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(colors)\n        ans = []\n        for q in queries:\n            if q[0] == 2:\n                colors[q[1]] = q[2]\n                continue\n            k = q[1]\n            run = 1\n            count = 0\n            prev = colors[0]\n            for i in range(1, n + k - 1):\n                cur = colors[i % n]\n                run = run + 1 if cur != prev else 1\n                prev = cur\n                if run >= k:\n                    count += 1\n            ans.append(count)\n        return ans",
+     "javascript": "var countAlternatingGroups = function(colors, queries) {\n    const n = colors.length;\n    const ans = [];\n    for (const q of queries) {\n        if (q[0] === 2) {\n            colors[q[1]] = q[2];\n            continue;\n        }\n        const k = q[1];\n        let run = 1, count = 0, prev = colors[0];\n        for (let i = 1; i < n + k - 1; i++) {\n            const cur = colors[i < n ? i : i - n];\n            run = cur !== prev ? run + 1 : 1;\n            prev = cur;\n            if (run >= k) count++;\n        }\n        ans.push(count);\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(q · n), since each count query visits fewer than `2n` tiles."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Fenwick Trees on Breaks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Call edge `i` a break if tiles `i` and `i+1` (circularly) have the same color. Breaks cut the circle into alternating segments, and a segment of length `L >= size` holds `L - size + 1` groups. One color change touches only two edges, so we can update the segment lengths instead of rescanning."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Summed over all segments with `L >= size`, the answer is `(sum of those lengths) - (size - 1) × (number of them)`. With no breaks, the whole circle alternates and the answer is `n`."
+  },
+  {
+   "type": "p5",
+   "text": "We keep three Fenwick trees (binary indexed trees):"
+  },
+  {
+   "type": "p5",
+   "text": "- one marks which edges are breaks,"
+  },
+  {
+   "type": "p5",
+   "text": "- one counts segments of each length,"
+  },
+  {
+   "type": "p5",
+   "text": "- one sums segment lengths by length."
+  },
+  {
+   "type": "p5",
+   "text": "The first tree can find the k-th break, which gives the nearest break `a` before edge `p` and `b` after it, wrapping around. Adding a break at `p` replaces segment `a→b` with `a→p` and `p→b`. Removing it does the reverse. If there are no other breaks, the only segment to add or remove has length `n`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `[0,1,1,0,1]` has one break, at edge 1, so there is one segment of length 5. Changing tile 1 to 0 adds a break at edge 0, giving lengths 1 and 4. It then removes the break at edge 1, giving length 5 again. For `size = 4`, the answer is `5 - 3 × 1 = 2`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Toggle on every initial break, building the segment lengths.",
+    "On a change, set the color, then recheck edges `index - 1` and `index`.",
+    "Toggle an edge only if its break status changed.",
+    "To toggle, find the neighboring breaks and split or merge their segment.",
+    "To count, subtract the lengths below `size` from the totals."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    int n = 0, m = 0, top = 1;\n    vector<int> pos, cnt, sum, bad;\n\n    void add(vector<int>& t, int i, int v) {\n        for (; i <= n; i += i & -i) t[i] += v;\n    }\n    int pre(vector<int>& t, int i) {\n        int s = 0;\n        for (; i > 0; i -= i & -i) s += t[i];\n        return s;\n    }\n    // edge index of the k-th break (k starts at 1)\n    int kth(int k) {\n        int p = 0;\n        for (int step = top; step; step >>= 1)\n            if (p + step <= n && pos[p + step] < k) {\n                p += step;\n                k -= pos[p];\n            }\n        return p;\n    }\n    void segment(int a, int b, int s) {\n        int len = (b - a + n - 1) % n + 1; // equals n when a == b\n        add(cnt, len, s);\n        add(sum, len, s * len);\n    }\n    void toggle(int p) {\n        int s = bad[p] ? -1 : 1;\n        if (bad[p]) {\n            add(pos, p + 1, -1);\n            m--;\n        }\n        // p is not in the tree here\n        if (m == 0) {\n            segment(p, p, s);\n        } else {\n            int before = pre(pos, p + 1);\n            int a = kth(before ? before : m);\n            int b = kth(before < m ? before + 1 : 1);\n            segment(a, p, s);\n            segment(p, b, s);\n            segment(a, b, -s);\n        }\n        if (!bad[p]) {\n            add(pos, p + 1, 1);\n            m++;\n        }\n        bad[p] ^= 1;\n    }\n\npublic:\n    vector<int> countAlternatingGroups(vector<int>& colors, vector<vector<int>>& queries) {\n        n = colors.size();\n        while (top * 2 <= n) top *= 2;\n        pos.assign(n + 1, 0);\n        cnt = sum = pos;\n        bad.assign(n, 0);\n        for (int i = 0; i < n; i++)\n            if (colors[i] == colors[(i + 1) % n]) toggle(i);\n\n        vector<int> ans;\n        for (auto& q : queries) {\n            if (q[0] == 1) {\n                int k = q[1];\n                ans.push_back(m == 0 ? n : n - pre(sum, k - 1) - (k - 1) * (m - pre(cnt, k - 1)));\n            } else {\n                int i = q[1];\n                colors[i] = q[2];\n                for (int e : {(i + n - 1) % n, i})\n                    if ((colors[e] == colors[(e + 1) % n]) != bad[e]) toggle(e);\n            }\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    private int n, m, top = 1;\n    private int[] pos, cnt, sum;\n    private boolean[] bad;\n\n    private void add(int[] t, int i, int v) {\n        for (; i <= n; i += i & -i) t[i] += v;\n    }\n\n    private int pre(int[] t, int i) {\n        int s = 0;\n        for (; i > 0; i -= i & -i) s += t[i];\n        return s;\n    }\n\n    // edge index of the k-th break (k starts at 1)\n    private int kth(int k) {\n        int p = 0;\n        for (int step = top; step > 0; step >>= 1) {\n            if (p + step <= n && pos[p + step] < k) {\n                p += step;\n                k -= pos[p];\n            }\n        }\n        return p;\n    }\n\n    private void segment(int a, int b, int s) {\n        int len = (b - a + n - 1) % n + 1; // equals n when a == b\n        add(cnt, len, s);\n        add(sum, len, s * len);\n    }\n\n    private void toggle(int p) {\n        int s = bad[p] ? -1 : 1;\n        if (bad[p]) {\n            add(pos, p + 1, -1);\n            m--;\n        }\n        // p is not in the tree here\n        if (m == 0) {\n            segment(p, p, s);\n        } else {\n            int before = pre(pos, p + 1);\n            int a = kth(before > 0 ? before : m);\n            int b = kth(before < m ? before + 1 : 1);\n            segment(a, p, s);\n            segment(p, b, s);\n            segment(a, b, -s);\n        }\n        if (!bad[p]) {\n            add(pos, p + 1, 1);\n            m++;\n        }\n        bad[p] = !bad[p];\n    }\n\n    public int[] countAlternatingGroups(int[] colors, int[][] queries) {\n        n = colors.length;\n        while (top * 2 <= n) top *= 2;\n        pos = new int[n + 1];\n        cnt = new int[n + 1];\n        sum = new int[n + 1];\n        bad = new boolean[n];\n        for (int i = 0; i < n; i++)\n            if (colors[i] == colors[(i + 1) % n]) toggle(i);\n\n        List<Integer> ans = new ArrayList<>();\n        for (int[] q : queries) {\n            if (q[0] == 1) {\n                int k = q[1];\n                ans.add(m == 0 ? n : n - pre(sum, k - 1) - (k - 1) * (m - pre(cnt, k - 1)));\n            } else {\n                int i = q[1];\n                colors[i] = q[2];\n                for (int e : new int[]{(i + n - 1) % n, i})\n                    if ((colors[e] == colors[(e + 1) % n]) != bad[e]) toggle(e);\n            }\n        }\n        return ans.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def countAlternatingGroups(self, colors: List[int], queries: List[List[int]]) -> List[int]:\n        n = len(colors)\n        pos = [0] * (n + 1)\n        cnt = [0] * (n + 1)\n        total = [0] * (n + 1)\n        bad = [False] * n\n        m = 0\n        top = 1 << (n.bit_length() - 1)\n\n        def add(t, i, v):\n            while i <= n:\n                t[i] += v\n                i += i & -i\n\n        def pre(t, i):\n            s = 0\n            while i > 0:\n                s += t[i]\n                i &= i - 1\n            return s\n\n        # edge index of the k-th break (k starts at 1)\n        def kth(k):\n            p = 0\n            step = top\n            while step:\n                if p + step <= n and pos[p + step] < k:\n                    p += step\n                    k -= pos[p]\n                step >>= 1\n            return p\n\n        def segment(a, b, s):\n            length = (b - a - 1) % n + 1  # equals n when a == b\n            add(cnt, length, s)\n            add(total, length, s * length)\n\n        def toggle(p):\n            nonlocal m\n            s = -1 if bad[p] else 1\n            if bad[p]:\n                add(pos, p + 1, -1)\n                m -= 1\n            # p is not in the tree here\n            if m == 0:\n                segment(p, p, s)\n            else:\n                before = pre(pos, p + 1)\n                a = kth(before if before else m)\n                b = kth(before + 1 if before < m else 1)\n                segment(a, p, s)\n                segment(p, b, s)\n                segment(a, b, -s)\n            if not bad[p]:\n                add(pos, p + 1, 1)\n                m += 1\n            bad[p] = not bad[p]\n\n        for i in range(n):\n            if colors[i] == colors[(i + 1) % n]:\n                toggle(i)\n\n        ans = []\n        for q in queries:\n            if q[0] == 1:\n                k = q[1]\n                if m == 0:\n                    ans.append(n)\n                else:\n                    ans.append(n - pre(total, k - 1) - (k - 1) * (m - pre(cnt, k - 1)))\n            else:\n                i = q[1]\n                colors[i] = q[2]\n                for e in ((i - 1) % n, i):\n                    if (colors[e] == colors[(e + 1) % n]) != bad[e]:\n                        toggle(e)\n        return ans",
+     "javascript": "var countAlternatingGroups = function(colors, queries) {\n    const n = colors.length;\n    const pos = new Array(n + 1).fill(0);\n    const cnt = new Array(n + 1).fill(0);\n    const sum = new Array(n + 1).fill(0);\n    const bad = new Array(n).fill(false);\n    let m = 0, top = 1;\n    while (top * 2 <= n) top *= 2;\n\n    const add = (t, i, v) => {\n        for (; i <= n; i += i & -i) t[i] += v;\n    };\n    const pre = (t, i) => {\n        let s = 0;\n        for (; i > 0; i -= i & -i) s += t[i];\n        return s;\n    };\n    // edge index of the k-th break (k starts at 1)\n    const kth = (k) => {\n        let p = 0;\n        for (let step = top; step > 0; step >>= 1) {\n            if (p + step <= n && pos[p + step] < k) {\n                p += step;\n                k -= pos[p];\n            }\n        }\n        return p;\n    };\n    const segment = (a, b, s) => {\n        const len = (b - a + n - 1) % n + 1; // equals n when a == b\n        add(cnt, len, s);\n        add(sum, len, s * len);\n    };\n    const toggle = (p) => {\n        const s = bad[p] ? -1 : 1;\n        if (bad[p]) {\n            add(pos, p + 1, -1);\n            m--;\n        }\n        // p is not in the tree here\n        if (m === 0) {\n            segment(p, p, s);\n        } else {\n            const before = pre(pos, p + 1);\n            const a = kth(before > 0 ? before : m);\n            const b = kth(before < m ? before + 1 : 1);\n            segment(a, p, s);\n            segment(p, b, s);\n            segment(a, b, -s);\n        }\n        if (!bad[p]) {\n            add(pos, p + 1, 1);\n            m++;\n        }\n        bad[p] = !bad[p];\n    };\n\n    for (let i = 0; i < n; i++)\n        if (colors[i] === colors[(i + 1) % n]) toggle(i);\n\n    const ans = [];\n    for (const q of queries) {\n        if (q[0] === 1) {\n            const k = q[1];\n            ans.push(m === 0 ? n : n - pre(sum, k - 1) - (k - 1) * (m - pre(cnt, k - 1)));\n        } else {\n            const i = q[1];\n            colors[i] = q[2];\n            for (const e of [(i + n - 1) % n, i])\n                if ((colors[e] === colors[(e + 1) % n]) !== bad[e]) toggle(e);\n        }\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O((n + q) log n), since each toggle and each count uses a fixed number of Fenwick operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the three trees and the break flags."
+  }
+ ]
+}

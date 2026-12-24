@@ -1,0 +1,224 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Path"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every path from a cell starts with one of at most two moves: right or down. So the answer for a cell comes from the answers of the cells it can move to. Path counts add up, and the best value is the larger of the two plus the current cell's value."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write `solve(r, c)` that returns two numbers for the trip from `(r, c)` to the end: how many paths there are, and the largest sum among them. A best value of -1 means the end cannot be reached. Cell values are positive, so a real sum is never -1."
+  },
+  {
+   "type": "p5",
+   "text": "Moving outside the grid returns `(0, -1)`. The end cell returns `(1, its value)`. Any other cell tries the moves its number allows. The count can grow huge, so keep it modulo 1,000,000,007. The answer is the string `\"count best\"`, or `\"0 0\"` if there is no path."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the rows are `[1,3,1]`, `[3,3,3]`, `[3,1,3]`. Cell `(1,1)` gets `(1,6)` from the right and `(1,4)` from below. It has 2 paths and a best value of 6 + 3 = 9. Cell `(0,2)` can only move right, off the grid, so it is a dead end. The start ends up with `(2,13)`."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow. The same cell is solved again for every route that reaches it, and the number of routes grows exponentially. It is too slow for large grids."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return \"no path\" for cells outside the grid.",
+    "Return one path with the cell's value at the end cell.",
+    "Recurse right if the cell is 1 or 3.",
+    "Recurse down if the cell is 2 or 3.",
+    "Add the counts, take the larger best, then add the cell's value."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    const int MOD = 1000000007;\n\n    // {number of paths, best sum}; best = -1 means unreachable\n    pair<int, int> solve(vector<vector<int>>& m, int r, int c) {\n        int n = m.size();\n        if (r >= n || c >= n) return {0, -1};\n        if (r == n - 1 && c == n - 1) return {1, m[r][c]};\n\n        pair<int, int> right = {0, -1}, down = {0, -1};\n        if (m[r][c] != 2) right = solve(m, r, c + 1);\n        if (m[r][c] != 1) down = solve(m, r + 1, c);\n\n        int ways = (right.first + down.first) % MOD;\n        int best = max(right.second, down.second);\n        if (best >= 0) best += m[r][c];\n        return {ways, best};\n    }\n\npublic:\n    string adventureInAMaze(vector<vector<int>>& matrix) {\n        pair<int, int> res = solve(matrix, 0, 0);\n        return to_string(res.first) + \" \" + to_string(max(res.second, 0));\n    }\n};",
+     "java": "class Solution {\n    private static final int MOD = 1000000007;\n\n    public String adventureInAMaze(int[][] matrix) {\n        int[] res = solve(matrix, 0, 0);\n        return res[0] + \" \" + Math.max(res[1], 0);\n    }\n\n    // {number of paths, best sum}; best = -1 means unreachable\n    private int[] solve(int[][] m, int r, int c) {\n        int n = m.length;\n        if (r >= n || c >= n) return new int[]{0, -1};\n        if (r == n - 1 && c == n - 1) return new int[]{1, m[r][c]};\n\n        int[] right = {0, -1}, down = {0, -1};\n        if (m[r][c] != 2) right = solve(m, r, c + 1);\n        if (m[r][c] != 1) down = solve(m, r + 1, c);\n\n        int ways = (right[0] + down[0]) % MOD;\n        int best = Math.max(right[1], down[1]);\n        if (best >= 0) best += m[r][c];\n        return new int[]{ways, best};\n    }\n}",
+     "python": "class Solution:\n    def adventureInAMaze(self, matrix: List[List[int]]) -> str:\n        MOD = 1_000_000_007\n        n = len(matrix)\n\n        # (number of paths, best sum); best = -1 means unreachable\n        def solve(r, c):\n            if r >= n or c >= n:\n                return 0, -1\n            value = matrix[r][c]\n            if r == n - 1 and c == n - 1:\n                return 1, value\n\n            right = solve(r, c + 1) if value != 2 else (0, -1)\n            down = solve(r + 1, c) if value != 1 else (0, -1)\n\n            ways = (right[0] + down[0]) % MOD\n            best = max(right[1], down[1])\n            if best >= 0:\n                best += value\n            return ways, best\n\n        ways, best = solve(0, 0)\n        return f\"{ways} {max(best, 0)}\"",
+     "javascript": "/**\n * @param {number[][]} matrix\n * @return {string}\n */\nvar adventureInAMaze = function(matrix) {\n    const MOD = 1000000007;\n    const n = matrix.length;\n\n    // [number of paths, best sum]; best = -1 means unreachable\n    const solve = (r, c) => {\n        if (r >= n || c >= n) return [0, -1];\n        const value = matrix[r][c];\n        if (r === n - 1 && c === n - 1) return [1, value];\n\n        const right = value !== 2 ? solve(r, c + 1) : [0, -1];\n        const down = value !== 1 ? solve(r + 1, c) : [0, -1];\n\n        const ways = (right[0] + down[0]) % MOD;\n        let best = Math.max(right[1], down[1]);\n        if (best >= 0) best += value;\n        return [ways, best];\n    };\n\n    const [ways, best] = solve(0, 0);\n    return `${ways} ${Math.max(best, 0)}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(2^(2n)), each cell can branch twice and a path has 2n - 2 moves."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), the recursion depth is at most 2n - 1."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Recursion With Memo"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The result of `solve(r, c)` does not depend on how you got to `(r, c)`. There are only n × n cells, so there are only n × n different questions. Solve each once, save the result, and reuse it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The recursion is the same as before. The only change is a table with one slot per cell. Before working on a cell, check its slot. If it is filled, return it right away. If not, compute the pair, store it, and return it."
+  },
+  {
+   "type": "p5",
+   "text": "Dead ends are stored too, so a blocked area is explored only once."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, rows `[1,3,1]`, `[3,3,3]`, `[3,1,3]`, the end cell `(2,2)` is reached from both `(1,2)` and `(2,1)`. It returns `(1,3)`. Then `(1,2)` becomes `(1,6)` and `(2,1)` becomes `(1,4)`. Cell `(1,1)` combines them into `(2,9)` and saves it. Cell `(0,1)` uses that to get `(2,12)`, and the start gets `(2,13)`."
+  },
+  {
+   "type": "p5",
+   "text": "With n = 100 this is at most 10,000 cells, each doing a constant amount of work. The recursion goes at most 199 calls deep, which is safe."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an n × n table of empty results.",
+    "Return the saved result if the cell was already solved.",
+    "Otherwise combine the allowed right and down results.",
+    "Save the pair before returning it.",
+    "Format the start cell's pair as the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // {number of paths as a decimal string, best sum}; best = -1 means unreachable\n    vector<vector<pair<string, int>>> memo;\n\n    // Path counts can exceed 64-bit integers, so add them digit by digit\n    string add(const string& a, const string& b) {\n        string res;\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            int sum = carry;\n            if (i >= 0) sum += a[i--] - '0';\n            if (j >= 0) sum += b[j--] - '0';\n            res += char('0' + sum % 10);\n            carry = sum / 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n\n    pair<string, int> solve(vector<vector<int>>& m, int r, int c) {\n        int n = m.size();\n        if (r >= n || c >= n) return {\"0\", -1};\n        if (r == n - 1 && c == n - 1) return {\"1\", m[r][c]};\n        // an empty string marks a cell not solved yet\n        if (!memo[r][c].first.empty()) return memo[r][c];\n\n        pair<string, int> right = {\"0\", -1}, down = {\"0\", -1};\n        if (m[r][c] != 2) right = solve(m, r, c + 1);\n        if (m[r][c] != 1) down = solve(m, r + 1, c);\n\n        string ways = add(right.first, down.first);\n        int best = max(right.second, down.second);\n        if (best >= 0) best += m[r][c];\n        return memo[r][c] = {ways, best};\n    }\n\npublic:\n    string adventureInAMaze(vector<vector<int>>& matrix) {\n        int n = matrix.size();\n        memo.assign(n, vector<pair<string, int>>(n));\n        pair<string, int> res = solve(matrix, 0, 0);\n        return res.first + \" \" + to_string(max(res.second, 0));\n    }\n};",
+     "java": "class Solution {\n    private Object[][] memo;\n\n    public String adventureInAMaze(int[][] matrix) {\n        int n = matrix.length;\n        memo = new Object[n][n];\n        Object[] res = solve(matrix, 0, 0);\n        return res[0] + \" \" + Math.max((Integer) res[1], 0);\n    }\n\n    // {number of paths (BigInteger), best sum}; best = -1 means unreachable\n    private Object[] solve(int[][] m, int r, int c) {\n        int n = m.length;\n        if (r >= n || c >= n) return new Object[]{java.math.BigInteger.ZERO, -1};\n        if (r == n - 1 && c == n - 1) return new Object[]{java.math.BigInteger.ONE, m[r][c]};\n        if (memo[r][c] != null) return (Object[]) memo[r][c];\n\n        Object[] right = {java.math.BigInteger.ZERO, -1};\n        Object[] down = {java.math.BigInteger.ZERO, -1};\n        if (m[r][c] != 2) right = solve(m, r, c + 1);\n        if (m[r][c] != 1) down = solve(m, r + 1, c);\n\n        // Path counts can exceed 64 bits, so keep them exact\n        java.math.BigInteger ways = ((java.math.BigInteger) right[0]).add((java.math.BigInteger) down[0]);\n        int best = Math.max((Integer) right[1], (Integer) down[1]);\n        if (best >= 0) best += m[r][c];\n\n        Object[] result = {ways, best};\n        memo[r][c] = result;\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def adventureInAMaze(self, matrix: List[List[int]]) -> str:\n        n = len(matrix)\n\n        # (exact number of paths, best sum); best = -1 means unreachable\n        @functools.lru_cache(maxsize=None)\n        def solve(r, c):\n            if r >= n or c >= n:\n                return 0, -1\n            value = matrix[r][c]\n            if r == n - 1 and c == n - 1:\n                return 1, value\n\n            right = solve(r, c + 1) if value != 2 else (0, -1)\n            down = solve(r + 1, c) if value != 1 else (0, -1)\n\n            ways = right[0] + down[0]\n            best = max(right[1], down[1])\n            if best >= 0:\n                best += value\n            return ways, best\n\n        ways, best = solve(0, 0)\n        return f\"{ways} {max(best, 0)}\"",
+     "javascript": "/**\n * @param {number[][]} matrix\n * @return {string}\n */\nvar adventureInAMaze = function(matrix) {\n    const n = matrix.length;\n    const memo = Array.from({ length: n }, () => new Array(n).fill(null));\n\n    // [number of paths, best sum]; best = -1 means unreachable\n    const solve = (r, c) => {\n        if (r >= n || c >= n) return [0n, -1];\n        const value = matrix[r][c];\n        if (r === n - 1 && c === n - 1) return [1n, value];\n        if (memo[r][c] !== null) return memo[r][c];\n\n        const right = value !== 2 ? solve(r, c + 1) : [0n, -1];\n        const down = value !== 1 ? solve(r + 1, c) : [0n, -1];\n\n        // BigInt keeps the path count exact\n        const ways = right[0] + down[0];\n        let best = Math.max(right[1], down[1]);\n        if (best >= 0) best += value;\n        return memo[r][c] = [ways, best];\n    };\n\n    const [ways, best] = solve(0, 0);\n    return `${ways} ${Math.max(best, 0)}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), each cell is computed once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n²), for the saved results."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One-Row Dynamic Programming"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A cell only needs two results: the cell to its right and the cell below it. If you fill the grid from the bottom row up, and each row from right to left, both are ready in time. You only ever need one row of results, not the whole table."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep two arrays of size n: `ways[c]` and `best[c]`. Start with no paths, so every `ways` is 0 and every `best` is -1."
+  },
+  {
+   "type": "p5",
+   "text": "When you reach column `c`, the slot `c` still holds the row below. That is the \"down\" result. The slot `c + 1` was just updated, so it holds the current row. That is the \"right\" result. Combine the allowed ones and overwrite slot `c`. The end cell is set directly to one path with its own value."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, rows `[1,3,1]`, `[3,3,3]`, `[3,1,3]`, write each column as `(ways, best)`. After the bottom row the columns are `(1,7)`, `(1,4)`, `(1,3)`. After the middle row they are `(3,12)`, `(2,9)`, `(1,6)`. In the top row, column 2 can only move right, so it becomes `(0,-1)`. Column 1 takes `(2,9)` from below and becomes `(2,12)`. Column 0 takes that from the right and becomes `(2,13)`."
+  },
+  {
+   "type": "p5",
+   "text": "Use `best`, not `ways`, to tell whether the end is reachable. A count taken modulo 1,000,000,007 could be 0 even when paths exist."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set all counts to 0 and all best values to -1.",
+    "Loop rows bottom to top, columns right to left.",
+    "Set the end cell to one path with its value.",
+    "Read \"right\" from slot c + 1 and \"down\" from slot c.",
+    "Add the counts, take the larger best, add the cell's value.",
+    "Return the pair in slot 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string adventureInAMaze(vector<vector<int>>& matrix) {\n        // Path counts can far exceed 64 bits, so store them exactly:\n        // base 1e9 limbs, least significant first, empty means zero.\n        const int BASE = 1000000000;\n        int n = matrix.size();\n        vector<vector<int>> ways(n);\n        vector<int> best(n, -1);\n\n        auto add = [&](vector<int>& a, const vector<int>& b) {\n            int carry = 0;\n            for (size_t i = 0; i < b.size() || carry; i++) {\n                if (i == a.size()) a.push_back(0);\n                long long sum = (long long)a[i] + carry + (i < b.size() ? b[i] : 0);\n                a[i] = sum % BASE;\n                carry = sum / BASE;\n            }\n        };\n\n        for (int r = n - 1; r >= 0; r--) {\n            for (int c = n - 1; c >= 0; c--) {\n                int value = matrix[r][c];\n                if (r == n - 1 && c == n - 1) {\n                    ways[c] = {1};\n                    best[c] = value;\n                    continue;\n                }\n                vector<int> count;\n                int top = -1;\n                // right: slot c + 1 already holds this row\n                if (value != 2 && c + 1 < n) {\n                    count = ways[c + 1];\n                    top = best[c + 1];\n                }\n                // down: slot c still holds the row below\n                if (value != 1) {\n                    add(count, ways[c]);\n                    top = max(top, best[c]);\n                }\n                ways[c] = count;\n                best[c] = top < 0 ? -1 : top + value;\n            }\n        }\n\n        string total = ways[0].empty() ? \"0\" : to_string(ways[0].back());\n        for (int i = (int)ways[0].size() - 2; i >= 0; i--) {\n            string part = to_string(ways[0][i]);\n            total += string(9 - part.size(), '0') + part;\n        }\n        return total + \" \" + to_string(max(best[0], 0));\n    }\n};",
+     "java": "class Solution {\n    public String adventureInAMaze(int[][] matrix) {\n        int n = matrix.length;\n        // path counts can exceed 64 bits, so keep them exact\n        java.math.BigInteger[] ways = new java.math.BigInteger[n];\n        int[] best = new int[n];\n        Arrays.fill(ways, java.math.BigInteger.ZERO);\n        Arrays.fill(best, -1);\n\n        for (int r = n - 1; r >= 0; r--) {\n            for (int c = n - 1; c >= 0; c--) {\n                int value = matrix[r][c];\n                if (r == n - 1 && c == n - 1) {\n                    ways[c] = java.math.BigInteger.ONE;\n                    best[c] = value;\n                    continue;\n                }\n                java.math.BigInteger count = java.math.BigInteger.ZERO;\n                int top = -1;\n                // right: slot c + 1 already holds this row\n                if (value != 2 && c + 1 < n) {\n                    count = ways[c + 1];\n                    top = best[c + 1];\n                }\n                // down: slot c still holds the row below\n                if (value != 1) {\n                    count = count.add(ways[c]);\n                    top = Math.max(top, best[c]);\n                }\n                ways[c] = count;\n                best[c] = top < 0 ? -1 : top + value;\n            }\n        }\n        return ways[0] + \" \" + Math.max(best[0], 0);\n    }\n}",
+     "python": "class Solution:\n    def adventureInAMaze(self, matrix: List[List[int]]) -> str:\n        n = len(matrix)\n        ways = [0] * n\n        best = [-1] * n  # -1 means the end cannot be reached\n\n        for r in range(n - 1, -1, -1):\n            for c in range(n - 1, -1, -1):\n                value = matrix[r][c]\n                if r == n - 1 and c == n - 1:\n                    ways[c], best[c] = 1, value\n                    continue\n                count, top = 0, -1\n                # right: slot c + 1 already holds this row\n                if value != 2 and c + 1 < n:\n                    count, top = ways[c + 1], best[c + 1]\n                # down: slot c still holds the row below\n                if value != 1:\n                    count += ways[c]  # exact count, no modulus\n                    top = max(top, best[c])\n                ways[c] = count\n                best[c] = -1 if top < 0 else top + value\n\n        return f\"{ways[0]} {max(best[0], 0)}\"",
+     "javascript": "/**\n * @param {number[][]} matrix\n * @return {string}\n */\nvar adventureInAMaze = function(matrix) {\n    const n = matrix.length;\n    // path counts can be huge, so keep them exact with BigInt\n    const ways = new Array(n).fill(0n);\n    // -1 means the end cannot be reached from this cell\n    const best = new Array(n).fill(-1);\n\n    for (let r = n - 1; r >= 0; r--) {\n        for (let c = n - 1; c >= 0; c--) {\n            const value = matrix[r][c];\n            if (r === n - 1 && c === n - 1) {\n                ways[c] = 1n;\n                best[c] = value;\n                continue;\n            }\n            let count = 0n, top = -1;\n            // right: slot c + 1 already holds this row\n            if (value !== 2 && c + 1 < n) {\n                count = ways[c + 1];\n                top = best[c + 1];\n            }\n            // down: slot c still holds the row below\n            if (value !== 1) {\n                count += ways[c];\n                top = Math.max(top, best[c]);\n            }\n            ways[c] = count;\n            best[c] = top < 0 ? -1 : top + value;\n        }\n    }\n    return `${ways[0]} ${Math.max(best[0], 0)}`;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), each cell takes constant work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), only one row of results is kept."
+  }
+ ]
+}

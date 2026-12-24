@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Each Character Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A character survives only if it appears exactly once in its column. So for every cell, we can scan its whole column and count matches. Once we have the survivors, we sort them and take them alternately from the front and the back."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The string fills an `n x n` matrix row by row, where `n` is the square root of the length. Column `j` is therefore the characters at indices `j`, `j + n`, `j + 2n`, and so on. We never need to build the matrix."
+  },
+  {
+   "type": "p5",
+   "text": "\"Remove any character that appears more than once\" means every copy is removed, not just the extra ones."
+  },
+  {
+   "type": "p5",
+   "text": "To get the order azbycxdw..., keep one pointer at the smallest survivor and one at the largest. Take the left one, then the right one, and move both inward. If only one character is left in the middle, take it once."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `adgkbdhlceilcfjm` has `n = 4`. Column 0 is `a, b, c, c`. The counts of `a` and `b` are 1, but `c` has count 2, so both copies go and `ab` remains. Column 2 is `g, h, i, j`. All are unique, and alternating from the ends gives `g, j, h, i`."
+  },
+  {
+   "type": "p5",
+   "text": "If nothing survives in any column, the answer is `0`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `n` to the square root of the length.",
+    "For each column, check every character by counting it in that column.",
+    "Keep the characters with count 1 and sort them.",
+    "Append them alternately from the left and right ends.",
+    "Return `0` if the result is empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string anotherMatrixGame(string s) {\n        int len = s.size();\n        int n = llround(sqrt((double)len));\n        string res;\n        for (int j = 0; j < n; j++) {\n            string kept;\n            for (int i = j; i < len; i += n) {\n                // Count this character within its column\n                int count = 0;\n                for (int k = j; k < len; k += n)\n                    if (s[k] == s[i]) count++;\n                if (count == 1) kept += s[i];\n            }\n            sort(kept.begin(), kept.end());\n            // Alternate smallest and largest\n            int l = 0, r = (int)kept.size() - 1;\n            while (l <= r) {\n                res += kept[l];\n                if (l < r) res += kept[r];\n                l++;\n                r--;\n            }\n        }\n        return res.empty() ? \"0\" : res;\n    }\n};",
+     "java": "class Solution {\n    public String anotherMatrixGame(String s) {\n        int len = s.length();\n        int n = (int) Math.round(Math.sqrt(len));\n        StringBuilder res = new StringBuilder();\n        for (int j = 0; j < n; j++) {\n            StringBuilder col = new StringBuilder();\n            for (int i = j; i < len; i += n) {\n                // Count this character within its column\n                int count = 0;\n                for (int k = j; k < len; k += n)\n                    if (s.charAt(k) == s.charAt(i)) count++;\n                if (count == 1) col.append(s.charAt(i));\n            }\n            char[] kept = col.toString().toCharArray();\n            Arrays.sort(kept);\n            // Alternate smallest and largest\n            int l = 0, r = kept.length - 1;\n            while (l <= r) {\n                res.append(kept[l]);\n                if (l < r) res.append(kept[r]);\n                l++;\n                r--;\n            }\n        }\n        return res.length() == 0 ? \"0\" : res.toString();\n    }\n}",
+     "python": "class Solution:\n    def anotherMatrixGame(self, s: str) -> str:\n        n = math.isqrt(len(s))\n        res = []\n        for j in range(n):\n            col = s[j::n]\n            # Keep characters that occur exactly once, in sorted order\n            kept = sorted(c for c in col if col.count(c) == 1)\n            # Alternate smallest and largest\n            l, r = 0, len(kept) - 1\n            while l <= r:\n                res.append(kept[l])\n                if l < r:\n                    res.append(kept[r])\n                l += 1\n                r -= 1\n        return \"\".join(res) or \"0\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar anotherMatrixGame = function(s) {\n    const len = s.length;\n    const n = Math.round(Math.sqrt(len));\n    let res = \"\";\n    for (let j = 0; j < n; j++) {\n        const kept = [];\n        for (let i = j; i < len; i += n) {\n            // Count this character within its column\n            let count = 0;\n            for (let k = j; k < len; k += n) {\n                if (s[k] === s[i]) count++;\n            }\n            if (count === 1) kept.push(s[i]);\n        }\n        kept.sort();\n        // Alternate smallest and largest\n        let l = 0, r = kept.length - 1;\n        while (l <= r) {\n            res += kept[l];\n            if (l < r) res += kept[r];\n            l++;\n            r--;\n        }\n    }\n    return res || \"0\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n³) for side length n, because each of the n² cells scans n cells. Here n is at most 316, so this is still manageable."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the current column's survivors, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort Each Column First"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting a column, equal characters sit next to each other. A character is unique exactly when it differs from both neighbors. This replaces the repeated column scans with one sort and one pass."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Collect the characters of a column and sort them. Then walk through the sorted list in blocks of equal characters. Start at position `i`, and move `k` forward while the character at `k` matches the one at `i`."
+  },
+  {
+   "type": "p5",
+   "text": "The block length is `k - i`. If it is 1, the character appeared once, so we keep it. Otherwise we skip the whole block. The kept characters are already in alphabetical order, so no second sort is needed."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, column 1 is `d, d, e, f`. The first block is `d, d` with length 2, so it is dropped. The blocks `e` and `f` have length 1, so `ef` remains. Column 3 is `k, l, l, m`. The `l` block is dropped, leaving `km`."
+  },
+  {
+   "type": "p5",
+   "text": "Finally, take the kept characters alternately from both ends. For column 2, `ghij` becomes `gjhi`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Gather the characters of one column.",
+    "Sort them.",
+    "Scan blocks of equal characters and keep blocks of length 1.",
+    "Append the kept characters alternately from both ends.",
+    "Return `0` if nothing was appended."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string anotherMatrixGame(string s) {\n        int len = s.size();\n        int n = llround(sqrt((double)len));\n        string res;\n        for (int j = 0; j < n; j++) {\n            string col;\n            for (int i = j; i < len; i += n) col += s[i];\n            sort(col.begin(), col.end());\n\n            // Keep only blocks of length 1\n            string kept;\n            int i = 0;\n            while (i < n) {\n                int k = i;\n                while (k < n && col[k] == col[i]) k++;\n                if (k - i == 1) kept += col[i];\n                i = k;\n            }\n\n            int l = 0, r = (int)kept.size() - 1;\n            while (l <= r) {\n                res += kept[l];\n                if (l < r) res += kept[r];\n                l++;\n                r--;\n            }\n        }\n        return res.empty() ? \"0\" : res;\n    }\n};",
+     "java": "class Solution {\n    public String anotherMatrixGame(String s) {\n        int len = s.length();\n        int n = (int) Math.round(Math.sqrt(len));\n        StringBuilder res = new StringBuilder();\n        char[] col = new char[n];\n        for (int j = 0; j < n; j++) {\n            for (int i = 0; i < n; i++) col[i] = s.charAt(i * n + j);\n            Arrays.sort(col);\n\n            // Keep only blocks of length 1\n            StringBuilder kept = new StringBuilder();\n            int i = 0;\n            while (i < n) {\n                int k = i;\n                while (k < n && col[k] == col[i]) k++;\n                if (k - i == 1) kept.append(col[i]);\n                i = k;\n            }\n\n            int l = 0, r = kept.length() - 1;\n            while (l <= r) {\n                res.append(kept.charAt(l));\n                if (l < r) res.append(kept.charAt(r));\n                l++;\n                r--;\n            }\n        }\n        return res.length() == 0 ? \"0\" : res.toString();\n    }\n}",
+     "python": "class Solution:\n    def anotherMatrixGame(self, s: str) -> str:\n        n = math.isqrt(len(s))\n        res = []\n        for j in range(n):\n            col = sorted(s[j::n])\n\n            # Keep only blocks of length 1\n            kept = []\n            i = 0\n            while i < n:\n                k = i\n                while k < n and col[k] == col[i]:\n                    k += 1\n                if k - i == 1:\n                    kept.append(col[i])\n                i = k\n\n            l, r = 0, len(kept) - 1\n            while l <= r:\n                res.append(kept[l])\n                if l < r:\n                    res.append(kept[r])\n                l += 1\n                r -= 1\n        return \"\".join(res) or \"0\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar anotherMatrixGame = function(s) {\n    const len = s.length;\n    const n = Math.round(Math.sqrt(len));\n    let res = \"\";\n    for (let j = 0; j < n; j++) {\n        const col = [];\n        for (let i = j; i < len; i += n) col.push(s[i]);\n        col.sort();\n\n        // Keep only blocks of length 1\n        const kept = [];\n        let i = 0;\n        while (i < n) {\n            let k = i;\n            while (k < n && col[k] === col[i]) k++;\n            if (k - i === 1) kept.push(col[i]);\n            i = k;\n        }\n\n        let l = 0, r = kept.length - 1;\n        while (l <= r) {\n            res += kept[l];\n            if (l < r) res += kept[r];\n            l++;\n            r--;\n        }\n    }\n    return res || \"0\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n² log n) for side length n, since we sort n columns of n characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for one column, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Frequency Array of Letters"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only 26 possible letters. If we count each letter in a column, the counts tell us which ones are unique. Reading the counts from `a` to `z` also lists them in alphabetical order, so no sorting is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each column, make 26 counters and add one for every character in the column. Then go through the letters from `a` to `z` and keep those whose counter is exactly 1."
+  },
+  {
+   "type": "p5",
+   "text": "This list is sorted by construction. It also has at most 26 entries, however tall the column is. We then take letters alternately from the front and back of the list."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, column 0 is `a, b, c, c`. The counters are `a = 1`, `b = 1`, `c = 2`. Reading in order keeps `a` and `b`, giving `ab`. Column 2 has `g, h, i, j` once each, so the list is `ghij` and the output is `gjhi`. All four columns together give `abefgjhikm`."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, `abcabcabc`, each column repeats one letter three times. No counter equals 1, so the answer is `0`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For each column, reset 26 counters.",
+    "Count every character in the column.",
+    "List the letters with count 1, from `a` to `z`.",
+    "Append them alternately from both ends.",
+    "Return `0` if the result is empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string anotherMatrixGame(string s) {\n        int len = s.size();\n        int n = llround(sqrt((double)len));\n        string res;\n        for (int j = 0; j < n; j++) {\n            int count[26] = {0};\n            for (int i = j; i < len; i += n) count[s[i] - 'a']++;\n\n            // Unique letters, already in alphabetical order\n            string kept;\n            for (int c = 0; c < 26; c++)\n                if (count[c] == 1) kept += char('a' + c);\n\n            int l = 0, r = (int)kept.size() - 1;\n            while (l <= r) {\n                res += kept[l];\n                if (l < r) res += kept[r];\n                l++;\n                r--;\n            }\n        }\n        return res.empty() ? \"0\" : res;\n    }\n};",
+     "java": "class Solution {\n    public String anotherMatrixGame(String s) {\n        int len = s.length();\n        int n = (int) Math.round(Math.sqrt(len));\n        StringBuilder res = new StringBuilder();\n        for (int j = 0; j < n; j++) {\n            int[] count = new int[26];\n            for (int i = j; i < len; i += n) count[s.charAt(i) - 'a']++;\n\n            // Unique letters, already in alphabetical order\n            char[] kept = new char[26];\n            int size = 0;\n            for (int c = 0; c < 26; c++)\n                if (count[c] == 1) kept[size++] = (char) ('a' + c);\n\n            int l = 0, r = size - 1;\n            while (l <= r) {\n                res.append(kept[l]);\n                if (l < r) res.append(kept[r]);\n                l++;\n                r--;\n            }\n        }\n        return res.length() == 0 ? \"0\" : res.toString();\n    }\n}",
+     "python": "class Solution:\n    def anotherMatrixGame(self, s: str) -> str:\n        n = math.isqrt(len(s))\n        res = []\n        for j in range(n):\n            count = collections.Counter(s[j::n])\n\n            # Unique letters, in alphabetical order\n            kept = [c for c in \"abcdefghijklmnopqrstuvwxyz\" if count[c] == 1]\n\n            l, r = 0, len(kept) - 1\n            while l <= r:\n                res.append(kept[l])\n                if l < r:\n                    res.append(kept[r])\n                l += 1\n                r -= 1\n        return \"\".join(res) or \"0\"",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar anotherMatrixGame = function(s) {\n    const len = s.length;\n    const n = Math.round(Math.sqrt(len));\n    let res = \"\";\n    for (let j = 0; j < n; j++) {\n        const count = new Array(26).fill(0);\n        for (let i = j; i < len; i += n) count[s.charCodeAt(i) - 97]++;\n\n        // Unique letters, already in alphabetical order\n        const kept = [];\n        for (let c = 0; c < 26; c++) {\n            if (count[c] === 1) kept.push(String.fromCharCode(97 + c));\n        }\n\n        let l = 0, r = kept.length - 1;\n        while (l <= r) {\n            res += kept[l];\n            if (l < r) res += kept[r];\n            l++;\n            r--;\n        }\n    }\n    return res || \"0\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(|S|), since each character is counted once and each of the √|S| columns checks 26 letters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra for 26 counters and at most 26 kept letters, not counting the output."
+  }
+ ]
+}

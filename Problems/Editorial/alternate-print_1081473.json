@@ -1,0 +1,154 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: One Loop With Bounds Checks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The result takes one character from `a`, then one from `b`, for index 0, then index 1, and so on. If we run the index up to the length of the longer string and skip a string once it has no character left, the leftover tail is added in order automatically."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `i` go from 0 up to the longer length minus 1. At each index, first add `a[i]` if `i` is inside `a`. Then add `b[i]` if `i` is inside `b`. The order of these two checks matters, because `a` always goes first."
+  },
+  {
+   "type": "p5",
+   "text": "While both strings still have characters, both checks pass and the output alternates. After the shorter string ends, only one check passes. The loop then copies the rest of the longer string one character at a time, so no separate tail step is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Collect the characters in a growable buffer and turn it into a string once at the end. This avoids building a brand new string for every character."
+  },
+  {
+   "type": "p5",
+   "text": "For `a = \"ac\"` and `b = \"ninjas\"`, `i = 0` adds `a` and `n`, giving `\"an\"`. Then `i = 1` adds `c` and `i`, giving `\"anci\"`. From `i = 2` to `i = 5`, `a` has nothing left, so only `n`, `j`, `a`, `s` are added. The result is `\"ancinjas\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty buffer for the result.",
+    "Loop `i` from 0 to the longer length minus 1.",
+    "If `i` is less than the length of `a`, add `a[i]`.",
+    "If `i` is less than the length of `b`, add `b[i]`.",
+    "Return the buffer as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string alternatePrint(string a, string b) {\n        string res;\n        size_t longest = max(a.size(), b.size());\n        for (size_t i = 0; i < longest; i++) {\n            // a goes first; skip a string once it is used up\n            if (i < a.size()) res += a[i];\n            if (i < b.size()) res += b[i];\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public String alternatePrint(String a, String b) {\n        StringBuilder res = new StringBuilder();\n        int longest = Math.max(a.length(), b.length());\n        for (int i = 0; i < longest; i++) {\n            // a goes first; skip a string once it is used up\n            if (i < a.length()) res.append(a.charAt(i));\n            if (i < b.length()) res.append(b.charAt(i));\n        }\n        return res.toString();\n    }\n}",
+     "python": "class Solution:\n    def alternatePrint(self, a: str, b: str) -> str:\n        res = []\n        for i in range(max(len(a), len(b))):\n            # a goes first; skip a string once it is used up\n            if i < len(a):\n                res.append(a[i])\n            if i < len(b):\n                res.append(b[i])\n        return \"\".join(res)",
+     "javascript": "/**\n * @param {string} a\n * @param {string} b\n * @return {string}\n */\nvar alternatePrint = function(a, b) {\n    const res = [];\n    const longest = Math.max(a.length, b.length);\n    for (let i = 0; i < longest; i++) {\n        // a goes first; skip a string once it is used up\n        if (i < a.length) res.push(a[i]);\n        if (i < b.length) res.push(b[i]);\n    }\n    return res.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), where n and m are the two lengths. Each character is added once, and there are at most n + m loop rounds."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Shared Part, Then Tail"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The output has a fixed shape. If `k` is the shorter length, then `a[i]` lands at position `2i` and `b[i]` at position `2i + 1` for every `i` below `k`. Everything after position `2k` is just the unused end of the longer string, so it can be copied as one block."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The final length is known in advance: it is the length of `a` plus the length of `b`. So we can create the result at full size and write each character straight into its place."
+  },
+  {
+   "type": "p5",
+   "text": "First, loop over the `k` indices that both strings share. No bounds checks are needed inside this loop, because `i` is valid in both strings. Each round fills two neighboring positions."
+  },
+  {
+   "type": "p5",
+   "text": "The first `2k` positions are now full. At most one string still has characters left, starting at index `k`. Copy that tail into the remaining positions. The other tail is empty, so handling both tails one after the other is safe and needs no comparison of lengths."
+  },
+  {
+   "type": "p5",
+   "text": "This has the same growth rate as the first approach, which is the best possible since every character must be written. It does less checking per character and never resizes the result."
+  },
+  {
+   "type": "p5",
+   "text": "For `a = \"ab\"` and `b = \"the\"`, `k = 2` and the result has 5 positions. `i = 0` writes `a` at position 0 and `t` at position 1. `i = 1` writes `b` at position 2 and `h` at position 3. The tail of `a` is empty, and the tail of `b` is `\"e\"`, which goes to position 4. The result is `\"atbhe\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `k` to the shorter of the two lengths.",
+    "Create a result of size equal to both lengths added together.",
+    "For each `i` below `k`, write `a[i]` at `2i` and `b[i]` at `2i + 1`.",
+    "Starting at position `2k`, copy what is left of `a` and then of `b`.",
+    "Return the result as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string alternatePrint(string a, string b) {\n        size_t n = a.size(), m = b.size(), k = min(n, m);\n        string res(n + m, ' ');\n        // shared indices have fixed positions\n        for (size_t i = 0; i < k; i++) {\n            res[2 * i] = a[i];\n            res[2 * i + 1] = b[i];\n        }\n        // at most one of these tails is non-empty\n        size_t pos = 2 * k;\n        for (size_t i = k; i < n; i++) res[pos++] = a[i];\n        for (size_t i = k; i < m; i++) res[pos++] = b[i];\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public String alternatePrint(String a, String b) {\n        int n = a.length(), m = b.length(), k = Math.min(n, m);\n        char[] res = new char[n + m];\n        // shared indices have fixed positions\n        for (int i = 0; i < k; i++) {\n            res[2 * i] = a.charAt(i);\n            res[2 * i + 1] = b.charAt(i);\n        }\n        // at most one of these tails is non-empty\n        int pos = 2 * k;\n        for (int i = k; i < n; i++) res[pos++] = a.charAt(i);\n        for (int i = k; i < m; i++) res[pos++] = b.charAt(i);\n        return new String(res);\n    }\n}",
+     "python": "class Solution:\n    def alternatePrint(self, a: str, b: str) -> str:\n        k = min(len(a), len(b))\n        res = [\"\"] * (2 * k)\n        # even positions come from a, odd positions from b\n        res[0::2] = a[:k]\n        res[1::2] = b[:k]\n        # at most one of these tails is non-empty\n        return \"\".join(res) + a[k:] + b[k:]",
+     "javascript": "/**\n * @param {string} a\n * @param {string} b\n * @return {string}\n */\nvar alternatePrint = function(a, b) {\n    const n = a.length, m = b.length, k = Math.min(n, m);\n    const res = new Array(n + m);\n    // shared indices have fixed positions\n    for (let i = 0; i < k; i++) {\n        res[2 * i] = a[i];\n        res[2 * i + 1] = b[i];\n    }\n    // at most one of these tails is non-empty\n    let pos = 2 * k;\n    for (let i = k; i < n; i++) res[pos++] = a[i];\n    for (let i = k; i < m; i++) res[pos++] = b[i];\n    return res.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each character is written exactly once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for the result."
+  }
+ ]
+}

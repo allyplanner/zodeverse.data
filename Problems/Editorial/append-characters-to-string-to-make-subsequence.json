@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Prefix"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Appended characters go after all of `s`, so they can only supply the end of `t`. The start of `t` must already appear in `s` as a subsequence. So we want the longest prefix of `t` that is a subsequence of `s`, and then we append the rest."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Try prefix lengths from longest to shortest. A prefix cannot be longer than `s`, so start at the smaller of the two lengths. The first prefix that fits is the longest one, and the answer is `len(t) - k`."
+  },
+  {
+   "type": "p5",
+   "text": "To check a prefix, look for its characters in `s` one by one. Each search starts just after the previous match. Taking the earliest match is safe because it leaves the most room for the remaining characters."
+  },
+  {
+   "type": "p5",
+   "text": "For s = \"coaching\" and t = \"coding\", the lengths 6, 5, 4 and 3 all fail, because there is no 'd' after \"co\". Length 2 (\"co\") succeeds, so the answer is 6 - 2 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `k` to the smaller of the two lengths.",
+    "Check whether the first `k` characters of `t` are a subsequence of `s`.",
+    "If they are, return `len(t) - k`.",
+    "Otherwise, decrease `k` and check again.",
+    "The empty prefix always fits, so the loop always returns."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minAppendToMakeSubsequence(string s, string t) {\n        int m = t.size();\n        // Longest prefix first\n        for (int k = min(s.size(), t.size()); k > 0; k--) {\n            size_t pos = 0;\n            int i = 0;\n            while (i < k) {\n                size_t found = s.find(t[i], pos);\n                if (found == string::npos) break;\n                pos = found + 1;\n                i++;\n            }\n            if (i == k) return m - k;\n        }\n        return m;\n    }\n};",
+     "java": "class Solution {\n    public int minAppendToMakeSubsequence(String s, String t) {\n        int m = t.length();\n        // Longest prefix first\n        for (int k = Math.min(s.length(), m); k > 0; k--) {\n            int pos = 0;\n            int i = 0;\n            while (i < k) {\n                int found = s.indexOf(t.charAt(i), pos);\n                if (found < 0) break;\n                pos = found + 1;\n                i++;\n            }\n            if (i == k) return m - k;\n        }\n        return m;\n    }\n}",
+     "python": "class Solution:\n    def minAppendToMakeSubsequence(self, s: str, t: str) -> int:\n        # Longest prefix first\n        for k in range(min(len(s), len(t)), 0, -1):\n            it = iter(s)\n            # \"c in it\" consumes s up to the next match\n            if all(c in it for c in t[:k]):\n                return len(t) - k\n        return len(t)",
+     "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {number}\n */\nvar minAppendToMakeSubsequence = function(s, t) {\n    // Longest prefix first\n    for (let k = Math.min(s.length, t.length); k > 0; k--) {\n        let pos = 0;\n        let i = 0;\n        while (i < k) {\n            const found = s.indexOf(t[i], pos);\n            if (found < 0) break;\n            pos = found + 1;\n            i++;\n        }\n        if (i === k) return t.length - k;\n    }\n    return t.length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(m * (n + m)), where n = len(s) and m = len(t), since up to m + 1 prefixes are each checked in one pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) or less, for the prefix copy that some versions make."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Search Prefix Length"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If a prefix of length `k` is a subsequence of `s`, every shorter prefix is too. If it is not, no longer prefix can be. The yes answers all come before the no answers, so we can binary search for the last yes."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Search `k` between 0 and the smaller of the two lengths. Test the middle value with one pass over `s`. If the prefix fits, keep `mid` and look higher. If it does not fit, look below `mid`."
+  },
+  {
+   "type": "p5",
+   "text": "Round `mid` up. Otherwise, when `hi = lo + 1`, setting `lo = mid` would not move and the loop would never end."
+  },
+  {
+   "type": "p5",
+   "text": "For s = \"coaching\" and t = \"coding\", start with lo = 0 and hi = 6. mid = 3 (\"cod\") fails, so hi = 2. mid = 1 (\"c\") fits, so lo = 1. mid = 2 (\"co\") fits, so lo = 2. The answer is 6 - 2 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `lo = 0` and `hi` to the smaller of the two lengths.",
+    "Take `mid = (lo + hi + 1) / 2`, using integer division.",
+    "Scan `s` to see how many of the first `mid` characters of `t` match in order.",
+    "If all `mid` match, set `lo = mid`. Otherwise set `hi = mid - 1`.",
+    "When `lo == hi`, return `len(t) - lo`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minAppendToMakeSubsequence(string s, string t) {\n        int lo = 0, hi = min(s.size(), t.size());\n        while (lo < hi) {\n            int mid = (lo + hi + 1) / 2;\n            int j = 0;\n            for (char c : s) {\n                if (j < mid && c == t[j]) j++;\n            }\n            if (j == mid) lo = mid;\n            else hi = mid - 1;\n        }\n        return t.size() - lo;\n    }\n};",
+     "java": "class Solution {\n    public int minAppendToMakeSubsequence(String s, String t) {\n        int lo = 0, hi = Math.min(s.length(), t.length());\n        while (lo < hi) {\n            int mid = (lo + hi + 1) / 2;\n            int j = 0;\n            for (int i = 0; i < s.length() && j < mid; i++) {\n                if (s.charAt(i) == t.charAt(j)) j++;\n            }\n            if (j == mid) lo = mid;\n            else hi = mid - 1;\n        }\n        return t.length() - lo;\n    }\n}",
+     "python": "class Solution:\n    def minAppendToMakeSubsequence(self, s: str, t: str) -> int:\n        lo, hi = 0, min(len(s), len(t))\n        while lo < hi:\n            mid = (lo + hi + 1) // 2\n            it = iter(s)\n            if all(c in it for c in t[:mid]):\n                lo = mid\n            else:\n                hi = mid - 1\n        return len(t) - lo",
+     "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {number}\n */\nvar minAppendToMakeSubsequence = function(s, t) {\n    let lo = 0, hi = Math.min(s.length, t.length);\n    while (lo < hi) {\n        const mid = (lo + hi + 1) >> 1;\n        let j = 0;\n        for (let i = 0; i < s.length && j < mid; i++) {\n            if (s[i] === t[j]) j++;\n        }\n        if (j === mid) lo = mid;\n        else hi = mid - 1;\n    }\n    return t.length - lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O((n + m) log m), since there are about log m checks and each is one pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m) or less, for the prefix copy that some versions make."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to test prefixes separately. One pass over `s` can grow the matched prefix of `t` directly. Matching each character of `t` at its earliest possible spot leaves the most of `s` for the characters after it, so this greedy choice gives the longest prefix."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a pointer `j` to the next character of `t` that still needs a match. Read `s` from left to right. When the current character equals `t[j]`, move `j` forward. Otherwise, skip that character of `s`."
+  },
+  {
+   "type": "p5",
+   "text": "Stop when `s` ends or all of `t` is matched. At that point `j` is the length of the longest prefix found, so the answer is `len(t) - j`."
+  },
+  {
+   "type": "p5",
+   "text": "For s = \"coaching\" and t = \"coding\", 'c' moves `j` to 1 and 'o' moves it to 2. Now we need 'd'. None of \"aching\" is 'd', so `j` stays at 2. The answer is 6 - 2 = 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `j = 0`.",
+    "Read each character of `s` in order.",
+    "If it equals `t[j]`, increase `j`.",
+    "Stop early if `j` reaches the length of `t`.",
+    "Return `len(t) - j`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minAppendToMakeSubsequence(string s, string t) {\n        int j = 0, m = t.size();\n        for (char c : s) {\n            // Match the next needed character of t\n            if (j < m && c == t[j]) j++;\n        }\n        return m - j;\n    }\n};",
+     "java": "class Solution {\n    public int minAppendToMakeSubsequence(String s, String t) {\n        int j = 0, m = t.length();\n        for (int i = 0; i < s.length() && j < m; i++) {\n            // Match the next needed character of t\n            if (s.charAt(i) == t.charAt(j)) j++;\n        }\n        return m - j;\n    }\n}",
+     "python": "class Solution:\n    def minAppendToMakeSubsequence(self, s: str, t: str) -> int:\n        j = 0\n        for c in s:\n            # Match the next needed character of t\n            if j < len(t) and c == t[j]:\n                j += 1\n        return len(t) - j",
+     "javascript": "/**\n * @param {string} s\n * @param {string} t\n * @return {number}\n */\nvar minAppendToMakeSubsequence = function(s, t) {\n    let j = 0;\n    for (let i = 0; i < s.length && j < t.length; i++) {\n        // Match the next needed character of t\n        if (s[i] === t[j]) j++;\n    }\n    return t.length - j;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since `s` is read once and `j` only moves forward."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only the pointers are stored."
+  }
+ ]
+}

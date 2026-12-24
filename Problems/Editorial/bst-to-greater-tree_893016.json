@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Running Sum"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A node's new value depends only on which values are in the tree, not on where they sit. If you list the values from largest to smallest, a running total gives the sum of everything at least as large as the current value."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, visit every node and collect its value. Sort the list in descending order. Walk through it, adding each value to a total, and record that total for the value in a map."
+  },
+  {
+   "type": "p5",
+   "text": "If a value appears more than once, its later copies overwrite the earlier entry. The last entry includes every copy, which is what \"greater than or equal\" requires."
+  },
+  {
+   "type": "p5",
+   "text": "Finally, visit every node again and replace its value with the recorded total."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `3 1 5 null 2`, the sorted values are 5, 3, 2, 1. The running totals are 5, 8, 10, 11. So node 3 becomes 8, node 1 becomes 11, node 5 stays 5, and node 2 becomes 10."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect all nodes, and their values, using a stack or queue.",
+    "Sort the values from largest to smallest.",
+    "Add them up in order, storing the total for each value.",
+    "Replace each node's value with its stored total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* convertBST(TreeNode* root) {\n        vector<TreeNode*> nodes{root};\n        vector<int> values;\n        for (size_t i = 0; i < nodes.size(); i++) {\n            TreeNode* node = nodes[i];\n            values.push_back(node->val);\n            if (node->left) nodes.push_back(node->left);\n            if (node->right) nodes.push_back(node->right);\n        }\n        sort(values.rbegin(), values.rend());\n        unordered_map<int, long long> sums;\n        long long total = 0;\n        for (int v : values) {\n            total += v;\n            sums[v] = total; // the last copy of v includes all copies\n        }\n        for (TreeNode* node : nodes) node->val = (int)sums[node->val];\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode convertBST(TreeNode root) {\n        List<TreeNode> nodes = new ArrayList<>();\n        List<Integer> values = new ArrayList<>();\n        nodes.add(root);\n        for (int i = 0; i < nodes.size(); i++) {\n            TreeNode node = nodes.get(i);\n            values.add(node.val);\n            if (node.left != null) nodes.add(node.left);\n            if (node.right != null) nodes.add(node.right);\n        }\n        values.sort(Collections.reverseOrder());\n        Map<Integer, Long> sums = new HashMap<>();\n        long total = 0;\n        for (int v : values) {\n            total += v;\n            sums.put(v, total); // the last copy of v includes all copies\n        }\n        for (TreeNode node : nodes) node.val = (int) (long) sums.get(node.val);\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def convertBST(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        nodes = [root]\n        for node in nodes:  # the list grows while we scan it\n            if node.left:\n                nodes.append(node.left)\n            if node.right:\n                nodes.append(node.right)\n\n        sums = {}\n        total = 0\n        for v in sorted((node.val for node in nodes), reverse=True):\n            total += v\n            sums[v] = total  # the last copy of v includes all copies\n\n        for node in nodes:\n            node.val = sums[node.val]\n        return root",
+     "javascript": "var convertBST = function(root) {\n    const nodes = [root];\n    for (let i = 0; i < nodes.length; i++) {\n        const node = nodes[i];\n        if (node.left) nodes.push(node.left);\n        if (node.right) nodes.push(node.right);\n    }\n    const values = nodes.map(node => node.val).sort((a, b) => b - a);\n    const sums = new Map();\n    let total = 0;\n    for (const v of values) {\n        total += v;\n        sums.set(v, total); // the last copy of v includes all copies\n    }\n    for (const node of nodes) node.val = sums.get(node.val);\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because of sorting."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the node list, the values and the map."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Inorder Traversal With Stack"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An inorder traversal of a BST visits values in ascending order, so no sorting is needed. The sum of values at least as large as `x` equals the total of all values minus the sum of values smaller than `x`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make one pass to find the total of all values. Then do an inorder traversal with an explicit stack, which is safe even when the tree is a long chain."
+  },
+  {
+   "type": "p5",
+   "text": "Keep `seen`, the sum of original values visited so far. Keep `smaller`, the sum of values strictly below the current one. Update `smaller` to `seen` only when the value changes, so equal values get the same answer. Then set the node to `total - smaller`."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `3 1 5 null 2`, the total is 11. The visit order is 1, 2, 3, 5. The `smaller` sums are 0, 1, 3, 6, so the new values are 11, 10, 8, 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add up all node values into `total`.",
+    "Push left children onto a stack, then pop the next node.",
+    "If its value differs from the previous one, set `smaller = seen`.",
+    "Add its value to `seen`, then write `total - smaller` into it.",
+    "Move to its right child and repeat."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* convertBST(TreeNode* root) {\n        long long total = 0;\n        vector<TreeNode*> st{root};\n        while (!st.empty()) {\n            TreeNode* node = st.back();\n            st.pop_back();\n            total += node->val;\n            if (node->left) st.push_back(node->left);\n            if (node->right) st.push_back(node->right);\n        }\n\n        long long seen = 0, smaller = 0;\n        int prev = -1;\n        TreeNode* cur = root;\n        while (cur || !st.empty()) {\n            while (cur) {\n                st.push_back(cur);\n                cur = cur->left;\n            }\n            cur = st.back();\n            st.pop_back();\n            if (cur->val != prev) { // a new, larger value starts\n                smaller = seen;\n                prev = cur->val;\n            }\n            seen += cur->val;\n            cur->val = (int)(total - smaller);\n            cur = cur->right;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode convertBST(TreeNode root) {\n        long total = 0;\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        stack.push(root);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            total += node.val;\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n\n        long seen = 0, smaller = 0;\n        int prev = -1;\n        TreeNode cur = root;\n        while (cur != null || !stack.isEmpty()) {\n            while (cur != null) {\n                stack.push(cur);\n                cur = cur.left;\n            }\n            cur = stack.pop();\n            if (cur.val != prev) { // a new, larger value starts\n                smaller = seen;\n                prev = cur.val;\n            }\n            seen += cur.val;\n            cur.val = (int) (total - smaller);\n            cur = cur.right;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def convertBST(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        total = 0\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            total += node.val\n            if node.left:\n                stack.append(node.left)\n            if node.right:\n                stack.append(node.right)\n\n        seen = smaller = 0\n        prev = -1\n        cur = root\n        while cur or stack:\n            while cur:\n                stack.append(cur)\n                cur = cur.left\n            cur = stack.pop()\n            if cur.val != prev:  # a new, larger value starts\n                smaller = seen\n                prev = cur.val\n            seen += cur.val\n            cur.val = total - smaller\n            cur = cur.right\n        return root",
+     "javascript": "var convertBST = function(root) {\n    let total = 0;\n    const stack = [root];\n    while (stack.length) {\n        const node = stack.pop();\n        total += node.val;\n        if (node.left) stack.push(node.left);\n        if (node.right) stack.push(node.right);\n    }\n\n    let seen = 0, smaller = 0, prev = -1;\n    let cur = root;\n    while (cur || stack.length) {\n        while (cur) {\n            stack.push(cur);\n            cur = cur.left;\n        }\n        cur = stack.pop();\n        if (cur.val !== prev) { // a new, larger value starts\n            smaller = seen;\n            prev = cur.val;\n        }\n        seen += cur.val;\n        cur.val = total - smaller;\n        cur = cur.right;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is handled a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the traversal stack in the second pass, but O(N) overall in the worst case, where H is the tree height and can equal N."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Morris Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The stack only remembers where to return after finishing a left subtree. The last node of that subtree has an empty right pointer, so we can borrow it to store the way back. This gives the same ascending order with constant extra memory."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At each node with a left child, find its predecessor: the rightmost node in the left subtree. If the predecessor's right pointer is empty, point it at the current node and go left. If it already points back, the left subtree is done. Remove the link, visit the node, and go right. A node without a left child is visited at once."
+  },
+  {
+   "type": "p5",
+   "text": "Run this traversal twice: first to compute the total, then to rewrite values using the same `seen` and `smaller` rule as before."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `3 1 5 null 2`, at node 3 the predecessor is 2, so link 2 back to 3. After visiting 1 and 2, follow that link to 3. Remove it, visit 3, then visit 5. The total is 11 and the new values are 11, 10, 8, 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write an inorder traversal that uses temporary predecessor links.",
+    "Remove each link when you return through it.",
+    "Use the traversal once to compute `total`.",
+    "Use it again, tracking `seen`, `smaller` and the previous value.",
+    "Write `total - smaller` into each visited node."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    template <class F>\n    void inorder(TreeNode* cur, F visit) {\n        while (cur) {\n            if (cur->left) {\n                TreeNode* pred = cur->left;\n                while (pred->right && pred->right != cur) pred = pred->right;\n                if (!pred->right) {\n                    pred->right = cur; // temporary way back\n                    cur = cur->left;\n                    continue;\n                }\n                pred->right = nullptr; // restore the tree\n            }\n            visit(cur);\n            cur = cur->right;\n        }\n    }\n\npublic:\n    TreeNode* convertBST(TreeNode* root) {\n        long long total = 0, seen = 0, smaller = 0;\n        int prev = -1;\n        inorder(root, [&](TreeNode* node) { total += node->val; });\n        inorder(root, [&](TreeNode* node) {\n            if (node->val != prev) {\n                smaller = seen;\n                prev = node->val;\n            }\n            seen += node->val;\n            node->val = (int)(total - smaller);\n        });\n        return root;\n    }\n};",
+     "java": "class Solution {\n    private long total = 0, seen = 0, smaller = 0;\n    private int prev = -1;\n\n    public TreeNode convertBST(TreeNode root) {\n        total = seen = smaller = 0;\n        prev = -1;\n        inorder(root, false);\n        inorder(root, true);\n        return root;\n    }\n\n    private void inorder(TreeNode cur, boolean rewrite) {\n        while (cur != null) {\n            if (cur.left != null) {\n                TreeNode pred = cur.left;\n                while (pred.right != null && pred.right != cur) pred = pred.right;\n                if (pred.right == null) {\n                    pred.right = cur; // temporary way back\n                    cur = cur.left;\n                    continue;\n                }\n                pred.right = null; // restore the tree\n            }\n            if (!rewrite) {\n                total += cur.val;\n            } else {\n                if (cur.val != prev) {\n                    smaller = seen;\n                    prev = cur.val;\n                }\n                seen += cur.val;\n                cur.val = (int) (total - smaller);\n            }\n            cur = cur.right;\n        }\n    }\n}",
+     "python": "class Solution:\n    def convertBST(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        def inorder(cur):\n            while cur:\n                if cur.left:\n                    pred = cur.left\n                    while pred.right and pred.right is not cur:\n                        pred = pred.right\n                    if not pred.right:\n                        pred.right = cur  # temporary way back\n                        cur = cur.left\n                        continue\n                    pred.right = None  # restore the tree\n                yield cur\n                cur = cur.right\n\n        total = sum(node.val for node in inorder(root))\n        seen = smaller = 0\n        prev = -1\n        for node in inorder(root):\n            if node.val != prev:\n                smaller = seen\n                prev = node.val\n            seen += node.val\n            node.val = total - smaller\n        return root",
+     "javascript": "var convertBST = function(root) {\n    const inorder = (cur, visit) => {\n        while (cur) {\n            if (cur.left) {\n                let pred = cur.left;\n                while (pred.right && pred.right !== cur) pred = pred.right;\n                if (!pred.right) {\n                    pred.right = cur; // temporary way back\n                    cur = cur.left;\n                    continue;\n                }\n                pred.right = null; // restore the tree\n            }\n            visit(cur);\n            cur = cur.right;\n        }\n    };\n\n    let total = 0, seen = 0, smaller = 0, prev = -1;\n    inorder(root, node => { total += node.val; });\n    inorder(root, node => {\n        if (node.val !== prev) {\n            smaller = seen;\n            prev = node.val;\n        }\n        seen += node.val;\n        node.val = total - smaller;\n    });\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each edge is walked only a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), with only a few variables and no stack."
+  }
+ ]
+}

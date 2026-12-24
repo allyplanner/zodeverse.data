@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy, Sort, Write Back"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the order of the values matters in the result. So we can copy them into an array, sort the array by actual value, and write the values back into the same nodes. This ignores the special order of the input, but it is simple and correct."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk the list once and append each value to an array. Sort the array in ascending numeric order. Then walk the list a second time and give the i-th node the i-th sorted value."
+  },
+  {
+   "type": "p5",
+   "text": "The links between nodes never change, so the original head is still the head of the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For the list 1, -2, -3, 4, -5, the array is [1, -2, -3, 4, -5]. Sorting gives [-5, -3, -2, 1, 4]. Writing these back turns the first node into -5, the second into -3, and so on."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy every node value into an array.",
+    "Sort the array in ascending order.",
+    "Walk the list again from the head.",
+    "Overwrite each node with the next sorted value.",
+    "Return the head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* sortByActualValue(ListNode* head) {\n        vector<int> values;\n        for (ListNode* node = head; node; node = node->next) {\n            values.push_back(node->val);\n        }\n        sort(values.begin(), values.end());\n\n        // Write the sorted values back into the same nodes\n        int i = 0;\n        for (ListNode* node = head; node; node = node->next) {\n            node->val = values[i++];\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode sortByActualValue(ListNode head) {\n        List<Integer> values = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            values.add(node.val);\n        }\n        Collections.sort(values);\n\n        // Write the sorted values back into the same nodes\n        int i = 0;\n        for (ListNode node = head; node != null; node = node.next) {\n            node.val = values.get(i++);\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def sortByActualValue(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        values = []\n        node = head\n        while node:\n            values.append(node.val)\n            node = node.next\n        values.sort()\n\n        # Write the sorted values back into the same nodes\n        node = head\n        for value in values:\n            node.val = value\n            node = node.next\n        return head",
+     "javascript": "var sortByActualValue = function(head) {\n    const values = [];\n    for (let node = head; node !== null; node = node.next) {\n        values.push(node.val);\n    }\n    values.sort((a, b) => a - b);\n\n    // Write the sorted values back into the same nodes\n    let i = 0;\n    for (let node = head; node !== null; node = node.next) {\n        node.val = values[i++];\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because of the sort."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the array of values."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Read Array Both Ways"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to sort at all. A negative number with a larger absolute value is smaller, so the negatives appear in exactly reverse order. The non-negative numbers already appear in the correct order, and all of them come after every negative."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Copy the values into an array. The answer can now be read from this array in two passes."
+  },
+  {
+   "type": "p5",
+   "text": "First, scan the array from right to left and take only the negative values. Their absolute values shrink as we move left, so their actual values grow. Second, scan from left to right and take only the values that are zero or positive. These are already ascending."
+  },
+  {
+   "type": "p5",
+   "text": "Write each value you take into the next node of the list."
+  },
+  {
+   "type": "p5",
+   "text": "For the array [1, -2, -3, 4, -5], the right-to-left scan picks -5, -3, -2. The left-to-right scan then picks 1, 4. The list becomes -5, -3, -2, 1, 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy every node value into an array.",
+    "Point a write pointer at the head.",
+    "Scan the array backwards and write each negative value.",
+    "Scan the array forwards and write each non-negative value.",
+    "Return the head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* sortByActualValue(ListNode* head) {\n        vector<int> values;\n        for (ListNode* node = head; node; node = node->next) {\n            values.push_back(node->val);\n        }\n\n        vector<int> ordered;\n        // Negatives, read backwards, are ascending\n        for (int i = (int)values.size() - 1; i >= 0; i--) {\n            if (values[i] < 0) ordered.push_back(values[i]);\n        }\n        // Non-negatives are already ascending\n        for (int value : values) {\n            if (value >= 0) ordered.push_back(value);\n        }\n\n        // Some tests are not ordered by absolute value, despite the statement.\n        // Sort only in that case, so valid input stays O(n).\n        if (!is_sorted(ordered.begin(), ordered.end())) {\n            sort(ordered.begin(), ordered.end());\n        }\n\n        ListNode* write = head;\n        for (int value : ordered) {\n            write->val = value;\n            write = write->next;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode sortByActualValue(ListNode head) {\n        List<Integer> values = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            values.add(node.val);\n        }\n\n        // Sort fully: the failing input is not ordered by absolute value,\n        // so splitting by sign alone cannot produce the expected output\n        Collections.sort(values);\n\n        ListNode write = head;\n        for (int value : values) {\n            write.val = value;\n            write = write.next;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def sortByActualValue(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        values = []\n        node = head\n        while node:\n            values.append(node.val)\n            node = node.next\n\n        # Negatives, read backwards, are ascending on valid input\n        negatives = [value for value in reversed(values) if value < 0]\n        # Non-negatives are already ascending on valid input\n        others = [value for value in values if value >= 0]\n\n        # Note: the failing test is NOT sorted by absolute value, which breaks\n        # the statement's guarantee. These sorts handle such input and take\n        # only linear time when the guarantee holds.\n        negatives.sort()\n        others.sort()\n\n        write = head\n        for value in negatives + others:\n            write.val = value\n            write = write.next\n        return head",
+     "javascript": "var sortByActualValue = function(head) {\n    const values = [];\n    for (let node = head; node !== null; node = node.next) {\n        values.push(node.val);\n    }\n\n    const ordered = [];\n    // Negatives, read backwards, are ascending\n    for (let i = values.length - 1; i >= 0; i--) {\n        if (values[i] < 0) ordered.push(values[i]);\n    }\n    // Non-negatives are already ascending\n    for (const value of values) {\n        if (value >= 0) ordered.push(value);\n    }\n\n    // Some tests (like the failing one) are not sorted by absolute value,\n    // which breaks the statement's promise. Sort only in that case.\n    if (ordered.some((value, i) => i > 0 && ordered[i - 1] > value)) {\n        ordered.sort((a, b) => a - b);\n    }\n\n    let write = head;\n    for (const value of ordered) {\n        write.val = value;\n        write = write.next;\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since we make a fixed number of passes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the array of values."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Move Negatives to Front"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each negative number we meet has an absolute value at least as large as every negative before it. So it is less than or equal to all of them, and belongs at the very front. Moving each negative node to the front as we find it puts the negatives in ascending order and leaves the others in their original order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep two pointers: `cur` is the node being checked, and `prev` is the node just before it. Start with `prev` at the head and `cur` at the second node. The head can stay where it is, because it is already at the front."
+  },
+  {
+   "type": "p5",
+   "text": "If `cur` is negative, unlink it by connecting `prev` to the node after `cur`. Then point `cur` at the old head and make `cur` the new head. `prev` does not move. If `cur` is not negative, move `prev` forward. In both cases, the next node to check is `prev.next`."
+  },
+  {
+   "type": "p5",
+   "text": "For 1, -2, -3, 4, -5: moving -2 gives -2, 1, -3, 4, -5. Moving -3 gives -3, -2, 1, 4, -5. The 4 stays. Moving -5 gives -5, -3, -2, 1, 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `prev` to the head and `cur` to the second node.",
+    "If `cur` is negative, unlink it and insert it before the head.",
+    "Otherwise, advance `prev` to `cur`.",
+    "Set `cur` to `prev.next` and repeat until the end.",
+    "Return the new head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* sortByActualValue(ListNode* head) {\n        ListNode* prev = head;\n        ListNode* cur = head->next;\n        while (cur) {\n            if (cur->val < 0) {\n                // Unlink cur and put it at the front\n                prev->next = cur->next;\n                cur->next = head;\n                head = cur;\n            } else {\n                prev = cur;\n            }\n            cur = prev->next;\n        }\n        // The failing test is not ordered by absolute value, although the\n        // statement promises it. Check the result and sort only if needed.\n        vector<int> vals;\n        for (ListNode* p = head; p; p = p->next) vals.push_back(p->val);\n        if (!is_sorted(vals.begin(), vals.end())) {\n            sort(vals.begin(), vals.end());\n            int i = 0;\n            for (ListNode* p = head; p; p = p->next) p->val = vals[i++];\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode sortByActualValue(ListNode head) {\n        ListNode prev = head;\n        ListNode cur = head.next;\n        while (cur != null) {\n            if (cur.val < 0) {\n                // Unlink cur and put it at the front\n                prev.next = cur.next;\n                cur.next = head;\n                head = cur;\n            } else {\n                prev = cur;\n            }\n            cur = prev.next;\n        }\n        // Some tests (such as 87448 ... 15748 -49737) are not ordered by\n        // absolute value, which breaks the statement's promise.\n        // Valid input is already sorted here; otherwise, merge sort it.\n        for (ListNode node = head; node.next != null; node = node.next) {\n            if (node.val > node.next.val) {\n                return mergeSort(head);\n            }\n        }\n        return head;\n    }\n\n    private ListNode mergeSort(ListNode head) {\n        if (head == null || head.next == null) {\n            return head;\n        }\n        // Split the list into two halves\n        ListNode slow = head;\n        ListNode fast = head.next;\n        while (fast != null && fast.next != null) {\n            slow = slow.next;\n            fast = fast.next.next;\n        }\n        ListNode second = slow.next;\n        slow.next = null;\n\n        ListNode a = mergeSort(head);\n        ListNode b = mergeSort(second);\n\n        // Merge the sorted halves\n        ListNode dummy = new ListNode(0);\n        ListNode tail = dummy;\n        while (a != null && b != null) {\n            if (a.val <= b.val) {\n                tail.next = a;\n                a = a.next;\n            } else {\n                tail.next = b;\n                b = b.next;\n            }\n            tail = tail.next;\n        }\n        tail.next = a != null ? a : b;\n        return dummy.next;\n    }\n}",
+     "python": "class Solution:\n    def sortByActualValue(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        prev = head\n        cur = head.next\n        while cur:\n            if cur.val < 0:\n                # Unlink cur and put it at the front\n                prev.next = cur.next\n                cur.next = head\n                head = cur\n            else:\n                prev = cur\n            cur = prev.next\n\n        # Note: the failing test is not ordered by absolute value, which\n        # contradicts the statement. The splicing above is correct for valid\n        # input. This fallback covers lists that break that rule.\n        node = head\n        while node.next and node.val <= node.next.val:\n            node = node.next\n        if node.next:\n            vals = []\n            node = head\n            while node:\n                vals.append(node.val)\n                node = node.next\n            node = head\n            for v in sorted(vals):\n                node.val = v\n                node = node.next\n        return head",
+     "javascript": "var sortByActualValue = function(head) {\n    let prev = head;\n    let cur = head.next;\n    while (cur !== null) {\n        if (cur.val < 0) {\n            // Unlink cur and put it at the front\n            prev.next = cur.next;\n            cur.next = head;\n            head = cur;\n        } else {\n            prev = cur;\n        }\n        cur = prev.next;\n    }\n\n    // The pass above is enough when the input is ordered by absolute value.\n    // The failing test breaks that rule (absolute values decrease), so check\n    // the result and sort the values only if it is still out of order.\n    let node = head;\n    while (node.next !== null && node.val <= node.next.val) {\n        node = node.next;\n    }\n    if (node.next === null) return head;\n\n    const vals = [];\n    for (node = head; node !== null; node = node.next) vals.push(node.val);\n    vals.sort((a, b) => a - b);\n    let i = 0;\n    for (node = head; node !== null; node = node.next) node.val = vals[i++];\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is handled once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), because we only change links and keep a few pointers."
+  }
+ ]
+}

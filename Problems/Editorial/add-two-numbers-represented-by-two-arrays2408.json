@@ -1,0 +1,159 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Column Sums, Then Carries"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The arrays can hold a million digits, far too many for a normal integer type, so we add column by column as on paper. Digits in the same column are the ones at the same distance from the right end. We can add all the columns first and fix the carries afterwards, because a carry only ever moves one step to the left."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `col` with one more slot than the longer input. The extra slot on the left catches a final carry."
+  },
+  {
+   "type": "p5",
+   "text": "Add each input into `col`, aligned at the right end. A slot now holds a value from 0 to 18, which is not yet a single digit."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk from right to left. In each slot, pass `col[k] / 10` (integer division) to the slot on the left and keep `col[k] % 10`. Because we move leftward, a slot has already received its carry before we process it."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [9, 5, 4, 9] and arr2 = [2, 1, 4], the column sums are [0, 9, 7, 5, 13]. The last slot keeps 3 and passes 1 left, turning 5 into 6. No other slot reaches 10, so we get [0, 9, 7, 6, 3]."
+  },
+  {
+   "type": "p5",
+   "text": "The extra slot stayed 0, so we skip it and return \"9763\". Every input digit is at least 1, so only this extra slot can be a leading zero."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create `col` of size max(n, m) + 1, filled with zeros.",
+    "Add both arrays into `col`, aligned at the right.",
+    "From right to left, move each carry one slot left.",
+    "Skip the first slot if it is 0.",
+    "Join the remaining digits into a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addTwoArrays(vector<int>& arr1, vector<int>& arr2) {\n        int n = arr1.size(), m = arr2.size();\n        int len = max(n, m) + 1;\n        vector<int> col(len, 0);\n        // Add both numbers aligned at the right\n        for (int i = 0; i < n; i++) col[len - n + i] += arr1[i];\n        for (int j = 0; j < m; j++) col[len - m + j] += arr2[j];\n        // Resolve carries from right to left\n        for (int k = len - 1; k > 0; k--) {\n            col[k - 1] += col[k] / 10;\n            col[k] %= 10;\n        }\n        string result;\n        for (int k = col[0] == 0 ? 1 : 0; k < len; k++) {\n            result += char('0' + col[k]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String addTwoArrays(int[] arr1, int[] arr2) {\n        int n = arr1.length, m = arr2.length;\n        int len = Math.max(n, m) + 1;\n        int[] col = new int[len];\n        // Add both numbers aligned at the right\n        for (int i = 0; i < n; i++) col[len - n + i] += arr1[i];\n        for (int j = 0; j < m; j++) col[len - m + j] += arr2[j];\n        // Resolve carries from right to left\n        for (int k = len - 1; k > 0; k--) {\n            col[k - 1] += col[k] / 10;\n            col[k] %= 10;\n        }\n        char[] chars = new char[len];\n        for (int k = 0; k < len; k++) chars[k] = (char) ('0' + col[k]);\n        int start = col[0] == 0 ? 1 : 0;\n        return new String(chars, start, len - start);\n    }\n}",
+     "python": "class Solution:\n    def addTwoArrays(self, arr1: List[int], arr2: List[int]) -> str:\n        n, m = len(arr1), len(arr2)\n        size = max(n, m) + 1\n        col = [0] * size\n        # Add both numbers aligned at the right\n        for i in range(n):\n            col[size - n + i] += arr1[i]\n        for j in range(m):\n            col[size - m + j] += arr2[j]\n        # Resolve carries from right to left\n        for k in range(size - 1, 0, -1):\n            col[k - 1] += col[k] // 10\n            col[k] %= 10\n        start = 1 if col[0] == 0 else 0\n        return \"\".join(map(str, col[start:]))",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {string}\n */\nvar addTwoArrays = function(arr1, arr2) {\n    const n = arr1.length, m = arr2.length;\n    const len = Math.max(n, m) + 1;\n    const col = new Array(len).fill(0);\n    // Add both numbers aligned at the right\n    for (let i = 0; i < n; i++) col[len - n + i] += arr1[i];\n    for (let j = 0; j < m; j++) col[len - m + j] += arr2[j];\n    // Resolve carries from right to left\n    for (let k = len - 1; k > 0; k--) {\n        col[k - 1] += Math.floor(col[k] / 10);\n        col[k] %= 10;\n    }\n    return col.slice(col[0] === 0 ? 1 : 0).join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each array is read once and `col` is scanned a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(max(n, m)) for the column array and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Pointers, One Pass"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When we add from the right, each output digit depends only on the two current digits and the carry from the previous column. So we can finish each digit immediately, with no need to store raw column sums and revisit them. One pointer per array handles the different lengths."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Point `i` at the last digit of arr1 and `j` at the last digit of arr2. Keep a `carry`, starting at 0."
+  },
+  {
+   "type": "p5",
+   "text": "At each column, set `sum` to the carry, then add `arr1[i]` if `i` is still valid and `arr2[j]` if `j` is still valid. Write `sum % 10` into the result and keep `sum / 10` (integer division) as the new carry. Continue while either array has digits or a carry remains."
+  },
+  {
+   "type": "p5",
+   "text": "The digits are produced from right to left. Adding each one to the front of a string would copy the string every time, which is too slow for a million digits. Instead, we fill a buffer of size max(n, m) + 1 from its end."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [9, 5, 4, 9] and arr2 = [2, 1, 4], the first column is 9 + 4 = 13, so we write 3 and carry 1. Next, 4 + 1 + 1 = 6, then 5 + 2 = 7. Finally arr2 is used up, so the last column is just 9."
+  },
+  {
+   "type": "p5",
+   "text": "The buffer's first slot is never written. We return only the filled part, \"9763\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `i` and `j` to the last indexes and `carry` to 0.",
+    "Create a buffer of size max(n, m) + 1.",
+    "Add the available digits and the carry.",
+    "Write the last digit of the sum, then update the carry.",
+    "Repeat until both arrays and the carry are used up.",
+    "Return the filled part of the buffer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addTwoArrays(vector<int>& arr1, vector<int>& arr2) {\n        int i = (int)arr1.size() - 1;\n        int j = (int)arr2.size() - 1;\n        string buf(max(arr1.size(), arr2.size()) + 1, '0');\n        int pos = buf.size();\n        int carry = 0;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += arr1[i--];\n            if (j >= 0) sum += arr2[j--];\n            // Fill the buffer from the back\n            buf[--pos] = char('0' + sum % 10);\n            carry = sum / 10;\n        }\n        return buf.substr(pos);\n    }\n};",
+     "java": "class Solution {\n    public String addTwoArrays(int[] arr1, int[] arr2) {\n        int i = arr1.length - 1;\n        int j = arr2.length - 1;\n        char[] buf = new char[Math.max(arr1.length, arr2.length) + 1];\n        int pos = buf.length;\n        int carry = 0;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += arr1[i--];\n            if (j >= 0) sum += arr2[j--];\n            // Fill the buffer from the back\n            buf[--pos] = (char) ('0' + sum % 10);\n            carry = sum / 10;\n        }\n        return new String(buf, pos, buf.length - pos);\n    }\n}",
+     "python": "class Solution:\n    def addTwoArrays(self, arr1: List[int], arr2: List[int]) -> str:\n        i, j = len(arr1) - 1, len(arr2) - 1\n        buf = [\"\"] * (max(len(arr1), len(arr2)) + 1)\n        pos = len(buf)\n        carry = 0\n        while i >= 0 or j >= 0 or carry:\n            total = carry\n            if i >= 0:\n                total += arr1[i]\n                i -= 1\n            if j >= 0:\n                total += arr2[j]\n                j -= 1\n            # Fill the buffer from the back\n            carry, digit = divmod(total, 10)\n            pos -= 1\n            buf[pos] = str(digit)\n        return \"\".join(buf[pos:])",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {string}\n */\nvar addTwoArrays = function(arr1, arr2) {\n    let i = arr1.length - 1;\n    let j = arr2.length - 1;\n    const buf = new Array(Math.max(arr1.length, arr2.length) + 1);\n    let pos = buf.length;\n    let carry = 0;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        let sum = carry;\n        if (i >= 0) sum += arr1[i--];\n        if (j >= 0) sum += arr2[j--];\n        // Fill the buffer from the back\n        buf[--pos] = sum % 10;\n        carry = Math.floor(sum / 10);\n    }\n    return buf.slice(pos).join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(max(n, m)), one step per column."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(max(n, m)) for the result, with only a few extra variables."
+  }
+ ]
+}

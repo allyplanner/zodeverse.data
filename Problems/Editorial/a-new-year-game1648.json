@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Each Starting Amount"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For a fixed M, we can simply play the game and see whether Rahul wins. So we try values of M from small to large, and the first one that wins is the minimum."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "To test one M, walk along the carpets. At each carpet, first check that the chocolates left are not less than its number. Then eat one. If the check fails, this M loses and we try M + 1."
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to start at 1. M must be at least the largest number on any carpet, because Rahul never has more than M chocolates. M must also be at least n, because he needs at least 1 chocolate on reaching the last carpet (every number is at least 1), after eating n - 1."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 4, 3, 1, 1], the largest number is 4 and n is 5, so we start at M = 5. The chocolates on reaching each carpet are 5, 4, 3, 2, 1. None is less than 3, 4, 3, 1, 1, so the answer is 5."
+  },
+  {
+   "type": "p5",
+   "text": "This method is correct, but it can be slow for large inputs. It may replay almost the same walk many thousands of times."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set M to the larger of n and the biggest value in arr.",
+    "Simulate the walk with M chocolates.",
+    "Before eating at each carpet, compare the chocolates left with its number.",
+    "If any check fails, increase M by 1 and repeat.",
+    "Return the first M that passes every carpet."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minChocolates(int n, vector<int>& arr) {\n        // No smaller amount can win\n        int m = max(n, *max_element(arr.begin(), arr.end()));\n        while (true) {\n            int i = 0;\n            // m - i chocolates remain on reaching carpet i\n            while (i < n && m - i >= arr[i]) i++;\n            if (i == n) return m;\n            m++;\n        }\n    }\n};",
+     "java": "class Solution {\n    public int minChocolates(int n, int[] arr) {\n        // No smaller amount can win\n        int m = n;\n        for (int x : arr) m = Math.max(m, x);\n        while (true) {\n            int i = 0;\n            // m - i chocolates remain on reaching carpet i\n            while (i < n && m - i >= arr[i]) i++;\n            if (i == n) return m;\n            m++;\n        }\n    }\n}",
+     "python": "class Solution:\n    def minChocolates(self, n: int, arr: List[int]) -> int:\n        # No smaller amount can win\n        m = max(n, max(arr))\n        while True:\n            left = m\n            for need in arr:\n                if left < need:\n                    break\n                left -= 1\n            else:\n                return m\n            m += 1",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar minChocolates = function(n, arr) {\n    // No smaller amount can win\n    let m = n;\n    for (const x of arr) m = Math.max(m, x);\n    while (true) {\n        let i = 0;\n        // m - i chocolates remain on reaching carpet i\n        while (i < n && m - i >= arr[i]) i++;\n        if (i === n) return m;\n        m++;\n    }\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * V), where V is the largest value in arr, since we try at most about V amounts and each walk takes up to n steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Search on M"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Extra chocolates never hurt. If M wins, every larger amount also wins, and if M loses, every smaller amount also loses. The answers therefore switch from \"lose\" to \"win\" exactly once, and binary search can find that point."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "We need a range that surely contains the answer. The low end is 1. The high end is the largest value plus n. With that many chocolates, Rahul still has more than the largest value on every carpet."
+  },
+  {
+   "type": "p5",
+   "text": "Take the middle amount and simulate the walk. If it wins, the answer is this amount or something smaller. If it loses, the answer is larger. Each test halves the range."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 4, 3, 1, 1], the range is 1 to 9. M = 5 wins, so the range becomes 1 to 5. M = 3 loses at the second carpet (2 left, needs 4), so the range becomes 4 to 5. M = 4 also loses there (3 left, needs 4). Only 5 remains."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set low to 1 and high to the largest value plus n.",
+    "While low is less than high, take the middle value.",
+    "Simulate the walk with that many chocolates.",
+    "If it wins, set high to the middle value.",
+    "Otherwise, set low to the middle value plus 1.",
+    "Return low."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minChocolates(int n, vector<int>& arr) {\n        int low = 1;\n        int high = *max_element(arr.begin(), arr.end()) + n;\n        while (low < high) {\n            int mid = low + (high - low) / 2;\n            int i = 0;\n            while (i < n && mid - i >= arr[i]) i++;\n            if (i == n) high = mid;      // wins: try smaller\n            else low = mid + 1;          // loses: need more\n        }\n        return low;\n    }\n};",
+     "java": "class Solution {\n    public int minChocolates(int n, int[] arr) {\n        int low = 1;\n        int high = 0;\n        for (int x : arr) high = Math.max(high, x);\n        high += n;\n        while (low < high) {\n            int mid = low + (high - low) / 2;\n            int i = 0;\n            while (i < n && mid - i >= arr[i]) i++;\n            if (i == n) high = mid;      // wins: try smaller\n            else low = mid + 1;          // loses: need more\n        }\n        return low;\n    }\n}",
+     "python": "class Solution:\n    def minChocolates(self, n: int, arr: List[int]) -> int:\n        def wins(m):\n            return all(m - i >= need for i, need in enumerate(arr))\n\n        low, high = 1, max(arr) + n\n        while low < high:\n            mid = (low + high) // 2\n            if wins(mid):\n                high = mid       # try smaller\n            else:\n                low = mid + 1    # need more\n        return low",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar minChocolates = function(n, arr) {\n    let low = 1;\n    let high = 0;\n    for (const x of arr) high = Math.max(high, x);\n    high += n;\n    while (low < high) {\n        const mid = Math.floor((low + high) / 2);\n        let i = 0;\n        while (i < n && mid - i >= arr[i]) i++;\n        if (i === n) high = mid;      // wins: try smaller\n        else low = mid + 1;           // loses: need more\n    }\n    return low;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log(V + n)), since each of the O(log(V + n)) tests walks the row once. V is the largest value."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Largest Requirement in One Pass"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When Rahul reaches carpet i (counting from 0), he has eaten exactly i chocolates, so he has M - i left. He survives it if M - i >= arr[i], which means M >= arr[i] + i. M must satisfy this for every carpet, so the smallest valid M is the largest arr[i] + i."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to guess M or simulate anything. Each carpet gives its own lower limit on M: its number plus the chocolates eaten before reaching it. Meeting the strictest limit meets all the others too."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 4, 3, 1, 1], the limits are 3+0, 4+1, 3+2, 1+3 and 1+4. These are 3, 5, 5, 4 and 5. The largest is 5, so Rahul needs 5 chocolates."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an answer of 0.",
+    "Visit each index i once.",
+    "Compute arr[i] + i, the minimum M for this carpet.",
+    "Keep the largest of these values.",
+    "Return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minChocolates(int n, vector<int>& arr) {\n        int best = 0;\n        // Carpet i requires m >= arr[i] + i\n        for (int i = 0; i < n; i++) best = max(best, arr[i] + i);\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int minChocolates(int n, int[] arr) {\n        int best = 0;\n        // Carpet i requires m >= arr[i] + i\n        for (int i = 0; i < n; i++) best = Math.max(best, arr[i] + i);\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def minChocolates(self, n: int, arr: List[int]) -> int:\n        # Carpet i requires m >= arr[i] + i\n        return max(need + i for i, need in enumerate(arr))",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar minChocolates = function(n, arr) {\n    let best = 0;\n    // Carpet i requires m >= arr[i] + i\n    for (let i = 0; i < n; i++) best = Math.max(best, arr[i] + i);\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass over the carpets."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running maximum."
+  }
+ ]
+}

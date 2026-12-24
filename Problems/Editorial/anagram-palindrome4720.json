@@ -1,0 +1,213 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Each Distinct Character"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A palindrome reads the same from both ends, so its characters come in mirrored pairs. Only the middle position of an odd-length palindrome has no partner. So the string can be rearranged into a palindrome exactly when at most one character appears an odd number of times."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "You never need to build any rearrangement. You only need to know how many characters have an odd count."
+  },
+  {
+   "type": "p5",
+   "text": "Take each distinct character once. Scan the whole string to count it. If the count is odd, add one to a tally. At the end, return 1 if the tally is 0 or 1, and 0 otherwise."
+  },
+  {
+   "type": "p5",
+   "text": "The pairs can always be placed on opposite sides, and a single leftover goes in the middle. Two different leftovers cannot both sit in the middle, so two or more odd counts make it impossible."
+  },
+  {
+   "type": "p5",
+   "text": "For \"geeksogeeks\", the counts are g = 2, e = 4, k = 2, s = 2 and o = 1. Only o is odd, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect the distinct characters of S.",
+    "For each one, scan S and count its occurrences.",
+    "If the count is odd, increase the tally.",
+    "Return 1 if the tally is at most 1, else 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int canFormPalindrome(string S) {\n        unordered_set<char> distinct(S.begin(), S.end());\n        int odd = 0;\n        for (char c : distinct) {\n            // one full scan per distinct character\n            if (count(S.begin(), S.end(), c) % 2 == 1) odd++;\n        }\n        return odd <= 1 ? 1 : 0;\n    }\n};",
+     "java": "class Solution {\n    public int canFormPalindrome(String S) {\n        char[] chars = S.toCharArray();\n        Set<Character> distinct = new HashSet<>();\n        for (char c : chars) distinct.add(c);\n\n        int odd = 0;\n        for (char target : distinct) {\n            // one full scan per distinct character\n            int total = 0;\n            for (char c : chars) {\n                if (c == target) total++;\n            }\n            if (total % 2 == 1) odd++;\n        }\n        return odd <= 1 ? 1 : 0;\n    }\n}",
+     "python": "class Solution:\n    def canFormPalindrome(self, S: str) -> int:\n        # one full scan per distinct character\n        odd = sum(S.count(c) % 2 for c in set(S))\n        return 1 if odd <= 1 else 0",
+     "javascript": "/**\n * @param {string} S\n * @return {number}\n */\nvar canFormPalindrome = function(S) {\n    let odd = 0;\n    for (const target of new Set(S)) {\n        // one full scan per distinct character\n        let total = 0;\n        for (let i = 0; i < S.length; i++) {\n            if (S[i] === target) total++;\n        }\n        if (total % 2 === 1) odd++;\n    }\n    return odd <= 1 ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · k), where k is the number of distinct characters, since each one needs a full scan."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the set of distinct characters."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Measure Groups"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Rescanning the string for every character repeats work. After sorting, equal characters sit next to each other. Each character's count is then the length of one block, and one pass can measure every block."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the characters. Walk through the sorted list with a start index for the current block. Move an end index forward while the character stays the same. The block length is end minus start. If it is odd, add one to the tally. Then start the next block at end."
+  },
+  {
+   "type": "p5",
+   "text": "The rule is unchanged: a palindrome is possible only if at most one block has an odd length. Once a second odd block appears, you can return 0 right away."
+  },
+  {
+   "type": "p5",
+   "text": "For \"geeksforgeeks\", sorting gives \"eeeefggkkorss\". The block \"eeee\" has length 4, which is even. The block \"f\" has length 1, so the tally becomes 1. The blocks \"gg\" and \"kk\" are even. The block \"o\" has length 1, so the tally becomes 2 and the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the characters of S.",
+    "Find where each block of equal characters ends.",
+    "If a block has odd length, increase the tally.",
+    "Return 0 as soon as the tally exceeds 1.",
+    "If all blocks pass, return 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int canFormPalindrome(string S) {\n        sort(S.begin(), S.end());\n        int n = S.size();\n        int odd = 0;\n        int start = 0;\n        while (start < n) {\n            // find the end of the current block\n            int end = start;\n            while (end < n && S[end] == S[start]) end++;\n            if ((end - start) % 2 == 1 && ++odd > 1) return 0;\n            start = end;\n        }\n        return 1;\n    }\n};",
+     "java": "class Solution {\n    public int canFormPalindrome(String S) {\n        char[] chars = S.toCharArray();\n        Arrays.sort(chars);\n        int n = chars.length;\n        int odd = 0;\n        int start = 0;\n        while (start < n) {\n            // find the end of the current block\n            int end = start;\n            while (end < n && chars[end] == chars[start]) end++;\n            if ((end - start) % 2 == 1 && ++odd > 1) return 0;\n            start = end;\n        }\n        return 1;\n    }\n}",
+     "python": "class Solution:\n    def canFormPalindrome(self, S: str) -> int:\n        chars = sorted(S)\n        n = len(chars)\n        odd = 0\n        start = 0\n        while start < n:\n            # find the end of the current block\n            end = start\n            while end < n and chars[end] == chars[start]:\n                end += 1\n            if (end - start) % 2 == 1:\n                odd += 1\n                if odd > 1:\n                    return 0\n            start = end\n        return 1",
+     "javascript": "/**\n * @param {string} S\n * @return {number}\n */\nvar canFormPalindrome = function(S) {\n    const chars = S.split('').sort();\n    const n = chars.length;\n    let odd = 0;\n    let start = 0;\n    while (start < n) {\n        // find the end of the current block\n        let end = start;\n        while (end < n && chars[end] === chars[start]) end++;\n        if ((end - start) % 2 === 1 && ++odd > 1) return 0;\n        start = end;\n    }\n    return 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for a sorted copy of the characters (the C++ version sorts its own parameter in place)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Toggle Parity in Set"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The exact counts do not matter, only whether each one is odd or even. A set can track this: add a character when you see it, and remove it when you see it again. After one pass, the set holds exactly the characters with odd counts."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with an empty set. Read the string from left to right. If the current character is not in the set, add it, because it has now appeared an odd number of times. If it is already there, remove it, because its count has become even."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, the size of the set is the number of odd counts. Return 1 if the size is at most 1. You cannot stop early, since a later character may pair up and leave the set."
+  },
+  {
+   "type": "p5",
+   "text": "For \"geeksogeeks\", the first g is added. The first e is added, and the second e removes it. By the end, g, e, k and s have all been added and removed an equal number of times. Only o remains, so the size is 1 and the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty set.",
+    "Read each character of S once.",
+    "Remove it if it is in the set, otherwise add it.",
+    "Return 1 if the set has at most one element, else 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int canFormPalindrome(string S) {\n        unordered_set<char> odd;\n        for (char c : S) {\n            // erase returns 0 if c was not there\n            if (!odd.erase(c)) odd.insert(c);\n        }\n        return odd.size() <= 1 ? 1 : 0;\n    }\n};",
+     "java": "class Solution {\n    public int canFormPalindrome(String S) {\n        Set<Character> odd = new HashSet<>();\n        for (int i = 0; i < S.length(); i++) {\n            char c = S.charAt(i);\n            // remove returns false if c was not there\n            if (!odd.remove(c)) odd.add(c);\n        }\n        return odd.size() <= 1 ? 1 : 0;\n    }\n}",
+     "python": "class Solution:\n    def canFormPalindrome(self, S: str) -> int:\n        odd = set()\n        for c in S:\n            # flip the parity of c\n            if c in odd:\n                odd.remove(c)\n            else:\n                odd.add(c)\n        return 1 if len(odd) <= 1 else 0",
+     "javascript": "/**\n * @param {string} S\n * @return {number}\n */\nvar canFormPalindrome = function(S) {\n    const odd = new Set();\n    for (const c of S) {\n        // delete returns false if c was not there\n        if (!odd.delete(c)) odd.add(c);\n    }\n    return odd.size <= 1 ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n) on average, with one constant-time set operation per character."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k), where k is the number of distinct characters."
+  }
+ ]
+}

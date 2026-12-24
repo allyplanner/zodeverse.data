@@ -1,0 +1,158 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Store values, check neighbours"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A leaf with value v can only receive v - 1 or v + 1 next to it. It is a dead end when both are unavailable: v + 1 already exists, and v - 1 either exists or is 0, which is not positive."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why only the neighbours? Any other free number that would land under this leaf lies beyond v - 1 or v + 1, on the same side. So if a neighbour is taken, the tree's ordering leaves no gap on that side."
+  },
+  {
+   "type": "p5",
+   "text": "Walk the tree once. Put every value into a set and every leaf value into a list. Put 0 into the set at the start. Then value 1 needs no special case."
+  },
+  {
+   "type": "p5",
+   "text": "Then check each leaf. It is a dead end if both v - 1 and v + 1 are in the set."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the set is {0, 8, 5, 9, 2, 7, 1} and the leaves are 1, 7 and 9. For leaf 1, both 0 and 2 are in the set, so the answer is true. Leaf 7 alone would not count, because 6 is missing."
+  },
+  {
+   "type": "p5",
+   "text": "The walk uses its own stack, so a long, chain-shaped tree cannot overflow the call stack."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a set containing 0.",
+    "Visit every node and add its value to the set.",
+    "Record the value of each node with no children.",
+    "Return true if any leaf v has both v - 1 and v + 1 in the set.",
+    "Otherwise, return false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isDeadEnd(TreeNode* root) {\n        unordered_set<int> seen = {0}; // 0 can never be inserted\n        vector<int> leaves;\n        vector<TreeNode*> stack = {root};\n        while (!stack.empty()) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            seen.insert(node->val);\n            if (!node->left && !node->right) leaves.push_back(node->val);\n            if (node->left) stack.push_back(node->left);\n            if (node->right) stack.push_back(node->right);\n        }\n        for (int v : leaves) {\n            if (seen.count(v - 1) && seen.count(v + 1)) return true;\n        }\n        return false;\n    }\n};",
+     "java": "class Solution {\n    public boolean isDeadEnd(TreeNode root) {\n        Set<Integer> seen = new HashSet<>();\n        seen.add(0); // 0 can never be inserted\n        List<Integer> leaves = new ArrayList<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        stack.push(root);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            seen.add(node.val);\n            if (node.left == null && node.right == null) leaves.add(node.val);\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        for (int v : leaves) {\n            if (seen.contains(v - 1) && seen.contains(v + 1)) return true;\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def isDeadEnd(self, root: Optional[TreeNode]) -> bool:\n        seen = {0}  # 0 can never be inserted\n        leaves = []\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            seen.add(node.val)\n            if not node.left and not node.right:\n                leaves.append(node.val)\n            if node.left:\n                stack.append(node.left)\n            if node.right:\n                stack.append(node.right)\n        return any(v - 1 in seen and v + 1 in seen for v in leaves)",
+     "javascript": "var isDeadEnd = function(root) {\n    const seen = new Set([0]); // 0 can never be inserted\n    const leaves = [];\n    const stack = [root];\n    while (stack.length) {\n        const node = stack.pop();\n        seen.add(node.val);\n        if (!node.left && !node.right) leaves.push(node.val);\n        if (node.left) stack.push(node.left);\n        if (node.right) stack.push(node.right);\n    }\n    return leaves.some(v => seen.has(v - 1) && seen.has(v + 1));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is visited once and set lookups take constant time on average."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the set, the leaf list and the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Carry the allowed range"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a BST, the path to a node fixes which values may appear in its subtree. Call this range [lo, hi]. A leaf is a dead end when its range has no room for any value besides its own, so no set of all values is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The root's range starts at 1, because values are positive. It has no upper limit, so use a very large number."
+  },
+  {
+   "type": "p5",
+   "text": "From a node with value v, the left child gets [lo, v - 1]. The right child gets [v + 1, hi]. Values are unique, which is why v itself is excluded."
+  },
+  {
+   "type": "p5",
+   "text": "At a leaf, v already fills one spot in the range. If lo >= hi, there is no other spot, so nothing can be inserted below it."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, start at 8 with [1, large]. Going left to 5 gives [1, 7]. Going left to 2 gives [1, 4]. Going left to leaf 1 gives [1, 1]. Here lo >= hi, so the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "Store each node with its range on a stack. You can stop as soon as one dead end appears."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the root with the range [1, large].",
+    "Pop a node with its range.",
+    "If it is a leaf and lo >= hi, return true.",
+    "Push the left child with [lo, v - 1] and the right child with [v + 1, hi].",
+    "If the stack empties, return false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isDeadEnd(TreeNode* root) {\n        // each entry: node and its allowed range [lo, hi]\n        vector<tuple<TreeNode*, int, int>> stack = {{root, 1, INT_MAX}};\n        while (!stack.empty()) {\n            auto [node, lo, hi] = stack.back();\n            stack.pop_back();\n            if (!node->left && !node->right && lo >= hi) return true;\n            if (node->left) stack.push_back({node->left, lo, node->val - 1});\n            if (node->right) stack.push_back({node->right, node->val + 1, hi});\n        }\n        return false;\n    }\n};",
+     "java": "class Solution {\n    public boolean isDeadEnd(TreeNode root) {\n        // nodes and their ranges are kept on parallel stacks\n        Deque<TreeNode> nodes = new ArrayDeque<>();\n        Deque<int[]> ranges = new ArrayDeque<>();\n        nodes.push(root);\n        ranges.push(new int[]{1, Integer.MAX_VALUE});\n        while (!nodes.isEmpty()) {\n            TreeNode node = nodes.pop();\n            int[] range = ranges.pop();\n            int lo = range[0], hi = range[1];\n            if (node.left == null && node.right == null && lo >= hi) return true;\n            if (node.left != null) {\n                nodes.push(node.left);\n                ranges.push(new int[]{lo, node.val - 1});\n            }\n            if (node.right != null) {\n                nodes.push(node.right);\n                ranges.push(new int[]{node.val + 1, hi});\n            }\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def isDeadEnd(self, root: Optional[TreeNode]) -> bool:\n        # each entry: node and its allowed range [lo, hi]\n        stack = [(root, 1, float(\"inf\"))]\n        while stack:\n            node, lo, hi = stack.pop()\n            if not node.left and not node.right and lo >= hi:\n                return True\n            if node.left:\n                stack.append((node.left, lo, node.val - 1))\n            if node.right:\n                stack.append((node.right, node.val + 1, hi))\n        return False",
+     "javascript": "var isDeadEnd = function(root) {\n    // each entry: node and its allowed range [lo, hi]\n    const stack = [[root, 1, Infinity]];\n    while (stack.length) {\n        const [node, lo, hi] = stack.pop();\n        if (!node.left && !node.right && lo >= hi) return true;\n        if (node.left) stack.push([node.left, lo, node.val - 1]);\n        if (node.right) stack.push([node.right, node.val + 1, hi]);\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is processed at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the stack, where H is the tree height. H can equal N in a chain."
+  }
+ ]
+}

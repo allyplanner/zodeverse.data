@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: List Nodes, Sum Backwards"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An in-order walk of a BST (left, node, right) visits values from smallest to largest. If you save the nodes in that order, all values greater than a node sit after it in the list. One pass from the end with a running sum then gives every node its new value."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, walk the tree in order and append each node to a list. Use an explicit stack instead of recursion. The tree can be a long chain of 100000 nodes, which is too deep for recursion in some languages."
+  },
+  {
+   "type": "p5",
+   "text": "Store the nodes themselves, not just their values. You can then update each one directly, with no second tree walk or lookup table."
+  },
+  {
+   "type": "p5",
+   "text": "Next, go through the list from last to first. Add the node's value to `total`, then write `total` back into the node. At that moment, `total` holds the node's own value plus everything after it."
+  },
+  {
+   "type": "p5",
+   "text": "For the first sample, the list holds 20, 30, 40, 50, 60, 70, 80. Going backwards, 80 stays 80, 70 becomes 150, 60 becomes 210 and 50 becomes 260. The rest become 300, 330 and 350."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Walk the tree in order using a stack.",
+    "Append each visited node to a list.",
+    "Set `total` to 0.",
+    "Loop over the list from the end, adding each value to `total`.",
+    "Write `total` into that node and return the root."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addGreater(TreeNode* root) {\n        vector<TreeNode*> nodes;\n        vector<TreeNode*> st;\n        TreeNode* cur = root;\n        // in-order walk: ascending values\n        while (cur || !st.empty()) {\n            while (cur) {\n                st.push_back(cur);\n                cur = cur->left;\n            }\n            cur = st.back();\n            st.pop_back();\n            nodes.push_back(cur);\n            cur = cur->right;\n        }\n        // running sum from the largest value\n        int total = 0;\n        for (int i = (int)nodes.size() - 1; i >= 0; i--) {\n            total += nodes[i]->val;\n            nodes[i]->val = total;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addGreater(TreeNode root) {\n        List<TreeNode> nodes = new ArrayList<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        TreeNode cur = root;\n        // in-order walk: ascending values\n        while (cur != null || !stack.isEmpty()) {\n            while (cur != null) {\n                stack.push(cur);\n                cur = cur.left;\n            }\n            cur = stack.pop();\n            nodes.add(cur);\n            cur = cur.right;\n        }\n        // running sum from the largest value\n        int total = 0;\n        for (int i = nodes.size() - 1; i >= 0; i--) {\n            total += nodes.get(i).val;\n            nodes.get(i).val = total;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def addGreater(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        nodes = []\n        stack = []\n        cur = root\n        # in-order walk: ascending values\n        while cur or stack:\n            while cur:\n                stack.append(cur)\n                cur = cur.left\n            cur = stack.pop()\n            nodes.append(cur)\n            cur = cur.right\n        # running sum from the largest value\n        total = 0\n        for node in reversed(nodes):\n            total += node.val\n            node.val = total\n        return root",
+     "javascript": "var addGreater = function(root) {\n    const nodes = [];\n    const stack = [];\n    let cur = root;\n    // in-order walk: ascending values\n    while (cur !== null || stack.length > 0) {\n        while (cur !== null) {\n            stack.push(cur);\n            cur = cur.left;\n        }\n        cur = stack.pop();\n        nodes.push(cur);\n        cur = cur.right;\n    }\n    // running sum from the largest value\n    let total = 0;\n    for (let i = nodes.length - 1; i >= 0; i--) {\n        total += nodes[i].val;\n        nodes[i].val = total;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is visited once in the walk and once in the backward pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the list of nodes and the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Reverse In-Order Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Flip the in-order walk to right, node, left, and values arrive from largest to smallest. When you reach a node, every greater value has already been seen. A running sum is enough, so there is no need to save a list first."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a stack and a pointer `cur`. Push `cur` and keep moving right until there is no node. The top of the stack is then the largest value not yet processed."
+  },
+  {
+   "type": "p5",
+   "text": "Pop it, add its value to `total`, and store `total` in the node. Then move to its left child and repeat. The left subtree holds the values just below this node, so they come next."
+  },
+  {
+   "type": "p5",
+   "text": "Changing values during the walk is safe. The walk follows only child pointers and never compares values."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample (2 1 5 null null 4 7), the stack first holds 2, 5, 7. Popping 7 gives total 7. Popping 5 gives 12, then its left child 4 gives 16. Node 2 becomes 18 and node 1 becomes 19."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with `cur` at the root and `total` at 0.",
+    "Push `cur` and move right until `cur` is empty.",
+    "Pop a node and add its value to `total`.",
+    "Store `total` in the node.",
+    "Move to its left child and repeat while work remains."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addGreater(TreeNode* root) {\n        vector<TreeNode*> st;\n        TreeNode* cur = root;\n        int total = 0;\n        // right, node, left: descending values\n        while (cur || !st.empty()) {\n            while (cur) {\n                st.push_back(cur);\n                cur = cur->right;\n            }\n            cur = st.back();\n            st.pop_back();\n            total += cur->val;\n            cur->val = total;\n            cur = cur->left;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addGreater(TreeNode root) {\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        TreeNode cur = root;\n        int total = 0;\n        // right, node, left: descending values\n        while (cur != null || !stack.isEmpty()) {\n            while (cur != null) {\n                stack.push(cur);\n                cur = cur.right;\n            }\n            cur = stack.pop();\n            total += cur.val;\n            cur.val = total;\n            cur = cur.left;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def addGreater(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        stack = []\n        cur = root\n        total = 0\n        # right, node, left: descending values\n        while cur or stack:\n            while cur:\n                stack.append(cur)\n                cur = cur.right\n            cur = stack.pop()\n            total += cur.val\n            cur.val = total\n            cur = cur.left\n        return root",
+     "javascript": "var addGreater = function(root) {\n    const stack = [];\n    let cur = root;\n    let total = 0;\n    // right, node, left: descending values\n    while (cur !== null || stack.length > 0) {\n        while (cur !== null) {\n            stack.push(cur);\n            cur = cur.right;\n        }\n        cur = stack.pop();\n        total += cur.val;\n        cur.val = total;\n        cur = cur.left;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is pushed and popped once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the stack, where H is the tree height. This is O(N) for a chain."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Reverse Morris Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The stack only remembers where to return after finishing a right subtree. The last node visited in that subtree is its leftmost node, whose left pointer is empty. You can borrow that pointer to link back, then clear it afterwards."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At node `cur`, if there is no right child, nothing greater is left below it. Add it to `total`, update it, and move left."
+  },
+  {
+   "type": "p5",
+   "text": "If there is a right child, find `next`: go right once, then left as far as possible. Stop if a left pointer already points to `cur`."
+  },
+  {
+   "type": "p5",
+   "text": "If `next.left` is empty, this is the first arrival. Set `next.left = cur` as a temporary link and move right. If `next.left` is `cur`, the right subtree is done. Remove the link, update `cur`, and move left. Every link is removed, so the tree keeps its shape."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, at 2 we link 4 back to 2 and move to 5. At 5 we link 7 back to 5 and move to 7. Node 7 gives total 7 and follows its link to 5, which becomes 12. Node 4 becomes 16 and follows its link to 2, which becomes 18. Finally, 1 becomes 19."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `cur` has no right child, update it and move left.",
+    "Otherwise, find the leftmost node of its right subtree.",
+    "If that node has no link, link it to `cur` and move right.",
+    "If it already links to `cur`, remove the link.",
+    "Then update `cur` and move left."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addGreater(TreeNode* root) {\n        TreeNode* cur = root;\n        int total = 0;\n        while (cur) {\n            if (cur->right) {\n                // smallest node in the right subtree\n                TreeNode* next = cur->right;\n                while (next->left && next->left != cur) next = next->left;\n                if (!next->left) {\n                    next->left = cur;  // temporary link back\n                    cur = cur->right;\n                    continue;\n                }\n                next->left = nullptr;  // restore the tree\n            }\n            total += cur->val;\n            cur->val = total;\n            cur = cur->left;\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addGreater(TreeNode root) {\n        TreeNode cur = root;\n        int total = 0;\n        while (cur != null) {\n            if (cur.right != null) {\n                // smallest node in the right subtree\n                TreeNode next = cur.right;\n                while (next.left != null && next.left != cur) next = next.left;\n                if (next.left == null) {\n                    next.left = cur;  // temporary link back\n                    cur = cur.right;\n                    continue;\n                }\n                next.left = null;  // restore the tree\n            }\n            total += cur.val;\n            cur.val = total;\n            cur = cur.left;\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def addGreater(self, root: Optional[TreeNode]) -> Optional[TreeNode]:\n        cur = root\n        total = 0\n        while cur:\n            if cur.right:\n                # smallest node in the right subtree\n                nxt = cur.right\n                while nxt.left and nxt.left is not cur:\n                    nxt = nxt.left\n                if not nxt.left:\n                    nxt.left = cur  # temporary link back\n                    cur = cur.right\n                    continue\n                nxt.left = None  # restore the tree\n            total += cur.val\n            cur.val = total\n            cur = cur.left\n        return root",
+     "javascript": "var addGreater = function(root) {\n    let cur = root;\n    let total = 0;\n    while (cur !== null) {\n        if (cur.right !== null) {\n            // smallest node in the right subtree\n            let next = cur.right;\n            while (next.left !== null && next.left !== cur) next = next.left;\n            if (next.left === null) {\n                next.left = cur;  // temporary link back\n                cur = cur.right;\n                continue;\n            }\n            next.left = null;  // restore the tree\n        }\n        total += cur.val;\n        cur.val = total;\n        cur = cur.left;\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each edge is walked only a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), with only a few pointers and the running sum."
+  }
+ ]
+}

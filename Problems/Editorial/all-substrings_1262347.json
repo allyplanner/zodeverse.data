@@ -1,0 +1,155 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Cut Every Start-End Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A substring is fully described by where it starts and where it ends. If you try every start, and every end at or after that start, you produce each substring position exactly once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `n` be the length of the string. The outer loop picks the start index `i`. The inner loop picks the end index `j`, from `i` to `n - 1`. For each pair, copy the characters from `i` through `j` and add them to the result."
+  },
+  {
+   "type": "p5",
+   "text": "The loop order also gives the order shown in the samples. All substrings starting at index 0 come first, from shortest to longest. Then come those starting at index 1, and so on."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"abc\"`, `i = 0` takes `j = 0, 1, 2` and produces `\"a\"`, `\"ab\"`, `\"abc\"`. Then `i = 1` produces `\"b\"`, `\"bc\"`. Finally `i = 2` produces `\"c\"`. The result has 6 strings, which matches the sample."
+  },
+  {
+   "type": "p5",
+   "text": "Watch the slicing functions. Some take an end index that is not included, so you pass `j + 1`. Others take a length, which is `j - i + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "Repeated letters need no special handling. Two substrings with the same text but different positions are both listed. An empty string never enters the loop, so the result is empty."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result list.",
+    "Loop `i` over every start index.",
+    "Loop `j` from `i` to the last index.",
+    "Copy the characters from `i` through `j` into the result.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> allSubstrings(string s) {\n        int n = s.size();\n        vector<string> result;\n        result.reserve(n * (n + 1) / 2);\n        for (int i = 0; i < n; i++) {\n            for (int j = i; j < n; j++) {\n                // substr takes a start and a length\n                result.push_back(s.substr(i, j - i + 1));\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] allSubstrings(String s) {\n        int n = s.length();\n        String[] result = new String[n * (n + 1) / 2];\n        int k = 0;\n        for (int i = 0; i < n; i++) {\n            for (int j = i; j < n; j++) {\n                // The end index is not included\n                result[k++] = s.substring(i, j + 1);\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def allSubstrings(self, s: str) -> List[str]:\n        n = len(s)\n        result = []\n        for i in range(n):\n            for j in range(i, n):\n                # The end index is not included\n                result.append(s[i:j + 1])\n        return result",
+     "javascript": "/**\n * @param {string} s\n * @return {string[]}\n */\nvar allSubstrings = function(s) {\n    const result = [];\n    for (let i = 0; i < s.length; i++) {\n        for (let j = i; j < s.length; j++) {\n            // The end index is not included\n            result.push(s.slice(i, j + 1));\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n³), because there are n(n+1)/2 substrings and copying each takes up to n steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n³), for the characters stored in the returned list. Apart from the result, only O(1) extra space is used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Grow From Each Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Substrings with the same start differ only at the end. Each one is the previous one plus a single character. So you can keep one growing string per start and save a copy of it after every addition."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each start index `i`, begin with an empty string `current`. Walk `j` from `i` to the end. At each step, append `s[j]` to `current`, then add its present value to the result. You never compute a slice length or an end boundary."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"abc\"` and `i = 0`, `current` becomes `\"a\"`, then `\"ab\"`, then `\"abc\"`, and each value is saved. For `i = 1`, `current` is reset and becomes `\"b\"`, then `\"bc\"`. For `i = 2`, it becomes `\"c\"`."
+  },
+  {
+   "type": "p5",
+   "text": "The reset matters. Without it, characters from the previous start would stay in the string."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best possible growth rate for this problem. The answer itself holds n(n+1)(n+2)/6 characters. For `\"abc\"` that is 10 characters across 6 strings. Any method that returns all the strings has to produce that output, so O(n³) characters cannot be avoided in general. Saving a value may still copy the whole string, depending on the language. This method therefore has the same complexity as cutting each pair. Its advantage is that it builds each substring from the one before, with simpler index handling."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result list.",
+    "For each start index `i`, reset `current` to empty.",
+    "Move `j` from `i` to the last index.",
+    "Append `s[j]` to `current`.",
+    "Save the value of `current` in the result.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> allSubstrings(string s) {\n        int n = s.size();\n        vector<string> result;\n        result.reserve(n * (n + 1) / 2);\n        for (int i = 0; i < n; i++) {\n            string current;\n            for (int j = i; j < n; j++) {\n                current += s[j];  // extend by one character\n                result.push_back(current);\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] allSubstrings(String s) {\n        int n = s.length();\n        String[] result = new String[n * (n + 1) / 2];\n        int k = 0;\n        for (int i = 0; i < n; i++) {\n            StringBuilder current = new StringBuilder();\n            for (int j = i; j < n; j++) {\n                current.append(s.charAt(j));  // extend by one character\n                result[k++] = current.toString();\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def allSubstrings(self, s: str) -> List[str]:\n        n = len(s)\n        result = []\n        for i in range(n):\n            current = \"\"\n            for j in range(i, n):\n                current += s[j]  # extend by one character\n                result.append(current)\n        return result",
+     "javascript": "/**\n * @param {string} s\n * @return {string[]}\n */\nvar allSubstrings = function(s) {\n    const result = [];\n    for (let i = 0; i < s.length; i++) {\n        let current = \"\";\n        for (let j = i; j < s.length; j++) {\n            current += s[j];  // extend by one character\n            result.push(current);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n³), the total number of characters in all substrings, which the output requires."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n³) for the returned strings. The working string `current` needs at most O(n)."
+  }
+ ]
+}

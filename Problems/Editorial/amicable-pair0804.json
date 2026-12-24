@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Smaller Number"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The definition can be followed directly. Every proper divisor of `n` is smaller than `n`, so testing all numbers from 1 to `n - 1` finds each one. Then we only need to compare the two sums with `A` and `B`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write a helper that returns the sum of proper divisors of `n`. It tries every `d` from 1 to `n - 1` and adds `d` when `n % d == 0`. For `n = 1` there is nothing to try, so the sum is 0."
+  },
+  {
+   "type": "p5",
+   "text": "The pair is amicable when the sum for `A` equals `B` and the sum for `B` equals `A`. The two numbers must also be distinct. This matters for a number like 6, whose proper divisors add up to 6 itself. The input `6, 6` must return 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `A = 220` and `B = 284`, the divisors of 220 are 1, 2, 4, 5, 10, 11, 20, 22, 44, 55 and 110. They add up to 284. The divisors of 284 are 1, 2, 4, 71 and 142, which add up to 220. Both checks pass, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `A` equals `B`, return 0.",
+    "For a number `n`, loop `d` from 1 to `n - 1`.",
+    "Add `d` to the sum when it divides `n`.",
+    "Return 1 only if `sum(A) == B` and `sum(B) == A`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\nprivate:\n    int divisorSum(int n) {\n        int total = 0;\n        // Every proper divisor is below n\n        for (int d = 1; d < n; d++) {\n            if (n % d == 0) total += d;\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\n    private int divisorSum(int n) {\n        int total = 0;\n        // Every proper divisor is below n\n        for (int d = 1; d < n; d++) {\n            if (n % d == 0) total += d;\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def amicablePair(self, A: int, B: int) -> int:\n        if A == B:\n            return 0\n\n        def divisor_sum(n):\n            # Every proper divisor is below n\n            return sum(d for d in range(1, n) if n % d == 0)\n\n        return 1 if divisor_sum(A) == B and divisor_sum(B) == A else 0",
+     "javascript": "/**\n * @param {number} A\n * @param {number} B\n * @return {number}\n */\nvar amicablePair = function(A, B) {\n    if (A === B) return 0;\n\n    const divisorSum = (n) => {\n        let total = 0;\n        // Every proper divisor is below n\n        for (let d = 1; d < n; d++) {\n            if (n % d === 0) total += d;\n        }\n        return total;\n    };\n\n    return divisorSum(A) === B && divisorSum(B) === A ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(A + B), since each helper call tries every smaller number."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Collect Divisors in Pairs"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Divisors come in pairs: if `d` divides `n`, then `n / d` divides it too. The smaller one of each pair is never larger than the square root of `n`. So we only need to search up to the square root, and each hit gives us both divisors."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start the sum at 1, because 1 divides every number. Its partner is `n` itself, which is not a proper divisor, so we leave it out. The number 1 is a special case: it has no proper divisors, so its sum is 0."
+  },
+  {
+   "type": "p5",
+   "text": "Then loop `d` from 2 while `d * d <= n`. When `d` divides `n`, add `d` and also `n / d`. If `n` is a perfect square, the two can be the same number. Add it only once."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 220`, the loop stops after `d = 14`. It finds the pairs (2, 110), (4, 55), (5, 44), (10, 22) and (11, 20). Together with the starting 1, the sum is 284, which matches `B`. The same method gives 220 for 284, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `A` equals `B`, return 0.",
+    "In the helper, return 0 when `n` is 1.",
+    "Start with a sum of 1 and loop `d` from 2 while `d * d <= n`.",
+    "When `d` divides `n`, add `d`, plus `n / d` if it differs from `d`.",
+    "Compare both sums with the other number."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\nprivate:\n    int divisorSum(int n) {\n        if (n == 1) return 0;\n        int total = 1;\n        for (int d = 2; d * d <= n; d++) {\n            if (n % d == 0) {\n                total += d;\n                // Add the partner unless it is the same number\n                if (d != n / d) total += n / d;\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\n    private int divisorSum(int n) {\n        if (n == 1) return 0;\n        int total = 1;\n        for (int d = 2; d * d <= n; d++) {\n            if (n % d == 0) {\n                total += d;\n                // Add the partner unless it is the same number\n                if (d != n / d) total += n / d;\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def amicablePair(self, A: int, B: int) -> int:\n        if A == B:\n            return 0\n\n        def divisor_sum(n):\n            if n == 1:\n                return 0\n            total = 1\n            for d in range(2, math.isqrt(n) + 1):\n                if n % d == 0:\n                    total += d\n                    # Add the partner unless it is the same number\n                    if d != n // d:\n                        total += n // d\n            return total\n\n        return 1 if divisor_sum(A) == B and divisor_sum(B) == A else 0",
+     "javascript": "/**\n * @param {number} A\n * @param {number} B\n * @return {number}\n */\nvar amicablePair = function(A, B) {\n    if (A === B) return 0;\n\n    const divisorSum = (n) => {\n        if (n === 1) return 0;\n        let total = 1;\n        for (let d = 2; d * d <= n; d++) {\n            if (n % d === 0) {\n                total += d;\n                // Add the partner unless it is the same number\n                if (d !== n / d) total += n / d;\n            }\n        }\n        return total;\n    };\n\n    return divisorSum(A) === B && divisorSum(B) === A ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√A + √B), since each search stops at the square root."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Use Prime Factorization"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to list the divisors to know their sum. If `n = p^a * q^b`, every divisor picks one power of `p` and one power of `q`. So the sum of all divisors is `(1 + p + ... + p^a) * (1 + q + ... + q^b)`, and subtracting `n` leaves the proper ones."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Factor `n` by trial division. For each `p` that divides the remaining value `m`, divide it out completely. While doing so, build the term `1 + p + p^2 + ...`. Multiply that term into the total."
+  },
+  {
+   "type": "p5",
+   "text": "Because `m` shrinks, the loop only runs while `p * p <= m`. This often ends much sooner than a search up to the square root of `n`. If `m` is still above 1 at the end, it is a prime that appears once, so multiply by `1 + m`."
+  },
+  {
+   "type": "p5",
+   "text": "For `220 = 2^2 * 5 * 11`, the terms are 7, 6 and 12. Their product is 504, and `504 - 220 = 284`. For `284 = 2^2 * 71`, the product is `7 * 72 = 504`, and `504 - 284 = 220`. The answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "The number 1 needs no special case: its total is 1, and `1 - 1 = 0`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `A` equals `B`, return 0.",
+    "Set `total = 1` and `m = n`, then try `p` from 2 while `p * p <= m`.",
+    "Divide out each `p` fully, building `1 + p + ... + p^a`, and multiply it into `total`.",
+    "If `m > 1`, multiply `total` by `1 + m`.",
+    "The proper divisor sum is `total - n`. Compare both sums."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\nprivate:\n    int divisorSum(int n) {\n        int total = 1, m = n;\n        for (int p = 2; p * p <= m; p++) {\n            if (m % p != 0) continue;\n            int term = 1, power = 1;\n            // term becomes 1 + p + ... + p^a\n            while (m % p == 0) {\n                m /= p;\n                power *= p;\n                term += power;\n            }\n            total *= term;\n        }\n        if (m > 1) total *= 1 + m;  // one prime is left\n        return total - n;\n    }\n};",
+     "java": "class Solution {\n    public int amicablePair(int A, int B) {\n        if (A == B) return 0;\n        return divisorSum(A) == B && divisorSum(B) == A ? 1 : 0;\n    }\n\n    private int divisorSum(int n) {\n        int total = 1, m = n;\n        for (int p = 2; p * p <= m; p++) {\n            if (m % p != 0) continue;\n            int term = 1, power = 1;\n            // term becomes 1 + p + ... + p^a\n            while (m % p == 0) {\n                m /= p;\n                power *= p;\n                term += power;\n            }\n            total *= term;\n        }\n        if (m > 1) total *= 1 + m;  // one prime is left\n        return total - n;\n    }\n}",
+     "python": "class Solution:\n    def amicablePair(self, A: int, B: int) -> int:\n        if A == B:\n            return 0\n\n        def divisor_sum(n):\n            total, m, p = 1, n, 2\n            while p * p <= m:\n                if m % p == 0:\n                    term = power = 1\n                    # term becomes 1 + p + ... + p^a\n                    while m % p == 0:\n                        m //= p\n                        power *= p\n                        term += power\n                    total *= term\n                p += 1\n            if m > 1:  # one prime is left\n                total *= 1 + m\n            return total - n\n\n        return 1 if divisor_sum(A) == B and divisor_sum(B) == A else 0",
+     "javascript": "/**\n * @param {number} A\n * @param {number} B\n * @return {number}\n */\nvar amicablePair = function(A, B) {\n    if (A === B) return 0;\n\n    const divisorSum = (n) => {\n        let total = 1;\n        let m = n;\n        for (let p = 2; p * p <= m; p++) {\n            if (m % p !== 0) continue;\n            let term = 1;\n            let power = 1;\n            // term becomes 1 + p + ... + p^a\n            while (m % p === 0) {\n                m /= p;\n                power *= p;\n                term += power;\n            }\n            total *= term;\n        }\n        if (m > 1) total *= 1 + m;  // one prime is left\n        return total - n;\n    };\n\n    return divisorSum(A) === B && divisorSum(B) === A ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√A + √B) in the worst case (a prime input), and faster when small factors shrink `m`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

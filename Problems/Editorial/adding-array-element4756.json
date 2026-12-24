@@ -1,0 +1,228 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Keep a Sorted List"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The operation is fixed: we must always merge the two smallest values, so we can simply simulate it. If the list stays sorted, those two values are always at one end. All elements are at least `k` exactly when the smallest one is."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the values from largest to smallest, so the two smallest sit at the end and can be removed cheaply. While the last value is below `k`, remove the last two and add them. Use binary search to find where the sum belongs, and insert it there. This keeps the list sorted without sorting again."
+  },
+  {
+   "type": "p5",
+   "text": "If the last value is below `k` and it is the only value left, no operation is possible, so the answer is -1."
+  },
+  {
+   "type": "p5",
+   "text": "For `k = 6` and `arr = [1, 10, 12, 9, 2, 3]`, the sorted list is `[12, 10, 9, 3, 2, 1]`. Merge 1 and 2 to get `[12, 10, 9, 3, 3]`. Merge 3 and 3 to get `[12, 10, 9, 6]`. The last value is now 6, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "Binary search finds the position quickly, but inserting still shifts the elements after it. That shifting is what makes this approach quadratic in the worst case."
+  },
+  {
+   "type": "p5",
+   "text": "Some code below stores the values as negatives. Ascending order of negatives is the same as descending order of the real values."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the values from largest to smallest.",
+    "While the last value is below `k`, check that two values exist.",
+    "Remove the last two values and add them.",
+    "Binary search for the sum's position and insert it.",
+    "Count each merge and return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int n, int k, vector<int>& arr) {\n        vector<int> a(arr);\n        sort(a.begin(), a.end(), greater<int>()); // smallest at the back\n        int ops = 0;\n        while (a.back() < k) {\n            if (a.size() < 2) return -1;\n            int sum = a.back();\n            a.pop_back();\n            sum += a.back();\n            a.pop_back();\n            a.insert(lower_bound(a.begin(), a.end(), sum, greater<int>()), sum);\n            ops++;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int n, int k, int[] arr) {\n        int[] a = new int[n];\n        for (int i = 0; i < n; i++) a[i] = -arr[i]; // negated: smallest value at the end\n        Arrays.sort(a);\n        int size = n, ops = 0;\n        while (-a[size - 1] < k) {\n            if (size < 2) return -1;\n            int sum = a[size - 1] + a[size - 2];\n            size -= 2;\n            int pos = Arrays.binarySearch(a, 0, size, sum);\n            if (pos < 0) pos = -pos - 1;\n            System.arraycopy(a, pos, a, pos + 1, size - pos);\n            a[pos] = sum;\n            size++;\n            ops++;\n        }\n        return ops;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, n: int, k: int, arr: List[int]) -> int:\n        a = sorted(-x for x in arr)  # negated: smallest value at the end\n        ops = 0\n        while -a[-1] < k:\n            if len(a) < 2:\n                return -1\n            total = a.pop() + a.pop()\n            bisect.insort(a, total)\n            ops += 1\n        return ops",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[]} arr\n * @return {number}\n */\nvar minOperations = function(n, k, arr) {\n    // negated: smallest value at the end\n    const a = Int32Array.from(arr, x => -x).sort();\n    let size = n, ops = 0;\n    while (-a[size - 1] < k) {\n        if (size < 2) return -1;\n        const sum = a[size - 1] + a[size - 2];\n        size -= 2;\n        let lo = 0, hi = size;\n        while (lo < hi) {\n            const mid = (lo + hi) >> 1;\n            if (a[mid] < sum) lo = mid + 1;\n            else hi = mid;\n        }\n        a.copyWithin(lo + 1, lo, size);\n        a[lo] = sum;\n        size++;\n        ops++;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²) in the worst case, because each of up to n - 1 insertions can shift O(n) elements."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Min-Heap Simulation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We never need the whole list in order. We only need to remove the smallest value and add new values. A min-heap does both in O(log n), so no elements have to be shifted."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Put every value into a min-heap. The top of the heap is the smallest value. If the top is at least `k`, every value is, and we stop."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, pop twice to get the two smallest values, push their sum, and count one operation. If the top is below `k` and the heap holds only one value, return -1."
+  },
+  {
+   "type": "p5",
+   "text": "For `k = 6` and `arr = [1, 10, 12, 9, 2, 3]`, the top is 1. Pop 1 and 2, then push 3. The top is now 3. Pop 3 and 3, then push 6. The heap holds 6, 9, 10 and 12. The top is 6, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "Each operation shrinks the heap by one. So there are at most n - 1 operations, each costing O(log n)."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build a min-heap from the values.",
+    "While the top is below `k`, check that two values exist.",
+    "Pop the two smallest values.",
+    "Push their sum and count the operation.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int n, int k, vector<int>& arr) {\n        priority_queue<int, vector<int>, greater<int>> heap(arr.begin(), arr.end());\n        int ops = 0;\n        while (heap.top() < k) {\n            if (heap.size() < 2) return -1;\n            int sum = heap.top();\n            heap.pop();\n            sum += heap.top();\n            heap.pop();\n            heap.push(sum);\n            ops++;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int n, int k, int[] arr) {\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int x : arr) heap.add(x);\n        int ops = 0;\n        while (heap.peek() < k) {\n            if (heap.size() < 2) return -1;\n            int first = heap.poll();\n            int second = heap.poll();\n            heap.add(first + second);\n            ops++;\n        }\n        return ops;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, n: int, k: int, arr: List[int]) -> int:\n        heap = list(arr)\n        heapq.heapify(heap)\n        ops = 0\n        while heap[0] < k:\n            if len(heap) < 2:\n                return -1\n            first = heapq.heappop(heap)\n            second = heapq.heappop(heap)\n            heapq.heappush(heap, first + second)\n            ops += 1\n        return ops",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[]} arr\n * @return {number}\n */\nvar minOperations = function(n, k, arr) {\n    // a sorted array is already a valid min-heap\n    const heap = [...arr].sort((a, b) => a - b);\n\n    const pop = () => {\n        const top = heap[0];\n        const last = heap.pop();\n        if (heap.length === 0) return top;\n        let i = 0;\n        while (2 * i + 1 < heap.length) {\n            let child = 2 * i + 1;\n            if (child + 1 < heap.length && heap[child + 1] < heap[child]) child++;\n            if (heap[child] >= last) break;\n            heap[i] = heap[child];\n            i = child;\n        }\n        heap[i] = last;\n        return top;\n    };\n\n    const push = (value) => {\n        let i = heap.length;\n        while (i > 0) {\n            const parent = (i - 1) >> 1;\n            if (heap[parent] <= value) break;\n            heap[i] = heap[parent];\n            i = parent;\n        }\n        heap[i] = value;\n    };\n\n    let ops = 0;\n    while (heap[0] < k) {\n        if (heap.length < 2) return -1;\n        const first = pop();\n        const second = pop();\n        push(first + second);\n        ops++;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), from at most n - 1 operations on the heap."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the heap."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Counting and Two Queues"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "New sums never get smaller over time, because we always merge the smallest values. So a plain queue keeps the sums in order without a heap. Also, only values below `k` need sorting, and since `k` is at most 10^5 we can sort them by counting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count each value below `k`, then read the counts in order to fill a sorted queue called `small`. A second queue, `merged`, holds new sums that are still below `k`. The smallest value below `k` is always at the front of one of these two queues."
+  },
+  {
+   "type": "p5",
+   "text": "Among values of at least `k`, only the smallest can ever be used as a partner. Store it in `big`. A sum that reaches `k` only needs to update `big`."
+  },
+  {
+   "type": "p5",
+   "text": "While a queue is not empty, take the smallest value. Its partner is the next smallest in the queues. If both queues are now empty, the partner is `big`. If there is no `big` either, return -1. Using `big` as a partner always finishes the process, since the sum exceeds `k` and nothing small remains."
+  },
+  {
+   "type": "p5",
+   "text": "For `k = 6` and `arr = [1, 10, 12, 9, 2, 3]`, `small` is `[1, 2, 3]` and `big` is 9. Merge 1 and 2, and put 3 into `merged`. Next merge 3 from `small` with 3 from `merged`. The sum 6 reaches `k`, so `big` becomes 6. Both queues are empty, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count values below `k`; keep the smallest of the others in `big`.",
+    "Fill `small` in increasing order from the counts.",
+    "Take the smallest front of `small` and `merged`.",
+    "Take its partner the same way, or use `big`.",
+    "Put the sum into `merged` if below `k`, else update `big`.",
+    "Stop when both queues are empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int n, int k, vector<int>& arr) {\n        vector<int> count(k, 0);\n        int big = INT_MAX; // smallest value >= k\n        for (int x : arr) {\n            if (x < k) count[x]++;\n            else big = min(big, x);\n        }\n        queue<int> small, merged;\n        for (int v = 1; v < k; v++)\n            for (int c = 0; c < count[v]; c++) small.push(v);\n\n        auto take = [&]() {\n            queue<int>& q = (merged.empty() ||\n                (!small.empty() && small.front() <= merged.front())) ? small : merged;\n            int value = q.front();\n            q.pop();\n            return value;\n        };\n\n        int ops = 0;\n        while (!small.empty() || !merged.empty()) {\n            int first = take();\n            int second = big;\n            if (!small.empty() || !merged.empty()) second = take();\n            else if (big == INT_MAX) return -1;\n            int sum = first + second;\n            if (sum < k) merged.push(sum);\n            else big = min(big, sum);\n            ops++;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int n, int k, int[] arr) {\n        int[] count = new int[k];\n        int big = Integer.MAX_VALUE; // smallest value >= k\n        for (int x : arr) {\n            if (x < k) count[x]++;\n            else big = Math.min(big, x);\n        }\n        ArrayDeque<Integer> small = new ArrayDeque<>();\n        ArrayDeque<Integer> merged = new ArrayDeque<>();\n        for (int v = 1; v < k; v++)\n            for (int c = 0; c < count[v]; c++) small.add(v);\n\n        int ops = 0;\n        while (!small.isEmpty() || !merged.isEmpty()) {\n            int first = take(small, merged);\n            int second = big;\n            if (!small.isEmpty() || !merged.isEmpty()) second = take(small, merged);\n            else if (big == Integer.MAX_VALUE) return -1;\n            int sum = first + second;\n            if (sum < k) merged.add(sum);\n            else big = Math.min(big, sum);\n            ops++;\n        }\n        return ops;\n    }\n\n    // Removes the smaller of the two queue fronts\n    private int take(ArrayDeque<Integer> small, ArrayDeque<Integer> merged) {\n        if (merged.isEmpty() || (!small.isEmpty() && small.peek() <= merged.peek()))\n            return small.poll();\n        return merged.poll();\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, n: int, k: int, arr: List[int]) -> int:\n        count = [0] * k\n        big = math.inf  # smallest value >= k\n        for x in arr:\n            if x < k:\n                count[x] += 1\n            else:\n                big = min(big, x)\n\n        small = collections.deque()\n        for v in range(1, k):\n            small.extend([v] * count[v])\n        merged = collections.deque()\n\n        def take():\n            if not merged or (small and small[0] <= merged[0]):\n                return small.popleft()\n            return merged.popleft()\n\n        ops = 0\n        while small or merged:\n            first = take()\n            if small or merged:\n                second = take()\n            elif big < math.inf:\n                second = big\n            else:\n                return -1\n            total = first + second\n            if total < k:\n                merged.append(total)\n            else:\n                big = min(big, total)\n            ops += 1\n        return ops",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @param {number[]} arr\n * @return {number}\n */\nvar minOperations = function(n, k, arr) {\n    const count = new Array(k).fill(0);\n    let big = Infinity; // smallest value >= k\n    for (const x of arr) {\n        if (x < k) count[x]++;\n        else big = Math.min(big, x);\n    }\n    const small = [], merged = [];\n    for (let v = 1; v < k; v++)\n        for (let c = 0; c < count[v]; c++) small.push(v);\n\n    let i = 0, j = 0; // queue fronts\n    const hasSmall = () => i < small.length || j < merged.length;\n    const take = () => {\n        if (j >= merged.length || (i < small.length && small[i] <= merged[j]))\n            return small[i++];\n        return merged[j++];\n    };\n\n    let ops = 0;\n    while (hasSmall()) {\n        const first = take();\n        let second = big;\n        if (hasSmall()) second = take();\n        else if (big === Infinity) return -1;\n        const sum = first + second;\n        if (sum < k) merged.push(sum);\n        else big = Math.min(big, sum);\n        ops++;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), for counting, reading the counts and at most n merges."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + k) for the counts and the two queues."
+  }
+ ]
+}

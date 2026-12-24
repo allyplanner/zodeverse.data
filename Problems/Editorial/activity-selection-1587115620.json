@@ -1,0 +1,212 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Take or Skip"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every activity is either in the schedule or not, so we can try both choices and keep the larger count. If we visit activities in order of finish time, we only need to remember one number: when the last chosen activity finished."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the activities by finish time. A recursive function looks at activity `i` and knows `last`, the finish time of the latest chosen activity."
+  },
+  {
+   "type": "p5",
+   "text": "It can always skip activity `i`. It can also take it, but only if its start is strictly greater than `last`. Touching counts as overlapping: in the second sample, an activity ending at 20 and another starting at 20 cannot both be chosen."
+  },
+  {
+   "type": "p5",
+   "text": "For that sample, the sorted activities are (10,20), (12,25), (20,30). Taking (10,20) sets `last = 20`. The next starts, 12 and 20, are not greater than 20, so that branch counts 1. Skipping (10,20) and taking either of the others also counts only 1. The answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct because it examines every valid selection. It is far too slow for large inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Pair each start with its finish and sort by finish.",
+    "Recurse from index 0 with `last = 0`, since all times are at least 1.",
+    "Try skipping the current activity.",
+    "If its start is greater than `last`, also try taking it.",
+    "Return the larger count, or 0 past the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    vector<pair<int, int>> a; // (finish, start)\n\n    int solve(int i, int last) {\n        if (i == (int)a.size()) return 0;\n        int best = solve(i + 1, last); // skip\n        if (a[i].second > last)        // take\n            best = max(best, 1 + solve(i + 1, a[i].first));\n        return best;\n    }\n\npublic:\n    int maxActivities(vector<int>& start, vector<int>& finish) {\n        a.clear();\n        for (int i = 0; i < (int)start.size(); i++)\n            a.push_back({finish[i], start[i]});\n        sort(a.begin(), a.end());\n        return solve(0, 0);\n    }\n};",
+     "java": "class Solution {\n    private int[][] a; // {start, finish}\n\n    public int maxActivities(int[] start, int[] finish) {\n        a = new int[start.length][];\n        for (int i = 0; i < start.length; i++)\n            a[i] = new int[]{start[i], finish[i]};\n        Arrays.sort(a, (x, y) -> x[1] != y[1]\n            ? Integer.compare(x[1], y[1])\n            : Integer.compare(x[0], y[0]));\n        return solve(0, 0);\n    }\n\n    private int solve(int i, int last) {\n        if (i == a.length) return 0;\n        int best = solve(i + 1, last); // skip\n        if (a[i][0] > last)            // take\n            best = Math.max(best, 1 + solve(i + 1, a[i][1]));\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxActivities(self, start: List[int], finish: List[int]) -> int:\n        a = sorted(zip(finish, start))\n\n        def solve(i, last):\n            if i == len(a):\n                return 0\n            end, begin = a[i]\n            best = solve(i + 1, last)  # skip\n            if begin > last:           # take\n                best = max(best, 1 + solve(i + 1, end))\n            return best\n\n        return solve(0, 0)",
+     "javascript": "/**\n * @param {number[]} start\n * @param {number[]} finish\n * @return {number}\n */\nvar maxActivities = function(start, finish) {\n    const a = start.map((s, i) => [s, finish[i]]);\n    a.sort((x, y) => x[1] - y[1] || x[0] - y[0]);\n\n    const solve = (i, last) => {\n        if (i === a.length) return 0;\n        let best = solve(i + 1, last); // skip\n        if (a[i][0] > last)            // take\n            best = Math.max(best, 1 + solve(i + 1, a[i][1]));\n        return best;\n    };\n\n    return solve(0, 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(2^n) because each activity can branch into two choices."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted pairs and the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: DP with Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The recursion solves overlapping questions many times. After sorting by finish time, the activities that can come before activity `i` form a block at the front of the list: those finishing before it starts. So we only need the best count for each prefix."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `best[i]` be the most activities we can choose from the first `i` in sorted order. For the next activity, there are two options. Skipping it gives `best[i]`. Taking it gives `1 + best[p]`, where `p` is the number of earlier activities that finish strictly before it starts."
+  },
+  {
+   "type": "p5",
+   "text": "Finish times are sorted, so binary search finds `p` quickly."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted activities are (1,2), (3,4), (0,6), (5,7), (8,9), (5,9). The first two give `best = [0, 1, 2]`. Activity (0,6) has `p = 0`, so the best stays 2. For (5,7), the finishes 2 and 4 are before 5, so `p = 2` and the count is `1 + best[2] = 3`. Then (8,9) raises it to 4, and (5,9) leaves it at 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort activities by finish time.",
+    "Set `best[0] = 0`.",
+    "For each activity, binary search the earlier finishes for its start.",
+    "The position found is `p`, the count of compatible earlier activities.",
+    "Set `best[i+1] = max(best[i], 1 + best[p])`.",
+    "Return `best[n]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxActivities(vector<int>& start, vector<int>& finish) {\n        int n = start.size();\n        vector<pair<int, int>> a;\n        for (int i = 0; i < n; i++) a.push_back({finish[i], start[i]});\n        sort(a.begin(), a.end());\n\n        vector<int> ends(n), best(n + 1, 0);\n        for (int i = 0; i < n; i++) ends[i] = a[i].first;\n\n        for (int i = 0; i < n; i++) {\n            // earlier activities finishing before this start\n            int p = lower_bound(ends.begin(), ends.begin() + i, a[i].second) - ends.begin();\n            best[i + 1] = max(best[i], 1 + best[p]);\n        }\n        return best[n];\n    }\n};",
+     "java": "class Solution {\n    public int maxActivities(int[] start, int[] finish) {\n        int n = start.length;\n        int[][] a = new int[n][];\n        for (int i = 0; i < n; i++) a[i] = new int[]{start[i], finish[i]};\n        Arrays.sort(a, (x, y) -> x[1] != y[1]\n            ? Integer.compare(x[1], y[1])\n            : Integer.compare(x[0], y[0]));\n\n        int[] best = new int[n + 1];\n        for (int i = 0; i < n; i++) {\n            // first earlier finish that is >= this start\n            int lo = 0, hi = i;\n            while (lo < hi) {\n                int mid = (lo + hi) / 2;\n                if (a[mid][1] < a[i][0]) lo = mid + 1;\n                else hi = mid;\n            }\n            best[i + 1] = Math.max(best[i], 1 + best[lo]);\n        }\n        return best[n];\n    }\n}",
+     "python": "class Solution:\n    def maxActivities(self, start: List[int], finish: List[int]) -> int:\n        a = sorted(zip(finish, start))\n        ends = [end for end, _ in a]\n        best = [0] * (len(a) + 1)\n\n        for i, (_, begin) in enumerate(a):\n            # earlier activities finishing before this start\n            p = bisect.bisect_left(ends, begin, 0, i)\n            best[i + 1] = max(best[i], 1 + best[p])\n\n        return best[-1]",
+     "javascript": "/**\n * @param {number[]} start\n * @param {number[]} finish\n * @return {number}\n */\nvar maxActivities = function(start, finish) {\n    const a = start.map((s, i) => [s, finish[i]]);\n    a.sort((x, y) => x[1] - y[1] || x[0] - y[0]);\n    const best = new Array(a.length + 1).fill(0);\n\n    for (let i = 0; i < a.length; i++) {\n        // first earlier finish that is >= this start\n        let lo = 0, hi = i;\n        while (lo < hi) {\n            const mid = (lo + hi) >> 1;\n            if (a[mid][1] < a[i][0]) lo = mid + 1;\n            else hi = mid;\n        }\n        best[i + 1] = Math.max(best[i], 1 + best[lo]);\n    }\n    return best[a.length];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting plus one binary search per activity."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted activities and the `best` array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Greedy by Earliest Finish"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Among the activities we can still choose, the one that finishes first is always a safe pick. Suppose a best schedule picks a different activity next. Swapping in the earlier-finishing one causes no new overlap and keeps the same count, because it frees the person no later."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort by finish time and scan once. Keep `last`, the finish time of the latest chosen activity. If the current start is strictly greater than `last`, choose it and update `last`. Otherwise skip it. No table or search is needed."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted activities are (1,2), (3,4), (0,6), (5,7), (8,9), (5,9). We take (1,2) and (3,4), so `last = 4`. We skip (0,6) because 0 is not greater than 4. We take (5,7) and (8,9), so `last = 9`. We skip (5,9). The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Pair starts with finishes and sort by finish.",
+    "Set `count = 0` and `last = 0`.",
+    "Scan the activities in order.",
+    "If the start is greater than `last`, add 1 and set `last` to its finish.",
+    "Return `count`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxActivities(vector<int>& start, vector<int>& finish) {\n        vector<pair<int, int>> a; // (finish, start)\n        for (int i = 0; i < (int)start.size(); i++)\n            a.push_back({finish[i], start[i]});\n        sort(a.begin(), a.end());\n\n        int count = 0, last = 0;\n        for (auto& [end, begin] : a) {\n            if (begin > last) { // no overlap, not even touching\n                count++;\n                last = end;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int maxActivities(int[] start, int[] finish) {\n        int[][] a = new int[start.length][];\n        for (int i = 0; i < start.length; i++)\n            a[i] = new int[]{start[i], finish[i]};\n        Arrays.sort(a, (x, y) -> x[1] != y[1]\n            ? Integer.compare(x[1], y[1])\n            : Integer.compare(x[0], y[0]));\n\n        int count = 0, last = 0;\n        for (int[] act : a) {\n            if (act[0] > last) { // no overlap, not even touching\n                count++;\n                last = act[1];\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def maxActivities(self, start: List[int], finish: List[int]) -> int:\n        count = last = 0\n        for end, begin in sorted(zip(finish, start)):\n            if begin > last:  # no overlap, not even touching\n                count += 1\n                last = end\n        return count",
+     "javascript": "/**\n * @param {number[]} start\n * @param {number[]} finish\n * @return {number}\n */\nvar maxActivities = function(start, finish) {\n    const a = start.map((s, i) => [s, finish[i]]);\n    a.sort((x, y) => x[1] - y[1] || x[0] - y[0]);\n\n    let count = 0, last = 0;\n    for (const [begin, end] of a) {\n        if (begin > last) { // no overlap, not even touching\n            count++;\n            last = end;\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting; the scan is O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted pairs."
+  }
+ ]
+}

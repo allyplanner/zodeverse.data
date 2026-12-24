@@ -1,0 +1,155 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recurrence With Running Total"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Let f(m) be the answer for m passengers. After the first random choice, the problem is either decided or turns into the same problem with fewer seats. So each answer can be built from the smaller ones."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The first of m passengers picks one of m seats, each with probability 1/m. If it is seat 1, everyone else sits correctly, so the last passenger succeeds. If it is seat m, the last passenger fails."
+  },
+  {
+   "type": "p5",
+   "text": "If it is seat k in between, passengers 2 to k-1 take their own seats. Passenger k finds their seat taken and must choose randomly. There are m-k+1 seats left, and seat 1 now plays the role of the \"correct\" seat for this new random chooser: taking it settles everyone else. So this is the same problem with size m-k+1."
+  },
+  {
+   "type": "p5",
+   "text": "As k goes from 2 to m-1, the size covers every value from 2 to m-1. Therefore f(m) = (1 + f(2) + ... + f(m-1)) / m."
+  },
+  {
+   "type": "p5",
+   "text": "Recomputing that sum for every m is wasteful. Keep it in a variable `total` and add each new answer to it."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample n = 2, `total` starts at 1, so f(2) = 1 / 2 = 0.5. For a larger sample such as n = 99999, `total` then becomes 1.5, so f(3) = 1.5 / 3 = 0.5. The same value keeps appearing. For n = 1 the loop does not run and the answer stays 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the answer to 1, which is correct for one passenger.",
+    "Set `total` to 1, the \"picked seat 1\" case.",
+    "For each m from 2 to n, set the answer to `total / m`.",
+    "Add that answer to `total`.",
+    "Return the last answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double nthPersonGetsNthSeat(int n) {\n        double prob = 1.0;\n        double total = 1.0; // 1 + f(2) + ... + f(m-1)\n        for (int m = 2; m <= n; m++) {\n            prob = total / m;\n            total += prob;\n        }\n        return prob;\n    }\n};",
+     "java": "class Solution {\n    public double nthPersonGetsNthSeat(int n) {\n        double prob = 1.0;\n        double total = 1.0; // 1 + f(2) + ... + f(m-1)\n        for (int m = 2; m <= n; m++) {\n            prob = total / m;\n            total += prob;\n        }\n        return prob;\n    }\n}",
+     "python": "class Solution:\n    def nthPersonGetsNthSeat(self, n: int) -> float:\n        prob = 1.0\n        total = 1.0  # 1 + f(2) + ... + f(m-1)\n        for m in range(2, n + 1):\n            prob = total / m\n            total += prob\n        return prob",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar nthPersonGetsNthSeat = function(n) {\n    let prob = 1.0;\n    let total = 1.0; // 1 + f(2) + ... + f(m-1)\n    for (let m = 2; m <= n; m++) {\n        prob = total / m;\n        total += prob;\n    }\n    return prob;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one constant-time update per size."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running total and the current answer are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Symmetry of Two Seats"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only two seats matter: seat 1 and seat n. Every random choice is equally likely to hit either one, and the first time one of them is taken, the result is decided. So when n is at least 2, both outcomes are equally likely."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "When the last passenger boards, the one free seat must be seat 1 or seat n. It cannot be any other seat k, because passenger k boarded earlier and would have taken seat k if it was free."
+  },
+  {
+   "type": "p5",
+   "text": "Now look at any moment when someone chooses randomly while seats 1 and n are both free. If they take seat 1, the chain of displaced passengers ends, and the last passenger gets seat n. If they take seat n, the last passenger fails. If they take any other seat, nothing is decided and a later passenger chooses randomly."
+  },
+  {
+   "type": "p5",
+   "text": "Seats 1 and n always have the same chance of being picked. So the success and failure chances are equal, and each is 1/2."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample n = 2, the first passenger takes seat 1 (success) or seat 2 (failure), each with probability 1/2. The sample n = 99999 has many more middle seats, but they only delay the decision, so the answer is still 0.5."
+  },
+  {
+   "type": "p5",
+   "text": "The one exception is n = 1. Seat 1 and seat n are the same seat, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If n is 1, return 1.",
+    "Otherwise, return 0.5."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double nthPersonGetsNthSeat(int n) {\n        // Seat 1 and seat n are equally likely to be taken first\n        return n == 1 ? 1.0 : 0.5;\n    }\n};",
+     "java": "class Solution {\n    public double nthPersonGetsNthSeat(int n) {\n        // Seat 1 and seat n are equally likely to be taken first\n        return n == 1 ? 1.0 : 0.5;\n    }\n}",
+     "python": "class Solution:\n    def nthPersonGetsNthSeat(self, n: int) -> float:\n        # Seat 1 and seat n are equally likely to be taken first\n        return 1.0 if n == 1 else 0.5",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar nthPersonGetsNthSeat = function(n) {\n    // Seat 1 and seat n are equally likely to be taken first\n    return n === 1 ? 1.0 : 0.5;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a single comparison."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage."
+  }
+ ]
+}

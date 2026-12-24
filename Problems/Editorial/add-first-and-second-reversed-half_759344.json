@@ -1,0 +1,231 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Into Digit Arrays"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A linked list only moves forward, but addition starts at the last digit. Copying the digits into arrays lets us read them from either end, so we can do the addition exactly as on paper. We cannot turn the halves into ordinary integers, because a half can have 50,000 digits."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Copy every value into an array. With `n` digits, the first half takes `m = (n + 1) / 2` of them (rounded down), so an odd middle digit goes to the first half. Call the first half `a`. Call the rest, reversed, `b`."
+  },
+  {
+   "type": "p5",
+   "text": "Add `a` and `b` from their last positions toward the front, keeping a carry. This produces the sum's digits from least to most significant."
+  },
+  {
+   "type": "p5",
+   "text": "Zeros at the end of this output are leading zeros of the sum, so remove them, but keep at least one digit. Then create a node for each digit and put it in front of the previous ones. The most significant digit is added last, so it becomes the head."
+  },
+  {
+   "type": "p5",
+   "text": "For `1 2 4 5 6`, `a = [1, 2, 4]` and `b = [6, 5]`. The column sums are 4 + 5 = 9, then 2 + 6 = 8, then 1. The digits come out as `9, 8, 1`, and the list is `1 8 9`."
+  },
+  {
+   "type": "p5",
+   "text": "An empty list produces no digits, so we add a single 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the list values into an array.",
+    "Split at `(n + 1) / 2` and reverse the second part.",
+    "Add both arrays from the back with a carry.",
+    "Trim extra zeros, or add 0 if there are no digits.",
+    "Build the list by inserting each digit at the front."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addReversedHalves(ListNode* head) {\n        vector<int> vals;\n        for (ListNode* p = head; p; p = p->next) vals.push_back(p->val);\n        int m = (vals.size() + 1) / 2;\n        vector<int> a(vals.begin(), vals.begin() + m);\n        vector<int> b(vals.rbegin(), vals.rend() - m);\n\n        vector<int> out; // least significant digit first\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            int sum = carry;\n            if (i >= 0) sum += a[i--];\n            if (j >= 0) sum += b[j--];\n            out.push_back(sum % 10);\n            carry = sum / 10;\n        }\n        while (out.size() > 1 && out.back() == 0) out.pop_back();\n        if (out.empty()) out.push_back(0);\n\n        ListNode* res = nullptr;\n        for (int d : out) res = new ListNode(d, res);\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public ListNode addReversedHalves(ListNode head) {\n        int n = 0;\n        for (ListNode p = head; p != null; p = p.next) n++;\n        int m = (n + 1) / 2;\n        int[] a = new int[m];\n        int[] b = new int[n - m];\n        ListNode p = head;\n        for (int k = 0; k < n; k++, p = p.next) {\n            if (k < m) a[k] = p.val;\n            else b[n - 1 - k] = p.val; // store reversed\n        }\n\n        int[] out = new int[m + 1]; // least significant digit first\n        int size = 0, i = m - 1, j = n - m - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += a[i--];\n            if (j >= 0) sum += b[j--];\n            out[size++] = sum % 10;\n            carry = sum / 10;\n        }\n        while (size > 1 && out[size - 1] == 0) size--;\n        if (size == 0) size = 1; // out[0] is already 0\n\n        ListNode res = null;\n        for (int k = 0; k < size; k++) res = new ListNode(out[k], res);\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def addReversedHalves(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        vals = []\n        while head:\n            vals.append(head.val)\n            head = head.next\n        m = (len(vals) + 1) // 2\n        a = vals[:m]\n        b = vals[m:][::-1]\n\n        out = []  # least significant digit first\n        carry = 0\n        while a or b or carry:\n            total = carry\n            if a:\n                total += a.pop()\n            if b:\n                total += b.pop()\n            carry, digit = divmod(total, 10)\n            out.append(digit)\n        while len(out) > 1 and out[-1] == 0:\n            out.pop()\n\n        res = None\n        for d in out or [0]:\n            res = ListNode(d, res)\n        return res",
+     "javascript": "var addReversedHalves = function(head) {\n    const vals = [];\n    for (let p = head; p; p = p.next) vals.push(p.val);\n    const m = Math.ceil(vals.length / 2);\n    const a = vals.slice(0, m);\n    const b = vals.slice(m).reverse();\n\n    const out = []; // least significant digit first\n    let carry = 0;\n    while (a.length || b.length || carry) {\n        let sum = carry;\n        if (a.length) sum += a.pop();\n        if (b.length) sum += b.pop();\n        out.push(sum % 10);\n        carry = Math.floor(sum / 10);\n    }\n    while (out.length > 1 && out[out.length - 1] === 0) out.pop();\n    if (out.length === 0) out.push(0);\n\n    let res = null;\n    for (const d of out) res = new ListNode(d, res);\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each digit is handled a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the arrays, plus the result list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Stack, One Pointer"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Reversing the second half and then reading it from its end is the same as reading the original second half from its start. So the second number already arrives least significant digit first. Only the first half needs to be read backward, and a stack does that."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count the nodes and set `m = (n + 1) / 2`, rounded down. Push the first `m` digits onto a stack. The pointer is now at the start of the second half."
+  },
+  {
+   "type": "p5",
+   "text": "At each step, pop one digit from the stack and take one digit from the pointer, if each is available. Add them to the carry. Put the resulting digit at the front of the answer list. Since digits arrive from least to most significant, the list ends up in the correct order."
+  },
+  {
+   "type": "p5",
+   "text": "For `1 2 4 5 6`, the stack holds `1, 2, 4` with 4 on top, and the pointer is at 5. The steps are 4 + 5 = 9, then 2 + 6 = 8, then 1 alone. The answer grows as `9`, `8 9`, `1 8 9`."
+  },
+  {
+   "type": "p5",
+   "text": "Finally, skip zeros at the head while more nodes follow. This matters when the first half starts with zeros. If the input is empty, no node is created, so return a single 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the nodes and compute `m`.",
+    "Push the first `m` digits onto a stack.",
+    "Add stack pops to second-half digits, with a carry.",
+    "Insert each result digit at the front.",
+    "Skip leading zeros, and return 0 for an empty result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addReversedHalves(ListNode* head) {\n        int n = 0;\n        for (ListNode* p = head; p; p = p->next) n++;\n\n        vector<int> st;\n        ListNode* cur = head;\n        for (int i = 0; i < (n + 1) / 2; i++, cur = cur->next) st.push_back(cur->val);\n\n        ListNode* res = nullptr;\n        int carry = 0;\n        while (!st.empty() || cur || carry) {\n            int sum = carry;\n            if (!st.empty()) {\n                sum += st.back();\n                st.pop_back();\n            }\n            if (cur) {\n                sum += cur->val;\n                cur = cur->next;\n            }\n            res = new ListNode(sum % 10, res);\n            carry = sum / 10;\n        }\n        while (res && res->val == 0 && res->next) res = res->next;\n        return res ? res : new ListNode(0);\n    }\n};",
+     "java": "class Solution {\n    public ListNode addReversedHalves(ListNode head) {\n        int n = 0;\n        for (ListNode p = head; p != null; p = p.next) n++;\n\n        ArrayDeque<Integer> stack = new ArrayDeque<>();\n        ListNode cur = head;\n        for (int i = 0; i < (n + 1) / 2; i++, cur = cur.next) stack.push(cur.val);\n\n        ListNode res = null;\n        int carry = 0;\n        while (!stack.isEmpty() || cur != null || carry > 0) {\n            int sum = carry;\n            if (!stack.isEmpty()) sum += stack.pop();\n            if (cur != null) {\n                sum += cur.val;\n                cur = cur.next;\n            }\n            res = new ListNode(sum % 10, res);\n            carry = sum / 10;\n        }\n        while (res != null && res.val == 0 && res.next != null) res = res.next;\n        return res != null ? res : new ListNode(0);\n    }\n}",
+     "python": "class Solution:\n    def addReversedHalves(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        n = 0\n        cur = head\n        while cur:\n            n += 1\n            cur = cur.next\n\n        stack = []\n        cur = head\n        for _ in range((n + 1) // 2):\n            stack.append(cur.val)\n            cur = cur.next\n\n        res = None\n        carry = 0\n        while stack or cur or carry:\n            total = carry\n            if stack:\n                total += stack.pop()\n            if cur:\n                total += cur.val\n                cur = cur.next\n            carry, digit = divmod(total, 10)\n            res = ListNode(digit, res)\n        while res and res.val == 0 and res.next:\n            res = res.next\n        return res or ListNode(0)",
+     "javascript": "var addReversedHalves = function(head) {\n    let n = 0;\n    for (let p = head; p; p = p.next) n++;\n\n    const stack = [];\n    let cur = head;\n    for (let i = 0; i < Math.ceil(n / 2); i++, cur = cur.next) stack.push(cur.val);\n\n    let res = null;\n    let carry = 0;\n    while (stack.length || cur || carry) {\n        let sum = carry;\n        if (stack.length) sum += stack.pop();\n        if (cur) {\n            sum += cur.val;\n            cur = cur.next;\n        }\n        res = new ListNode(sum % 10, res);\n        carry = Math.floor(sum / 10);\n    }\n    while (res && res.val === 0 && res.next) res = res.next;\n    return res || new ListNode(0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), for one pass to count and one pass to add."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for a stack of about n/2 digits, plus the result list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Reverse First Half In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The stack only exists to read the first half backward. We can get the same order by reversing the links of the first half. Then both numbers can be read forward, least significant digit first, with no extra container."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count the nodes and set `m = (n + 1) / 2`, rounded down. Reverse the first `m` nodes by pointing each one back to the node before it."
+  },
+  {
+   "type": "p5",
+   "text": "When this finishes, `prev` is the head of the reversed first half. `cur` is the start of the second half, which we leave unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "Now walk both pointers together and add with a carry. The first pointer stops after `m` nodes, because the original head now points to nothing. Insert each result digit at the front of the answer, then skip leading zeros."
+  },
+  {
+   "type": "p5",
+   "text": "For `3 9 0 1 1 0`, the reversed first half is `0 9 3` and the second half is `1 1 0`. The column sums are 0 + 1 = 1, then 9 + 1 = 10 (write 0, carry 1), then 3 + 0 + 1 = 4. The answer is `4 0 1`."
+  },
+  {
+   "type": "p5",
+   "text": "This changes the input list. That is the price of saving the extra memory."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the nodes and compute `m`.",
+    "Reverse the links of the first `m` nodes.",
+    "Walk both halves together, adding with a carry.",
+    "Insert each result digit at the front.",
+    "Skip leading zeros, and return 0 for an empty result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addReversedHalves(ListNode* head) {\n        int n = 0;\n        for (ListNode* p = head; p; p = p->next) n++;\n\n        // Reverse the first half\n        ListNode* prev = nullptr;\n        ListNode* cur = head;\n        for (int i = 0; i < (n + 1) / 2; i++) {\n            ListNode* next = cur->next;\n            cur->next = prev;\n            prev = cur;\n            cur = next;\n        }\n\n        // Both halves now start at their least significant digit\n        ListNode* res = nullptr;\n        int carry = 0;\n        while (prev || cur || carry) {\n            int sum = carry;\n            if (prev) {\n                sum += prev->val;\n                prev = prev->next;\n            }\n            if (cur) {\n                sum += cur->val;\n                cur = cur->next;\n            }\n            res = new ListNode(sum % 10, res);\n            carry = sum / 10;\n        }\n        while (res && res->val == 0 && res->next) res = res->next;\n        return res ? res : new ListNode(0);\n    }\n};",
+     "java": "class Solution {\n    public ListNode addReversedHalves(ListNode head) {\n        int n = 0;\n        for (ListNode p = head; p != null; p = p.next) n++;\n\n        // Reverse the first half\n        ListNode prev = null;\n        ListNode cur = head;\n        for (int i = 0; i < (n + 1) / 2; i++) {\n            ListNode next = cur.next;\n            cur.next = prev;\n            prev = cur;\n            cur = next;\n        }\n\n        // Both halves now start at their least significant digit\n        ListNode res = null;\n        int carry = 0;\n        while (prev != null || cur != null || carry > 0) {\n            int sum = carry;\n            if (prev != null) {\n                sum += prev.val;\n                prev = prev.next;\n            }\n            if (cur != null) {\n                sum += cur.val;\n                cur = cur.next;\n            }\n            res = new ListNode(sum % 10, res);\n            carry = sum / 10;\n        }\n        while (res != null && res.val == 0 && res.next != null) res = res.next;\n        return res != null ? res : new ListNode(0);\n    }\n}",
+     "python": "class Solution:\n    def addReversedHalves(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        n = 0\n        cur = head\n        while cur:\n            n += 1\n            cur = cur.next\n\n        # Reverse the first half\n        prev, cur = None, head\n        for _ in range((n + 1) // 2):\n            nxt = cur.next\n            cur.next = prev\n            prev, cur = cur, nxt\n\n        # Both halves now start at their least significant digit\n        res = None\n        carry = 0\n        while prev or cur or carry:\n            total = carry\n            if prev:\n                total += prev.val\n                prev = prev.next\n            if cur:\n                total += cur.val\n                cur = cur.next\n            carry, digit = divmod(total, 10)\n            res = ListNode(digit, res)\n        while res and res.val == 0 and res.next:\n            res = res.next\n        return res or ListNode(0)",
+     "javascript": "var addReversedHalves = function(head) {\n    let n = 0;\n    for (let p = head; p; p = p.next) n++;\n\n    // Reverse the first half\n    let prev = null;\n    let cur = head;\n    for (let i = 0; i < Math.ceil(n / 2); i++) {\n        const next = cur.next;\n        cur.next = prev;\n        prev = cur;\n        cur = next;\n    }\n\n    // Both halves now start at their least significant digit\n    let res = null;\n    let carry = 0;\n    while (prev || cur || carry) {\n        let sum = carry;\n        if (prev) {\n            sum += prev.val;\n            prev = prev.next;\n        }\n        if (cur) {\n            sum += cur.val;\n            cur = cur.next;\n        }\n        res = new ListNode(sum % 10, res);\n        carry = Math.floor(sum / 10);\n    }\n    while (res && res.val === 0 && res.next) res = res.next;\n    return res || new ListNode(0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is visited a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the result list."
+  }
+ ]
+}

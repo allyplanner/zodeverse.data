@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Fill first gap, rescan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If the numbers in [1, reach] can all be formed and the next value x is at most reach + 1, then everything up to reach + x can be formed. If x is bigger, reach + 1 is impossible, so we must add a number no larger than reach + 1, and reach + 1 itself extends the range the furthest."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the sorted numbers from left to right, starting with reach = 0. Take each value that is at most reach + 1 and add it to reach. When the scan stops before reaching m, insert reach + 1 at that position, which keeps the list sorted. Then scan again from the start."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [1, 2, 7, 10] and m = 15, the first scan takes 1 and 2, so reach = 3. The next value 7 is greater than 4, so we insert 4. The second scan reaches 1, 3, 7, 14, 24. Since 24 ≥ 15, the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "Few rescans are needed. Each added number turns reach into 2 × reach + 1, so at most about 30 numbers are added for m up to 10^9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the array into a list.",
+    "Scan it, growing reach while the next value is at most reach + 1.",
+    "If reach ≥ m, return the number of additions.",
+    "Otherwise insert reach + 1 where the scan stopped.",
+    "Count it and scan again."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minAdditions(int n, vector<int>& arr, int m) {\n        vector<int> nums(arr.begin(), arr.end());\n        int added = 0;\n        while (true) {\n            long long reach = 0; // all of [1, reach] can be formed\n            size_t i = 0;\n            while (i < nums.size() && reach < m && nums[i] <= reach + 1) {\n                reach += nums[i++];\n            }\n            if (reach >= m) return added;\n            // Fill the first gap, keeping the list sorted\n            nums.insert(nums.begin() + i, (int)(reach + 1));\n            added++;\n        }\n    }\n};",
+     "java": "class Solution {\n    public int minAdditions(int n, int[] arr, int m) {\n        List<Integer> nums = new ArrayList<>();\n        for (int x : arr) nums.add(x);\n        int added = 0;\n        while (true) {\n            long reach = 0; // all of [1, reach] can be formed\n            int i = 0;\n            while (i < nums.size() && reach < m && nums.get(i) <= reach + 1) {\n                reach += nums.get(i++);\n            }\n            if (reach >= m) return added;\n            // Fill the first gap, keeping the list sorted\n            nums.add(i, (int) (reach + 1));\n            added++;\n        }\n    }\n}",
+     "python": "class Solution:\n    def minAdditions(self, n: int, arr: List[int], m: int) -> int:\n        nums = list(arr)\n        added = 0\n        while True:\n            reach = 0  # all of [1, reach] can be formed\n            i = 0\n            while i < len(nums) and reach < m and nums[i] <= reach + 1:\n                reach += nums[i]\n                i += 1\n            if reach >= m:\n                return added\n            # Fill the first gap, keeping the list sorted\n            nums.insert(i, reach + 1)\n            added += 1",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} m\n * @return {number}\n */\nvar minAdditions = function(n, arr, m) {\n    const nums = arr.slice();\n    let added = 0;\n    while (true) {\n        let reach = 0; // all of [1, reach] can be formed\n        let i = 0;\n        while (i < nums.length && reach < m && nums[i] <= reach + 1) {\n            reach += nums[i++];\n        }\n        if (reach >= m) return added;\n        // Fill the first gap, keeping the list sorted\n        nums.splice(i, 0, reach + 1);\n        added++;\n    }\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k · (n + k)), where k ≤ 30 is the number of additions and each one costs a rescan."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + k) for the copied list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One-pass greedy"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Rescanning repeats work, because the values already taken stay usable and reach never shrinks. An added number only needs to update reach, so it never has to be stored. One pointer into the array is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep reach, where every number in [1, reach] can be formed, and an index i to the next unused element. While reach < m, check arr[i]. If it is at most reach + 1, use it and move on. Otherwise, or if the array is used up, add reach + 1. This raises reach by reach + 1."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [1, 3, 5] and m = 10, we use 1, so reach = 1. The next value 3 is greater than 2, so we add 2 and reach = 3. Then we use 3 (reach = 6) and 5 (reach = 11). The answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "reach can grow past the 32-bit integer range, so store it in a 64-bit type where needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set reach = 0, i = 0 and added = 0.",
+    "While reach < m, look at the next unused element.",
+    "If it is at most reach + 1, add it to reach and advance i.",
+    "Otherwise add reach + 1 to reach and increase added.",
+    "Return added."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minAdditions(int n, vector<int>& arr, int m) {\n        long long reach = 0; // all of [1, reach] can be formed\n        int i = 0, added = 0;\n        while (reach < m) {\n            if (i < n && arr[i] <= reach + 1) {\n                reach += arr[i++];\n            } else {\n                reach += reach + 1; // add the missing number\n                added++;\n            }\n        }\n        return added;\n    }\n};",
+     "java": "class Solution {\n    public int minAdditions(int n, int[] arr, int m) {\n        long reach = 0; // all of [1, reach] can be formed\n        int i = 0, added = 0;\n        while (reach < m) {\n            if (i < n && arr[i] <= reach + 1) {\n                reach += arr[i++];\n            } else {\n                reach += reach + 1; // add the missing number\n                added++;\n            }\n        }\n        return added;\n    }\n}",
+     "python": "class Solution:\n    def minAdditions(self, n: int, arr: List[int], m: int) -> int:\n        reach = 0  # all of [1, reach] can be formed\n        i = added = 0\n        while reach < m:\n            if i < n and arr[i] <= reach + 1:\n                reach += arr[i]\n                i += 1\n            else:\n                reach += reach + 1  # add the missing number\n                added += 1\n        return added",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} m\n * @return {number}\n */\nvar minAdditions = function(n, arr, m) {\n    let reach = 0; // all of [1, reach] can be formed\n    let i = 0, added = 0;\n    while (reach < m) {\n        if (i < n && arr[i] <= reach + 1) {\n            reach += arr[i++];\n        } else {\n            reach += reach + 1; // add the missing number\n            added++;\n        }\n    }\n    return added;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + log m), since each element is used at most once and each addition more than doubles reach."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

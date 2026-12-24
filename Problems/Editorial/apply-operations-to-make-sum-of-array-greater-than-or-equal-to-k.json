@@ -1,0 +1,225 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do all the increases first, on the single starting element, until it equals some value x. Every copy made afterwards is then worth x, so no increase is wasted on just one copy. The only open question is which x to choose, so try them all."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Raising 1 to x costs x - 1 operations. To reach a sum of at least k, you need c = ceil(k / x) copies of x. You already have one, so duplicating costs c - 1 operations. The total is (x - 1) + (c - 1)."
+  },
+  {
+   "type": "p5",
+   "text": "Why is this order best? Take any final array and let x be its largest element. Building x takes at least x - 1 increases. Reaching a sum of k with elements no larger than x takes at least ceil(k / x) elements, so at least c - 1 duplications. Our plan meets both minimums exactly."
+  },
+  {
+   "type": "p5",
+   "text": "No x above k is useful, because x = k already reaches the target with one element."
+  },
+  {
+   "type": "p5",
+   "text": "For k = 11: x = 1 costs 0 + 10 = 10. x = 2 costs 1 + 5 = 6. x = 3 costs 2 + 3 = 5. x = 4 costs 3 + 2 = 5. No larger x does better, so the answer is 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start the best answer at a large value, or at k - 1.",
+    "Loop x from 1 to k.",
+    "Compute the copies needed: c = (k + x - 1) / x, rounded down.",
+    "Keep the minimum of (x - 1) + (c - 1).",
+    "Return the minimum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int k) {\n        int best = k - 1;\n        for (int x = 1; x <= k; x++) {\n            int copies = (k + x - 1) / x;\n            best = min(best, x - 1 + copies - 1);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int k) {\n        int best = k - 1;\n        for (int x = 1; x <= k; x++) {\n            int copies = (k + x - 1) / x;\n            best = Math.min(best, x - 1 + copies - 1);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, k: int) -> int:\n        # x - 1 increases, then ceil(k / x) - 1 duplications\n        return min(x - 1 + (k + x - 1) // x - 1 for x in range(1, k + 1))",
+     "javascript": "/**\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(k) {\n    let best = k - 1;\n    for (let x = 1; x <= k; x++) {\n        const copies = Math.ceil(k / x);\n        best = Math.min(best, x - 1 + copies - 1);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k), one constant-time check for each x from 1 to k."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Stop at Square Root"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We need two numbers, a value x and a count c, with x * c >= k and x + c as small as possible. The two numbers play the same role, so we can swap them and call the smaller one x. That smaller one never needs to exceed the square root of k, rounded up."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The cost is x + c - 2. Let r be the square root of k, rounded up. The pair x = r, c = r is valid because r * r >= k. Its sum is 2r."
+  },
+  {
+   "type": "p5",
+   "text": "Any pair where both numbers are at least r has a sum of at least 2r, so it cannot beat (r, r). This means some best pair has one side no larger than r. Since swapping the sides changes neither the product nor the sum, we can let x be that side."
+  },
+  {
+   "type": "p5",
+   "text": "So we only loop x from 1 to r. The condition (x - 1) * (x - 1) < k does exactly this without computing a square root."
+  },
+  {
+   "type": "p5",
+   "text": "For k = 11, r = 4. The values x = 1, 2, 3, 4 need 11, 6, 4, 3 copies. Their costs are 10, 6, 5, 5. The loop stops at x = 5 because 4 * 4 = 16 is not below 11. The answer is 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start the best answer at k - 1.",
+    "Loop x from 1 while (x - 1) * (x - 1) < k.",
+    "Compute c = ceil(k / x).",
+    "Keep the minimum of x + c - 2.",
+    "Return the minimum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int k) {\n        int best = k - 1;\n        // x covers 1..ceil(sqrt(k))\n        for (int x = 1; (x - 1) * (x - 1) < k; x++) {\n            int copies = (k + x - 1) / x;\n            best = min(best, x + copies - 2);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int k) {\n        int best = k - 1;\n        // x covers 1..ceil(sqrt(k))\n        for (int x = 1; (x - 1) * (x - 1) < k; x++) {\n            int copies = (k + x - 1) / x;\n            best = Math.min(best, x + copies - 2);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, k: int) -> int:\n        best = k - 1\n        x = 1\n        # x covers 1..ceil(sqrt(k))\n        while (x - 1) * (x - 1) < k:\n            copies = (k + x - 1) // x\n            best = min(best, x + copies - 2)\n            x += 1\n        return best",
+     "javascript": "/**\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(k) {\n    let best = k - 1;\n    // x covers 1..ceil(sqrt(k))\n    for (let x = 1; (x - 1) * (x - 1) < k; x++) {\n        const copies = Math.ceil(k / x);\n        best = Math.min(best, x + copies - 2);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√k), since x only goes up to the square root of k, rounded up."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Direct Math Formula"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Flip the question: if x + c must equal s, what is the largest sum x * c we can build? A product with a fixed sum is largest when the two numbers are as close as possible. So we only need the smallest s whose best product reaches k."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "With x + c = s, the best split is half and half. For even s the product is s * s / 4. For odd s it is s * s / 4 rounded down. For example, s = 7 splits into 3 and 4, giving 12."
+  },
+  {
+   "type": "p5",
+   "text": "We need that product to be at least k. Because k is a whole number, rounding down does not matter here. The condition is simply s * s / 4 >= k, or s * s >= 4k."
+  },
+  {
+   "type": "p5",
+   "text": "The smallest such s is the square root of 4k, rounded up. The answer is s - 2, because x costs x - 1 operations and c copies cost c - 1."
+  },
+  {
+   "type": "p5",
+   "text": "For k = 11, the square root of 44 is about 6.63, so s = 7 and the answer is 5. To check: s = 6 gives at most 3 * 3 = 9, which is too small. s = 7 gives 3 * 4 = 12, which is enough."
+  },
+  {
+   "type": "p5",
+   "text": "The values here are small (4k is at most 400000), so the floating-point square root is safe to round up. Perfect squares come out exact."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the square root of 4k.",
+    "Round it up to get s, the smallest valid value of x + c.",
+    "Return s - 2."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int k) {\n        // smallest s = x + copies with s * s >= 4k\n        int s = (int)ceil(sqrt(4.0 * k));\n        return s - 2;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int k) {\n        // smallest s = x + copies with s * s >= 4k\n        int s = (int) Math.ceil(Math.sqrt(4.0 * k));\n        return s - 2;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, k: int) -> int:\n        # isqrt(4k - 1) + 1 is the ceiling of sqrt(4k)\n        s = math.isqrt(4 * k - 1) + 1\n        return s - 2",
+     "javascript": "/**\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(k) {\n    // smallest s = x + copies with s * s >= 4k\n    const s = Math.ceil(Math.sqrt(4 * k));\n    return s - 2;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), one square root and one subtraction."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage."
+  }
+ ]
+}

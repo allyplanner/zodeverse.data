@@ -1,0 +1,145 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Node Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The definition is a rule about every node: its two subtree heights differ by at most 1. So we can test that rule literally. A tree is balanced when the root passes and both of its subtrees are balanced too."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write a helper `height(node)`. An empty tree has height 0. Any other node has height 1 plus the larger of its children's heights."
+  },
+  {
+   "type": "p5",
+   "text": "At each node, compute the height of the left and right subtrees. If they differ by more than 1, return false. Otherwise, check both children the same way. An empty tree is balanced."
+  },
+  {
+   "type": "p5",
+   "text": "Take the sample `1 2 3 4 null null null 5`. At root 1, the left subtree is the path 2, 4, 5, so its height is 3. The right subtree is just node 3, so its height is 1. The difference is 2, so the answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "The weakness is repeated work. The height of a deep node is computed again for every ancestor that gets checked."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return true if the node is empty.",
+    "Compute the left and right subtree heights.",
+    "Return false if they differ by more than 1.",
+    "Otherwise, require both children to be balanced."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isBalanced(TreeNode* root) {\n        if (!root) return true;\n        // This node must pass, then both subtrees\n        if (abs(height(root->left) - height(root->right)) > 1) return false;\n        return isBalanced(root->left) && isBalanced(root->right);\n    }\n\nprivate:\n    int height(TreeNode* node) {\n        if (!node) return 0;\n        return 1 + max(height(node->left), height(node->right));\n    }\n};",
+     "java": "class Solution {\n    public boolean isBalanced(TreeNode root) {\n        if (root == null) return true;\n        // This node must pass, then both subtrees\n        if (Math.abs(height(root.left) - height(root.right)) > 1) return false;\n        return isBalanced(root.left) && isBalanced(root.right);\n    }\n\n    private int height(TreeNode node) {\n        if (node == null) return 0;\n        return 1 + Math.max(height(node.left), height(node.right));\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        # The tree can be 5000 levels deep\n        sys.setrecursionlimit(20000)\n\n        def height(node):\n            if not node:\n                return 0\n            return 1 + max(height(node.left), height(node.right))\n\n        def check(node):\n            if not node:\n                return True\n            # This node must pass, then both subtrees\n            if abs(height(node.left) - height(node.right)) > 1:\n                return False\n            return check(node.left) and check(node.right)\n\n        return check(root)",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isBalanced = function(root) {\n    const height = (node) => {\n        if (!node) return 0;\n        return 1 + Math.max(height(node.left), height(node.right));\n    };\n\n    const check = (node) => {\n        if (!node) return true;\n        // This node must pass, then both subtrees\n        if (Math.abs(height(node.left) - height(node.right)) > 1) return false;\n        return check(node.left) && check(node.right);\n    };\n\n    return check(root);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2) as an upper bound, since each checked node may walk its whole subtree. On a balanced tree it is O(n log n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h) for the recursion stack, where h is the tree height (at most n)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Bottom-Up Height Check"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "To find a node's height, we already need the heights of both children. That is also all we need to test whether the node is balanced. So one traversal can do both jobs, working from the leaves upward."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The helper returns the height of a subtree if it is balanced. If it is not, it returns -1. A real height is never negative, so -1 cannot be confused with one."
+  },
+  {
+   "type": "p5",
+   "text": "At each node, ask the left child first. If it returns -1, pass -1 up at once. Do the same for the right child. If the two heights differ by more than 1, return -1. Otherwise, return 1 plus the larger height. The tree is balanced if the root does not return -1."
+  },
+  {
+   "type": "p5",
+   "text": "Take the sample `1 2 3 4 null null null 5`. Node 5 returns 1. Node 4 sees heights 1 and 0, so it returns 2. Node 2 sees heights 2 and 0. The difference is 2, so it returns -1. Root 1 receives -1 from its left side and passes it up without visiting node 3. The answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return height 0 for an empty node.",
+    "Get the left height; stop if it is -1.",
+    "Get the right height; stop if it is -1.",
+    "Return -1 if the heights differ by more than 1.",
+    "Otherwise, return 1 plus the larger height."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isBalanced(TreeNode* root) {\n        return height(root) != -1;\n    }\n\nprivate:\n    // Height of the subtree, or -1 if it is unbalanced\n    int height(TreeNode* node) {\n        if (!node) return 0;\n        int left = height(node->left);\n        if (left == -1) return -1;\n        int right = height(node->right);\n        if (right == -1) return -1;\n        if (abs(left - right) > 1) return -1;\n        return 1 + max(left, right);\n    }\n};",
+     "java": "class Solution {\n    public boolean isBalanced(TreeNode root) {\n        return height(root) != -1;\n    }\n\n    // Height of the subtree, or -1 if it is unbalanced\n    private int height(TreeNode node) {\n        if (node == null) return 0;\n        int left = height(node.left);\n        if (left == -1) return -1;\n        int right = height(node.right);\n        if (right == -1) return -1;\n        if (Math.abs(left - right) > 1) return -1;\n        return 1 + Math.max(left, right);\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def isBalanced(self, root: Optional[TreeNode]) -> bool:\n        # The tree can be 5000 levels deep\n        sys.setrecursionlimit(20000)\n\n        # Height of the subtree, or -1 if it is unbalanced\n        def height(node):\n            if not node:\n                return 0\n            left = height(node.left)\n            if left == -1:\n                return -1\n            right = height(node.right)\n            if right == -1:\n                return -1\n            if abs(left - right) > 1:\n                return -1\n            return 1 + max(left, right)\n\n        return height(root) != -1",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {boolean}\n */\nvar isBalanced = function(root) {\n    // Height of the subtree, or -1 if it is unbalanced\n    const height = (node) => {\n        if (!node) return 0;\n        const left = height(node.left);\n        if (left === -1) return -1;\n        const right = height(node.right);\n        if (right === -1) return -1;\n        if (Math.abs(left - right) > 1) return -1;\n        return 1 + Math.max(left, right);\n    };\n\n    return height(root) !== -1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each node is visited at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h) for the recursion stack, where h is the tree height (at most n)."
+  }
+ ]
+}

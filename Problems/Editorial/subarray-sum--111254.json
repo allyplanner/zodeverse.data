@@ -1,0 +1,231 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A valid subarray is fixed by a start `i` and an end `j` with `arr[i] == arr[j]`, so we can check every such pair. We don't need to add up each subarray from scratch. When `j` moves one step right, the sum just grows by `arr[j]`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Pick a start `i` and set a running sum to 0. Move `j` from `i` to the end of the array, adding `arr[j]` at each step. Whenever `arr[j]` equals `arr[i]`, the current sum belongs to a valid subarray, so compare it with the best so far."
+  },
+  {
+   "type": "p5",
+   "text": "The case `j = i` is included, so single elements are handled with no extra code."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [6, 3, 2, 3, 2, 6]` and `i = 0`, the running sum takes the values 6, 9, 11, 14, 16, 22. The value at `j` equals 6 only at `j = 0` (sum 6) and `j = 5` (sum 22). The best becomes 22, and no later start beats it."
+  },
+  {
+   "type": "p5",
+   "text": "The sum can reach 100,000 × 100,000 = 10,000,000,000. This does not fit in a 32-bit integer, so use a 64-bit type where the language has a choice."
+  },
+  {
+   "type": "p5",
+   "text": "This method is correct, but with 100,000 elements it checks about 5 billion pairs, which is likely too slow."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "For each start `i`, reset the running sum to 0.",
+    "Extend the end `j` from `i` to the last index, adding `arr[j]`.",
+    "If `arr[j] == arr[i]`, update `best` with the sum.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxSameEndsSum(vector<int>& arr) {\n        int n = arr.size();\n        long long best = 0;\n        for (int i = 0; i < n; i++) {\n            long long sum = 0;\n            for (int j = i; j < n; j++) {\n                sum += arr[j];\n                // Valid only when both ends match\n                if (arr[j] == arr[i]) best = max(best, sum);\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxSameEndsSum(int[] arr) {\n        int n = arr.length;\n        long best = 0;\n        for (int i = 0; i < n; i++) {\n            long sum = 0;\n            for (int j = i; j < n; j++) {\n                sum += arr[j];\n                // Valid only when both ends match\n                if (arr[j] == arr[i]) best = Math.max(best, sum);\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxSameEndsSum(self, arr: List[int]) -> int:\n        n = len(arr)\n        best = 0\n        for i in range(n):\n            total = 0\n            for j in range(i, n):\n                total += arr[j]\n                # Valid only when both ends match\n                if arr[j] == arr[i] and total > best:\n                    best = total\n        return best",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar maxSameEndsSum = function(arr) {\n    const n = arr.length;\n    let best = 0;\n    for (let i = 0; i < n; i++) {\n        let sum = 0;\n        for (let j = i; j < n; j++) {\n            sum += arr[j];\n            // Valid only when both ends match\n            if (arr[j] === arr[i]) best = Math.max(best, sum);\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because every pair of start and end is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Group Equal Values by Sorting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "All elements are positive, so a longer subarray always has a larger sum than any part of it. For a given value, the best subarray therefore runs from its first occurrence to its last. Sorting the positions by value puts all occurrences of a value next to each other."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First build prefix sums, where `pre[k]` is the sum of the first `k` elements. The sum from index `l` to index `r` is then `pre[r + 1] - pre[l]`."
+  },
+  {
+   "type": "p5",
+   "text": "Next, list the indices `0` to `n - 1` and sort them by their values. Keep equal values in their original index order. Each value now forms one block, and the first index in the block is its first occurrence."
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the sorted list and remember where the current block began. For each index `r`, take the sum from the block's first index to `r` and update the best. The last index of the block gives the largest of these sums."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [6, 3, 2, 3, 2, 6]`, the prefix sums are `[0, 6, 9, 11, 14, 16, 22]`. The sorted indices are `2, 4` (value 2), `1, 3` (value 3) and `0, 5` (value 6). The full blocks give 16 − 9 = 7, 14 − 6 = 8 and 22 − 0 = 22. The answer is 22."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build the prefix sum array `pre`.",
+    "Sort the indices by value, keeping ties in index order.",
+    "Scan the sorted indices and mark where each new value begins.",
+    "For each index, compute the sum from the block's first index.",
+    "Return the largest sum seen."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxSameEndsSum(vector<int>& arr) {\n        int n = arr.size();\n        vector<long long> pre(n + 1, 0);\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + arr[i];\n\n        // Indices sorted by value, ties kept in index order\n        vector<int> order(n);\n        iota(order.begin(), order.end(), 0);\n        stable_sort(order.begin(), order.end(),\n                    [&](int a, int b) { return arr[a] < arr[b]; });\n\n        long long best = 0;\n        int first = order[0];\n        for (int r : order) {\n            if (arr[r] != arr[first]) first = r; // new value block\n            best = max(best, pre[r + 1] - pre[first]);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxSameEndsSum(int[] arr) {\n        int n = arr.length;\n        long[] pre = new long[n + 1];\n        for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + arr[i];\n\n        // Indices sorted by value; this sort is stable\n        Integer[] order = new Integer[n];\n        for (int i = 0; i < n; i++) order[i] = i;\n        Arrays.sort(order, (a, b) -> Integer.compare(arr[a], arr[b]));\n\n        long best = 0;\n        int first = order[0];\n        for (int r : order) {\n            if (arr[r] != arr[first]) first = r; // new value block\n            best = Math.max(best, pre[r + 1] - pre[first]);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxSameEndsSum(self, arr: List[int]) -> int:\n        pre = [0]\n        for x in arr:\n            pre.append(pre[-1] + x)\n\n        # Indices sorted by value; this sort is stable\n        order = sorted(range(len(arr)), key=lambda i: arr[i])\n\n        best = 0\n        first = order[0]\n        for r in order:\n            if arr[r] != arr[first]:  # new value block\n                first = r\n            best = max(best, pre[r + 1] - pre[first])\n        return best",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar maxSameEndsSum = function(arr) {\n    const n = arr.length;\n    const pre = new Array(n + 1).fill(0);\n    for (let i = 0; i < n; i++) pre[i + 1] = pre[i] + arr[i];\n\n    // Indices sorted by value; this sort is stable\n    const order = Array.from({ length: n }, (_, i) => i);\n    order.sort((a, b) => arr[a] - arr[b]);\n\n    let best = 0;\n    let first = order[0];\n    for (const r of order) {\n        if (arr[r] !== arr[first]) first = r; // new value block\n        best = Math.max(best, pre[r + 1] - pre[first]);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the two linear passes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the prefix sums and the sorted indices."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One Pass with Hash Map"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When a subarray ends at index `j`, the best start is the first occurrence of `arr[j]`, because starting earlier adds more positive numbers. So for each value we only need to remember one thing: the total of all elements before its first occurrence. A hash map stores it, and no sorting is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the array once and keep `total`, the sum of all elements so far, including the current one."
+  },
+  {
+   "type": "p5",
+   "text": "When a value `x` appears for the first time, store `total - x` in the map. This is the sum of everything before it. Never overwrite this entry, since a later start would only give a smaller sum."
+  },
+  {
+   "type": "p5",
+   "text": "Then `total - map[x]` is the sum from the first `x` up to the current position. Update the best with it. On a first occurrence, this equals `x` itself, which covers single-element subarrays."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [6, 3, 2, 3, 2, 6]`, the first three elements store `6 → 0`, `3 → 6` and `2 → 9`. The second 3 has total 14, giving 14 − 6 = 8. The second 2 has total 16, giving 16 − 9 = 7. The last 6 has total 22, giving 22 − 0 = 22, which is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "The prefix sums are not kept in an array. One running total and the saved entries are enough."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map and set `total` and `best` to 0.",
+    "For each element `x`, add it to `total`.",
+    "If `x` is not in the map, store `total - x`.",
+    "Update `best` with `total - map[x]`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxSameEndsSum(vector<int>& arr) {\n        // value -> sum before its first occurrence\n        unordered_map<int, long long> before;\n        long long total = 0, best = 0;\n        for (int x : arr) {\n            total += x;\n            // emplace keeps the earliest entry\n            auto it = before.emplace(x, total - x).first;\n            best = max(best, total - it->second);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxSameEndsSum(int[] arr) {\n        // value -> sum before its first occurrence\n        Map<Integer, Long> before = new HashMap<>();\n        long total = 0, best = 0;\n        for (int x : arr) {\n            total += x;\n            // Keep only the earliest entry\n            before.putIfAbsent(x, total - x);\n            best = Math.max(best, total - before.get(x));\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxSameEndsSum(self, arr: List[int]) -> int:\n        before = {}  # value -> sum before its first occurrence\n        total = best = 0\n        for x in arr:\n            total += x\n            # setdefault keeps the earliest entry\n            start = before.setdefault(x, total - x)\n            best = max(best, total - start)\n        return best",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar maxSameEndsSum = function(arr) {\n    // value -> sum before its first occurrence\n    const before = new Map();\n    let total = 0;\n    let best = 0;\n    for (const x of arr) {\n        total += x;\n        // Keep only the earliest entry\n        if (!before.has(x)) before.set(x, total - x);\n        best = Math.max(best, total - before.get(x));\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n) on average, with one pass and constant-time map operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for one map entry per distinct value."
+  }
+ ]
+}

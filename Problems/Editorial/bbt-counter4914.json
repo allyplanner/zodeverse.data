@@ -1,0 +1,154 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build every tree"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The root of a balanced tree with height h needs one child subtree of height h-1. The other child can have height h-1 or h-2, and both children must be balanced themselves. So we can build every tree of height h by pairing up the smaller trees, then count them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Height counts the nodes on the longest path from the root down. So an empty tree has height 0, and a single node has height 1."
+  },
+  {
+   "type": "p5",
+   "text": "Write each tree as text. An empty tree is `.`, and a node is `(left right)` without the space. Keeping the dot means a left child and a right child never look the same."
+  },
+  {
+   "type": "p5",
+   "text": "We only need two lists: `shorter` (height k-2) and `taller` (height k-1). A tree of height k takes its (left, right) pair from (taller, taller), (taller, shorter) or (shorter, taller)."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 3, `shorter` holds the 1 tree of height 1, `(..)`. `taller` holds the 3 trees of height 2. The three pairings give 3×3 + 3×1 + 1×3 = 15 trees, which matches the sample."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with `shorter = [\".\"]` and `taller = [\"(..)\"]`.",
+    "For each height from 2 to h, create an empty list.",
+    "Pair every taller left child with every taller or shorter right child.",
+    "Also pair every shorter left child with every taller right child.",
+    "Shift the lists, and return the size of `taller` at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int bbtCounter(int h) {\n        // All trees of height k-2 and k-1\n        vector<string> shorter = {\".\"};\n        vector<string> taller = {\"(..)\"};\n        for (int k = 2; k <= h; k++) {\n            vector<string> current;\n            for (const string& left : taller) {\n                for (const string& right : taller) current.push_back(\"(\" + left + right + \")\");\n                for (const string& right : shorter) current.push_back(\"(\" + left + right + \")\");\n            }\n            for (const string& left : shorter) {\n                for (const string& right : taller) current.push_back(\"(\" + left + right + \")\");\n            }\n            shorter = taller;\n            taller = current;\n        }\n        return taller.size();\n    }\n};",
+     "java": "class Solution {\n    public int bbtCounter(int h) {\n        // All trees of height k-2 and k-1\n        List<String> shorter = List.of(\".\");\n        List<String> taller = List.of(\"(..)\");\n        for (int k = 2; k <= h; k++) {\n            List<String> current = new ArrayList<>();\n            for (String left : taller) {\n                for (String right : taller) current.add(\"(\" + left + right + \")\");\n                for (String right : shorter) current.add(\"(\" + left + right + \")\");\n            }\n            for (String left : shorter) {\n                for (String right : taller) current.add(\"(\" + left + right + \")\");\n            }\n            shorter = taller;\n            taller = current;\n        }\n        return taller.size();\n    }\n}",
+     "python": "class Solution:\n    def bbtCounter(self, h: int) -> int:\n        # All trees of height k-2 and k-1\n        shorter = [\".\"]\n        taller = [\"(..)\"]\n        for _ in range(2, h + 1):\n            current = []\n            for left in taller:\n                for right in taller + shorter:\n                    current.append(\"(\" + left + right + \")\")\n            for left in shorter:\n                for right in taller:\n                    current.append(\"(\" + left + right + \")\")\n            shorter, taller = taller, current\n        return len(taller)",
+     "javascript": "/**\n * @param {number} h\n * @return {number}\n */\nvar bbtCounter = function(h) {\n    // All trees of height k-2 and k-1\n    let shorter = [\".\"];\n    let taller = [\"(..)\"];\n    for (let k = 2; k <= h; k++) {\n        const current = [];\n        for (const left of taller) {\n            for (const right of taller) current.push(\"(\" + left + right + \")\");\n            for (const right of shorter) current.push(\"(\" + left + right + \")\");\n        }\n        for (const left of shorter) {\n            for (const right of taller) current.push(\"(\" + left + right + \")\");\n        }\n        shorter = taller;\n        taller = current;\n    }\n    return taller.length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(T · 2^h), where T is the number of trees of height h, since each string has O(2^h) characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(T · 2^h), to store those strings. This works here only because h is at most 5."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count with two variables"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We never need the trees themselves, only how many there are. Any left subtree can be combined with any right subtree, so the number of combinations is a product. This gives a formula that uses only the counts for the two previous heights."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `f(k)` be the number of balanced trees of height k. There are three separate cases for the root's children:"
+  },
+  {
+   "type": "p5",
+   "text": "Both have height k-1: `f(k-1) × f(k-1)` trees. Left is taller: `f(k-1) × f(k-2)` trees. Right is taller: the same number again."
+  },
+  {
+   "type": "p5",
+   "text": "So `f(k) = f(k-1)² + 2 × f(k-1) × f(k-2)`, with `f(0) = 1` for the empty tree and `f(1) = 1` for a single node."
+  },
+  {
+   "type": "p5",
+   "text": "Each value depends only on the previous two, so two variables are enough."
+  },
+  {
+   "type": "p5",
+   "text": "For h = 3: `f(2) = 1 + 2×1×1 = 3`, then `f(3) = 9 + 2×3×1 = 15`. The largest input gives `f(5) = 108675`, which fits in a 32-bit integer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `prev = 1` for height 0 and `curr = 1` for height 1.",
+    "Repeat for each height from 2 to h.",
+    "Compute `next = curr * curr + 2 * curr * prev`.",
+    "Move `curr` into `prev`, and `next` into `curr`.",
+    "Return `curr`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int bbtCounter(int h) {\n        int prev = 1, curr = 1; // counts for heights 0 and 1\n        for (int k = 2; k <= h; k++) {\n            // both tall, or exactly one side shorter (2 ways)\n            int next = curr * curr + 2 * curr * prev;\n            prev = curr;\n            curr = next;\n        }\n        return curr;\n    }\n};",
+     "java": "class Solution {\n    public int bbtCounter(int h) {\n        int prev = 1, curr = 1; // counts for heights 0 and 1\n        for (int k = 2; k <= h; k++) {\n            // both tall, or exactly one side shorter (2 ways)\n            int next = curr * curr + 2 * curr * prev;\n            prev = curr;\n            curr = next;\n        }\n        return curr;\n    }\n}",
+     "python": "class Solution:\n    def bbtCounter(self, h: int) -> int:\n        prev, curr = 1, 1  # counts for heights 0 and 1\n        for _ in range(2, h + 1):\n            # both tall, or exactly one side shorter (2 ways)\n            prev, curr = curr, curr * curr + 2 * curr * prev\n        return curr",
+     "javascript": "/**\n * @param {number} h\n * @return {number}\n */\nvar bbtCounter = function(h) {\n    let prev = 1, curr = 1; // counts for heights 0 and 1\n    for (let k = 2; k <= h; k++) {\n        // both tall, or exactly one side shorter (2 ways)\n        const next = curr * curr + 2 * curr * prev;\n        prev = curr;\n        curr = next;\n    }\n    return curr;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(h), one constant-time update per height."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two counts are kept."
+  }
+ ]
+}

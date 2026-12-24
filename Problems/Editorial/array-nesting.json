@@ -1,0 +1,134 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Visit each cycle once"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Treat each index `i` as pointing to `nums[i]`. The values are a permutation, so every index has exactly one next index and exactly one previous index. This splits the array into separate cycles, and every start inside one cycle collects the same set, so each cycle only needs to be walked once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a `visited` array. Scan the indices from left to right. From each unvisited index, follow `nums` and count steps until you reach a visited index. Because no two indices point to the same place, that visited index can only be the start of the current walk."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [5, 4, 0, 3, 1, 6, 2]`, start at index 0. The walk goes 0 → 5 → 6 → 2 → 0, so the length is 4. Index 1 gives 1 → 4 → 1, with length 2. Index 2 is already visited, so skip it. Index 3 points to itself, with length 1. The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a `visited` array of size `n`, all false.",
+    "For each start index, begin a walk with length 0.",
+    "While the current index is unvisited, mark it, move to `nums[i]`, and add 1.",
+    "Update the best length after each walk.",
+    "Return the best length."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayNesting(vector<int>& nums) {\n        vector<bool> visited(nums.size(), false);\n        int best = 0;\n        for (int start = 0; start < (int)nums.size(); start++) {\n            int length = 0;\n            // Walk the cycle; a visited start gives length 0\n            for (int i = start; !visited[i]; i = nums[i]) {\n                visited[i] = true;\n                length++;\n            }\n            best = max(best, length);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int arrayNesting(int[] nums) {\n        boolean[] visited = new boolean[nums.length];\n        int best = 0;\n        for (int start = 0; start < nums.length; start++) {\n            int length = 0;\n            // Walk the cycle; a visited start gives length 0\n            for (int i = start; !visited[i]; i = nums[i]) {\n                visited[i] = true;\n                length++;\n            }\n            best = Math.max(best, length);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def arrayNesting(self, nums: List[int]) -> int:\n        visited = [False] * len(nums)\n        best = 0\n        for start in range(len(nums)):\n            i, length = start, 0\n            # Walk the cycle; a visited start gives length 0\n            while not visited[i]:\n                visited[i] = True\n                i = nums[i]\n                length += 1\n            best = max(best, length)\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar arrayNesting = function(nums) {\n    const visited = new Array(nums.length).fill(false);\n    let best = 0;\n    for (let start = 0; start < nums.length; start++) {\n        let length = 0;\n        // Walk the cycle; a visited start gives length 0\n        for (let i = start; !visited[i]; i = nums[i]) {\n            visited[i] = true;\n            length++;\n        }\n        best = Math.max(best, length);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each index is marked once and each start is checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the `visited` array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mark inside the array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every original value is between 0 and `n - 1`, so -1 can never be a real value. We can write -1 into a slot to mean \"visited\". This stores the marks in `nums` itself and removes the extra array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk each cycle as before. At index `i`, first save the next index `nums[i]`, then overwrite `nums[i]` with -1, then move to the saved index. The walk stops when it lands on a slot holding -1. A start that was already covered holds -1, so its length is 0. This changes the input array, which is only suitable if the caller does not need it afterward."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [5, 4, 0, 3, 1, 6, 2]`, start at index 0. Save 5, write -1, and move to index 5. Continue through indices 6 and 2, then return to index 0, which holds -1. The length is 4. The array is now `[-1, 4, -1, 3, 1, -1, -1]`. The remaining cycles have lengths 2 and 1, so the answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For each start index, begin a walk with length 0.",
+    "While `nums[i]` is not -1, save it as the next index.",
+    "Set `nums[i]` to -1, move to the next index, and add 1.",
+    "Update the best length after each walk.",
+    "Return the best length."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayNesting(vector<int>& nums) {\n        int best = 0;\n        for (int start = 0; start < (int)nums.size(); start++) {\n            int i = start, length = 0;\n            // -1 marks a visited slot\n            while (nums[i] != -1) {\n                int next = nums[i];\n                nums[i] = -1;\n                i = next;\n                length++;\n            }\n            best = max(best, length);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int arrayNesting(int[] nums) {\n        int best = 0;\n        for (int start = 0; start < nums.length; start++) {\n            int i = start, length = 0;\n            // -1 marks a visited slot\n            while (nums[i] != -1) {\n                int next = nums[i];\n                nums[i] = -1;\n                i = next;\n                length++;\n            }\n            best = Math.max(best, length);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def arrayNesting(self, nums: List[int]) -> int:\n        best = 0\n        for start in range(len(nums)):\n            i, length = start, 0\n            # -1 marks a visited slot\n            while nums[i] != -1:\n                next_i = nums[i]\n                nums[i] = -1\n                i = next_i\n                length += 1\n            best = max(best, length)\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar arrayNesting = function(nums) {\n    let best = 0;\n    for (let start = 0; start < nums.length; start++) {\n        let i = start, length = 0;\n        // -1 marks a visited slot\n        while (nums[i] !== -1) {\n            const next = nums[i];\n            nums[i] = -1;\n            i = next;\n            length++;\n        }\n        best = Math.max(best, length);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each slot is overwritten once and each start is checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few variables are added."
+  }
+ ]
+}

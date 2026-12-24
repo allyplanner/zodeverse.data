@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count All The Moves"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The maximum never changes, because an element below it can only climb until it equals it. So every element `x` needs exactly `max - x` increments, whatever the players choose. The game length is fixed, and only its parity decides the winner."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Choices only change the order of the increments, not how many there are. The total is the sum of `max - x` over all elements."
+  },
+  {
+   "type": "p5",
+   "text": "If the total is 0, the array is already equal and the result is a draw. If it is odd, the first player makes the last move. If it is even, the second player does."
+  },
+  {
+   "type": "p5",
+   "text": "For `A = [1, 2]`, the maximum is 2. The gaps are 1 and 0, so the total is 1. That is odd, so the answer is `First`."
+  },
+  {
+   "type": "p5",
+   "text": "Playing the moves one by one would be far too slow, since there can be about 10^15 of them. Adding up the gaps avoids this. The total can exceed the 32-bit range, so use a 64-bit integer where needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the maximum element.",
+    "Add `max - x` for every element `x`.",
+    "If the total is 0, return `Draw`.",
+    "If the total is odd, return `First`.",
+    "Otherwise, return `Second`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string arrayGame(int n, vector<int>& A) {\n        int mx = *max_element(A.begin(), A.end());\n        // Total moves is the sum of all gaps to the maximum\n        long long total = 0;\n        for (int x : A) total += mx - x;\n        if (total == 0) return \"Draw\";\n        return total % 2 == 1 ? \"First\" : \"Second\";\n    }\n};",
+     "java": "class Solution {\n    public String arrayGame(int n, int[] A) {\n        int mx = A[0];\n        for (int x : A) mx = Math.max(mx, x);\n        // Total moves is the sum of all gaps to the maximum\n        long total = 0;\n        for (int x : A) total += mx - x;\n        if (total == 0) return \"Draw\";\n        return total % 2 == 1 ? \"First\" : \"Second\";\n    }\n}",
+     "python": "class Solution:\n    def arrayGame(self, n: int, A: List[int]) -> str:\n        mx = max(A)\n        # Total moves is the sum of all gaps to the maximum\n        total = mx * n - sum(A)\n        if total == 0:\n            return \"Draw\"\n        return \"First\" if total % 2 == 1 else \"Second\"",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} A\n * @return {string}\n */\nvar arrayGame = function(n, A) {\n    let mx = A[0];\n    for (const x of A) mx = Math.max(mx, x);\n    // Total moves is at most about 1e15, which is still exact\n    let total = 0;\n    for (const x of A) total += mx - x;\n    if (total === 0) return \"Draw\";\n    return total % 2 === 1 ? \"First\" : \"Second\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass for the maximum and one for the total."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Track Only The Parity"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We never need the exact number of moves. We only need to know whether it is zero, and whether it is odd. Both can be found in one pass without building a large sum."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The total number of moves is `n * max - sum`. Subtraction and addition give the same parity, so we need the parity of `n * max` and of `sum`."
+  },
+  {
+   "type": "p5",
+   "text": "`n * max` is odd only when both `n` and `max` are odd. The parity of `sum` flips each time we see an odd element. If these two parities differ, the total is odd."
+  },
+  {
+   "type": "p5",
+   "text": "A total of zero means every element equals the maximum. That is the same as `min == max`."
+  },
+  {
+   "type": "p5",
+   "text": "For `A = [838618237, 930978215]`, the minimum and maximum differ, so it is not a draw. Both elements are odd, so the sum's parity flips twice and ends even. `n = 2` is even, so `n * max` is even too. The total is even, and the answer is `Second`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Scan once, tracking the minimum, maximum and sum parity.",
+    "If the minimum equals the maximum, return `Draw`.",
+    "Compute the parity of `n * max` from the lowest bits.",
+    "Return `First` if it differs from the sum parity.",
+    "Otherwise, return `Second`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string arrayGame(int n, vector<int>& A) {\n        int mn = A[0], mx = A[0], odd = 0;\n        for (int x : A) {\n            mn = min(mn, x);\n            mx = max(mx, x);\n            odd ^= x & 1;  // parity of the sum\n        }\n        if (mn == mx) return \"Draw\";\n        // Parity of n * max - sum\n        return ((n & mx & 1) ^ odd) ? \"First\" : \"Second\";\n    }\n};",
+     "java": "class Solution {\n    public String arrayGame(int n, int[] A) {\n        int mn = A[0], mx = A[0], odd = 0;\n        for (int x : A) {\n            mn = Math.min(mn, x);\n            mx = Math.max(mx, x);\n            odd ^= x & 1;  // parity of the sum\n        }\n        if (mn == mx) return \"Draw\";\n        // Parity of n * max - sum\n        return ((n & mx & 1) ^ odd) == 1 ? \"First\" : \"Second\";\n    }\n}",
+     "python": "class Solution:\n    def arrayGame(self, n: int, A: List[int]) -> str:\n        mn = mx = A[0]\n        odd = 0\n        for x in A:\n            if x < mn:\n                mn = x\n            if x > mx:\n                mx = x\n            odd ^= x & 1  # parity of the sum\n        if mn == mx:\n            return \"Draw\"\n        # Parity of n * max - sum\n        return \"First\" if (n & mx & 1) ^ odd else \"Second\"",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} A\n * @return {string}\n */\nvar arrayGame = function(n, A) {\n    let mn = A[0], mx = A[0], odd = 0;\n    for (const x of A) {\n        mn = Math.min(mn, x);\n        mx = Math.max(mx, x);\n        odd ^= x & 1;  // parity of the sum\n    }\n    if (mn === mx) return \"Draw\";\n    // Parity of n * max - sum\n    return ((n & mx & 1) ^ odd) ? \"First\" : \"Second\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), a single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only three variables."
+  }
+ ]
+}

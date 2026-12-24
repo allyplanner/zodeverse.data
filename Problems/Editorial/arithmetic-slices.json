@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Extend From Each Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every subarray has one starting index, so we can count the valid ones start by start. The first two elements fix the difference. We can then extend to the right one element at a time, and once a step breaks the difference, every longer subarray from this start is broken too."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each start `i`, take `diff = nums[i+1] - nums[i]`. Move an end index `j` from `i + 2` onward. If `nums[j] - nums[j-1]` equals `diff`, the subarray from `i` to `j` is arithmetic, so add 1. Otherwise, stop and move to the next start."
+  },
+  {
+   "type": "p5",
+   "text": "This avoids rechecking the whole subarray each time. Only the newest step needs to be compared."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [1, 2, 3, 4]`. For `i = 0`, the difference is 1. Ending at 3 gives `[1, 2, 3]`, and ending at 4 gives `[1, 2, 3, 4]`. For `i = 1`, we find `[2, 3, 4]`. The total is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `count` to 0.",
+    "Loop over every start `i` that has at least two elements after it.",
+    "Record the difference of the first two elements.",
+    "Extend `j` while each new step matches, adding 1 each time.",
+    "Stop at the first mismatch, and return `count` after all starts."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfArithmeticSlices(vector<int>& nums) {\n        int n = nums.size();\n        int count = 0;\n        for (int i = 0; i + 2 < n; i++) {\n            int diff = nums[i + 1] - nums[i];\n            // Extend while the difference holds\n            for (int j = i + 2; j < n && nums[j] - nums[j - 1] == diff; j++) {\n                count++;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfArithmeticSlices(int[] nums) {\n        int n = nums.length;\n        int count = 0;\n        for (int i = 0; i + 2 < n; i++) {\n            int diff = nums[i + 1] - nums[i];\n            // Extend while the difference holds\n            for (int j = i + 2; j < n && nums[j] - nums[j - 1] == diff; j++) {\n                count++;\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numberOfArithmeticSlices(self, nums: List[int]) -> int:\n        n = len(nums)\n        count = 0\n        for i in range(n - 2):\n            diff = nums[i + 1] - nums[i]\n            # Extend while the difference holds\n            for j in range(i + 2, n):\n                if nums[j] - nums[j - 1] != diff:\n                    break\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar numberOfArithmeticSlices = function(nums) {\n    const n = nums.length;\n    let count = 0;\n    for (let i = 0; i + 2 < n; i++) {\n        const diff = nums[i + 1] - nums[i];\n        // Extend while the difference holds\n        for (let j = i + 2; j < n && nums[j] - nums[j - 1] === diff; j++) {\n            count++;\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each start may scan to the end of the array."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Slices Ending Here"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Count slices by where they end instead of where they start. If the last three elements at index `i` form an arithmetic sequence, every slice ending at `i - 1` can be stretched by one to end at `i`. There is also one new slice: those last three elements."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `current`, the number of arithmetic slices that end at the current index. At index `i`, compare `nums[i] - nums[i-1]` with `nums[i-1] - nums[i-2]`."
+  },
+  {
+   "type": "p5",
+   "text": "If they are equal, `current` grows by 1. If not, no arithmetic slice can end here, so reset it to 0. Add `current` to the total at every index. Each slice is counted exactly once, at its last element."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [1, 2, 3, 4]`. At index 2, the steps are 1 and 1, so `current = 1` and `total = 1`. This is `[1, 2, 3]`. At index 3, the steps match again, so `current = 2` and `total = 3`. The two new slices are `[2, 3, 4]` and `[1, 2, 3, 4]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `current` and `total` to 0.",
+    "Loop `i` from index 2 to the end.",
+    "If the last two differences match, increase `current` by 1.",
+    "Otherwise, reset `current` to 0.",
+    "Add `current` to `total`, and return `total` at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numberOfArithmeticSlices(vector<int>& nums) {\n        int current = 0, total = 0;\n        for (int i = 2; i < (int)nums.size(); i++) {\n            // current = number of slices ending at i\n            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {\n                current++;\n            } else {\n                current = 0;\n            }\n            total += current;\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int numberOfArithmeticSlices(int[] nums) {\n        int current = 0, total = 0;\n        for (int i = 2; i < nums.length; i++) {\n            // current = number of slices ending at i\n            if (nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]) {\n                current++;\n            } else {\n                current = 0;\n            }\n            total += current;\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def numberOfArithmeticSlices(self, nums: List[int]) -> int:\n        current = total = 0\n        for i in range(2, len(nums)):\n            # current = number of slices ending at i\n            if nums[i] - nums[i - 1] == nums[i - 1] - nums[i - 2]:\n                current += 1\n            else:\n                current = 0\n            total += current\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar numberOfArithmeticSlices = function(nums) {\n    let current = 0;\n    let total = 0;\n    for (let i = 2; i < nums.length; i++) {\n        // current = number of slices ending at i\n        if (nums[i] - nums[i - 1] === nums[i - 1] - nums[i - 2]) {\n            current++;\n        } else {\n            current = 0;\n        }\n        total += current;\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two counters are stored."
+  }
+ ]
+}

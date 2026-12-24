@@ -1,0 +1,149 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Into Bigger Array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A fixed-size array has no spare slot at the end, so we make a new array with one more slot. Every old value keeps its index. That leaves exactly the last index free for the new element."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `n` be the number of values in `arr`. Create a result array of length `n + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "Walk through `arr` and copy each value to the same index in the result. The old values use indices `0` to `n - 1`, so the new element goes at index `n`."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3]` and `element = 50`, `n` is 3 and the result has 4 slots. The loop writes 1, 2 and 3 into indices 0, 1 and 2. Then 50 goes into index 3, giving `[1, 2, 3, 50]`."
+  },
+  {
+   "type": "p5",
+   "text": "We cannot do better than visiting each value once here, because the new array starts without any of the old values."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Read the length `n` of `arr`.",
+    "Create a new array of length `n + 1`.",
+    "Copy `arr[i]` to `result[i]` for every `i` below `n`.",
+    "Set `result[n]` to `element`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> insertAtEnd(vector<int>& arr, int element) {\n        int n = arr.size();\n        vector<int> result(n + 1);\n        // Old values keep their indices\n        for (int i = 0; i < n; i++) {\n            result[i] = arr[i];\n        }\n        result[n] = element;\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] insertAtEnd(int[] arr, int element) {\n        int n = arr.length;\n        int[] result = new int[n + 1];\n        // Old values keep their indices\n        for (int i = 0; i < n; i++) {\n            result[i] = arr[i];\n        }\n        result[n] = element;\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def insertAtEnd(self, arr: List[int], element: int) -> List[int]:\n        n = len(arr)\n        result = [0] * (n + 1)\n        # Old values keep their indices\n        for i in range(n):\n            result[i] = arr[i]\n        result[n] = element\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} element\n * @return {number[]}\n */\nvar insertAtEnd = function(arr, element) {\n    const n = arr.length;\n    const result = new Array(n + 1);\n    // Old values keep their indices\n    for (let i = 0; i < n; i++) {\n        result[i] = arr[i];\n    }\n    result[n] = element;\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each of the `n` values is copied once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the new array of length `n + 1`."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Built-in Bulk Copy"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The manual loop only moves a whole block of values without changing their order. Standard libraries already have operations for that. They do the same work with less code and fewer chances for an index mistake, and they are usually fast."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Ask the language to copy `arr` as one block, then place `element` after it."
+  },
+  {
+   "type": "p5",
+   "text": "Some languages let you build the longer array in a single expression. Others first make a copy with one extra slot, then fill that slot."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, 4, 5]` and `element = 90`, the bulk copy supplies 1, 2, 3, 4, 5 in order. Adding 90 after them gives `[1, 2, 3, 4, 5, 90]`."
+  },
+  {
+   "type": "p5",
+   "text": "The growth rate is the same as before, since the library still copies every value. The gain is simpler code and an efficient built-in copy. The input array is also left unchanged."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy all of `arr` with a built-in operation.",
+    "Make sure the copy has room for one more value.",
+    "Put `element` in the last position.",
+    "Return the new array."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> insertAtEnd(vector<int>& arr, int element) {\n        vector<int> result;\n        // Allocate once, then copy the whole block\n        result.reserve(arr.size() + 1);\n        result.insert(result.end(), arr.begin(), arr.end());\n        result.push_back(element);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] insertAtEnd(int[] arr, int element) {\n        // Copy into an array with one extra slot\n        int[] result = Arrays.copyOf(arr, arr.length + 1);\n        result[arr.length] = element;\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def insertAtEnd(self, arr: List[int], element: int) -> List[int]:\n        # Concatenation builds the longer list in one step\n        return arr + [element]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} element\n * @return {number[]}\n */\nvar insertAtEnd = function(arr, element) {\n    // Spread the old values, then add the new one\n    return [...arr, element];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because the built-in operation still copies all `n` values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the returned array."
+  }
+ ]
+}

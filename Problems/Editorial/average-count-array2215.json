@@ -1,0 +1,209 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan for every element"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says. For each element, compute the target `(arr[i] + x) / 2`, rounded down, then count how many elements equal it. Checking every element means no match can be missed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use two loops. The outer loop picks `arr[i]` and computes its target. The inner loop walks the whole array and counts the values equal to that target."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 4, 8, 6, 2]` and `x = 2`, index 0 has target `(2 + 2) / 2 = 2`. The scan finds 2 at both ends, so the answer is 2. Index 1 has target 3. No element equals 3, so the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "This is easy to write, but each element costs a full scan. With a million elements that is about 10^12 comparisons, which is too slow for the largest inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a result array of the same length as `arr`.",
+    "For each element, compute `(value + x) / 2`, rounded down.",
+    "Scan `arr` and count the elements equal to that target.",
+    "Store the count at the element's index."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> averageCount(vector<int>& arr, int x) {\n        vector<int> res;\n        res.reserve(arr.size());\n        for (int v : arr) {\n            int target = (v + x) / 2;\n            // Full scan for matches\n            res.push_back(count(arr.begin(), arr.end(), target));\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] averageCount(int[] arr, int x) {\n        int[] res = new int[arr.length];\n        for (int i = 0; i < arr.length; i++) {\n            int target = (arr[i] + x) / 2;\n            // Full scan for matches\n            for (int v : arr) {\n                if (v == target) res[i]++;\n            }\n        }\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def averageCount(self, arr: List[int], x: int) -> List[int]:\n        # list.count scans the whole array each time\n        return [arr.count((v + x) // 2) for v in arr]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @return {number[]}\n */\nvar averageCount = function(arr, x) {\n    const res = new Array(arr.length).fill(0);\n    for (let i = 0; i < arr.length; i++) {\n        const target = (arr[i] + x) >> 1;\n        // Full scan for matches\n        for (const v of arr) {\n            if (v === target) res[i]++;\n        }\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the n elements triggers a scan of n elements."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the result array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and binary search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a sorted array, equal values sit next to each other. So the count of a target is the length of its block. Binary search finds both ends of that block without scanning the array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort a copy of `arr`. The original order must stay, because the answers follow it."
+  },
+  {
+   "type": "p5",
+   "text": "For each target, find the first position holding a value `>= target`. Then find the first position holding a value `>= target + 1`. The difference is the number of copies of the target. If the target is missing, both searches land on the same position and give 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 4, 8, 6, 2]` and `x = 2`, the sorted copy is `[2, 2, 4, 6, 8]`. Element 6 has target 4. The first value `>= 4` is at position 2, and the first value `>= 5` is at position 3. The count is `3 - 2 = 1`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy `arr` and sort the copy.",
+    "Loop over the original array and compute each target.",
+    "Binary search for the first position of `target`.",
+    "Binary search for the first position of `target + 1`.",
+    "Store the difference of the two positions."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> averageCount(vector<int>& arr, int x) {\n        vector<int> s = arr;\n        sort(s.begin(), s.end());\n        vector<int> res;\n        res.reserve(arr.size());\n        for (int v : arr) {\n            int target = (v + x) / 2;\n            // Length of the block of equal values\n            auto range = equal_range(s.begin(), s.end(), target);\n            res.push_back(range.second - range.first);\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] averageCount(int[] arr, int x) {\n        int[] s = arr.clone();\n        Arrays.sort(s);\n        int[] res = new int[arr.length];\n        for (int i = 0; i < arr.length; i++) {\n            int target = (arr[i] + x) / 2;\n            res[i] = lowerBound(s, target + 1) - lowerBound(s, target);\n        }\n        return res;\n    }\n\n    // First position with a value >= key\n    private int lowerBound(int[] s, int key) {\n        int lo = 0, hi = s.length;\n        while (lo < hi) {\n            int mid = (lo + hi) >>> 1;\n            if (s[mid] < key) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
+     "python": "class Solution:\n    def averageCount(self, arr: List[int], x: int) -> List[int]:\n        s = sorted(arr)\n        res = []\n        for v in arr:\n            target = (v + x) // 2\n            # Length of the block of equal values\n            res.append(bisect.bisect_right(s, target) - bisect.bisect_left(s, target))\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @return {number[]}\n */\nvar averageCount = function(arr, x) {\n    // Typed arrays sort numerically\n    const s = Int32Array.from(arr).sort();\n    // First position with a value >= key\n    const lowerBound = (key) => {\n        let lo = 0, hi = s.length;\n        while (lo < hi) {\n            const mid = (lo + hi) >> 1;\n            if (s[mid] < key) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    };\n    return arr.map(v => {\n        const target = (v + x) >> 1;\n        return lowerBound(target + 1) - lowerBound(target);\n    });\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), for sorting plus two binary searches per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the sorted copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Frequency table"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Many elements ask the same kind of question: how often does some value appear? Count every value once, and each question becomes a single lookup. The values are small, at most 10^5, so a plain array can hold the counts."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First pass: for each element `v`, add 1 to `freq[v]`. Second pass: for each element, compute its target and read `freq[target]`."
+  },
+  {
+   "type": "p5",
+   "text": "Both `v` and `x` are at most 10^5, so their rounded-down average is also at most 10^5. A table of size 100001 covers every target, and no bounds check is needed."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [9, 5, 2, 4, 0, 3]` and `x = 3`, the table holds 1 for each of 0, 2, 3, 4, 5 and 9. The targets are `6, 4, 2, 3, 1, 3`. Looking them up gives `[0, 1, 1, 1, 0, 1]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a table `freq` of size 100001, filled with zeros.",
+    "Count every element of `arr` into the table.",
+    "For each element, compute `(value + x) / 2`, rounded down.",
+    "Put `freq[target]` into the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> averageCount(vector<int>& arr, int x) {\n        vector<int> freq(100001, 0);\n        for (int v : arr) freq[v]++;\n        vector<int> res;\n        res.reserve(arr.size());\n        // Each answer is one lookup\n        for (int v : arr) res.push_back(freq[(v + x) / 2]);\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] averageCount(int[] arr, int x) {\n        int[] freq = new int[100001];\n        for (int v : arr) freq[v]++;\n        int[] res = new int[arr.length];\n        // Each answer is one lookup\n        for (int i = 0; i < arr.length; i++) {\n            res[i] = freq[(arr[i] + x) / 2];\n        }\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def averageCount(self, arr: List[int], x: int) -> List[int]:\n        freq = [0] * 100001\n        for v in arr:\n            freq[v] += 1\n        # Each answer is one lookup\n        return [freq[(v + x) // 2] for v in arr]",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} x\n * @return {number[]}\n */\nvar averageCount = function(arr, x) {\n    const freq = new Int32Array(100001);\n    for (const v of arr) freq[v]++;\n    // Each answer is one lookup\n    return arr.map(v => freq[(v + x) >> 1]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + M), where M = 10^5 is the table size: two passes plus creating the table."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M), for the table, not counting the result array."
+  }
+ ]
+}

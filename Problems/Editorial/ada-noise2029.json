@@ -1,0 +1,146 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Cut Out Each Word"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every noise word starts with \"ada\". So find the first \"ada\", stretch it over every \"da\" that follows, cut that word out, and save it. Repeat on what is left, then attach the saved words to the end."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Search for \"ada\". From the end of that match, keep jumping 2 characters while the next two are \"da\". This gives the whole noise word. Add it to a `noise` string and delete it from `s`."
+  },
+  {
+   "type": "p5",
+   "text": "The next search starts at the position where you cut, not at the beginning. This matters. Deleting a word joins the text on both sides, and that join could spell a new \"ada\" that was never in the original. Searching from the cut point only finds matches that lie fully in the untouched right part."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"heyadadahiadahi\"`, the first match is at index 3. One extra \"da\" follows, so the word is \"adada\" and `s` becomes \"heyhiadahi\". Searching from index 3 finds \"ada\" at index 5. Cutting it leaves \"heyhihi\". The saved words are \"adadaada\", so the answer is \"heyhihiadadaada\"."
+  },
+  {
+   "type": "p5",
+   "text": "This is easy to write, but every cut shifts or copies the rest of the string."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the first \"ada\" in the string.",
+    "Extend the match while the next two characters are \"da\".",
+    "Append the word to `noise` and delete it from the string.",
+    "Search again, starting at the cut position.",
+    "When nothing is found, return the string followed by `noise`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string moveAdaNoise(string s) {\n        string noise;\n        size_t pos = s.find(\"ada\");\n        while (pos != string::npos) {\n            size_t end = pos + 3;\n            // Take every following \"da\"\n            while (s.compare(end, 2, \"da\") == 0) end += 2;\n            noise += s.substr(pos, end - pos);\n            s.erase(pos, end - pos);\n            // Resume at the cut, so joined text is not matched\n            pos = s.find(\"ada\", pos);\n        }\n        return s + noise;\n    }\n};",
+     "java": "class Solution {\n    public String moveAdaNoise(String s) {\n        StringBuilder rest = new StringBuilder(s);\n        StringBuilder noise = new StringBuilder();\n        int pos = rest.indexOf(\"ada\");\n        while (pos != -1) {\n            int end = pos + 3;\n            // Take every following \"da\"\n            while (end + 1 < rest.length() && rest.charAt(end) == 'd' && rest.charAt(end + 1) == 'a') {\n                end += 2;\n            }\n            noise.append(rest, pos, end);\n            rest.delete(pos, end);\n            // Resume at the cut, so joined text is not matched\n            pos = rest.indexOf(\"ada\", pos);\n        }\n        return rest.append(noise).toString();\n    }\n}",
+     "python": "class Solution:\n    def moveAdaNoise(self, s: str) -> str:\n        noise = []\n        pos = s.find(\"ada\")\n        while pos != -1:\n            end = pos + 3\n            # Take every following \"da\"\n            while s.startswith(\"da\", end):\n                end += 2\n            noise.append(s[pos:end])\n            s = s[:pos] + s[end:]\n            # Resume at the cut, so joined text is not matched\n            pos = s.find(\"ada\", pos)\n        return s + \"\".join(noise)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar moveAdaNoise = function(s) {\n    let noise = \"\";\n    let pos = s.indexOf(\"ada\");\n    while (pos !== -1) {\n        let end = pos + 3;\n        // Take every following \"da\"\n        while (s.startsWith(\"da\", end)) end += 2;\n        noise += s.slice(pos, end);\n        s = s.slice(0, pos) + s.slice(end);\n        // Resume at the cut, so joined text is not matched\n        pos = s.indexOf(\"ada\", pos);\n    }\n    return s + noise;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because there can be about n/3 noise words and each deletion can move O(n) characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the saved words and the string copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Pass, Two Buffers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to delete anything. Read the string once from left to right and send each piece to one of two buffers: `clean` for normal characters and `noise` for noise words. Both buffers are filled in reading order, so the original order is kept automatically."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep an index `i`. If \"ada\" starts at `i`, set `j = i + 3` and move `j` forward by 2 while \"da\" starts at `j`. Copy the characters from `i` to `j` into `noise`, then jump to `j`. Otherwise, copy the single character at `i` into `clean` and move one step."
+  },
+  {
+   "type": "p5",
+   "text": "Taking every \"da\" right away is correct because a noise word includes all the repetitions that follow it. The index never moves backward, and the original string never changes, so no false \"ada\" can appear."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"heyadadahiadahi\"`, indices 0 to 2 put \"hey\" into `clean`. At `i = 3`, \"ada\" matches and one \"da\" follows, so \"adada\" goes to `noise` and `i` jumps to 8. Then \"hi\" goes to `clean`. At `i = 10`, \"ada\" goes to `noise`. The last \"hi\" goes to `clean`. Joining \"heyhihi\" and \"adadaada\" gives \"heyhihiadadaada\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create empty buffers `clean` and `noise`.",
+    "At index `i`, check whether \"ada\" starts there.",
+    "If it does, extend over each \"da\", copy the word to `noise`, and jump past it.",
+    "If not, copy one character to `clean`.",
+    "Return `clean` followed by `noise`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string moveAdaNoise(string s) {\n        string clean, noise;\n        size_t i = 0;\n        while (i < s.size()) {\n            if (s.compare(i, 3, \"ada\") == 0) {\n                size_t j = i + 3;\n                // Take every following \"da\"\n                while (s.compare(j, 2, \"da\") == 0) j += 2;\n                noise.append(s, i, j - i);\n                i = j;\n            } else {\n                clean += s[i++];\n            }\n        }\n        return clean + noise;\n    }\n};",
+     "java": "class Solution {\n    public String moveAdaNoise(String s) {\n        StringBuilder clean = new StringBuilder();\n        StringBuilder noise = new StringBuilder();\n        int i = 0;\n        while (i < s.length()) {\n            if (s.startsWith(\"ada\", i)) {\n                int j = i + 3;\n                // Take every following \"da\"\n                while (s.startsWith(\"da\", j)) j += 2;\n                noise.append(s, i, j);\n                i = j;\n            } else {\n                clean.append(s.charAt(i++));\n            }\n        }\n        return clean.append(noise).toString();\n    }\n}",
+     "python": "class Solution:\n    def moveAdaNoise(self, s: str) -> str:\n        clean = []\n        noise = []\n        i = 0\n        while i < len(s):\n            if s.startswith(\"ada\", i):\n                j = i + 3\n                # Take every following \"da\"\n                while s.startswith(\"da\", j):\n                    j += 2\n                noise.append(s[i:j])\n                i = j\n            else:\n                clean.append(s[i])\n                i += 1\n        return \"\".join(clean) + \"\".join(noise)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar moveAdaNoise = function(s) {\n    const clean = [];\n    const noise = [];\n    let i = 0;\n    while (i < s.length) {\n        if (s.startsWith(\"ada\", i)) {\n            let j = i + 3;\n            // Take every following \"da\"\n            while (s.startsWith(\"da\", j)) j += 2;\n            noise.push(s.slice(i, j));\n            i = j;\n        } else {\n            clean.push(s[i++]);\n        }\n    }\n    return clean.join(\"\") + noise.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because the index only moves forward and each check looks at no more than 3 characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the two buffers."
+  }
+ ]
+}

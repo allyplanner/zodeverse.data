@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan B Every Time"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For each value in `a`, look through `b` until you find the same value. `b` holds the same numbers as `a`, so the search always succeeds. All numbers are distinct, so the first match is the only one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Take the positions of `a` one at a time. For position `i`, compare `a[i]` with `b[0]`, then `b[1]`, and so on. When `b[j]` equals `a[i]`, write `j` into the answer at position `i` and stop that search."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `a = [10, 20, 30, 40, 50]` and `b = [20, 10, 40, 50, 30]`. For 10, `b[0] = 20` does not match but `b[1] = 10` does, so the first answer is 1. For 20, `b[0]` matches at once, so the answer is 0. For 30, the scan goes all the way to `b[4]`, so the answer is 4. Continuing gives `[1, 0, 4, 2, 3]`."
+  },
+  {
+   "type": "p5",
+   "text": "The weakness is repeated work. Every search starts from the beginning of `b` and reads the same values again. With `N = 10000`, this adds up to about 50 million comparisons for one test case. The next two approaches prepare `b` once so that each search is cheap."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an answer array of size `n`.",
+    "For each index `i` in `a`, scan `b` from the start.",
+    "When `b[j] == a[i]`, set `answer[i] = j`.",
+    "Stop the inner scan and move to the next `i`.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> anagramMappings(int n, vector<int>& a, vector<int>& b) {\n        vector<int> result(n);\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (a[i] == b[j]) {\n                    result[i] = j;\n                    break; // values are distinct\n                }\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] anagramMappings(int n, int[] a, int[] b) {\n        int[] result = new int[n];\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                if (a[i] == b[j]) {\n                    result[i] = j;\n                    break; // values are distinct\n                }\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def anagramMappings(self, n: int, a: List[int], b: List[int]) -> List[int]:\n        result = [0] * n\n        for i in range(n):\n            for j in range(n):\n                if a[i] == b[j]:\n                    result[i] = j\n                    break  # values are distinct\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} a\n * @param {number[]} b\n * @return {number[]}\n */\nvar anagramMappings = function(n, a, b) {\n    const result = new Array(n);\n    for (let i = 0; i < n; i++) {\n        for (let j = 0; j < n; j++) {\n            if (a[i] === b[j]) {\n                result[i] = j;\n                break; // values are distinct\n            }\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), because each of the N values may scan all of `b`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the answer array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Searching sorted data is fast, because one comparison rules out half of what is left. Sorting `b` directly would lose the original positions, which are the answer. So sort the positions of `b` by their values, and each value keeps its index."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the list of indices `0` to `n - 1`. Sort it so that the values `b[index]` are in increasing order. Then, for each `a[i]`, binary search this order. Look at the middle entry. If its value is smaller than `a[i]`, continue in the right half. Otherwise, keep the left half, including the middle. The search ends on the entry whose value is `a[i]`, and that entry is the index in `b`."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `b = [20, 10, 40, 50, 30]`. Sorting the indices by value gives `[1, 0, 4, 2, 3]`, which stands for the values `[10, 20, 30, 40, 50]`."
+  },
+  {
+   "type": "p5",
+   "text": "To map `a[2] = 30`, search those five values. The middle value is 30, which is not smaller than 30, so keep the left part up to it. Next, 20 is smaller than 30, so move right. Only the entry for 30 remains. Its original index is 4, so the answer at position 2 is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Sorting costs some time once, but every search after that takes only about 14 steps when `N = 10000`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "List the indices of `b`.",
+    "Sort the indices by the value each one points to.",
+    "For each `a[i]`, binary search for that value in the sorted order.",
+    "Store the original index found there in `answer[i]`.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> anagramMappings(int n, vector<int>& a, vector<int>& b) {\n        // (value, original index), sorted by value\n        vector<pair<int, int>> sorted(n);\n        for (int j = 0; j < n; j++) sorted[j] = {b[j], j};\n        sort(sorted.begin(), sorted.end());\n\n        vector<int> result(n);\n        for (int i = 0; i < n; i++) {\n            int low = 0, high = n - 1;\n            while (low < high) {\n                int mid = (low + high) / 2;\n                if (sorted[mid].first < a[i]) low = mid + 1;\n                else high = mid;\n            }\n            result[i] = sorted[low].second;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] anagramMappings(int n, int[] a, int[] b) {\n        // indices of b, ordered by their values\n        Integer[] order = new Integer[n];\n        for (int j = 0; j < n; j++) order[j] = j;\n        Arrays.sort(order, (x, y) -> Integer.compare(b[x], b[y]));\n\n        int[] result = new int[n];\n        for (int i = 0; i < n; i++) {\n            int low = 0, high = n - 1;\n            while (low < high) {\n                int mid = (low + high) / 2;\n                if (b[order[mid]] < a[i]) low = mid + 1;\n                else high = mid;\n            }\n            result[i] = order[low];\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def anagramMappings(self, n: int, a: List[int], b: List[int]) -> List[int]:\n        # indices of b, ordered by their values\n        order = sorted(range(n), key=lambda j: b[j])\n        values = [b[j] for j in order]\n        return [order[bisect.bisect_left(values, x)] for x in a]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} a\n * @param {number[]} b\n * @return {number[]}\n */\nvar anagramMappings = function(n, a, b) {\n    // indices of b, ordered by their values\n    const order = Array.from({ length: n }, (_, j) => j);\n    order.sort((x, y) => b[x] - b[y]);\n\n    return a.map(value => {\n        let low = 0, high = n - 1;\n        while (low < high) {\n            const mid = (low + high) >> 1;\n            if (b[order[mid]] < value) low = mid + 1;\n            else high = mid;\n        }\n        return order[low];\n    });\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), for one sort plus N binary searches."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the sorted indices."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Hash Map of Positions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The only question ever asked is \"where is this value in `b`?\". A hash map can store that answer for every value ahead of time. Each question then takes constant time on average, with no searching or sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, go through `b` once. For each index `j`, record that the value `b[j]` is at position `j`. The values are distinct, so no entry ever overwrites another."
+  },
+  {
+   "type": "p5",
+   "text": "Then go through `a` once. For each `a[i]`, read its position from the map and put it in the answer. Every value of `a` appears in `b`, so the lookup always succeeds."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `b = [20, 10, 40, 50, 30]` produces the map `20 → 0`, `10 → 1`, `40 → 2`, `50 → 3`, `30 → 4`."
+  },
+  {
+   "type": "p5",
+   "text": "Now read `a = [10, 20, 30, 40, 50]`. The value 10 maps to 1, 20 maps to 0, 30 maps to 4, 40 maps to 2, and 50 maps to 3. The answer is `[1, 0, 4, 2, 3]`."
+  },
+  {
+   "type": "p5",
+   "text": "A plain array indexed by value is not practical here. Values range from -10^9 to 10^9, which is far more slots than the at most 10000 values you need to store. A hash map only uses space for the values that are present."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best possible running time, since all N answers must be produced."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map from value to index.",
+    "For each `j`, store `b[j] → j`.",
+    "For each `i`, look up `a[i]` in the map.",
+    "Put the found index in `answer[i]`.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> anagramMappings(int n, vector<int>& a, vector<int>& b) {\n        unordered_map<int, int> position; // value -> index in b\n        for (int j = 0; j < n; j++) position[b[j]] = j;\n\n        vector<int> result(n);\n        for (int i = 0; i < n; i++) result[i] = position[a[i]];\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] anagramMappings(int n, int[] a, int[] b) {\n        Map<Integer, Integer> position = new HashMap<>(); // value -> index in b\n        for (int j = 0; j < n; j++) position.put(b[j], j);\n\n        int[] result = new int[n];\n        for (int i = 0; i < n; i++) result[i] = position.get(a[i]);\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def anagramMappings(self, n: int, a: List[int], b: List[int]) -> List[int]:\n        position = {value: j for j, value in enumerate(b)}  # value -> index in b\n        return [position[value] for value in a]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} a\n * @param {number[]} b\n * @return {number[]}\n */\nvar anagramMappings = function(n, a, b) {\n    const position = new Map(); // value -> index in b\n    for (let j = 0; j < n; j++) position.set(b[j], j);\n    return a.map(value => position.get(value));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) on average, for one pass over `b` and one over `a`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the map."
+  }
+ ]
+}

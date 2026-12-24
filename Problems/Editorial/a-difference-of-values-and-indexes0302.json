@@ -1,0 +1,219 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only finitely many pairs, so we can compute the value of each one and keep the largest. Swapping `i` and `j` gives the same value, so looking only at `i <= j` covers everything."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Fix `i`, then try every `j` from `i` to the end. Since `j` is never smaller than `i`, the index distance `|i - j|` is simply `j - i`. Add it to `|arr[i] - arr[j]|` and update the best value seen."
+  },
+  {
+   "type": "p5",
+   "text": "The best value can start at 0, because a pair with `i = j` always gives 0. This also handles an array with one element."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 3, -1]`, the pair (0, 1) gives 2 + 1 = 3. The pair (0, 2) gives 2 + 2 = 4. The pair (1, 2) gives 4 + 1 = 5. The pairs with `i = j` give 0, so the answer is 5."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct, but `n` can be 500,000. That is about 125 billion pairs, which is far too slow. It is still a useful baseline for checking faster solutions."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "Loop `i` over every index.",
+    "Loop `j` from `i` to the last index.",
+    "Compute `|arr[i] - arr[j]| + (j - i)` and update `best`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDiff(int n, vector<int>& arr) {\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            // j >= i, so the index distance is j - i\n            for (int j = i; j < n; j++) {\n                best = max(best, abs(arr[i] - arr[j]) + j - i);\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int maxDiff(int n, int[] arr) {\n        int best = 0;\n        for (int i = 0; i < n; i++) {\n            // j >= i, so the index distance is j - i\n            for (int j = i; j < n; j++) {\n                best = Math.max(best, Math.abs(arr[i] - arr[j]) + j - i);\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxDiff(self, n: int, arr: List[int]) -> int:\n        best = 0\n        for i in range(n):\n            # j >= i, so the index distance is j - i\n            for j in range(i, n):\n                best = max(best, abs(arr[i] - arr[j]) + j - i)\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar maxDiff = function(n, arr) {\n    let best = 0;\n    for (let i = 0; i < n; i++) {\n        // j >= i, so the index distance is j - i\n        for (let j = i; j < n; j++) {\n            best = Math.max(best, Math.abs(arr[i] - arr[j]) + j - i);\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because every pair of indices is checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few variables are kept."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Transform and Sort"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For any two numbers, `|x| + |y|` equals the larger of `|x + y|` and `|x - y|`. With `x = arr[i] - arr[j]` and `y = i - j`, the value of a pair becomes the larger of the gap in `arr[k] + k` and the gap in `arr[k] - k`. Each gap depends on one number per index, so we no longer need to examine pairs together."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build two lists: `sums`, holding `arr[k] + k`, and `diffs`, holding `arr[k] - k`. We want the largest gap between any two entries of the same list."
+  },
+  {
+   "type": "p5",
+   "text": "The largest gap in a list is its maximum minus its minimum. After sorting, that is the last element minus the first. The answer is the larger of the two gaps."
+  },
+  {
+   "type": "p5",
+   "text": "We may maximize each list separately. The answer is a maximum over all pairs and both forms, so the order in which we take those maximums does not matter."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [5, 9, 2, 6]`, `sums = [5, 10, 4, 9]`, which sorts to `[4, 5, 9, 10]` with gap 6. `diffs = [5, 8, 0, 3]`, which sorts to `[0, 3, 5, 8]` with gap 8. The answer is 8."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build `sums` with `arr[k] + k`.",
+    "Build `diffs` with `arr[k] - k`.",
+    "Sort both lists.",
+    "Take last minus first in each list.",
+    "Return the larger gap."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDiff(int n, vector<int>& arr) {\n        vector<int> sums(n), diffs(n);\n        for (int k = 0; k < n; k++) {\n            sums[k] = arr[k] + k;\n            diffs[k] = arr[k] - k;\n        }\n        sort(sums.begin(), sums.end());\n        sort(diffs.begin(), diffs.end());\n        // largest gap in a sorted list is last - first\n        return max(sums[n - 1] - sums[0], diffs[n - 1] - diffs[0]);\n    }\n};",
+     "java": "class Solution {\n    public int maxDiff(int n, int[] arr) {\n        int[] sums = new int[n];\n        int[] diffs = new int[n];\n        for (int k = 0; k < n; k++) {\n            sums[k] = arr[k] + k;\n            diffs[k] = arr[k] - k;\n        }\n        Arrays.sort(sums);\n        Arrays.sort(diffs);\n        // largest gap in a sorted list is last - first\n        return Math.max(sums[n - 1] - sums[0], diffs[n - 1] - diffs[0]);\n    }\n}",
+     "python": "class Solution:\n    def maxDiff(self, n: int, arr: List[int]) -> int:\n        sums = sorted(arr[k] + k for k in range(n))\n        diffs = sorted(arr[k] - k for k in range(n))\n        # largest gap in a sorted list is last - first\n        return max(sums[-1] - sums[0], diffs[-1] - diffs[0])",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar maxDiff = function(n, arr) {\n    const sums = new Int32Array(n);\n    const diffs = new Int32Array(n);\n    for (let k = 0; k < n; k++) {\n        sums[k] = arr[k] + k;\n        diffs[k] = arr[k] - k;\n    }\n    // typed arrays sort numerically\n    sums.sort();\n    diffs.sort();\n    // largest gap in a sorted list is last - first\n    return Math.max(sums[n - 1] - sums[0], diffs[n - 1] - diffs[0]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), dominated by the two sorts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the two new lists."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Track Min and Max"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The sorted approach only ever reads the smallest and largest entry of each list. Those four numbers can be found in a single pass, so there is no need to sort or even store the lists."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the array once. At index `k`, compute `s = arr[k] + k` and `d = arr[k] - k`. Update the minimum and maximum of `s`, and the minimum and maximum of `d`. At the end, return the larger of the two ranges."
+  },
+  {
+   "type": "p5",
+   "text": "Start all four values from index 0, where both `s` and `d` equal `arr[0]`. This avoids picking artificial starting limits."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [5, 9, 2, 6]`, all four values start at 5. At `k = 1`, `s = 10` and `d = 8` raise both maximums. At `k = 2`, `s = 4` and `d = 0` lower both minimums. At `k = 3`, `s = 9` and `d = 3` change nothing. The ranges are 10 - 4 = 6 and 8 - 0 = 8, so the answer is 8."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the four minimum and maximum values to `arr[0]`.",
+    "Loop over the remaining indices.",
+    "Compute `arr[k] + k` and `arr[k] - k`.",
+    "Update the matching minimum and maximum.",
+    "Return the larger of the two ranges."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDiff(int n, vector<int>& arr) {\n        int minS = arr[0], maxS = arr[0];\n        int minD = arr[0], maxD = arr[0];\n        for (int k = 1; k < n; k++) {\n            int s = arr[k] + k, d = arr[k] - k;\n            minS = min(minS, s);\n            maxS = max(maxS, s);\n            minD = min(minD, d);\n            maxD = max(maxD, d);\n        }\n        return max(maxS - minS, maxD - minD);\n    }\n};",
+     "java": "class Solution {\n    public int maxDiff(int n, int[] arr) {\n        int minS = arr[0], maxS = arr[0];\n        int minD = arr[0], maxD = arr[0];\n        for (int k = 1; k < n; k++) {\n            int s = arr[k] + k, d = arr[k] - k;\n            minS = Math.min(minS, s);\n            maxS = Math.max(maxS, s);\n            minD = Math.min(minD, d);\n            maxD = Math.max(maxD, d);\n        }\n        return Math.max(maxS - minS, maxD - minD);\n    }\n}",
+     "python": "class Solution:\n    def maxDiff(self, n: int, arr: List[int]) -> int:\n        min_s = max_s = min_d = max_d = arr[0]\n        for k in range(1, n):\n            s, d = arr[k] + k, arr[k] - k\n            min_s = min(min_s, s)\n            max_s = max(max_s, s)\n            min_d = min(min_d, d)\n            max_d = max(max_d, d)\n        return max(max_s - min_s, max_d - min_d)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar maxDiff = function(n, arr) {\n    let minS = arr[0], maxS = arr[0];\n    let minD = arr[0], maxD = arr[0];\n    for (let k = 1; k < n; k++) {\n        const s = arr[k] + k, d = arr[k] - k;\n        minS = Math.min(minS, s);\n        maxS = Math.max(maxS, s);\n        minD = Math.min(minD, d);\n        maxD = Math.max(maxD, d);\n    }\n    return Math.max(maxS - minS, maxD - minD);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass with constant work per element."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only four tracked values."
+  }
+ ]
+}

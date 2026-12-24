@@ -1,0 +1,252 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Add Up the Angles"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Stand at the animal and look at one fence post, then turn to face each next post in order until you are back at the first. If the fence goes around you, you make a full turn. If it does not, your left and right turns cancel out to zero."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First handle the fence itself. The animal is on the edge from A to B if the three points are in a straight line (cross product is 0) and the animal is between A and B. \"Between\" means the vectors from the animal to A and to B point in opposite directions, or one of them is zero. So the dot product is 0 or less. In that case, return 1."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, `atan2(cross, dot)` gives the signed angle you turn through for that edge. Add these up over all edges, including the edge from the last post back to the first."
+  },
+  {
+   "type": "p5",
+   "text": "The total is a whole number of full turns. An odd number means inside, and an even number means outside. Using odd and even also covers fences whose edges cross each other: each loop around the animal switches it between inside and outside."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the posts are (0,0), (0,1), (1,0), (1,1) and the animal is at (2,0). The four turns are about -26.6, +26.6, -45 and +45 degrees. They add to 0, so the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "A fence with one post has a single edge from that post to itself. The same test handles it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Take each edge A to B, including last to first.",
+    "Compute the cross and dot products of the vectors from the animal to A and B.",
+    "If cross is 0 and dot is at most 0, return 1.",
+    "Otherwise add `atan2(cross, dot)` to the total.",
+    "Round total / 2π and return 1 if it is odd."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int animalSafe(int n, vector<vector<int>>& points, int x, int y) {\n        double total = 0;\n        for (int i = 0; i < n; i++) {\n            // vectors from the animal to both ends of the edge\n            int ax = points[i][0] - x, ay = points[i][1] - y;\n            int bx = points[(i + 1) % n][0] - x, by = points[(i + 1) % n][1] - y;\n            int cross = ax * by - ay * bx;\n            int dot = ax * bx + ay * by;\n            if (cross == 0 && dot <= 0) return 1; // on the fence\n            total += atan2((double)cross, (double)dot);\n        }\n        long long turns = llround(total / (2 * acos(-1.0)));\n        return turns % 2 != 0 ? 1 : 0;\n    }\n};",
+     "java": "class Solution {\n    public int animalSafe(int n, int[][] points, int x, int y) {\n        double total = 0;\n        for (int i = 0; i < n; i++) {\n            // vectors from the animal to both ends of the edge\n            int ax = points[i][0] - x, ay = points[i][1] - y;\n            int bx = points[(i + 1) % n][0] - x, by = points[(i + 1) % n][1] - y;\n            int cross = ax * by - ay * bx;\n            int dot = ax * bx + ay * by;\n            if (cross == 0 && dot <= 0) return 1; // on the fence\n            total += Math.atan2(cross, dot);\n        }\n        long turns = Math.round(total / (2 * Math.PI));\n        return turns % 2 != 0 ? 1 : 0;\n    }\n}",
+     "python": "class Solution:\n    def animalSafe(self, n: int, points: List[List[int]], x: int, y: int) -> int:\n        total = 0.0\n        for i in range(n):\n            # vectors from the animal to both ends of the edge\n            ax, ay = points[i][0] - x, points[i][1] - y\n            bx, by = points[(i + 1) % n][0] - x, points[(i + 1) % n][1] - y\n            cross = ax * by - ay * bx\n            dot = ax * bx + ay * by\n            if cross == 0 and dot <= 0:  # on the fence\n                return 1\n            total += math.atan2(cross, dot)\n        return round(total / (2 * math.pi)) % 2",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} points\n * @param {number} x\n * @param {number} y\n * @return {number}\n */\nvar animalSafe = function(n, points, x, y) {\n    let total = 0;\n    for (let i = 0; i < n; i++) {\n        // vectors from the animal to both ends of the edge\n        const ax = points[i][0] - x, ay = points[i][1] - y;\n        const bx = points[(i + 1) % n][0] - x, by = points[(i + 1) % n][1] - y;\n        const cross = ax * by - ay * bx;\n        const dot = ax * bx + ay * by;\n        if (cross === 0 && dot <= 0) return 1; // on the fence\n        total += Math.atan2(cross, dot);\n    }\n    const turns = Math.round(total / (2 * Math.PI));\n    return turns % 2 !== 0 ? 1 : 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one `atan2` call per edge."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Cast a Ray"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Walk from the animal straight to the right, forever. Each time you cross the fence, you switch between inside and outside. You end up outside, so an odd number of crossings means you started inside."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "No angles are needed, only a count of the edges the ray hits."
+  },
+  {
+   "type": "p5",
+   "text": "An edge from A to B can cross the ray only if one end is above the animal's height `y` and the other is not. The test `(ay > y) != (by > y)` checks this. It also counts a post at exactly height `y` correctly: if the fence passes through that height, it is counted once. If the fence only touches it and turns back, it is counted zero or two times. Horizontal edges are never counted."
+  },
+  {
+   "type": "p5",
+   "text": "For an edge that passes the test, find where it meets height `y`:"
+  },
+  {
+   "type": "p5",
+   "text": "`cut = ax + (y - ay) * (bx - ax) / (by - ay)`"
+  },
+  {
+   "type": "p5",
+   "text": "The ray hits the edge if `cut` is greater than `x`."
+  },
+  {
+   "type": "p5",
+   "text": "Points on the fence are safe even when the count is even, so check for them first on every edge: the cross product is 0 and the animal lies within the edge's x and y ranges."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the animal is at (2,0). All four edges pass the height test. They meet height 0 at x = 0, 1, 1 and 0. None of these is right of 2, so there are no crossings and the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Take each edge A to B, including last to first.",
+    "If the animal is on the edge, return 1.",
+    "Skip the edge unless exactly one end is above `y`.",
+    "Find where the edge meets height `y`.",
+    "If that is right of the animal, flip the inside flag.",
+    "Return the flag."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int animalSafe(int n, vector<vector<int>>& points, int x, int y) {\n        int inside = 0;\n        for (int i = 0; i < n; i++) {\n            int ax = points[i][0], ay = points[i][1];\n            int bx = points[(i + 1) % n][0], by = points[(i + 1) % n][1];\n            int cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n            if (cross == 0 && x >= min(ax, bx) && x <= max(ax, bx)\n                    && y >= min(ay, by) && y <= max(ay, by)) return 1;\n            if ((ay > y) != (by > y)) {\n                // x coordinate where the edge meets height y\n                double cut = ax + (double)(y - ay) * (bx - ax) / (by - ay);\n                if (cut > x) inside ^= 1;\n            }\n        }\n        return inside;\n    }\n};",
+     "java": "class Solution {\n    public int animalSafe(int n, int[][] points, int x, int y) {\n        int inside = 0;\n        for (int i = 0; i < n; i++) {\n            int ax = points[i][0], ay = points[i][1];\n            int bx = points[(i + 1) % n][0], by = points[(i + 1) % n][1];\n            int cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n            if (cross == 0 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx)\n                    && y >= Math.min(ay, by) && y <= Math.max(ay, by)) return 1;\n            if ((ay > y) != (by > y)) {\n                // x coordinate where the edge meets height y\n                double cut = ax + (double)(y - ay) * (bx - ax) / (by - ay);\n                if (cut > x) inside ^= 1;\n            }\n        }\n        return inside;\n    }\n}",
+     "python": "class Solution:\n    def animalSafe(self, n: int, points: List[List[int]], x: int, y: int) -> int:\n        inside = 0\n        for i in range(n):\n            ax, ay = points[i]\n            bx, by = points[(i + 1) % n]\n            cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax)\n            if cross == 0 and min(ax, bx) <= x <= max(ax, bx) and min(ay, by) <= y <= max(ay, by):\n                return 1\n            if (ay > y) != (by > y):\n                # x coordinate where the edge meets height y\n                cut = ax + (y - ay) * (bx - ax) / (by - ay)\n                if cut > x:\n                    inside ^= 1\n        return inside",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} points\n * @param {number} x\n * @param {number} y\n * @return {number}\n */\nvar animalSafe = function(n, points, x, y) {\n    let inside = 0;\n    for (let i = 0; i < n; i++) {\n        const [ax, ay] = points[i];\n        const [bx, by] = points[(i + 1) % n];\n        const cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n        if (cross === 0 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx)\n                && y >= Math.min(ay, by) && y <= Math.max(ay, by)) return 1;\n        if ((ay > y) !== (by > y)) {\n            // x coordinate where the edge meets height y\n            const cut = ax + (y - ay) * (bx - ax) / (by - ay);\n            if (cut > x) inside ^= 1;\n        }\n    }\n    return inside;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), constant work per edge."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Ray Casting with Integers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The ray method does not need to know where an edge is crossed, only whether the crossing is to the right. The sign of the cross product already tells which side of the edge the animal is on. This removes division and floating point completely."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For an edge from A to B, compute:"
+  },
+  {
+   "type": "p5",
+   "text": "`cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax)`"
+  },
+  {
+   "type": "p5",
+   "text": "A positive value means the animal is to the left of the direction A to B. A negative value means it is to the right. Zero means it is on the line through A and B."
+  },
+  {
+   "type": "p5",
+   "text": "This one number does two jobs. If it is 0 and the animal is within the edge's x and y ranges, the animal is on the fence."
+  },
+  {
+   "type": "p5",
+   "text": "If the edge spans the animal's height, check its direction. For an upward edge, the edge is to the animal's right when the animal is on its left, so `cross > 0`. For a downward edge it is the reverse. Both cases become one test: `(cross > 0) == (by > ay)`."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the posts are (0,0), (5,0), (5,5) and the animal is at (3,3). The bottom edge does not span height 3. The edge from (5,0) to (5,5) goes up and has cross = 10, so it counts as one crossing. The last edge, from (5,5) to (0,0), has cross = 0 and contains (3,3). The animal is on the fence, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "With coordinates up to 10^4 in size, `cross` is at most 8 * 10^8 in size, so a 32-bit integer is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with the last post as A and the flag at 0.",
+    "For each post B, compute `cross` for edge A to B.",
+    "If `cross` is 0 and the animal is within the edge's ranges, return 1.",
+    "If the edge spans `y` and `(cross > 0) == (by > ay)`, flip the flag.",
+    "Move A to B, and return the flag at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int animalSafe(int n, vector<vector<int>>& points, int x, int y) {\n        int inside = 0;\n        int ax = points[n - 1][0], ay = points[n - 1][1];\n        for (int i = 0; i < n; i++) {\n            int bx = points[i][0], by = points[i][1];\n            int cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n            // on the fence\n            if (cross == 0 && x >= min(ax, bx) && x <= max(ax, bx)\n                    && y >= min(ay, by) && y <= max(ay, by)) return 1;\n            // the edge crosses the ray going right\n            if ((ay > y) != (by > y) && (cross > 0) == (by > ay)) inside ^= 1;\n            ax = bx;\n            ay = by;\n        }\n        return inside;\n    }\n};",
+     "java": "class Solution {\n    public int animalSafe(int n, int[][] points, int x, int y) {\n        int inside = 0;\n        int ax = points[n - 1][0], ay = points[n - 1][1];\n        for (int i = 0; i < n; i++) {\n            int bx = points[i][0], by = points[i][1];\n            int cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n            // on the fence\n            if (cross == 0 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx)\n                    && y >= Math.min(ay, by) && y <= Math.max(ay, by)) return 1;\n            // the edge crosses the ray going right\n            if ((ay > y) != (by > y) && (cross > 0) == (by > ay)) inside ^= 1;\n            ax = bx;\n            ay = by;\n        }\n        return inside;\n    }\n}",
+     "python": "class Solution:\n    def animalSafe(self, n: int, points: List[List[int]], x: int, y: int) -> int:\n        inside = 0\n        ax, ay = points[n - 1]\n        for bx, by in points:\n            cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax)\n            # on the fence\n            if cross == 0 and min(ax, bx) <= x <= max(ax, bx) and min(ay, by) <= y <= max(ay, by):\n                return 1\n            # the edge crosses the ray going right\n            if (ay > y) != (by > y) and (cross > 0) == (by > ay):\n                inside ^= 1\n            ax, ay = bx, by\n        return inside",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} points\n * @param {number} x\n * @param {number} y\n * @return {number}\n */\nvar animalSafe = function(n, points, x, y) {\n    let inside = 0;\n    let [ax, ay] = points[n - 1];\n    for (const [bx, by] of points) {\n        const cross = (bx - ax) * (y - ay) - (by - ay) * (x - ax);\n        // on the fence\n        if (cross === 0 && x >= Math.min(ax, bx) && x <= Math.max(ax, bx)\n                && y >= Math.min(ay, by) && y <= Math.max(ay, by)) return 1;\n        // the edge crosses the ray going right\n        if ((ay > y) !== (by > y) && (cross > 0) === (by > ay)) inside ^= 1;\n        ax = bx;\n        ay = by;\n    }\n    return inside;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass using only integer arithmetic. Every edge may need to be read, so this is optimal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

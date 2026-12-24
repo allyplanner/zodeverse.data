@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Backtracking Over Every Cut"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Cut the string into numbers from left to right and try every possible end for each one. The first two numbers can be anything valid. Every later number must equal the sum of the two before it, so a wrong cut is rejected at once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A recursive function receives the position where the next number starts, how many numbers have been taken, and the last two numbers. It tries each end position for the next piece. A piece longer than one digit cannot start with `0`, so the loop stops there."
+  },
+  {
+   "type": "p5",
+   "text": "Once two numbers exist, only a piece equal to their sum is accepted. A piece already longer than the sum ends the loop, because longer pieces cannot match either. Reaching the end of the string with at least three numbers means success."
+  },
+  {
+   "type": "p5",
+   "text": "For `num = \"112358\"`, the first two pieces tried are `1` and `1`. The next must be `2`, which is found. Then `1 + 2 = 3`, `2 + 3 = 5` and `3 + 5 = 8` each match the next digit. The string is used up, so the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "The numbers can have up to 35 digits, which is too big for ordinary 64-bit integers. Use big integers or add the digit strings by hand."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at position 0 with no numbers chosen.",
+    "Try every end for the next piece, rejecting leading zeros.",
+    "With two or more numbers, accept only their exact sum.",
+    "Recurse from the end of the accepted piece.",
+    "Return true if the string ends with at least three numbers."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveNumber(string num) {\n        return dfs(num, 0, 0, \"\", \"\");\n    }\n\nprivate:\n    // Adds two non-negative numbers written as strings\n    string add(const string& a, const string& b) {\n        string res;\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            int s = carry;\n            if (i >= 0) s += a[i--] - '0';\n            if (j >= 0) s += b[j--] - '0';\n            res += char('0' + s % 10);\n            carry = s / 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n\n    bool dfs(const string& num, int start, int count, const string& first, const string& second) {\n        int n = num.size();\n        if (start == n) return count >= 3;\n        string need = count >= 2 ? add(first, second) : \"\";\n        for (int end = start + 1; end <= n; end++) {\n            if (num[start] == '0' && end > start + 1) break;\n            string cur = num.substr(start, end - start);\n            if (count >= 2) {\n                if (cur.size() > need.size()) break;\n                if (cur != need) continue;\n            }\n            if (dfs(num, end, count + 1, second, cur)) return true;\n        }\n        return false;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveNumber(String num) {\n        return dfs(num, 0, 0, \"\", \"\");\n    }\n\n    private boolean dfs(String num, int start, int count, String first, String second) {\n        int n = num.length();\n        if (start == n) return count >= 3;\n        String need = count >= 2\n            ? new java.math.BigInteger(first).add(new java.math.BigInteger(second)).toString()\n            : \"\";\n        for (int end = start + 1; end <= n; end++) {\n            if (num.charAt(start) == '0' && end > start + 1) break;\n            String cur = num.substring(start, end);\n            if (count >= 2) {\n                if (cur.length() > need.length()) break;\n                if (!cur.equals(need)) continue;\n            }\n            if (dfs(num, end, count + 1, second, cur)) return true;\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveNumber(self, num: str) -> bool:\n        n = len(num)\n\n        def dfs(start, count, first, second):\n            if start == n:\n                return count >= 3\n            need = str(int(first) + int(second)) if count >= 2 else \"\"\n            for end in range(start + 1, n + 1):\n                if num[start] == \"0\" and end > start + 1:\n                    break\n                cur = num[start:end]\n                if count >= 2:\n                    if len(cur) > len(need):\n                        break\n                    if cur != need:\n                        continue\n                if dfs(end, count + 1, second, cur):\n                    return True\n            return False\n\n        return dfs(0, 0, \"\", \"\")",
+     "javascript": "/**\n * @param {string} num\n * @return {boolean}\n */\nvar isAdditiveNumber = function(num) {\n    const n = num.length;\n\n    const dfs = (start, count, first, second) => {\n        if (start === n) return count >= 3;\n        const need = count >= 2 ? String(BigInt(first) + BigInt(second)) : \"\";\n        for (let end = start + 1; end <= n; end++) {\n            if (num[start] === \"0\" && end > start + 1) break;\n            const cur = num.slice(start, end);\n            if (count >= 2) {\n                if (cur.length > need.length) break;\n                if (cur !== need) continue;\n            }\n            if (dfs(end, count + 1, second, cur)) return true;\n        }\n        return false;\n    };\n\n    return dfs(0, 0, \"\", \"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^4), since there are O(n^2) choices for the first two numbers and each chain costs at most O(n^2)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the recursion and the pieces it holds."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Fix Two, Generate Rest"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The first two numbers decide the whole sequence. So there is no need to search for later cuts. Compute the next sum and check that the string continues with exactly those digits."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Two loops choose where the first number ends and where the second number ends. At least one digit must remain for a third number. Numbers with a leading zero are skipped."
+  },
+  {
+   "type": "p5",
+   "text": "For each pair, repeat a simple step. Add the two latest numbers, check that the remaining string starts with the result, and move past it. A mismatch means this pair fails. Reaching the end means it works. The sum never has a leading zero unless it is exactly `0`, so no extra check is needed."
+  },
+  {
+   "type": "p5",
+   "text": "For `num = \"199100199\"`, the pair `1` and `9` needs `10` next, but the string continues with `91`, so it fails. The pair `1` and `99` needs `100`, which matches. Then `99 + 100 = 199` matches the last three digits. The answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "As before, the numbers may exceed 64 bits, so use big integers or string addition."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over the end of the first number.",
+    "Loop over the end of the second number, leaving at least one digit.",
+    "Skip numbers with leading zeros.",
+    "Repeatedly add the last two and match the sum as a prefix.",
+    "Return true if any pair consumes the whole string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveNumber(string num) {\n        int n = num.size();\n        for (int i = 1; i < n; i++) {\n            if (num[0] == '0' && i > 1) break;\n            for (int j = i + 1; j < n; j++) {\n                if (num[i] == '0' && j > i + 1) break;\n                string a = num.substr(0, i), b = num.substr(i, j - i);\n                int pos = j;\n                while (pos < n) {\n                    string c = add(a, b);\n                    if (num.compare(pos, c.size(), c) != 0) break;\n                    pos += c.size();\n                    a = b;\n                    b = c;\n                }\n                if (pos == n) return true;\n            }\n        }\n        return false;\n    }\n\nprivate:\n    // Adds two non-negative numbers written as strings\n    string add(const string& a, const string& b) {\n        string res;\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            int s = carry;\n            if (i >= 0) s += a[i--] - '0';\n            if (j >= 0) s += b[j--] - '0';\n            res += char('0' + s % 10);\n            carry = s / 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveNumber(String num) {\n        int n = num.length();\n        for (int i = 1; i < n; i++) {\n            if (num.charAt(0) == '0' && i > 1) break;\n            for (int j = i + 1; j < n; j++) {\n                if (num.charAt(i) == '0' && j > i + 1) break;\n                java.math.BigInteger a = new java.math.BigInteger(num.substring(0, i));\n                java.math.BigInteger b = new java.math.BigInteger(num.substring(i, j));\n                int pos = j;\n                while (pos < n) {\n                    java.math.BigInteger c = a.add(b);\n                    String s = c.toString();\n                    if (!num.startsWith(s, pos)) break;\n                    pos += s.length();\n                    a = b;\n                    b = c;\n                }\n                if (pos == n) return true;\n            }\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveNumber(self, num: str) -> bool:\n        n = len(num)\n        for i in range(1, n):\n            if num[0] == \"0\" and i > 1:\n                break\n            for j in range(i + 1, n):\n                if num[i] == \"0\" and j > i + 1:\n                    break\n                a, b = int(num[:i]), int(num[i:j])\n                pos = j\n                while pos < n:\n                    a, b = b, a + b\n                    s = str(b)\n                    if not num.startswith(s, pos):\n                        break\n                    pos += len(s)\n                if pos == n:\n                    return True\n        return False",
+     "javascript": "/**\n * @param {string} num\n * @return {boolean}\n */\nvar isAdditiveNumber = function(num) {\n    const n = num.length;\n    for (let i = 1; i < n; i++) {\n        if (num[0] === \"0\" && i > 1) break;\n        for (let j = i + 1; j < n; j++) {\n            if (num[i] === \"0\" && j > i + 1) break;\n            let a = BigInt(num.slice(0, i));\n            let b = BigInt(num.slice(i, j));\n            let pos = j;\n            while (pos < n) {\n                const c = a + b;\n                const s = String(c);\n                if (!num.startsWith(s, pos)) break;\n                pos += s.length;\n                a = b;\n                b = c;\n            }\n            if (pos === n) return true;\n        }\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3), since there are O(n^2) pairs and each is checked in O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the number strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Add Digits In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A sum is at least as long as its larger input, and at most one digit longer. This rules out many starting pairs. It also leaves only two possible lengths for each next number, which can be checked digit by digit inside the original string without building any numbers."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let the first two lengths be `i` and `j`. The third number needs at least `max(i, j)` digits, so require `max(i, j) <= n - i - j`."
+  },
+  {
+   "type": "p5",
+   "text": "Store only where each number starts. To test a next number of a given length, add the two previous numbers from right to left with a carry, as on paper. Each result digit must equal the matching digit of the candidate. No carry may remain at the end. A candidate longer than one digit cannot start with `0`."
+  },
+  {
+   "type": "p5",
+   "text": "For `num = \"199100199\"`, take `1` and `99`. The next number has 2 or 3 digits. With 2 digits, `10`, the ones digit matches but the tens digit does not. With 3 digits, `100` matches. Next, `99 + 100` matches `199` and reaches the end, so the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "This also handles large numbers naturally, because only single digits are ever added."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Try length `i` for the first number, up to half the string.",
+    "Try length `j` for the second while a third can still fit.",
+    "Test the next number at length `L` or `L + 1`, where `L` is the longer input.",
+    "Compare digits right to left while carrying.",
+    "Slide forward; succeed if the end is reached exactly."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveNumber(string num) {\n        int n = num.size();\n        for (int i = 1; i <= n / 2; i++) {\n            if (num[0] == '0' && i > 1) break;\n            for (int j = 1; max(i, j) <= n - i - j; j++) {\n                if (num[i] == '0' && j > 1) break;\n                int a = 0, b = i, c = i + j;\n                while (c < n) {\n                    int len = nextLength(num, a, b, c);\n                    if (len == 0) break;\n                    a = b;\n                    b = c;\n                    c += len;\n                }\n                if (c == n) return true;\n            }\n        }\n        return false;\n    }\n\nprivate:\n    // Length of the sum of num[a,b) and num[b,c) if it appears at c, else 0\n    int nextLength(const string& num, int a, int b, int c) {\n        int longest = max(b - a, c - b);\n        for (int len = longest; len <= longest + 1; len++) {\n            if (c + len > (int)num.size() || (len > 1 && num[c] == '0')) continue;\n            int p = b - 1, q = c - 1, carry = 0, k = c + len - 1;\n            for (; k >= c; k--) {\n                int s = carry;\n                if (p >= a) s += num[p--] - '0';\n                if (q >= b) s += num[q--] - '0';\n                if (s % 10 != num[k] - '0') break;\n                carry = s / 10;\n            }\n            if (k < c && carry == 0) return len;\n        }\n        return 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveNumber(String num) {\n        int n = num.length();\n        for (int i = 1; i <= n / 2; i++) {\n            if (num.charAt(0) == '0' && i > 1) break;\n            for (int j = 1; Math.max(i, j) <= n - i - j; j++) {\n                if (num.charAt(i) == '0' && j > 1) break;\n                int a = 0, b = i, c = i + j;\n                while (c < n) {\n                    int len = nextLength(num, a, b, c);\n                    if (len == 0) break;\n                    a = b;\n                    b = c;\n                    c += len;\n                }\n                if (c == n) return true;\n            }\n        }\n        return false;\n    }\n\n    // Length of the sum of num[a,b) and num[b,c) if it appears at c, else 0\n    private int nextLength(String num, int a, int b, int c) {\n        int longest = Math.max(b - a, c - b);\n        for (int len = longest; len <= longest + 1; len++) {\n            if (c + len > num.length() || (len > 1 && num.charAt(c) == '0')) continue;\n            int p = b - 1, q = c - 1, carry = 0, k = c + len - 1;\n            for (; k >= c; k--) {\n                int s = carry;\n                if (p >= a) s += num.charAt(p--) - '0';\n                if (q >= b) s += num.charAt(q--) - '0';\n                if (s % 10 != num.charAt(k) - '0') break;\n                carry = s / 10;\n            }\n            if (k < c && carry == 0) return len;\n        }\n        return 0;\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveNumber(self, num: str) -> bool:\n        n = len(num)\n\n        # Length of the sum of num[a:b] and num[b:c] if it appears at c, else 0\n        def next_length(a, b, c):\n            longest = max(b - a, c - b)\n            for length in (longest, longest + 1):\n                if c + length > n or (length > 1 and num[c] == \"0\"):\n                    continue\n                p, q, carry = b - 1, c - 1, 0\n                for k in range(c + length - 1, c - 1, -1):\n                    s = carry\n                    if p >= a:\n                        s += int(num[p])\n                        p -= 1\n                    if q >= b:\n                        s += int(num[q])\n                        q -= 1\n                    carry, digit = divmod(s, 10)\n                    if digit != int(num[k]):\n                        break\n                else:\n                    if carry == 0:\n                        return length\n            return 0\n\n        for i in range(1, n // 2 + 1):\n            if num[0] == \"0\" and i > 1:\n                break\n            j = 1\n            while max(i, j) <= n - i - j:\n                if num[i] == \"0\" and j > 1:\n                    break\n                a, b, c = 0, i, i + j\n                while c < n:\n                    length = next_length(a, b, c)\n                    if length == 0:\n                        break\n                    a, b, c = b, c, c + length\n                if c == n:\n                    return True\n                j += 1\n        return False",
+     "javascript": "/**\n * @param {string} num\n * @return {boolean}\n */\nvar isAdditiveNumber = function(num) {\n    const n = num.length;\n\n    // Length of the sum of num[a,b) and num[b,c) if it appears at c, else 0\n    const nextLength = (a, b, c) => {\n        const longest = Math.max(b - a, c - b);\n        for (let len = longest; len <= longest + 1; len++) {\n            if (c + len > n || (len > 1 && num[c] === \"0\")) continue;\n            let p = b - 1, q = c - 1, carry = 0, k = c + len - 1;\n            for (; k >= c; k--) {\n                let s = carry;\n                if (p >= a) s += Number(num[p--]);\n                if (q >= b) s += Number(num[q--]);\n                if (s % 10 !== Number(num[k])) break;\n                carry = Math.floor(s / 10);\n            }\n            if (k < c && carry === 0) return len;\n        }\n        return 0;\n    };\n\n    for (let i = 1; i <= Math.floor(n / 2); i++) {\n        if (num[0] === \"0\" && i > 1) break;\n        for (let j = 1; Math.max(i, j) <= n - i - j; j++) {\n            if (num[i] === \"0\" && j > 1) break;\n            let a = 0, b = i, c = i + j;\n            while (c < n) {\n                const len = nextLength(a, b, c);\n                if (len === 0) break;\n                a = b;\n                b = c;\n                c += len;\n            }\n            if (c === n) return true;\n        }\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3), since there are O(n^2) pairs and each is checked in O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only indices and a carry."
+  }
+ ]
+}

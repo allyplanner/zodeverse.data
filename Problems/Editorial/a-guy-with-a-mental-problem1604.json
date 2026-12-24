@@ -1,0 +1,162 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Both Journeys"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The only choice you make is which train to take at the first station. After that, the alternating rule fixes every other train. So there are exactly two possible journeys: add up both and keep the smaller one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write a helper that takes two arrays, `first` and `second`. It walks through the stations. At even indices (0, 2, 4, ...) it adds the time from `first`, and at odd indices it adds the time from `second`."
+  },
+  {
+   "type": "p5",
+   "text": "Call the helper twice. `cost(arr1, arr2)` is the journey that starts on train arr1. `cost(arr2, arr1)` is the journey that starts on train arr2. Swapping the arguments is all it takes to change the starting train."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [2, 1, 2] and arr2 = [3, 2, 1], the first journey takes 2, then 2, then 2, for a total of 6. The second journey takes 3, then 1, then 1, for a total of 5. The answer is 5."
+  },
+  {
+   "type": "p5",
+   "text": "Picking the faster train at each station would be wrong, because you are not free to choose after the first station."
+  },
+  {
+   "type": "p5",
+   "text": "There can be up to 10^6 stations, each taking up to 10^6 time. A total can reach 10^12, so it needs a 64-bit integer where the language has a smaller default."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write a helper that sums one alternating journey.",
+    "At even indices add from the first array, at odd indices from the second.",
+    "Call it with (arr1, arr2).",
+    "Call it again with (arr2, arr1).",
+    "Return the smaller total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minTime(vector<int>& arr1, vector<int>& arr2) {\n        return min(cost(arr1, arr2), cost(arr2, arr1));\n    }\n\nprivate:\n    // Total time when the journey starts on 'first'\n    long long cost(const vector<int>& first, const vector<int>& second) {\n        long long total = 0;\n        for (size_t i = 0; i < first.size(); i++) {\n            total += (i % 2 == 0) ? first[i] : second[i];\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long minTime(int[] arr1, int[] arr2) {\n        return Math.min(cost(arr1, arr2), cost(arr2, arr1));\n    }\n\n    // Total time when the journey starts on 'first'\n    private long cost(int[] first, int[] second) {\n        long total = 0;\n        for (int i = 0; i < first.length; i++) {\n            total += (i % 2 == 0) ? first[i] : second[i];\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def minTime(self, arr1: List[int], arr2: List[int]) -> int:\n        # Total time when the journey starts on 'first'\n        def cost(first, second):\n            total = 0\n            for i in range(len(first)):\n                total += first[i] if i % 2 == 0 else second[i]\n            return total\n\n        return min(cost(arr1, arr2), cost(arr2, arr1))",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number}\n */\nvar minTime = function(arr1, arr2) {\n    // Total time when the journey starts on 'first'\n    const cost = (first, second) => {\n        let total = 0;\n        for (let i = 0; i < first.length; i++) {\n            total += i % 2 === 0 ? first[i] : second[i];\n        }\n        return total;\n    };\n\n    return Math.min(cost(arr1, arr2), cost(arr2, arr1));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), two passes over n stations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a running total and an index."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Pass, Swapping Totals"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A journey that takes train arr1 at the current station must have taken arr2 at the previous one, and the reverse. So we can track both journeys by the train they are on now. Each new total extends the other previous total, which handles the alternation without checking whether an index is even or odd."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep two totals:"
+  },
+  {
+   "type": "p5",
+   "text": "`on1` is the time of the alternating journey that takes arr1 at the latest station. `on2` is the time of the one that takes arr2 there. Both start at 0."
+  },
+  {
+   "type": "p5",
+   "text": "At station i, the journey now on arr1 comes from `on2`, so its new total is `on2 + arr1[i]`. In the same way, the other becomes `on1 + arr2[i]`. Both updates must use the old values, so save one before overwriting it."
+  },
+  {
+   "type": "p5",
+   "text": "For arr1 = [2, 1, 2] and arr2 = [3, 2, 1]:"
+  },
+  {
+   "type": "p5",
+   "text": "After station 0, `on1 = 2` and `on2 = 3`. After station 1, `on1 = 3 + 1 = 4` and `on2 = 2 + 2 = 4`. After station 2, `on1 = 4 + 2 = 6` and `on2 = 4 + 1 = 5`. The answer is min(6, 5) = 5."
+  },
+  {
+   "type": "p5",
+   "text": "This visits each station once and does both journeys together. You cannot do better than O(n), since every time can affect the answer and must be read."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `on1` and `on2` to 0.",
+    "Visit the stations from left to right.",
+    "Set the new `on1` to the old `on2` plus `arr1[i]`.",
+    "Set the new `on2` to the old `on1` plus `arr2[i]`.",
+    "Return the smaller of the two totals."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minTime(vector<int>& arr1, vector<int>& arr2) {\n        long long on1 = 0, on2 = 0;\n        for (size_t i = 0; i < arr1.size(); i++) {\n            // Each journey switches trains, so extend the other total\n            long long next1 = on2 + arr1[i];\n            on2 = on1 + arr2[i];\n            on1 = next1;\n        }\n        return min(on1, on2);\n    }\n};",
+     "java": "class Solution {\n    public long minTime(int[] arr1, int[] arr2) {\n        long on1 = 0, on2 = 0;\n        for (int i = 0; i < arr1.length; i++) {\n            // Each journey switches trains, so extend the other total\n            long next1 = on2 + arr1[i];\n            on2 = on1 + arr2[i];\n            on1 = next1;\n        }\n        return Math.min(on1, on2);\n    }\n}",
+     "python": "class Solution:\n    def minTime(self, arr1: List[int], arr2: List[int]) -> int:\n        on1 = on2 = 0\n        for a, b in zip(arr1, arr2):\n            # Each journey switches trains, so extend the other total\n            on1, on2 = on2 + a, on1 + b\n        return min(on1, on2)",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number}\n */\nvar minTime = function(arr1, arr2) {\n    let on1 = 0;\n    let on2 = 0;\n    for (let i = 0; i < arr1.length; i++) {\n        // Each journey switches trains, so extend the other total\n        [on1, on2] = [on2 + arr1[i], on1 + arr2[i]];\n    }\n    return Math.min(on1, on2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), a single pass over the stations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the two totals and a temporary value."
+  }
+ ]
+}

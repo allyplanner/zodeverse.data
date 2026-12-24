@@ -1,0 +1,151 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recompute Heights When Needed"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An AVL tree is a binary search tree where the two subtrees of every node differ in height by at most 1. So delete the value as in any search tree, then repair the balance on the way back up. Only the nodes on the search path can have changed height, so only they need checking."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Search by comparing the value with the current node. When you find it, there are two cases. With at most one child, return that child in its place. With two children, copy in the next larger value (the leftmost node of the right subtree), then delete that value from the right subtree. This keeps the search order."
+  },
+  {
+   "type": "p5",
+   "text": "As the recursion returns, compute `balance = height(left) - height(right)` at each node. Here, height is found by walking the whole subtree."
+  },
+  {
+   "type": "p5",
+   "text": "If balance is above 1, the left side is too tall, so rotate right. A rotation lifts the child up and keeps the search order. If that left child leans right, rotate the child left first. Otherwise the extra height would just move to the other side. A right-heavy node is the mirror case."
+  },
+  {
+   "type": "p5",
+   "text": "Example: in the tree `4 2 6 1 3 5 7`, delete 4. It has two children, so copy 5 into the root and delete the old 5 below 6. Node 6 now has only the child 7, giving balance -1. The root has two subtrees of height 2. No rotation is needed, and the result is `5 2 6 1 3 null 7`."
+  },
+  {
+   "type": "p5",
+   "text": "Apply this to each value in turn, always keeping the returned root."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For each value, run a recursive delete from the root.",
+    "Go left or right until the value is found.",
+    "Remove the node, using the next larger value if it has two children.",
+    "On the way back, measure both subtree heights.",
+    "Rotate once or twice if they differ by more than 1.",
+    "Return the new subtree root to the parent."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    int height(TreeNode* n) {\n        return n ? 1 + max(height(n->left), height(n->right)) : 0;\n    }\n    int balance(TreeNode* n) {\n        return height(n->left) - height(n->right);\n    }\n    TreeNode* rotateRight(TreeNode* n) {\n        TreeNode* p = n->left;\n        n->left = p->right;\n        p->right = n;\n        return p;\n    }\n    TreeNode* rotateLeft(TreeNode* n) {\n        TreeNode* p = n->right;\n        n->right = p->left;\n        p->left = n;\n        return p;\n    }\n    TreeNode* remove(TreeNode* node, int val) {\n        if (!node) return nullptr;\n        if (val < node->val) node->left = remove(node->left, val);\n        else if (val > node->val) node->right = remove(node->right, val);\n        else {\n            if (!node->left) return node->right;\n            if (!node->right) return node->left;\n            TreeNode* next = node->right;\n            while (next->left) next = next->left;\n            node->val = next->val;\n            node->right = remove(node->right, next->val);\n        }\n        int b = balance(node);\n        if (b > 1) {\n            // Left-right case needs an extra rotation\n            if (balance(node->left) < 0) node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node->right) > 0) node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\npublic:\n    TreeNode* deleteNodes(TreeNode* tree, vector<int>& values) {\n        for (int v : values) tree = remove(tree, v);\n        return tree;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode deleteNodes(TreeNode tree, int[] values) {\n        for (int v : values) tree = remove(tree, v);\n        return tree;\n    }\n\n    private int height(TreeNode n) {\n        return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right));\n    }\n\n    private int balance(TreeNode n) {\n        return height(n.left) - height(n.right);\n    }\n\n    private TreeNode rotateRight(TreeNode n) {\n        TreeNode p = n.left;\n        n.left = p.right;\n        p.right = n;\n        return p;\n    }\n\n    private TreeNode rotateLeft(TreeNode n) {\n        TreeNode p = n.right;\n        n.right = p.left;\n        p.left = n;\n        return p;\n    }\n\n    private TreeNode remove(TreeNode node, int val) {\n        if (node == null) return null;\n        if (val < node.val) node.left = remove(node.left, val);\n        else if (val > node.val) node.right = remove(node.right, val);\n        else {\n            if (node.left == null) return node.right;\n            if (node.right == null) return node.left;\n            TreeNode next = node.right;\n            while (next.left != null) next = next.left;\n            node.val = next.val;\n            node.right = remove(node.right, next.val);\n        }\n        int b = balance(node);\n        if (b > 1) {\n            // Left-right case needs an extra rotation\n            if (balance(node.left) < 0) node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node.right) > 0) node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n}",
+     "python": "class Solution:\n    def deleteNodes(self, tree: Optional[TreeNode], values: List[int]) -> Optional[TreeNode]:\n        def height(n):\n            return 1 + max(height(n.left), height(n.right)) if n else 0\n\n        def balance(n):\n            return height(n.left) - height(n.right)\n\n        def rotate_right(n):\n            p = n.left\n            n.left = p.right\n            p.right = n\n            return p\n\n        def rotate_left(n):\n            p = n.right\n            n.right = p.left\n            p.left = n\n            return p\n\n        def remove(node, val):\n            if not node:\n                return None\n            if val < node.val:\n                node.left = remove(node.left, val)\n            elif val > node.val:\n                node.right = remove(node.right, val)\n            else:\n                if not node.left:\n                    return node.right\n                if not node.right:\n                    return node.left\n                nxt = node.right\n                while nxt.left:\n                    nxt = nxt.left\n                node.val = nxt.val\n                node.right = remove(node.right, nxt.val)\n            b = balance(node)\n            if b > 1:\n                # Left-right case needs an extra rotation\n                if balance(node.left) < 0:\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if b < -1:\n                if balance(node.right) > 0:\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        for v in values:\n            tree = remove(tree, v)\n        return tree",
+     "javascript": "var deleteNodes = function(tree, values) {\n    const height = n => n ? 1 + Math.max(height(n.left), height(n.right)) : 0;\n    const balance = n => height(n.left) - height(n.right);\n\n    function rotateRight(n) {\n        const p = n.left;\n        n.left = p.right;\n        p.right = n;\n        return p;\n    }\n\n    function rotateLeft(n) {\n        const p = n.right;\n        n.right = p.left;\n        p.left = n;\n        return p;\n    }\n\n    function remove(node, val) {\n        if (!node) return null;\n        if (val < node.val) node.left = remove(node.left, val);\n        else if (val > node.val) node.right = remove(node.right, val);\n        else {\n            if (!node.left) return node.right;\n            if (!node.right) return node.left;\n            let next = node.right;\n            while (next.left) next = next.left;\n            node.val = next.val;\n            node.right = remove(node.right, next.val);\n        }\n        const b = balance(node);\n        if (b > 1) {\n            // Left-right case needs an extra rotation\n            if (balance(node.left) < 0) node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node.right) > 0) node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    for (const v of values) tree = remove(tree, v);\n    return tree;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(K · N) for K values on an AVL tree, since measuring heights along one path visits O(N) nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N) for the recursion on an AVL tree."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Cache Subtree Heights"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The first approach counts the same untouched subtrees again and again. A deletion only changes heights on its search path and at rotated nodes. Store every height once, then update just those nodes."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The provided node has no height field, so keep a map from node to height. Fill it once before any deletion, computing children before their parent. An empty child has height 0."
+  },
+  {
+   "type": "p5",
+   "text": "Deletion and rotations work as before. The difference is that reading a height is now a single lookup. After a child changes, set the node's height to 1 plus the larger child height. After a rotation, update the node that moved down first, then the node that moved up, because the upper height depends on the lower one."
+  },
+  {
+   "type": "p5",
+   "text": "Example: take `5 2 6 1 3 null 7` and delete 1. The stored heights start as 3 for node 5, and 2 for nodes 2 and 6. Removing leaf 1 leaves node 2 with child heights 0 and 1, so its height stays 2 and its balance is -1. At the root, both children have height 2, so balance is 0. The subtree under 6 is never visited. The result is `5 2 6 null 3 null 7`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Walk the tree once and store each node's height.",
+    "Delete each value recursively, as in a search tree.",
+    "On the way back, refresh the node's height from its children.",
+    "Rotate if the child heights differ by more than 1.",
+    "Refresh heights of rotated nodes, lower one first."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    unordered_map<TreeNode*, int> h;\n\n    int height(TreeNode* n) {\n        return n ? h[n] : 0;\n    }\n    void update(TreeNode* n) {\n        h[n] = 1 + max(height(n->left), height(n->right));\n    }\n    int balance(TreeNode* n) {\n        return height(n->left) - height(n->right);\n    }\n    void build(TreeNode* n) {\n        if (!n) return;\n        build(n->left);\n        build(n->right);\n        update(n);\n    }\n    TreeNode* rotateRight(TreeNode* n) {\n        TreeNode* p = n->left;\n        n->left = p->right;\n        p->right = n;\n        update(n);\n        update(p);\n        return p;\n    }\n    TreeNode* rotateLeft(TreeNode* n) {\n        TreeNode* p = n->right;\n        n->right = p->left;\n        p->left = n;\n        update(n);\n        update(p);\n        return p;\n    }\n    TreeNode* remove(TreeNode* node, int val) {\n        if (!node) return nullptr;\n        if (val < node->val) node->left = remove(node->left, val);\n        else if (val > node->val) node->right = remove(node->right, val);\n        else {\n            if (!node->left) return node->right;\n            if (!node->right) return node->left;\n            TreeNode* next = node->right;\n            while (next->left) next = next->left;\n            node->val = next->val;\n            node->right = remove(node->right, next->val);\n        }\n        update(node);\n        int b = balance(node);\n        if (b > 1) {\n            if (balance(node->left) < 0) node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node->right) > 0) node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\npublic:\n    TreeNode* deleteNodes(TreeNode* tree, vector<int>& values) {\n        h.clear();\n        build(tree);\n        for (int v : values) tree = remove(tree, v);\n        return tree;\n    }\n};",
+     "java": "class Solution {\n    private final Map<TreeNode, Integer> h = new HashMap<>();\n\n    public TreeNode deleteNodes(TreeNode tree, int[] values) {\n        h.clear();\n        build(tree);\n        for (int v : values) tree = remove(tree, v);\n        return tree;\n    }\n\n    private int height(TreeNode n) {\n        return n == null ? 0 : h.get(n);\n    }\n\n    private void update(TreeNode n) {\n        h.put(n, 1 + Math.max(height(n.left), height(n.right)));\n    }\n\n    private int balance(TreeNode n) {\n        return height(n.left) - height(n.right);\n    }\n\n    private void build(TreeNode n) {\n        if (n == null) return;\n        build(n.left);\n        build(n.right);\n        update(n);\n    }\n\n    private TreeNode rotateRight(TreeNode n) {\n        TreeNode p = n.left;\n        n.left = p.right;\n        p.right = n;\n        update(n);\n        update(p);\n        return p;\n    }\n\n    private TreeNode rotateLeft(TreeNode n) {\n        TreeNode p = n.right;\n        n.right = p.left;\n        p.left = n;\n        update(n);\n        update(p);\n        return p;\n    }\n\n    private TreeNode remove(TreeNode node, int val) {\n        if (node == null) return null;\n        if (val < node.val) node.left = remove(node.left, val);\n        else if (val > node.val) node.right = remove(node.right, val);\n        else {\n            if (node.left == null) return node.right;\n            if (node.right == null) return node.left;\n            TreeNode next = node.right;\n            while (next.left != null) next = next.left;\n            node.val = next.val;\n            node.right = remove(node.right, next.val);\n        }\n        update(node);\n        int b = balance(node);\n        if (b > 1) {\n            if (balance(node.left) < 0) node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node.right) > 0) node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n}",
+     "python": "class Solution:\n    def deleteNodes(self, tree: Optional[TreeNode], values: List[int]) -> Optional[TreeNode]:\n        h = {None: 0}\n\n        def update(n):\n            h[n] = 1 + max(h[n.left], h[n.right])\n\n        def balance(n):\n            return h[n.left] - h[n.right]\n\n        def build(n):\n            if n:\n                build(n.left)\n                build(n.right)\n                update(n)\n\n        def rotate_right(n):\n            p = n.left\n            n.left = p.right\n            p.right = n\n            update(n)\n            update(p)\n            return p\n\n        def rotate_left(n):\n            p = n.right\n            n.right = p.left\n            p.left = n\n            update(n)\n            update(p)\n            return p\n\n        def remove(node, val):\n            if not node:\n                return None\n            if val < node.val:\n                node.left = remove(node.left, val)\n            elif val > node.val:\n                node.right = remove(node.right, val)\n            else:\n                if not node.left:\n                    return node.right\n                if not node.right:\n                    return node.left\n                nxt = node.right\n                while nxt.left:\n                    nxt = nxt.left\n                node.val = nxt.val\n                node.right = remove(node.right, nxt.val)\n            update(node)\n            b = balance(node)\n            if b > 1:\n                if balance(node.left) < 0:\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if b < -1:\n                if balance(node.right) > 0:\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        build(tree)\n        for v in values:\n            tree = remove(tree, v)\n        return tree",
+     "javascript": "var deleteNodes = function(tree, values) {\n    const h = new Map();\n    const height = n => n ? h.get(n) : 0;\n    const update = n => h.set(n, 1 + Math.max(height(n.left), height(n.right)));\n    const balance = n => height(n.left) - height(n.right);\n\n    function build(n) {\n        if (!n) return;\n        build(n.left);\n        build(n.right);\n        update(n);\n    }\n\n    function rotateRight(n) {\n        const p = n.left;\n        n.left = p.right;\n        p.right = n;\n        update(n);\n        update(p);\n        return p;\n    }\n\n    function rotateLeft(n) {\n        const p = n.right;\n        n.right = p.left;\n        p.left = n;\n        update(n);\n        update(p);\n        return p;\n    }\n\n    function remove(node, val) {\n        if (!node) return null;\n        if (val < node.val) node.left = remove(node.left, val);\n        else if (val > node.val) node.right = remove(node.right, val);\n        else {\n            if (!node.left) return node.right;\n            if (!node.right) return node.left;\n            let next = node.right;\n            while (next.left) next = next.left;\n            node.val = next.val;\n            node.right = remove(node.right, next.val);\n        }\n        update(node);\n        const b = balance(node);\n        if (b > 1) {\n            if (balance(node.left) < 0) node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (b < -1) {\n            if (balance(node.right) > 0) node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    build(tree);\n    for (const v of values) tree = remove(tree, v);\n    return tree;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N + K log N), one pass to store heights, then one path per deleted value on an AVL tree."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the height map."
+  }
+ ]
+}

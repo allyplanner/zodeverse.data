@@ -1,0 +1,230 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Pick the Tallest Repeatedly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The first name in the answer belongs to the tallest person. The second belongs to the tallest among those who are left. If we keep picking the tallest remaining person, the names come out in exactly the required order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Work on a copy of `heights`, so the input stays unchanged. In each round, scan the whole copy and remember the index of the largest value. Append the name at that index to the result."
+  },
+  {
+   "type": "p5",
+   "text": "Then that person must not be picked again. Set their height in the copy to 0. All real heights are positive, so a 0 can never win while someone is still waiting. After n rounds, everyone has been picked once."
+  },
+  {
+   "type": "p5",
+   "text": "Take `names = [\"Mary\", \"John\", \"Emma\"]` and `heights = [180, 165, 170]`. Round 1 finds 180 at index 0, takes \"Mary\", and the copy becomes `[0, 165, 170]`. Round 2 finds 170 at index 2 and takes \"Emma\". Round 3 finds 165 and takes \"John\". The result is `[\"Mary\", \"Emma\", \"John\"]`."
+  },
+  {
+   "type": "p5",
+   "text": "We track people by index, not by name. Names can repeat, as in `[\"Alice\", \"Bob\", \"Bob\"]`, but each index is one specific person."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple and fast enough for 1000 people. Its weakness is that every round scans all n entries again and learns only one position."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy `heights`.",
+    "Repeat n times.",
+    "Scan the copy for the index of the largest height.",
+    "Append the name at that index.",
+    "Set that height in the copy to 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> sortPeople(vector<string>& names, vector<int>& heights) {\n        vector<int> left = heights;\n        vector<string> result;\n        int n = names.size();\n        for (int round = 0; round < n; round++) {\n            // Tallest person not yet taken\n            int best = max_element(left.begin(), left.end()) - left.begin();\n            result.push_back(names[best]);\n            left[best] = 0;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] sortPeople(String[] names, int[] heights) {\n        int n = names.length;\n        int[] left = heights.clone();\n        String[] result = new String[n];\n        for (int round = 0; round < n; round++) {\n            // Tallest person not yet taken\n            int best = 0;\n            for (int i = 1; i < n; i++) {\n                if (left[i] > left[best]) best = i;\n            }\n            result[round] = names[best];\n            left[best] = 0;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def sortPeople(self, names: List[str], heights: List[int]) -> List[str]:\n        left = heights[:]\n        result = []\n        for _ in range(len(names)):\n            # Tallest person not yet taken\n            best = left.index(max(left))\n            result.append(names[best])\n            left[best] = 0\n        return result",
+     "javascript": "/**\n * @param {string[]} names\n * @param {number[]} heights\n * @return {string[]}\n */\nvar sortPeople = function(names, heights) {\n    const left = heights.slice();\n    const result = [];\n    for (let round = 0; round < names.length; round++) {\n        // Tallest person not yet taken\n        let best = 0;\n        for (let i = 1; i < left.length; i++) {\n            if (left[i] > left[best]) best = i;\n        }\n        result.push(names[best]);\n        left[best] = 0;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the n rounds scans n heights."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the copy of the heights and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Slots Indexed by Height"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Heights are distinct integers no larger than 100000. So each height can have its own slot in an array, and no two people will collide. Reading the slots from the highest down visits people from tallest to shortest, without comparing them with each other."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find the largest height, call it M. Create an array with slots 0 to M. For each person, put their name into the slot numbered by their height."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk the slots from M down to 1. Most slots are empty, so skip those. Every filled slot gives the next name in the answer."
+  },
+  {
+   "type": "p5",
+   "text": "Take `names = [\"Alice\", \"Bob\", \"Bob\"]` and `heights = [155, 185, 150]`. M is 185. Slot 155 gets \"Alice\", slot 185 gets \"Bob\", and slot 150 gets the other \"Bob\". Walking down from 185 meets 185, then 155, then 150. The result is `[\"Bob\", \"Alice\", \"Bob\"]`. The repeated name causes no trouble, because slots are chosen by height."
+  },
+  {
+   "type": "p5",
+   "text": "This removes the repeated scanning of the first approach. The cost now depends on the size of the heights as well as the number of people. That pays off when there are many people and heights are small. Here there are at most 1000 people, while M can be 100000, so most of the walk is spent on empty slots."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the maximum height M.",
+    "Create M + 1 empty slots.",
+    "Store each name in the slot for its height.",
+    "Walk the slots from M down to 1.",
+    "Append every name you find."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> sortPeople(vector<string>& names, vector<int>& heights) {\n        int tallest = *max_element(heights.begin(), heights.end());\n        vector<string> slot(tallest + 1);\n        for (int i = 0; i < (int)names.size(); i++) {\n            slot[heights[i]] = names[i];\n        }\n        vector<string> result;\n        // Names are never empty, so an empty slot means no person\n        for (int h = tallest; h > 0; h--) {\n            if (!slot[h].empty()) result.push_back(slot[h]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] sortPeople(String[] names, int[] heights) {\n        int tallest = 0;\n        for (int h : heights) tallest = Math.max(tallest, h);\n        String[] slot = new String[tallest + 1];\n        for (int i = 0; i < names.length; i++) {\n            slot[heights[i]] = names[i];\n        }\n        String[] result = new String[names.length];\n        int next = 0;\n        // Read slots from tallest to shortest\n        for (int h = tallest; h > 0; h--) {\n            if (slot[h] != null) result[next++] = slot[h];\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def sortPeople(self, names: List[str], heights: List[int]) -> List[str]:\n        tallest = max(heights)\n        slot = [None] * (tallest + 1)\n        for name, height in zip(names, heights):\n            slot[height] = name\n        # Read slots from tallest to shortest\n        return [slot[h] for h in range(tallest, 0, -1) if slot[h] is not None]",
+     "javascript": "/**\n * @param {string[]} names\n * @param {number[]} heights\n * @return {string[]}\n */\nvar sortPeople = function(names, heights) {\n    const tallest = Math.max(...heights);\n    const slot = new Array(tallest + 1);\n    for (let i = 0; i < names.length; i++) {\n        slot[heights[i]] = names[i];\n    }\n    const result = [];\n    // Read slots from tallest to shortest\n    for (let h = tallest; h > 0; h--) {\n        if (slot[h] !== undefined) result.push(slot[h]);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + M), to fill n slots and walk M slots, where M is the maximum height."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + M), for the slot array and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sort Indices by Height"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The difficulty is that sorting `heights` alone would lose track of which name goes with which height. Sorting the indices avoids this. An index points to both the name and the height, so the pair can never come apart."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make the list of indices `0, 1, ..., n-1`. Sort it so that index `a` comes before index `b` when `heights[a]` is greater than `heights[b]`. The input arrays do not move. Only the order of the indices changes."
+  },
+  {
+   "type": "p5",
+   "text": "Then read the sorted indices and collect `names[i]` for each one."
+  },
+  {
+   "type": "p5",
+   "text": "Take `names = [\"Mary\", \"John\", \"Emma\"]` and `heights = [180, 165, 170]`. The indices start as `[0, 1, 2]`, with heights 180, 165 and 170. Sorting by height in descending order gives `[0, 2, 1]`. Looking up those names gives `[\"Mary\", \"Emma\", \"John\"]`."
+  },
+  {
+   "type": "p5",
+   "text": "Heights are distinct, so there is exactly one correct order and ties never need handling."
+  },
+  {
+   "type": "p5",
+   "text": "A library sort needs about n log n comparisons, which is roughly 10000 for 1000 people. Its cost does not depend on how large the heights are, unlike the slot array, which may walk 100000 slots. It is also short and uses only O(n) memory, which makes it the best choice for these limits."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create the indices from 0 to n - 1.",
+    "Sort them by their height, largest first.",
+    "Map each sorted index to its name.",
+    "Return the names."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> sortPeople(vector<string>& names, vector<int>& heights) {\n        vector<int> order(names.size());\n        iota(order.begin(), order.end(), 0);\n        // Taller people come first\n        sort(order.begin(), order.end(), [&](int a, int b) {\n            return heights[a] > heights[b];\n        });\n        vector<string> result;\n        for (int i : order) result.push_back(names[i]);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] sortPeople(String[] names, int[] heights) {\n        int n = names.length;\n        Integer[] order = new Integer[n];\n        for (int i = 0; i < n; i++) order[i] = i;\n        // Taller people come first\n        Arrays.sort(order, (a, b) -> Integer.compare(heights[b], heights[a]));\n        String[] result = new String[n];\n        for (int k = 0; k < n; k++) result[k] = names[order[k]];\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def sortPeople(self, names: List[str], heights: List[int]) -> List[str]:\n        # Taller people come first\n        order = sorted(range(len(names)), key=lambda i: heights[i], reverse=True)\n        return [names[i] for i in order]",
+     "javascript": "/**\n * @param {string[]} names\n * @param {number[]} heights\n * @return {string[]}\n */\nvar sortPeople = function(names, heights) {\n    const order = names.map((_, i) => i);\n    // Taller people come first\n    order.sort((a, b) => heights[b] - heights[a]);\n    return order.map(i => names[i]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), dominated by sorting the indices."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the indices and the result."
+  }
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Linear Scan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is the index of the first value that is greater than or equal to `m`. If `m` is in the array, that value is `m` itself. If it is not, `m` belongs just before the first larger value."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read the array from left to right. As long as the current value is smaller than `m`, the insert position must be further right. Stop at the first value that is at least `m` and return its index."
+  },
+  {
+   "type": "p5",
+   "text": "If every value is smaller than `m`, the loop finishes without stopping. Then `m` goes at the end, so the answer is `n`. This also covers an empty array, where `n = 0` and the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 4, 7]` and `m = 9`, the values 1, 2, 4 and 7 are all smaller than 9. The loop ends, and the answer is `n = 4`."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 5, 7]` and `m = 1`, the first value 2 is already at least 1, so the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "This method is simple and correct, but it checks values one at a time. It uses the sorted order only to know when to stop."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at index 0.",
+    "Compare `arr[i]` with `m`.",
+    "If `arr[i] >= m`, return `i`.",
+    "If the loop ends, return `n`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int searchInsertPosition(int n, vector<int>& arr, int m) {\n        // The first value >= m marks the position\n        for (int i = 0; i < n; i++) {\n            if (arr[i] >= m) return i;\n        }\n        return n;\n    }\n};",
+     "java": "class Solution {\n    public int searchInsertPosition(int n, int[] arr, int m) {\n        // The first value >= m marks the position\n        for (int i = 0; i < n; i++) {\n            if (arr[i] >= m) return i;\n        }\n        return n;\n    }\n}",
+     "python": "class Solution:\n    def searchInsertPosition(self, n: int, arr: List[int], m: int) -> int:\n        # The first value >= m marks the position\n        for i in range(n):\n            if arr[i] >= m:\n                return i\n        return n",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} m\n * @return {number}\n */\nvar searchInsertPosition = function(n, arr, m) {\n    // The first value >= m marks the position\n    for (let i = 0; i < n; i++) {\n        if (arr[i] >= m) return i;\n    }\n    return n;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since every element may be checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the loop index is stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Jump Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Because the array is sorted, one comparison can rule out a whole block. If the last value of a block is smaller than `m`, every value in that block is smaller too. So we can skip blocks, then scan only a short stretch."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Cut the array into blocks of size `step`, about the square root of `n`. Keep `start`, the first index of the current block."
+  },
+  {
+   "type": "p5",
+   "text": "While a full block fits and its last value `arr[start + step - 1]` is smaller than `m`, move `start` forward by `step`. Nothing skipped this way can be the answer."
+  },
+  {
+   "type": "p5",
+   "text": "When the jumping stops, either the current block holds a value that is at least `m`, or fewer than `step` elements remain. In both cases, a normal left to right scan from `start` finds the answer after fewer than `step` moves, or one block at most."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 4, 7]` and `m = 9`, `step` is 2. The first block ends in 2, which is smaller than 9, so `start` becomes 2. The next block ends in 7, also smaller, so `start` becomes 4. That is the end of the array, and the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Why the square root? There are about `n / step` jumps and at most `step` scan moves. Their total is smallest when the two are roughly equal."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `step` to the integer square root of `n`, at least 1.",
+    "Set `start` to 0.",
+    "Jump while the next block's last value is smaller than `m`.",
+    "Scan forward while `arr[start] < m`.",
+    "Return `start`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int searchInsertPosition(int n, vector<int>& arr, int m) {\n        int step = max(1, (int)sqrt(n));\n        int start = 0;\n        // Skip blocks whose values are all smaller than m\n        while (start + step <= n && arr[start + step - 1] < m) {\n            start += step;\n        }\n        // Scan inside the remaining block\n        while (start < n && arr[start] < m) {\n            start++;\n        }\n        return start;\n    }\n};",
+     "java": "class Solution {\n    public int searchInsertPosition(int n, int[] arr, int m) {\n        int step = Math.max(1, (int) Math.sqrt(n));\n        int start = 0;\n        // Skip blocks whose values are all smaller than m\n        while (start + step <= n && arr[start + step - 1] < m) {\n            start += step;\n        }\n        // Scan inside the remaining block\n        while (start < n && arr[start] < m) {\n            start++;\n        }\n        return start;\n    }\n}",
+     "python": "class Solution:\n    def searchInsertPosition(self, n: int, arr: List[int], m: int) -> int:\n        step = max(1, math.isqrt(n))\n        start = 0\n        # Skip blocks whose values are all smaller than m\n        while start + step <= n and arr[start + step - 1] < m:\n            start += step\n        # Scan inside the remaining block\n        while start < n and arr[start] < m:\n            start += 1\n        return start",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} m\n * @return {number}\n */\nvar searchInsertPosition = function(n, arr, m) {\n    const step = Math.max(1, Math.floor(Math.sqrt(n)));\n    let start = 0;\n    // Skip blocks whose values are all smaller than m\n    while (start + step <= n && arr[start + step - 1] < m) {\n        start += step;\n    }\n    // Scan inside the remaining block\n    while (start < n && arr[start] < m) {\n        start++;\n    }\n    return start;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√n), for at most about √n jumps and then about √n scan moves."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two integers are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Compare each value with `m` and you get a run of \"smaller than `m`\" followed by a run of \"at least `m`\". The answer is where the second run begins. Checking the middle element tells us which half holds that boundary, so each comparison halves the search."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a range from `lo` to `hi` that always contains the answer. Start with `lo = 0` and `hi = n`. The value `n` must be included, because `m` may belong after the last element."
+  },
+  {
+   "type": "p5",
+   "text": "Look at the middle index `mid`. If `arr[mid] < m`, then `mid` and everything left of it are too small, so set `lo = mid + 1`. Otherwise `mid` could be the answer, but nothing to its right can be. Set `hi = mid`."
+  },
+  {
+   "type": "p5",
+   "text": "The range shrinks every time. When `lo` equals `hi`, only one position is left, and it is the answer. An exact match needs no special case."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 5, 7]` and `m = 1`, the range starts as 0 to 3. `mid = 1` holds 5, which is at least 1, so `hi = 1`. Then `mid = 0` holds 2, so `hi = 0`. The answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 4, 7]` and `m = 9`, `mid = 2` holds 4, so `lo = 3`. Then `mid = 3` holds 7, so `lo = 4`. The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `lo = 0` and `hi = n`.",
+    "While `lo < hi`, take the middle index `mid`.",
+    "If `arr[mid] < m`, set `lo = mid + 1`.",
+    "Otherwise, set `hi = mid`.",
+    "Return `lo`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int searchInsertPosition(int n, vector<int>& arr, int m) {\n        int lo = 0, hi = n;  // answer is always in [lo, hi]\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (arr[mid] < m) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n};",
+     "java": "class Solution {\n    public int searchInsertPosition(int n, int[] arr, int m) {\n        int lo = 0, hi = n;  // answer is always in [lo, hi]\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (arr[mid] < m) lo = mid + 1;\n            else hi = mid;\n        }\n        return lo;\n    }\n}",
+     "python": "class Solution:\n    def searchInsertPosition(self, n: int, arr: List[int], m: int) -> int:\n        lo, hi = 0, n  # answer is always in [lo, hi]\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if arr[mid] < m:\n                lo = mid + 1\n            else:\n                hi = mid\n        return lo",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @param {number} m\n * @return {number}\n */\nvar searchInsertPosition = function(n, arr, m) {\n    let lo = 0, hi = n;  // answer is always in [lo, hi]\n    while (lo < hi) {\n        const mid = lo + Math.floor((hi - lo) / 2);\n        if (arr[mid] < m) lo = mid + 1;\n        else hi = mid;\n    }\n    return lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log n), since the range is halved at each step."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only three indices are stored."
+  }
+ ]
+}

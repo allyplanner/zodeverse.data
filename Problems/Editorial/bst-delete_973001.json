@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Rebuild by Reinserting Values"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A preorder walk lists every parent before its children. Inserting the values into an empty BST in that order recreates the same tree. So we can edit the list to describe the deletion, then build the tree again."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Record the values in preorder and locate the node holding `key`."
+  },
+  {
+   "type": "p5",
+   "text": "If that node has fewer than two children, just drop `key` from the list. Its child is inserted later and naturally moves up."
+  },
+  {
+   "type": "p5",
+   "text": "If it has two children, its replacement is the next larger value, called the successor. This is the leftmost node of the right subtree. Put the successor where `key` was in the list, and skip it at its old position."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, preorder is [8, 5, 2, 6, 7, 10] and `key = 5`. Node 5 has two children, and its successor is 6. The new list is [8, 6, 2, 7, 10]. Inserting these gives level order 8 6 10 2 7."
+  },
+  {
+   "type": "p5",
+   "text": "If `key` is not found, as in the third sample, the list is unchanged and so is the tree."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect the values in preorder using a stack.",
+    "Search for the node holding `key`.",
+    "If it has two children, find its successor.",
+    "Replace or remove `key` in the list.",
+    "Insert the values one by one into a new tree."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* deleteNode(TreeNode* root, int key) {\n        vector<int> order;\n        stack<TreeNode*> st;\n        if (root) st.push(root);\n        while (!st.empty()) {\n            TreeNode* node = st.top();\n            st.pop();\n            order.push_back(node->val);\n            // Push right first so left is visited first\n            if (node->right) st.push(node->right);\n            if (node->left) st.push(node->left);\n        }\n\n        TreeNode* target = root;\n        while (target && target->val != key)\n            target = key < target->val ? target->left : target->right;\n\n        int succ = -1;  // -1 is never a node value\n        if (target && target->left && target->right) {\n            TreeNode* s = target->right;\n            while (s->left) s = s->left;\n            succ = s->val;\n        }\n\n        TreeNode* result = nullptr;\n        for (int v : order) {\n            if (v == succ) continue;\n            if (v == key) {\n                if (succ == -1) continue;\n                v = succ;\n            }\n            TreeNode** spot = &result;\n            while (*spot)\n                spot = v < (*spot)->val ? &(*spot)->left : &(*spot)->right;\n            *spot = new TreeNode(v);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode deleteNode(TreeNode root, int key) {\n        List<Integer> order = new ArrayList<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (root != null) stack.push(root);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            order.add(node.val);\n            // Push right first so left is visited first\n            if (node.right != null) stack.push(node.right);\n            if (node.left != null) stack.push(node.left);\n        }\n\n        TreeNode target = root;\n        while (target != null && target.val != key)\n            target = key < target.val ? target.left : target.right;\n\n        int succ = -1;  // -1 is never a node value\n        if (target != null && target.left != null && target.right != null) {\n            TreeNode s = target.right;\n            while (s.left != null) s = s.left;\n            succ = s.val;\n        }\n\n        TreeNode result = null;\n        for (int v : order) {\n            if (v == succ) continue;\n            if (v == key) {\n                if (succ == -1) continue;\n                v = succ;\n            }\n            if (result == null) {\n                result = new TreeNode(v);\n                continue;\n            }\n            TreeNode cur = result;\n            while (true) {\n                TreeNode next = v < cur.val ? cur.left : cur.right;\n                if (next == null) break;\n                cur = next;\n            }\n            if (v < cur.val) cur.left = new TreeNode(v);\n            else cur.right = new TreeNode(v);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:\n        order = []\n        stack = [root] if root else []\n        while stack:\n            node = stack.pop()\n            order.append(node.val)\n            # Push right first so left is visited first\n            if node.right:\n                stack.append(node.right)\n            if node.left:\n                stack.append(node.left)\n\n        target = root\n        while target and target.val != key:\n            target = target.left if key < target.val else target.right\n\n        succ = -1  # -1 is never a node value\n        if target and target.left and target.right:\n            s = target.right\n            while s.left:\n                s = s.left\n            succ = s.val\n\n        result = None\n        for v in order:\n            if v == succ:\n                continue\n            if v == key:\n                if succ == -1:\n                    continue\n                v = succ\n            if not result:\n                result = TreeNode(v)\n                continue\n            cur = result\n            while True:\n                nxt = cur.left if v < cur.val else cur.right\n                if not nxt:\n                    break\n                cur = nxt\n            if v < cur.val:\n                cur.left = TreeNode(v)\n            else:\n                cur.right = TreeNode(v)\n        return result",
+     "javascript": "var deleteNode = function(root, key) {\n    const order = [];\n    const stack = root ? [root] : [];\n    while (stack.length) {\n        const node = stack.pop();\n        order.push(node.val);\n        // Push right first so left is visited first\n        if (node.right) stack.push(node.right);\n        if (node.left) stack.push(node.left);\n    }\n\n    let target = root;\n    while (target && target.val !== key)\n        target = key < target.val ? target.left : target.right;\n\n    let succ = -1;  // -1 is never a node value\n    if (target && target.left && target.right) {\n        let s = target.right;\n        while (s.left) s = s.left;\n        succ = s.val;\n    }\n\n    let result = null;\n    for (let v of order) {\n        if (v === succ) continue;\n        if (v === key) {\n            if (succ === -1) continue;\n            v = succ;\n        }\n        if (!result) {\n            result = new TreeNode(v);\n            continue;\n        }\n        let cur = result;\n        while (true) {\n            const next = v < cur.val ? cur.left : cur.right;\n            if (!next) break;\n            cur = next;\n        }\n        if (v < cur.val) cur.left = new TreeNode(v);\n        else cur.right = new TreeNode(v);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * H), where H is the tree height, since each insert walks one path. This is O(N^2) for a chain."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the list, the stack and the new tree."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Recursive Successor Replacement"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A deletion only affects the node holding `key` and what is below it. BST order tells us which side to search, so we never visit other branches. A node with two children can take its successor's value, because that value is larger than everything on the left and smallest on the right."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The function returns the new root of the subtree it was given. The parent stores that result back into its `left` or `right` link."
+  },
+  {
+   "type": "p5",
+   "text": "When we reach `key`, a missing child makes things easy: return the other child. This also covers a leaf."
+  },
+  {
+   "type": "p5",
+   "text": "With two children, find the leftmost node of the right subtree. Copy its value into the current node. Then delete that value from the right subtree. The successor has no left child, so this second deletion is the easy case."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, `key = 5` sits left of 8. Node 5 has children 2 and 6. The successor is 6, so the node's value becomes 6. Deleting 6 from the right subtree returns its child 7. The result is 8 6 10 2 7."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If the subtree is empty, return it.",
+    "Recurse left or right until the value matches `key`.",
+    "If a child is missing, return the other one.",
+    "Otherwise copy the successor's value into the node.",
+    "Delete the successor from the right subtree."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* deleteNode(TreeNode* root, int key) {\n        if (!root) return nullptr;\n        if (key < root->val) {\n            root->left = deleteNode(root->left, key);\n        } else if (key > root->val) {\n            root->right = deleteNode(root->right, key);\n        } else {\n            if (!root->left) return root->right;\n            if (!root->right) return root->left;\n            // Successor: smallest value on the right\n            TreeNode* s = root->right;\n            while (s->left) s = s->left;\n            root->val = s->val;\n            root->right = deleteNode(root->right, s->val);\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode deleteNode(TreeNode root, int key) {\n        if (root == null) return null;\n        if (key < root.val) {\n            root.left = deleteNode(root.left, key);\n        } else if (key > root.val) {\n            root.right = deleteNode(root.right, key);\n        } else {\n            if (root.left == null) return root.right;\n            if (root.right == null) return root.left;\n            // Successor: smallest value on the right\n            TreeNode s = root.right;\n            while (s.left != null) s = s.left;\n            root.val = s.val;\n            root.right = deleteNode(root.right, s.val);\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:\n        import sys\n        # A chain-shaped tree needs deep recursion\n        sys.setrecursionlimit(10000)\n\n        def remove(node, value):\n            if not node:\n                return None\n            if value < node.val:\n                node.left = remove(node.left, value)\n            elif value > node.val:\n                node.right = remove(node.right, value)\n            else:\n                if not node.left:\n                    return node.right\n                if not node.right:\n                    return node.left\n                # Successor: smallest value on the right\n                s = node.right\n                while s.left:\n                    s = s.left\n                node.val = s.val\n                node.right = remove(node.right, s.val)\n            return node\n\n        return remove(root, key)",
+     "javascript": "var deleteNode = function(root, key) {\n    if (!root) return null;\n    if (key < root.val) {\n        root.left = deleteNode(root.left, key);\n    } else if (key > root.val) {\n        root.right = deleteNode(root.right, key);\n    } else {\n        if (!root.left) return root.right;\n        if (!root.right) return root.left;\n        // Successor: smallest value on the right\n        let s = root.right;\n        while (s.left) s = s.left;\n        root.val = s.val;\n        root.right = deleteNode(root.right, s.val);\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(H), where H is the tree height, since we only walk downward paths."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Iterative with Parent Pointer"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Removing a node with at most one child only requires changing one link in its parent. A node with two children can be reduced to this case by copying in its successor's value and removing the successor instead. Loops can track the parent, so no recursion is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk down from the root to find `key`, remembering the parent of the current node."
+  },
+  {
+   "type": "p5",
+   "text": "If the node has two children, continue to its successor: one step right, then left as far as possible. Keep updating the parent. Copy the successor's value into the original node. The successor is now the node to remove."
+  },
+  {
+   "type": "p5",
+   "text": "The node to remove has at most one child. Connect that child, possibly empty, to the parent in the node's place. If there is no parent, we are removing the root, so the child becomes the new root."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `key = 6`. The search goes 8, 5, 6, so the parent is 5. Node 6 has only the child 7. We set 5's right link to 7, giving 8 5 10 2 7."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the node and its parent.",
+    "If the key is not found, return the root unchanged.",
+    "For two children, copy the successor's value and target the successor.",
+    "Pick the target's only child, or empty.",
+    "Link that child to the parent, or return it as the root."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* deleteNode(TreeNode* root, int key) {\n        TreeNode* parent = nullptr;\n        TreeNode* cur = root;\n        while (cur && cur->val != key) {\n            parent = cur;\n            cur = key < cur->val ? cur->left : cur->right;\n        }\n        if (!cur) return root;\n\n        if (cur->left && cur->right) {\n            // Move the successor's value up, then remove the successor\n            parent = cur;\n            TreeNode* s = cur->right;\n            while (s->left) {\n                parent = s;\n                s = s->left;\n            }\n            cur->val = s->val;\n            cur = s;\n        }\n\n        TreeNode* child = cur->left ? cur->left : cur->right;\n        if (!parent) return child;\n        if (parent->left == cur) parent->left = child;\n        else parent->right = child;\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode deleteNode(TreeNode root, int key) {\n        TreeNode parent = null;\n        TreeNode cur = root;\n        while (cur != null && cur.val != key) {\n            parent = cur;\n            cur = key < cur.val ? cur.left : cur.right;\n        }\n        if (cur == null) return root;\n\n        if (cur.left != null && cur.right != null) {\n            // Move the successor's value up, then remove the successor\n            parent = cur;\n            TreeNode s = cur.right;\n            while (s.left != null) {\n                parent = s;\n                s = s.left;\n            }\n            cur.val = s.val;\n            cur = s;\n        }\n\n        TreeNode child = cur.left != null ? cur.left : cur.right;\n        if (parent == null) return child;\n        if (parent.left == cur) parent.left = child;\n        else parent.right = child;\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def deleteNode(self, root: Optional[TreeNode], key: int) -> Optional[TreeNode]:\n        parent, cur = None, root\n        while cur and cur.val != key:\n            parent = cur\n            cur = cur.left if key < cur.val else cur.right\n        if not cur:\n            return root\n\n        if cur.left and cur.right:\n            # Move the successor's value up, then remove the successor\n            parent, s = cur, cur.right\n            while s.left:\n                parent, s = s, s.left\n            cur.val = s.val\n            cur = s\n\n        child = cur.left or cur.right\n        if not parent:\n            return child\n        if parent.left is cur:\n            parent.left = child\n        else:\n            parent.right = child\n        return root",
+     "javascript": "var deleteNode = function(root, key) {\n    let parent = null;\n    let cur = root;\n    while (cur && cur.val !== key) {\n        parent = cur;\n        cur = key < cur.val ? cur.left : cur.right;\n    }\n    if (!cur) return root;\n\n    if (cur.left && cur.right) {\n        // Move the successor's value up, then remove the successor\n        parent = cur;\n        let s = cur.right;\n        while (s.left) {\n            parent = s;\n            s = s.left;\n        }\n        cur.val = s.val;\n        cur = s;\n    }\n\n    const child = cur.left || cur.right;\n    if (!parent) return child;\n    if (parent.left === cur) parent.left = child;\n    else parent.right = child;\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(H), where H is the tree height, since we make one downward walk."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few pointers."
+  }
+ ]
+}

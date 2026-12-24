@@ -1,0 +1,153 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Unit Width Columns"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "All coordinates are integers, so the region under the curve can be cut into vertical columns of width 1. Each column lies under one flat part of the curve, at some height `y`. Its area is `1 * |y|`, so adding up all the columns gives the total."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The points arrive in curve order, as `xs[i]` and `ys[i]`. Look at each pair of neighboring points."
+  },
+  {
+   "type": "p5",
+   "text": "If the segment is horizontal, both points have the same height. Walk `x` from the left end to the right end, one unit at a time, and add `|y|` for each step. The absolute value matters because a segment below the X-axis still encloses positive area."
+  },
+  {
+   "type": "p5",
+   "text": "If the segment is vertical, both points have the same `x`. The walk has zero steps and adds nothing. So no special check is needed, and the left point's height is always the right one to use when there is at least one step."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the segment from (1, 10) to (5, 10) has columns starting at x = 1, 2, 3 and 4. Each adds 10, for 40. The next segment, from (5, 10) to (7, 10), adds two more columns, bringing the total to 60. The segment from (7, 10) down to (7, 5) adds nothing. Continuing this way gives 239."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with a total of 0.",
+    "Visit each pair of neighboring points.",
+    "For every integer `x` from the left `x` up to, but not including, the right `x`, add `|y|` of the left point.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long areaUnderCurve(vector<int>& xs, vector<int>& ys) {\n        long long total = 0;\n        for (int i = 1; i < (int)xs.size(); i++) {\n            // One column of width 1 per step; vertical segments take no steps\n            for (int x = xs[i - 1]; x < xs[i]; x++) {\n                total += abs(ys[i - 1]);\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long areaUnderCurve(int[] xs, int[] ys) {\n        long total = 0;\n        for (int i = 1; i < xs.length; i++) {\n            // One column of width 1 per step; vertical segments take no steps\n            for (int x = xs[i - 1]; x < xs[i]; x++) {\n                total += Math.abs(ys[i - 1]);\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def areaUnderCurve(self, xs: List[int], ys: List[int]) -> int:\n        total = 0\n        for i in range(1, len(xs)):\n            # One column of width 1 per step; vertical segments take no steps\n            for _ in range(xs[i - 1], xs[i]):\n                total += abs(ys[i - 1])\n        return total",
+     "javascript": "/**\n * @param {number[]} xs\n * @param {number[]} ys\n * @return {number}\n */\nvar areaUnderCurve = function(xs, ys) {\n    let total = 0;\n    for (let i = 1; i < xs.length; i++) {\n        // One column of width 1 per step; vertical segments take no steps\n        for (let x = xs[i - 1]; x < xs[i]; x++) {\n            total += Math.abs(ys[i - 1]);\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N + W), where W is the last `x` minus the first `x` (at most 20,000), because each point and each unit column is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Rectangle Per Segment"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "All the columns under one horizontal segment have the same height. Together they form a single rectangle, so there is no need to add them one by one. Its area is the width of the segment times `|y|`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Go through the neighboring pairs of points once. For each pair, compute `(xs[i] - xs[i-1]) * |ys[i-1]|` and add it to the total."
+  },
+  {
+   "type": "p5",
+   "text": "The width is never negative, because the `x` values are in non-decreasing order. A vertical segment has width 0, so its product is 0 even though its two heights differ. A horizontal segment has the same height at both ends, so using the left point's `y` is correct."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the points are (1,10), (5,10), (7,10), (7,5), (20,5), (40,5), (40,7), (42,7). The seven segments contribute 40, 20, 0, 65, 100, 0 and 14. Their sum is 239."
+  },
+  {
+   "type": "p5",
+   "text": "With a single point there are no segments, so the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "The largest possible area is 20,000 * 10,000 = 200,000,000, so the total stays small enough for every return type used here."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with a total of 0.",
+    "Visit each pair of neighboring points.",
+    "Multiply the difference in `x` by `|y|` of the left point.",
+    "Add the product to the total.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long areaUnderCurve(vector<int>& xs, vector<int>& ys) {\n        long long total = 0;\n        for (int i = 1; i < (int)xs.size(); i++) {\n            // Width is 0 for vertical segments\n            long long width = xs[i] - xs[i - 1];\n            total += width * abs(ys[i - 1]);\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long areaUnderCurve(int[] xs, int[] ys) {\n        long total = 0;\n        for (int i = 1; i < xs.length; i++) {\n            // Width is 0 for vertical segments\n            long width = xs[i] - xs[i - 1];\n            total += width * Math.abs(ys[i - 1]);\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def areaUnderCurve(self, xs: List[int], ys: List[int]) -> int:\n        total = 0\n        for i in range(1, len(xs)):\n            # Width is 0 for vertical segments\n            total += (xs[i] - xs[i - 1]) * abs(ys[i - 1])\n        return total",
+     "javascript": "/**\n * @param {number[]} xs\n * @param {number[]} ys\n * @return {number}\n */\nvar areaUnderCurve = function(xs, ys) {\n    let total = 0;\n    for (let i = 1; i < xs.length; i++) {\n        // Width is 0 for vertical segments\n        total += (xs[i] - xs[i - 1]) * Math.abs(ys[i - 1]);\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one constant-time calculation per segment, whatever its width."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running total and a loop index."
+  }
+ ]
+}

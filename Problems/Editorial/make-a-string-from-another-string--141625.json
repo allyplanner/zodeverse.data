@@ -1,0 +1,229 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Each Needed Character"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Rearranging is free, so the order of characters does not matter. A can be formed exactly when, for every character in A, B has at least as many copies of it. We can check this directly, one distinct character at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, if A is longer than B, the answer is false. Deleting characters can never make B longer."
+  },
+  {
+   "type": "p5",
+   "text": "Then take each distinct character of A. Count how often it appears in A, and how often it appears in B. If B has fewer copies, stop and return false. If every character passes, return true."
+  },
+  {
+   "type": "p5",
+   "text": "A repeated character only needs to be checked once, so we remember which ones are done. This keeps the number of full scans equal to the number of different characters, not the length of A."
+  },
+  {
+   "type": "p5",
+   "text": "For A = \"GeeksforGeeks\" and B = \"rteksfoGrdsskGeggehes\", the character 'e' appears 4 times in A and 4 times in B, so it passes. The other characters pass too, giving true. For A = \"Hello\" and B = \"Geek\", 'H' appears once in A and zero times in B, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if A is longer than B.",
+    "Visit each distinct character of A once.",
+    "Count that character in A and in B.",
+    "Return false if B has fewer copies.",
+    "Return true after all characters pass."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormString(string A, string B) {\n        if (A.size() > B.size()) return false;\n        unordered_set<char> checked;\n        for (char c : A) {\n            // Skip characters that were already compared\n            if (!checked.insert(c).second) continue;\n            if (count(A.begin(), A.end(), c) > count(B.begin(), B.end(), c)) {\n                return false;\n            }\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canFormString(String A, String B) {\n        if (A.length() > B.length()) return false;\n        Set<Character> checked = new HashSet<>();\n        for (int i = 0; i < A.length(); i++) {\n            char c = A.charAt(i);\n            // Skip characters that were already compared\n            if (!checked.add(c)) continue;\n            if (count(A, c) > count(B, c)) return false;\n        }\n        return true;\n    }\n\n    private int count(String s, char c) {\n        int total = 0;\n        for (int i = 0; i < s.length(); i++) {\n            if (s.charAt(i) == c) total++;\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def canFormString(self, A: str, B: str) -> bool:\n        if len(A) > len(B):\n            return False\n        # Compare the counts once per distinct character of A\n        return all(A.count(c) <= B.count(c) for c in set(A))",
+     "javascript": "/**\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canFormString = function(A, B) {\n    if (A.length > B.length) return false;\n    const count = (s, c) => {\n        let total = 0;\n        for (let i = 0; i < s.length; i++) {\n            if (s[i] === c) total++;\n        }\n        return total;\n    };\n    // Compare the counts once per distinct character of A\n    for (const c of new Set(A)) {\n        if (count(A, c) > count(B, c)) return false;\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k * (n + m)), where k is the number of distinct characters in A, n = |A| and m = |B|. Each distinct character scans both strings."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) to remember the characters already checked."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Sorting both strings puts equal characters next to each other, in the same order in both. Then A can be formed if sorted A can be obtained from sorted B by only deleting characters. One left-to-right pass can check that."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort A and B. Keep a pointer i on the next character of A that still needs a match. Walk through sorted B one character at a time."
+  },
+  {
+   "type": "p5",
+   "text": "If the current character of B equals A[i], use it and move i forward. If it is smaller than A[i], delete it, because nothing left in A needs it. If it is larger than A[i], then A[i] can never be matched. All later characters of B are even larger."
+  },
+  {
+   "type": "p5",
+   "text": "In that last case we can simply keep scanning. The pointer i will not move again, so it never reaches the end of A."
+  },
+  {
+   "type": "p5",
+   "text": "For A = \"Hello\" and B = \"Geek\", sorting gives \"Hello\" and \"Geek\" (uppercase letters come first). 'G' is smaller than 'H', so it is skipped. The next character is 'e', which is larger than 'H'. No 'H' can appear later, so i stays at 0 and the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort both strings.",
+    "Set i = 0, pointing into sorted A.",
+    "Scan sorted B from left to right.",
+    "When the B character equals A[i], advance i.",
+    "Stop early once i reaches the end of A.",
+    "Return true only if all of A was matched."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormString(string A, string B) {\n        if (A.size() > B.size()) return false;\n        sort(A.begin(), A.end());\n        sort(B.begin(), B.end());\n        size_t i = 0;  // next character of A to match\n        for (char c : B) {\n            if (i < A.size() && A[i] == c) i++;\n        }\n        return i == A.size();\n    }\n};",
+     "java": "class Solution {\n    public boolean canFormString(String A, String B) {\n        if (A.length() > B.length()) return false;\n        char[] a = A.toCharArray();\n        char[] b = B.toCharArray();\n        Arrays.sort(a);\n        Arrays.sort(b);\n        int i = 0;  // next character of A to match\n        for (char c : b) {\n            if (i < a.length && a[i] == c) i++;\n        }\n        return i == a.length;\n    }\n}",
+     "python": "class Solution:\n    def canFormString(self, A: str, B: str) -> bool:\n        if len(A) > len(B):\n            return False\n        a = sorted(A)\n        i = 0  # next character of A to match\n        for c in sorted(B):\n            if i < len(a) and a[i] == c:\n                i += 1\n        return i == len(a)",
+     "javascript": "/**\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canFormString = function(A, B) {\n    if (A.length > B.length) return false;\n    const a = A.split(\"\").sort();\n    const b = B.split(\"\").sort();\n    let i = 0;  // next character of A to match\n    for (const c of b) {\n        if (i < a.length && a[i] === c) i++;\n    }\n    return i === a.length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n + m log m) for sorting. The scan afterwards is linear."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for the sorted copies of the strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Frequency Table"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the number of copies of each character matters. We can count everything B offers in a single pass, then spend those counts while reading A. If any count runs out, B does not have enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a table that maps each character to the number of unused copies. Read B and add one for every character."
+  },
+  {
+   "type": "p5",
+   "text": "Then read A. For each character, check its remaining count. If it is zero, B cannot supply this character, so return false. Otherwise, subtract one. This handles repeated characters correctly, because each copy in B is spent only once."
+  },
+  {
+   "type": "p5",
+   "text": "If we get through all of A, every character was supplied. Unused characters left in the table are the ones we delete."
+  },
+  {
+   "type": "p5",
+   "text": "This avoids both the repeated scans and the sorting. Each character of each string is handled once."
+  },
+  {
+   "type": "p5",
+   "text": "For A = \"Hello\" and B = \"Geek\", reading B gives G: 1, e: 2, k: 1. The first character of A is 'H', and its count is 0. The answer is false right away."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if A is longer than B.",
+    "Count every character of B.",
+    "Read A one character at a time.",
+    "Return false if that character's count is zero.",
+    "Otherwise, decrease its count by one.",
+    "Return true after all of A is read."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormString(string A, string B) {\n        if (A.size() > B.size()) return false;\n        int remaining[256] = {0};\n        for (unsigned char c : B) remaining[c]++;\n        for (unsigned char c : A) {\n            // No unused copy of c is left in B\n            if (remaining[c] == 0) return false;\n            remaining[c]--;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canFormString(String A, String B) {\n        if (A.length() > B.length()) return false;\n        int[] remaining = new int[Character.MAX_VALUE + 1];\n        for (int i = 0; i < B.length(); i++) {\n            remaining[B.charAt(i)]++;\n        }\n        for (int i = 0; i < A.length(); i++) {\n            char c = A.charAt(i);\n            // No unused copy of c is left in B\n            if (remaining[c] == 0) return false;\n            remaining[c]--;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canFormString(self, A: str, B: str) -> bool:\n        if len(A) > len(B):\n            return False\n        remaining = Counter(B)\n        for c in A:\n            # No unused copy of c is left in B\n            if remaining[c] == 0:\n                return False\n            remaining[c] -= 1\n        return True",
+     "javascript": "/**\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canFormString = function(A, B) {\n    if (A.length > B.length) return false;\n    const remaining = new Map();\n    for (const c of B) {\n        remaining.set(c, (remaining.get(c) || 0) + 1);\n    }\n    for (const c of A) {\n        const left = remaining.get(c) || 0;\n        // No unused copy of c is left in B\n        if (left === 0) return false;\n        remaining.set(c, left - 1);\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), one pass over each string."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, since the table is bounded by the size of the character set, not by the string lengths."
+  }
+ ]
+}

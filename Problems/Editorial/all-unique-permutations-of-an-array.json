@@ -1,0 +1,226 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Generate All, Remove Duplicates"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every permutation comes from choosing the positions of `arr` in some order. If we try every order, we cannot miss an answer. Equal values make some orders produce the same sequence, so a set keeps only one copy of each."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build a sequence one element at a time with recursion. A `used` array records which positions are already in the sequence. At each step, try every unused position, add its value, recurse, and then undo the choice so the next position can be tried."
+  },
+  {
+   "type": "p5",
+   "text": "When the sequence has `n` values, store a copy in a set. At the end, return the distinct sequences in sorted order. An ordered set does this automatically. With a hash-based set, sort after collecting."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 1]`, the six position orders produce `121, 112, 211, 211, 112, 121`. The set keeps only `112`, `121` and `211`, which is the expected output in order."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but wasteful. With nine equal values, it builds 362,880 sequences to keep just one."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Keep a current sequence and a `used` flag for each position.",
+    "Try every unused position, recurse, then undo the choice.",
+    "When the sequence has length `n`, add a copy to the set.",
+    "Return the set's contents in sorted order."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    void build(vector<int>& arr, vector<bool>& used, vector<int>& cur, set<vector<int>>& found) {\n        if (cur.size() == arr.size()) {\n            found.insert(cur);\n            return;\n        }\n        for (int i = 0; i < (int)arr.size(); i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            cur.push_back(arr[i]);\n            build(arr, used, cur, found);\n            cur.pop_back();\n            used[i] = false;\n        }\n    }\npublic:\n    vector<vector<int>> uniquePerms(int n, vector<int>& arr) {\n        vector<bool> used(n, false);\n        vector<int> cur;\n        set<vector<int>> found; // ordered and duplicate-free\n        build(arr, used, cur, found);\n        return vector<vector<int>>(found.begin(), found.end());\n    }\n};",
+     "java": "class Solution {\n    public int[][] uniquePerms(int n, int[] arr) {\n        TreeSet<int[]> found = new TreeSet<>(Arrays::compare); // ordered and duplicate-free\n        build(arr, new boolean[n], new int[n], 0, found);\n        return found.toArray(new int[0][]);\n    }\n\n    private void build(int[] arr, boolean[] used, int[] cur, int depth, TreeSet<int[]> found) {\n        if (depth == arr.length) {\n            found.add(cur.clone());\n            return;\n        }\n        for (int i = 0; i < arr.length; i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            cur[depth] = arr[i];\n            build(arr, used, cur, depth + 1, found);\n            used[i] = false;\n        }\n    }\n}",
+     "python": "class Solution:\n    def uniquePerms(self, n: int, arr: List[int]) -> List[List[int]]:\n        found = set()\n        used = [False] * n\n        cur = []\n\n        def build():\n            if len(cur) == n:\n                found.add(tuple(cur))\n                return\n            for i in range(n):\n                if used[i]:\n                    continue\n                used[i] = True\n                cur.append(arr[i])\n                build()\n                cur.pop()\n                used[i] = False\n\n        build()\n        return [list(p) for p in sorted(found)]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number[][]}\n */\nvar uniquePerms = function(n, arr) {\n    const found = new Map(); // text key -> one copy of each sequence\n    const used = new Array(n).fill(false);\n    const cur = [];\n\n    const build = () => {\n        if (cur.length === n) {\n            found.set(cur.join(\",\"), cur.slice());\n            return;\n        }\n        for (let i = 0; i < n; i++) {\n            if (used[i]) continue;\n            used[i] = true;\n            cur.push(arr[i]);\n            build();\n            cur.pop();\n            used[i] = false;\n        }\n    };\n\n    build();\n    return [...found.values()].sort((a, b) => {\n        for (let i = 0; i < n; i++) {\n            if (a[i] !== b[i]) return a[i] - b[i];\n        }\n        return 0;\n    });\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · n! · log U), where U is the number of unique permutations, because each of the n! sequences of length n is built and stored, and sorting or ordered insertion adds the log factor."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n · U) for the set, plus O(n) for the recursion."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Backtracking That Skips Duplicates"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Duplicates appear when two equal values take turns filling the same slot. If we sort the array, equal values sit next to each other. We can then force them to be used from left to right, so each sequence is built exactly once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort `arr` and backtrack as before. Add one rule: skip position `i` if `arr[i]` equals `arr[i-1]` and position `i-1` is not used."
+  },
+  {
+   "type": "p5",
+   "text": "In that situation, the earlier copy is still available. Choosing it for this slot covers every sequence that the later copy could produce. If position `i-1` is already used, the later copy is the next one in line, so it is allowed."
+  },
+  {
+   "type": "p5",
+   "text": "No set is needed. No final sort is needed either, because smaller values are tried first at every slot. Sequences therefore appear in sorted order."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 1]`, sorting gives `[1, 1, 2]`. For the first slot, position 0 (value 1) is tried. Position 1 (also 1) is skipped because position 0 is unused. Position 2 (value 2) is tried. Starting with 1 yields `112` and then `121`. Starting with 2 yields only `211`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array.",
+    "Try unused positions from left to right for each slot.",
+    "Skip a value equal to its left neighbor if that neighbor is unused.",
+    "Recurse, then undo the choice.",
+    "Record the sequence when it has length `n`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    void build(vector<int>& arr, vector<bool>& used, vector<int>& cur, vector<vector<int>>& res) {\n        if (cur.size() == arr.size()) {\n            res.push_back(cur);\n            return;\n        }\n        for (int i = 0; i < (int)arr.size(); i++) {\n            if (used[i]) continue;\n            // equal values must be used left to right\n            if (i > 0 && arr[i] == arr[i - 1] && !used[i - 1]) continue;\n            used[i] = true;\n            cur.push_back(arr[i]);\n            build(arr, used, cur, res);\n            cur.pop_back();\n            used[i] = false;\n        }\n    }\npublic:\n    vector<vector<int>> uniquePerms(int n, vector<int>& arr) {\n        sort(arr.begin(), arr.end());\n        vector<bool> used(n, false);\n        vector<int> cur;\n        vector<vector<int>> res;\n        build(arr, used, cur, res);\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[][] uniquePerms(int n, int[] arr) {\n        Arrays.sort(arr);\n        List<int[]> res = new ArrayList<>();\n        build(arr, new boolean[n], new int[n], 0, res);\n        return res.toArray(new int[0][]);\n    }\n\n    private void build(int[] arr, boolean[] used, int[] cur, int depth, List<int[]> res) {\n        if (depth == arr.length) {\n            res.add(cur.clone());\n            return;\n        }\n        for (int i = 0; i < arr.length; i++) {\n            if (used[i]) continue;\n            // equal values must be used left to right\n            if (i > 0 && arr[i] == arr[i - 1] && !used[i - 1]) continue;\n            used[i] = true;\n            cur[depth] = arr[i];\n            build(arr, used, cur, depth + 1, res);\n            used[i] = false;\n        }\n    }\n}",
+     "python": "class Solution:\n    def uniquePerms(self, n: int, arr: List[int]) -> List[List[int]]:\n        arr.sort()\n        res = []\n        used = [False] * n\n        cur = []\n\n        def build():\n            if len(cur) == n:\n                res.append(cur[:])\n                return\n            for i in range(n):\n                if used[i]:\n                    continue\n                # equal values must be used left to right\n                if i > 0 and arr[i] == arr[i - 1] and not used[i - 1]:\n                    continue\n                used[i] = True\n                cur.append(arr[i])\n                build()\n                cur.pop()\n                used[i] = False\n\n        build()\n        return res",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number[][]}\n */\nvar uniquePerms = function(n, arr) {\n    arr.sort((a, b) => a - b);\n    const res = [];\n    const used = new Array(n).fill(false);\n    const cur = [];\n\n    const build = () => {\n        if (cur.length === n) {\n            res.push(cur.slice());\n            return;\n        }\n        for (let i = 0; i < n; i++) {\n            if (used[i]) continue;\n            // equal values must be used left to right\n            if (i > 0 && arr[i] === arr[i - 1] && !used[i - 1]) continue;\n            used[i] = true;\n            cur.push(arr[i]);\n            build();\n            cur.pop();\n            used[i] = false;\n        }\n    };\n\n    build();\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n² · U), because there are at most U different prefixes of each length, and each prefix scans n positions."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the recursion and flags, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Next Permutation In Order"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is a sorted list, so we can start with the smallest sequence and repeatedly jump to the next larger one. To get the very next one, keep the longest possible prefix and increase the rest by as little as possible. Equal values never create repeats, because every jump gives a strictly larger sequence."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array and record it. Then transform it in place."
+  },
+  {
+   "type": "p5",
+   "text": "Look from the right for the first index `i` with `a[i] < a[i+1]`. Everything after `i` is in non-increasing order, so that suffix is already as large as it can be. The value at `i` must grow."
+  },
+  {
+   "type": "p5",
+   "text": "To grow it as little as possible, find the rightmost value greater than `a[i]` and swap the two. The suffix is still non-increasing. Reverse it to make it as small as possible."
+  },
+  {
+   "type": "p5",
+   "text": "If no index `i` exists, the whole array is non-increasing. It is the largest sequence, so we stop."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 1]`, start at `[1, 1, 2]`. Here `i = 1`, and swapping 1 with 2 gives `[1, 2, 1]`. Next, `i = 0`. The rightmost value greater than 1 is the 2. Swapping gives `[2, 1, 1]`, and reversing the suffix `[1, 1]` changes nothing. No further `i` exists, so we have all three."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array and save a copy.",
+    "Find the rightmost `i` with `a[i] < a[i+1]`; stop if none.",
+    "Find the rightmost `j` with `a[j] > a[i]`.",
+    "Swap `a[i]` and `a[j]`.",
+    "Reverse everything after `i`, save a copy, and repeat."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> uniquePerms(int n, vector<int>& arr) {\n        sort(arr.begin(), arr.end());\n        vector<vector<int>> res;\n        while (true) {\n            res.push_back(arr);\n            int i = n - 2;\n            while (i >= 0 && arr[i] >= arr[i + 1]) i--;\n            if (i < 0) break; // largest sequence reached\n            int j = n - 1;\n            while (arr[j] <= arr[i]) j--;\n            swap(arr[i], arr[j]);\n            reverse(arr.begin() + i + 1, arr.end());\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[][] uniquePerms(int n, int[] arr) {\n        Arrays.sort(arr);\n        List<int[]> res = new ArrayList<>();\n        while (true) {\n            res.add(arr.clone());\n            int i = n - 2;\n            while (i >= 0 && arr[i] >= arr[i + 1]) i--;\n            if (i < 0) break; // largest sequence reached\n            int j = n - 1;\n            while (arr[j] <= arr[i]) j--;\n            swap(arr, i, j);\n            for (int l = i + 1, r = n - 1; l < r; l++, r--) {\n                swap(arr, l, r);\n            }\n        }\n        return res.toArray(new int[0][]);\n    }\n\n    private void swap(int[] a, int i, int j) {\n        int t = a[i];\n        a[i] = a[j];\n        a[j] = t;\n    }\n}",
+     "python": "class Solution:\n    def uniquePerms(self, n: int, arr: List[int]) -> List[List[int]]:\n        arr.sort()\n        res = []\n        while True:\n            res.append(arr[:])\n            i = n - 2\n            while i >= 0 and arr[i] >= arr[i + 1]:\n                i -= 1\n            if i < 0:  # largest sequence reached\n                return res\n            j = n - 1\n            while arr[j] <= arr[i]:\n                j -= 1\n            arr[i], arr[j] = arr[j], arr[i]\n            arr[i + 1:] = arr[:i:-1]  # reverse the suffix",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number[][]}\n */\nvar uniquePerms = function(n, arr) {\n    arr.sort((a, b) => a - b);\n    const res = [];\n    while (true) {\n        res.push(arr.slice());\n        let i = n - 2;\n        while (i >= 0 && arr[i] >= arr[i + 1]) i--;\n        if (i < 0) break; // largest sequence reached\n        let j = n - 1;\n        while (arr[j] <= arr[i]) j--;\n        [arr[i], arr[j]] = [arr[j], arr[i]];\n        for (let l = i + 1, r = n - 1; l < r; l++, r--) {\n            [arr[l], arr[r]] = [arr[r], arr[l]];\n        }\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · U), because each unique permutation takes O(n) work to create and copy, which matches the size of the output."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output, since the array is changed in place."
+  }
+ ]
+}

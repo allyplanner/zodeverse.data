@@ -1,0 +1,222 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Flatten Into A List"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An inorder traversal (left subtree, node, right subtree) visits a BST from smallest to largest. So you can walk the whole tree once, save the values in a list, and let the iterator read that list from front to back."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The function returns every value that repeated `next()` calls would produce. That is exactly the saved list."
+  },
+  {
+   "type": "p5",
+   "text": "In an iterator class, the constructor would build the list and keep an index. `next()` would return the value at the index and move it forward. `hasNext()` would check whether the index is still inside the list."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `10 5 null 2`, the root 10 has left child 5, and 5 has left child 2. The traversal goes down to 2 first and records it. It then records 5 on the way back, and 10 last. The result is `[2, 5, 10]`."
+  },
+  {
+   "type": "p5",
+   "text": "The weakness is that all N values are prepared up front, even if the caller only asks for one."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list.",
+    "Recursively traverse the left subtree.",
+    "Append the current node's value.",
+    "Recursively traverse the right subtree.",
+    "Return the list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> bstIterator(TreeNode* root) {\n        vector<int> values;\n        inorder(root, values);\n        return values;\n    }\n\nprivate:\n    void inorder(TreeNode* node, vector<int>& values) {\n        if (!node) return;\n        inorder(node->left, values);\n        values.push_back(node->val);\n        inorder(node->right, values);\n    }\n};",
+     "java": "class Solution {\n    public int[] bstIterator(TreeNode root) {\n        List<Integer> values = new ArrayList<>();\n        inorder(root, values);\n        return values.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    private void inorder(TreeNode node, List<Integer> values) {\n        if (node == null) return;\n        inorder(node.left, values);\n        values.add(node.val);\n        inorder(node.right, values);\n    }\n}",
+     "python": "class Solution:\n    def bstIterator(self, root: Optional[TreeNode]) -> List[int]:\n        import sys\n        # A chain-shaped tree can be 10^4 levels deep.\n        sys.setrecursionlimit(20000)\n        values = []\n\n        def inorder(node):\n            if not node:\n                return\n            inorder(node.left)\n            values.append(node.val)\n            inorder(node.right)\n\n        inorder(root)\n        return values",
+     "javascript": "var bstIterator = function(root) {\n    const values = [];\n    const inorder = (node) => {\n        if (!node) return;\n        inorder(node.left);\n        values.push(node.val);\n        inorder(node.right);\n    };\n    inorder(root);\n    return values;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the stored list and the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Stack Of Left Nodes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The next smallest value is always the deepest unvisited node on a left path. A stack can remember that path, so the traversal can pause after each value and resume later. You only store the nodes waiting their turn, not the whole tree."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "At the start, push the root, its left child, that child's left child, and so on. The top of the stack is now the smallest node."
+  },
+  {
+   "type": "p5",
+   "text": "`next()` pops the top node. Everything in its right subtree is larger than it but smaller than the node below it on the stack. So push the right child and its whole left path. `hasNext()` is true while the stack is not empty."
+  },
+  {
+   "type": "p5",
+   "text": "For `10 5 null 2`, the initial stack is `[10, 5, 2]`, with 2 on top. Pop 2, then 5, then 10. None has a right child, so nothing new is pushed. The output is `[2, 5, 10]`."
+  },
+  {
+   "type": "p5",
+   "text": "Each node is pushed and popped once, so `next()` costs O(1) on average."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the root and its entire left path.",
+    "While the stack is not empty, pop the top node.",
+    "Record its value.",
+    "Push its right child and that child's left path."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> bstIterator(TreeNode* root) {\n        stack<TreeNode*> path;\n        auto pushLeft = [&](TreeNode* node) {\n            for (; node; node = node->left) path.push(node);\n        };\n\n        pushLeft(root);\n        vector<int> result;\n        while (!path.empty()) {          // hasNext\n            TreeNode* node = path.top(); // next\n            path.pop();\n            result.push_back(node->val);\n            pushLeft(node->right);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] bstIterator(TreeNode root) {\n        Deque<TreeNode> path = new ArrayDeque<>();\n        pushLeft(root, path);\n\n        List<Integer> result = new ArrayList<>();\n        while (!path.isEmpty()) {       // hasNext\n            TreeNode node = path.pop(); // next\n            result.add(node.val);\n            pushLeft(node.right, path);\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    private void pushLeft(TreeNode node, Deque<TreeNode> path) {\n        for (; node != null; node = node.left) path.push(node);\n    }\n}",
+     "python": "class Solution:\n    def bstIterator(self, root: Optional[TreeNode]) -> List[int]:\n        path = []\n\n        def push_left(node):\n            while node:\n                path.append(node)\n                node = node.left\n\n        push_left(root)\n        result = []\n        while path:            # hasNext\n            node = path.pop()  # next\n            result.append(node.val)\n            push_left(node.right)\n        return result",
+     "javascript": "var bstIterator = function(root) {\n    const path = [];\n    const pushLeft = (node) => {\n        for (; node; node = node.left) path.push(node);\n    };\n\n    pushLeft(root);\n    const result = [];\n    while (path.length > 0) {    // hasNext\n        const node = path.pop(); // next\n        result.push(node.val);\n        pushLeft(node.right);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) in total, so O(1) amortized per `next()`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H) for the stack, where H is the tree height, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Morris Threaded Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The stack exists only to find the way back up after finishing a left subtree. The last node of that subtree has an empty right pointer. You can temporarily point it back to the parent, so no stack is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one pointer, `cur`. If `cur` has no left child, output it and move right. Otherwise, find its predecessor: the rightmost node in its left subtree."
+  },
+  {
+   "type": "p5",
+   "text": "If the predecessor's right pointer is empty, link it to `cur` and go left. If it already points to `cur`, the left subtree is done. Remove the link, output `cur`, and move right."
+  },
+  {
+   "type": "p5",
+   "text": "For `10 5 null 2`, link 5 to 10 and move to 5. Then link 2 to 5 and move to 2. Output 2 and follow its link to 5. Remove that link, output 5, and follow the link to 10. Remove it and output 10."
+  },
+  {
+   "type": "p5",
+   "text": "`hasNext()` is simply `cur` not being empty. The tree is altered during iteration, but it is fully restored after a complete traversal."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start `cur` at the root.",
+    "With no left child, record `cur` and go right.",
+    "Otherwise, find the rightmost node of the left subtree.",
+    "If unlinked, link it to `cur` and go left.",
+    "If linked, unlink it, record `cur`, and go right."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> bstIterator(TreeNode* root) {\n        vector<int> result;\n        TreeNode* cur = root;\n        while (cur) {\n            if (cur->left) {\n                TreeNode* pred = cur->left;\n                while (pred->right && pred->right != cur) pred = pred->right;\n                if (!pred->right) {\n                    pred->right = cur; // thread back to cur\n                    cur = cur->left;\n                    continue;\n                }\n                pred->right = nullptr; // left side done, restore\n            }\n            result.push_back(cur->val);\n            cur = cur->right;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] bstIterator(TreeNode root) {\n        List<Integer> result = new ArrayList<>();\n        TreeNode cur = root;\n        while (cur != null) {\n            if (cur.left != null) {\n                TreeNode pred = cur.left;\n                while (pred.right != null && pred.right != cur) pred = pred.right;\n                if (pred.right == null) {\n                    pred.right = cur; // thread back to cur\n                    cur = cur.left;\n                    continue;\n                }\n                pred.right = null; // left side done, restore\n            }\n            result.add(cur.val);\n            cur = cur.right;\n        }\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def bstIterator(self, root: Optional[TreeNode]) -> List[int]:\n        result = []\n        cur = root\n        while cur:\n            if cur.left:\n                pred = cur.left\n                while pred.right and pred.right is not cur:\n                    pred = pred.right\n                if not pred.right:\n                    pred.right = cur  # thread back to cur\n                    cur = cur.left\n                    continue\n                pred.right = None  # left side done, restore\n            result.append(cur.val)\n            cur = cur.right\n        return result",
+     "javascript": "var bstIterator = function(root) {\n    const result = [];\n    let cur = root;\n    while (cur) {\n        if (cur.left) {\n            let pred = cur.left;\n            while (pred.right && pred.right !== cur) pred = pred.right;\n            if (!pred.right) {\n                pred.right = cur; // thread back to cur\n                cur = cur.left;\n                continue;\n            }\n            pred.right = null; // left side done, restore\n        }\n        result.push(cur.val);\n        cur = cur.right;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each edge is walked only a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  }
+ ]
+}

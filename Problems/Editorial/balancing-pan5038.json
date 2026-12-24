@@ -1,0 +1,161 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Placement"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each power is one weight, so it can be used at most once. (With unlimited copies, T copies of 1 would always work.) A weight on both pans cancels out, so each weight is added to the sum, subtracted from it, or skipped, and we can try all three."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "We need T to equal a signed sum of distinct powers. If `a = 1`, every power weighs 1 and there are as many as we like, so the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, only powers up to `2T` are needed. For `a >= 3`, all smaller powers together weigh less than half of the largest one used. So a largest weight above `2T` could never come back down to T. For `a = 2`, the ordinary binary form of T already works with small powers."
+  },
+  {
+   "type": "p5",
+   "text": "This leaves at most 11 weights. A recursive search tracks the amount still to be formed. It succeeds if that amount is 0 after all weights are decided."
+  },
+  {
+   "type": "p5",
+   "text": "For `T = 5, a = 3`, the weights are 1, 3 and 9. Subtracting 1 leaves 6. Subtracting 3 leaves 9. Adding 9 leaves 0. So `5 + 1 + 3 = 9`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return true if `a` is 1.",
+    "List the powers of `a` that are at most `2T`.",
+    "For each weight, try skipping it, adding it, or subtracting it.",
+    "After the last weight, check whether the remaining amount is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // Can rest be formed using weights from index i onward?\n    bool search(const vector<int>& w, int i, int rest) {\n        if (i == (int)w.size()) return rest == 0;\n        return search(w, i + 1, rest)\n            || search(w, i + 1, rest - w[i])\n            || search(w, i + 1, rest + w[i]);\n    }\npublic:\n    bool balancingPan(int T, int a) {\n        if (a == 1) return true;\n        vector<int> w;\n        for (int p = 1; p <= 2 * T; p *= a) w.push_back(p);\n        return search(w, 0, T);\n    }\n};",
+     "java": "class Solution {\n    public boolean balancingPan(int T, int a) {\n        if (a == 1) return true;\n        List<Integer> w = new ArrayList<>();\n        for (int p = 1; p <= 2 * T; p *= a) w.add(p);\n        return search(w, 0, T);\n    }\n\n    // Can rest be formed using weights from index i onward?\n    private boolean search(List<Integer> w, int i, int rest) {\n        if (i == w.size()) return rest == 0;\n        return search(w, i + 1, rest)\n            || search(w, i + 1, rest - w.get(i))\n            || search(w, i + 1, rest + w.get(i));\n    }\n}",
+     "python": "class Solution:\n    def balancingPan(self, T: int, a: int) -> bool:\n        if a == 1:\n            return True\n        w = []\n        p = 1\n        while p <= 2 * T:\n            w.append(p)\n            p *= a\n\n        # Can rest be formed using weights from index i onward?\n        def search(i, rest):\n            if i == len(w):\n                return rest == 0\n            return (search(i + 1, rest)\n                    or search(i + 1, rest - w[i])\n                    or search(i + 1, rest + w[i]))\n\n        return search(0, T)",
+     "javascript": "/**\n * @param {number} T\n * @param {number} a\n * @return {boolean}\n */\nvar balancingPan = function(T, a) {\n    if (a === 1) return true;\n    const w = [];\n    for (let p = 1; p <= 2 * T; p *= a) w.push(p);\n\n    // Can rest be formed using weights from index i onward?\n    const search = (i, rest) => {\n        if (i === w.length) return rest === 0;\n        return search(i + 1, rest)\n            || search(i + 1, rest - w[i])\n            || search(i + 1, rest + w[i]);\n    };\n    return search(0, T);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(3^k), where k is the number of powers up to 2T (at most 11)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the power list and recursion."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Peel Off Base Digits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every weight except 1 is a multiple of `a`. So the weight 1 alone must fix the remainder of T when divided by `a`. After that, we can divide everything by `a` and face the same problem with a smaller target."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Look at `T % a`:"
+  },
+  {
+   "type": "p5",
+   "text": "- If it is 0, skip the current smallest weight. The new target is `T / a`."
+  },
+  {
+   "type": "p5",
+   "text": "- If it is 1, use the weight to cover that 1. The new target is `(T - 1) / a`."
+  },
+  {
+   "type": "p5",
+   "text": "- If it is `a - 1`, put the weight on the same pan as T. This rounds T up, and the new target is `(T + 1) / a`."
+  },
+  {
+   "type": "p5",
+   "text": "- Any other remainder cannot be fixed, so the answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "When `a = 2`, remainder 1 fits two cases. Either choice works, since repeatedly taking 1 away just writes T in binary. When `a = 1`, the answer is true, and dividing would never shrink T."
+  },
+  {
+   "type": "p5",
+   "text": "For `T = 11, a = 4`, the remainder is 3, so T becomes 3. The remainder is 3 again, so T becomes 1. The remainder is now 1, so T becomes 0. The answer is true: `11 + 1 + 4 = 16`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return true if `a` is 1.",
+    "While `T > 0`, compute `r = T % a`.",
+    "If `r` is 0 or 1, set `T` to `T / a`, rounding down.",
+    "Else if `r` is `a - 1`, set `T` to `T / a + 1`.",
+    "Otherwise return false. If the loop finishes, return true."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool balancingPan(int T, int a) {\n        if (a == 1) return true;\n        while (T > 0) {\n            int r = T % a;\n            if (r == 0 || r == 1) T /= a;      // skip, or cover the 1\n            else if (r == a - 1) T = T / a + 1; // round up\n            else return false;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean balancingPan(int T, int a) {\n        if (a == 1) return true;\n        while (T > 0) {\n            int r = T % a;\n            if (r == 0 || r == 1) T /= a;      // skip, or cover the 1\n            else if (r == a - 1) T = T / a + 1; // round up\n            else return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def balancingPan(self, T: int, a: int) -> bool:\n        if a == 1:\n            return True\n        while T > 0:\n            r = T % a\n            if r == 0 or r == 1:    # skip, or cover the 1\n                T //= a\n            elif r == a - 1:        # round up\n                T = T // a + 1\n            else:\n                return False\n        return True",
+     "javascript": "/**\n * @param {number} T\n * @param {number} a\n * @return {boolean}\n */\nvar balancingPan = function(T, a) {\n    if (a === 1) return true;\n    while (T > 0) {\n        const r = T % a;\n        if (r === 0 || r === 1) T = Math.floor(T / a); // skip, or cover the 1\n        else if (r === a - 1) T = Math.floor(T / a) + 1; // round up\n        else return false;\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log T), because T shrinks by about a factor of `a` each step."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers."
+  }
+ ]
+}

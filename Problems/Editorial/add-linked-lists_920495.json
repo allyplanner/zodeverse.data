@@ -1,0 +1,220 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Digits to Arrays"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We add by hand from the rightmost digit, but a linked list only lets us walk from the left. Copying the digits into arrays lets us read them backwards. We cannot turn a whole list into one integer, because a number with 50,000 digits does not fit in normal integer types."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The samples show that the head holds the leftmost digit. So `5 6 3` means 563."
+  },
+  {
+   "type": "p5",
+   "text": "Copy each list into an array. Start at the last index of both arrays. Add the two digits and the carry. Keep `sum % 10` as the new digit and `sum / 10` as the next carry. A finished array contributes nothing."
+  },
+  {
+   "type": "p5",
+   "text": "We produce digits from right to left. So each new node goes in front of the result, which leaves the list in the correct order."
+  },
+  {
+   "type": "p5",
+   "text": "For `5 6 3` and `8 4 2`: 3 + 2 = 5, giving the list `5`. Then 6 + 4 = 10, giving `0 5` with carry 1. Then 5 + 8 + 1 = 14, giving `4 0 5` with carry 1. The last carry gives `1 4 0 5`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the digits of both lists into two arrays.",
+    "Set an index at the end of each array.",
+    "Add the current digits and the carry.",
+    "Put a node with `sum % 10` in front of the result.",
+    "Repeat while either array has digits or the carry is not zero."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addTwoNumbers(ListNode* head1, ListNode* head2) {\n        vector<int> a, b;\n        for (ListNode* p = head1; p; p = p->next) a.push_back(p->val);\n        for (ListNode* p = head2; p; p = p->next) b.push_back(p->val);\n\n        int i = (int)a.size() - 1, j = (int)b.size() - 1, carry = 0;\n        ListNode* head = nullptr;\n        while (i >= 0 || j >= 0 || carry) {\n            int sum = carry;\n            if (i >= 0) sum += a[i--];\n            if (j >= 0) sum += b[j--];\n            head = new ListNode(sum % 10, head); // prepend\n            carry = sum / 10;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode addTwoNumbers(ListNode head1, ListNode head2) {\n        List<Integer> a = new ArrayList<>(), b = new ArrayList<>();\n        for (ListNode p = head1; p != null; p = p.next) a.add(p.val);\n        for (ListNode p = head2; p != null; p = p.next) b.add(p.val);\n\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        ListNode head = null;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += a.get(i--);\n            if (j >= 0) sum += b.get(j--);\n            head = new ListNode(sum % 10, head); // prepend\n            carry = sum / 10;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def addTwoNumbers(self, head1: Optional[ListNode], head2: Optional[ListNode]) -> Optional[ListNode]:\n        def digits(node):\n            result = []\n            while node:\n                result.append(node.val)\n                node = node.next\n            return result\n\n        a, b = digits(head1), digits(head2)\n        head, carry = None, 0\n        while a or b or carry:\n            total = carry\n            if a:\n                total += a.pop()\n            if b:\n                total += b.pop()\n            carry, digit = divmod(total, 10)\n            head = ListNode(digit, head)  # prepend\n        return head",
+     "javascript": "var addTwoNumbers = function(head1, head2) {\n    const digits = (node) => {\n        const result = [];\n        for (; node; node = node.next) result.push(node.val);\n        return result;\n    };\n\n    const a = digits(head1), b = digits(head2);\n    let head = null, carry = 0;\n    while (a.length || b.length || carry) {\n        let sum = carry;\n        if (a.length) sum += a.pop();\n        if (b.length) sum += b.pop();\n        head = new ListNode(sum % 10, head); // prepend\n        carry = Math.floor(sum / 10);\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each digit is copied once and added once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + m) for the two arrays, not counting the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Reverse the Input Lists"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The arrays exist only so we can read the digits backwards. Reversing each list in place does the same job. After that, the heads are the rightmost digits and we can add while walking forward."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "To reverse a list, walk through it and point each node back to the node before it. This needs only a few pointers. Note that it changes the input lists."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk both reversed lists together. Add the digits and the carry, and put each new node in front of the result. The result therefore ends up with the leftmost digit at its head, so it needs no extra reversal."
+  },
+  {
+   "type": "p5",
+   "text": "For `4 8` and `8 4 1`, reversing gives `8 4` and `1 4 8`. Now 8 + 1 = 9, giving `9`. Then 4 + 4 = 8, giving `8 9`. Then only the 8 is left, giving `8 8 9`. There is no carry, so this is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Reverse the first list.",
+    "Reverse the second list.",
+    "Walk both lists together, adding digits and carry.",
+    "Put each new digit in front of the result.",
+    "Continue until both lists end and the carry is zero."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    ListNode* reverseList(ListNode* node) {\n        ListNode* prev = nullptr;\n        while (node) {\n            ListNode* next = node->next;\n            node->next = prev;\n            prev = node;\n            node = next;\n        }\n        return prev;\n    }\n\npublic:\n    ListNode* addTwoNumbers(ListNode* head1, ListNode* head2) {\n        ListNode* a = reverseList(head1);\n        ListNode* b = reverseList(head2);\n        ListNode* head = nullptr;\n        int carry = 0;\n        while (a || b || carry) {\n            int sum = carry;\n            if (a) { sum += a->val; a = a->next; }\n            if (b) { sum += b->val; b = b->next; }\n            head = new ListNode(sum % 10, head); // prepend\n            carry = sum / 10;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    private ListNode reverseList(ListNode node) {\n        ListNode prev = null;\n        while (node != null) {\n            ListNode next = node.next;\n            node.next = prev;\n            prev = node;\n            node = next;\n        }\n        return prev;\n    }\n\n    public ListNode addTwoNumbers(ListNode head1, ListNode head2) {\n        ListNode a = reverseList(head1);\n        ListNode b = reverseList(head2);\n        ListNode head = null;\n        int carry = 0;\n        while (a != null || b != null || carry > 0) {\n            int sum = carry;\n            if (a != null) { sum += a.val; a = a.next; }\n            if (b != null) { sum += b.val; b = b.next; }\n            head = new ListNode(sum % 10, head); // prepend\n            carry = sum / 10;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def addTwoNumbers(self, head1: Optional[ListNode], head2: Optional[ListNode]) -> Optional[ListNode]:\n        def reverse(node):\n            prev = None\n            while node:\n                node.next, prev, node = prev, node, node.next\n            return prev\n\n        a, b = reverse(head1), reverse(head2)\n        head, carry = None, 0\n        while a or b or carry:\n            total = carry\n            if a:\n                total += a.val\n                a = a.next\n            if b:\n                total += b.val\n                b = b.next\n            carry, digit = divmod(total, 10)\n            head = ListNode(digit, head)  # prepend\n        return head",
+     "javascript": "var addTwoNumbers = function(head1, head2) {\n    const reverse = (node) => {\n        let prev = null;\n        while (node) {\n            const next = node.next;\n            node.next = prev;\n            prev = node;\n            node = next;\n        }\n        return prev;\n    };\n\n    let a = reverse(head1), b = reverse(head2);\n    let head = null, carry = 0;\n    while (a || b || carry) {\n        let sum = carry;\n        if (a) { sum += a.val; a = a.next; }\n        if (b) { sum += b.val; b = b.next; }\n        head = new ListNode(sum % 10, head); // prepend\n        carry = Math.floor(sum / 10);\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each list is walked twice."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Forward Pass, Delayed Carry"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We can add from left to right if we fix carries as they appear. A carry turns every trailing 9 into 0 and adds 1 to the closest digit before them that is not 9. So we only need to remember the last result node whose digit is not 9."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count both lengths so the digits line up on the right. The shorter number contributes 0 until its first digit is reached. Start the result with a 0 node to hold a possible final carry."
+  },
+  {
+   "type": "p5",
+   "text": "For each position, add the two digits. If the sum is 10 or more, add 1 to the remembered node, set every node after it to 0, and subtract 10 from the sum. Then append the digit. If it is not 9, remember this new node."
+  },
+  {
+   "type": "p5",
+   "text": "A digit produced with a carry is at most 8, so it becomes the remembered node. Nodes turned into 0 are now behind it and are never changed by this reset again."
+  },
+  {
+   "type": "p5",
+   "text": "For `7 5 9 4 6` and `8 4`, the position sums are 7, 5, 9, 12, 10. After three digits the result is `0 7 5 9`, and the remembered node is 5. The sum 12 changes 5 to 6 and 9 to 0, then appends 2. The sum 10 changes 2 to 3 and appends 0. Skipping the leading 0 gives `7 6 0 3 0`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count the length of both lists.",
+    "Create a 0 node and remember it as the last non-9 node.",
+    "For each position, add the digits that exist there.",
+    "On a carry, increase the remembered node and zero all nodes after it.",
+    "Append the digit, and remember it if it is not 9.",
+    "Skip the first node if it is still 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addTwoNumbers(ListNode* head1, ListNode* head2) {\n        int n = 0, m = 0;\n        for (ListNode* p = head1; p; p = p->next) n++;\n        for (ListNode* p = head2; p; p = p->next) m++;\n\n        ListNode* start = new ListNode(0);\n        ListNode* tail = start;\n        ListNode* lastNotNine = start;\n        for (int left = max(n, m); left > 0; left--) {\n            int sum = 0;\n            // a list joins once its length covers the remaining positions\n            if (left <= n) { sum += head1->val; head1 = head1->next; }\n            if (left <= m) { sum += head2->val; head2 = head2->next; }\n\n            if (sum >= 10) {\n                lastNotNine->val++;\n                for (ListNode* p = lastNotNine->next; p; p = p->next) p->val = 0;\n                sum -= 10;\n            }\n            tail->next = new ListNode(sum);\n            tail = tail->next;\n            if (sum != 9) lastNotNine = tail;\n        }\n        return start->val ? start : start->next;\n    }\n};",
+     "java": "class Solution {\n    private int length(ListNode node) {\n        int count = 0;\n        for (; node != null; node = node.next) count++;\n        return count;\n    }\n\n    public ListNode addTwoNumbers(ListNode head1, ListNode head2) {\n        int n = length(head1), m = length(head2);\n        ListNode start = new ListNode(0);\n        ListNode tail = start, lastNotNine = start;\n        for (int left = Math.max(n, m); left > 0; left--) {\n            int sum = 0;\n            // a list joins once its length covers the remaining positions\n            if (left <= n) { sum += head1.val; head1 = head1.next; }\n            if (left <= m) { sum += head2.val; head2 = head2.next; }\n\n            if (sum >= 10) {\n                lastNotNine.val++;\n                for (ListNode p = lastNotNine.next; p != null; p = p.next) p.val = 0;\n                sum -= 10;\n            }\n            tail.next = new ListNode(sum);\n            tail = tail.next;\n            if (sum != 9) lastNotNine = tail;\n        }\n        return start.val != 0 ? start : start.next;\n    }\n}",
+     "python": "class Solution:\n    def addTwoNumbers(self, head1: Optional[ListNode], head2: Optional[ListNode]) -> Optional[ListNode]:\n        def length(node):\n            count = 0\n            while node:\n                count += 1\n                node = node.next\n            return count\n\n        n, m = length(head1), length(head2)\n        start = tail = last_not_nine = ListNode(0)\n        for left in range(max(n, m), 0, -1):\n            total = 0\n            # a list joins once its length covers the remaining positions\n            if left <= n:\n                total += head1.val\n                head1 = head1.next\n            if left <= m:\n                total += head2.val\n                head2 = head2.next\n\n            if total >= 10:\n                last_not_nine.val += 1\n                node = last_not_nine.next\n                while node:\n                    node.val = 0\n                    node = node.next\n                total -= 10\n            tail.next = ListNode(total)\n            tail = tail.next\n            if total != 9:\n                last_not_nine = tail\n        return start if start.val else start.next",
+     "javascript": "var addTwoNumbers = function(head1, head2) {\n    const length = (node) => {\n        let count = 0;\n        for (; node; node = node.next) count++;\n        return count;\n    };\n\n    const n = length(head1), m = length(head2);\n    const start = new ListNode(0);\n    let tail = start, lastNotNine = start;\n    for (let left = Math.max(n, m); left > 0; left--) {\n        let sum = 0;\n        // a list joins once its length covers the remaining positions\n        if (left <= n) { sum += head1.val; head1 = head1.next; }\n        if (left <= m) { sum += head2.val; head2 = head2.next; }\n\n        if (sum >= 10) {\n            lastNotNine.val++;\n            for (let p = lastNotNine.next; p; p = p.next) p.val = 0;\n            sum -= 10;\n        }\n        tail.next = new ListNode(sum);\n        tail = tail.next;\n        if (sum !== 9) lastNotNine = tail;\n    }\n    return start.val ? start : start.next;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each result node is appended once and reset to 0 at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the result. The input lists stay unchanged."
+  }
+ ]
+}

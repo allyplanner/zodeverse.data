@@ -1,0 +1,140 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Jump Length"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A jump of length k lands on k, 2k, 3k and so on. So you land on an obstacle exactly when that obstacle is a multiple of k. The answer is the smallest k that divides none of the obstacles."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Try k = 2, 3, 4 and so on. Length 1 never works, because it lands on every point. For each k, check every obstacle with the remainder operator. The first k with no zero remainder is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "The search always ends. A k larger than the biggest obstacle cannot divide any obstacle."
+  },
+  {
+   "type": "p5",
+   "text": "For obstacles = [5, 3, 6, 7, 9], k = 2 fails because 6 % 2 = 0. k = 3 fails because 3 % 3 = 0. For k = 4, the remainders are 1, 3, 2, 3 and 1. None is zero, so the answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with k = 2.",
+    "Check whether any obstacle is divisible by k.",
+    "If one is, increase k by 1 and check again.",
+    "Otherwise, return k."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minJumpLength(vector<int>& obstacles) {\n        for (int k = 2; ; k++) {\n            bool safe = true;\n            for (int x : obstacles) {\n                // x is a multiple of k, so a jump lands on it\n                if (x % k == 0) {\n                    safe = false;\n                    break;\n                }\n            }\n            if (safe) return k;\n        }\n    }\n};",
+     "java": "class Solution {\n    public int minJumpLength(int[] obstacles) {\n        for (int k = 2; ; k++) {\n            boolean safe = true;\n            for (int x : obstacles) {\n                // x is a multiple of k, so a jump lands on it\n                if (x % k == 0) {\n                    safe = false;\n                    break;\n                }\n            }\n            if (safe) return k;\n        }\n    }\n}",
+     "python": "class Solution:\n    def minJumpLength(self, obstacles: List[int]) -> int:\n        k = 2\n        # advance while some obstacle is a multiple of k\n        while any(x % k == 0 for x in obstacles):\n            k += 1\n        return k",
+     "javascript": "/**\n * @param {number[]} obstacles\n * @return {number}\n */\nvar minJumpLength = function(obstacles) {\n    let k = 2;\n    // advance while some obstacle is a multiple of k\n    while (obstacles.some(x => x % k === 0)) {\n        k++;\n    }\n    return k;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N · K), where K is the answer, since each length may scan all N obstacles. K is at most the largest obstacle plus 1."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only the current length is stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mark Obstacles, Walk Landings"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of testing every obstacle against k, check only the points you would land on. If obstacles are marked in an array, each landing is checked instantly. A length k has only about M / k landings up to the largest obstacle M, so longer jumps get cheaper to test."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create an array where blocked[p] is true if there is an obstacle at p. For each k from 2, visit k, 2k, 3k and so on up to M. Stop at the first blocked point and try the next k. If you pass M without hitting one, return k."
+  },
+  {
+   "type": "p5",
+   "text": "For obstacles = [5, 3, 6, 7, 9], M = 9. With k = 2, points 2 and 4 are free, but 6 is blocked. With k = 3, point 3 is blocked. With k = 4, points 4 and 8 are free, and the next landing is past 9. The answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Adding M / k over all lengths gives about M log M in the worst case. This bound is much smaller than N · M. When the answer is very small, building the array can cost more than the direct scan of approach 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the largest obstacle M.",
+    "Mark every obstacle in an array of size M + 1.",
+    "For each k from 2, check the multiples of k up to M.",
+    "Return the first k whose multiples are all unmarked."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minJumpLength(vector<int>& obstacles) {\n        int top = *max_element(obstacles.begin(), obstacles.end());\n        vector<char> blocked(top + 1, 0);\n        for (int x : obstacles) blocked[x] = 1;\n\n        for (int k = 2; ; k++) {\n            int p = k;\n            // jump until an obstacle or past the last one\n            while (p <= top && !blocked[p]) p += k;\n            if (p > top) return k;\n        }\n    }\n};",
+     "java": "class Solution {\n    public int minJumpLength(int[] obstacles) {\n        int top = 0;\n        for (int x : obstacles) top = Math.max(top, x);\n        boolean[] blocked = new boolean[top + 1];\n        for (int x : obstacles) blocked[x] = true;\n\n        for (int k = 2; ; k++) {\n            int p = k;\n            // jump until an obstacle or past the last one\n            while (p <= top && !blocked[p]) p += k;\n            if (p > top) return k;\n        }\n    }\n}",
+     "python": "class Solution:\n    def minJumpLength(self, obstacles: List[int]) -> int:\n        blocked = bytearray(max(obstacles) + 1)\n        for x in obstacles:\n            blocked[x] = 1\n\n        k = 2\n        # the slice holds the marks at k, 2k, 3k, ...\n        while any(blocked[k::k]):\n            k += 1\n        return k",
+     "javascript": "/**\n * @param {number[]} obstacles\n * @return {number}\n */\nvar minJumpLength = function(obstacles) {\n    const top = Math.max(...obstacles);\n    const blocked = new Uint8Array(top + 1);\n    for (const x of obstacles) blocked[x] = 1;\n\n    for (let k = 2; ; k++) {\n        let p = k;\n        // jump until an obstacle or past the last one\n        while (p <= top && !blocked[p]) p += k;\n        if (p > top) return k;\n    }\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N + M log M), since marking takes N steps and all the walks together take at most about M log M."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the marked array."
+  }
+ ]
+}

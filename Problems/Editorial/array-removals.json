@@ -1,0 +1,139 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Minimum"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The elements we keep have some smallest value, and that value is one of the array elements. Once we fix it as `low`, we should keep every element in the range `[low, low + k]`, because keeping more never hurts. So we try each element as `low` and remember the largest group."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each element `low`, scan the whole array. Count the values `x` with `low <= x <= low + k`. The largest count is the most elements we can keep, so the answer is `n` minus that count."
+  },
+  {
+   "type": "p5",
+   "text": "Values smaller than `low` are not counted. They are covered when one of them takes its turn as the minimum."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr = [1, 5, 6, 2, 8]` with `k = 2`. For `low = 1`, the range is `[1, 3]`, which holds 1 and 2. For `low = 5`, the range is `[5, 7]`, which holds 5 and 6. No choice of `low` keeps more than 2 elements, so we remove `5 - 2 = 3`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best = 0`.",
+    "Pick each element in turn as `low`.",
+    "Count the elements between `low` and `low + k`, inclusive.",
+    "Update `best` with that count.",
+    "Return `n - best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minRemovals(vector<int>& arr, int k) {\n        int best = 0;\n        for (int low : arr) {\n            // Count elements that fit when low is the minimum\n            int count = 0;\n            for (int x : arr) {\n                if (x >= low && x <= low + k) count++;\n            }\n            best = max(best, count);\n        }\n        return arr.size() - best;\n    }\n};",
+     "java": "class Solution {\n    public int minRemovals(int[] arr, int k) {\n        int best = 0;\n        for (int low : arr) {\n            // Count elements that fit when low is the minimum\n            int count = 0;\n            for (int x : arr) {\n                if (x >= low && x <= low + k) count++;\n            }\n            best = Math.max(best, count);\n        }\n        return arr.length - best;\n    }\n}",
+     "python": "class Solution:\n    def minRemovals(self, arr: List[int], k: int) -> int:\n        best = 0\n        for low in arr:\n            # Count elements that fit when low is the minimum\n            count = sum(1 for x in arr if low <= x <= low + k)\n            best = max(best, count)\n        return len(arr) - best",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar minRemovals = function(arr, k) {\n    let best = 0;\n    for (const low of arr) {\n        // Count elements that fit when low is the minimum\n        let count = 0;\n        for (const x of arr) {\n            if (x >= low && x <= low + k) count++;\n        }\n        best = Math.max(best, count);\n    }\n    return arr.length - best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the n choices of minimum scans all n elements."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few counters are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Sliding Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, the values in any range `[low, low + k]` sit next to each other. So we only need the longest contiguous block whose last value minus first value is at most `k`. As the right end moves forward, the left end never has to move back, because a start that was too small stays too small for larger values."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the array. Move `right` across it one element at a time. While `arr[right] - arr[left] > k`, advance `left`. The window is then the longest valid block ending at `right`."
+  },
+  {
+   "type": "p5",
+   "text": "Take the first sample, `[1, 3, 4, 9, 10, 11, 12, 17, 20]` with `k = 4`. The window `[1, 3, 4]` has size 3. At 9, `left` jumps forward to 9. The window then grows to `[9, 10, 11, 12]`, size 4. At 17 and 20 the windows are smaller. We keep 4 elements and remove `9 - 4 = 5`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array.",
+    "Start with `left = 0` and `best = 0`.",
+    "Move `right` from the first index to the last.",
+    "While `arr[right] - arr[left] > k`, increase `left`.",
+    "Update `best` with `right - left + 1`.",
+    "Return `n - best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minRemovals(vector<int>& arr, int k) {\n        sort(arr.begin(), arr.end());\n        int n = arr.size(), left = 0, best = 0;\n        for (int right = 0; right < n; right++) {\n            // Shrink until the window is valid\n            while (arr[right] - arr[left] > k) left++;\n            best = max(best, right - left + 1);\n        }\n        return n - best;\n    }\n};",
+     "java": "class Solution {\n    public int minRemovals(int[] arr, int k) {\n        Arrays.sort(arr);\n        int left = 0, best = 0;\n        for (int right = 0; right < arr.length; right++) {\n            // Shrink until the window is valid\n            while (arr[right] - arr[left] > k) left++;\n            best = Math.max(best, right - left + 1);\n        }\n        return arr.length - best;\n    }\n}",
+     "python": "class Solution:\n    def minRemovals(self, arr: List[int], k: int) -> int:\n        arr.sort()\n        left = best = 0\n        for right in range(len(arr)):\n            # Shrink until the window is valid\n            while arr[right] - arr[left] > k:\n                left += 1\n            best = max(best, right - left + 1)\n        return len(arr) - best",
+     "javascript": "/**\n * @param {number[]} arr\n * @param {number} k\n * @return {number}\n */\nvar minRemovals = function(arr, k) {\n    arr.sort((a, b) => a - b);\n    let left = 0, best = 0;\n    for (let right = 0; right < arr.length; right++) {\n        // Shrink until the window is valid\n        while (arr[right] - arr[left] > k) left++;\n        best = Math.max(best, right - left + 1);\n    }\n    return arr.length - best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting. The window pass is O(n) because each pointer only moves forward."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case for the memory used by sorting."
+  }
+ ]
+}

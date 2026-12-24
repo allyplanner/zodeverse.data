@@ -1,0 +1,156 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Each Changed Bit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding 1 to `x` flips its trailing ones to 0 and turns its lowest 0 bit into 1. So `x OR (x + 1)` is just `x` with its lowest 0 bit set to 1. That means `x` and `nums[i]` differ by exactly one bit, so `x = p - 2^b` for some bit `b`, where `p = nums[i]`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Trying every `x` from 0 upward is too slow, because values reach 10^9. The observation above leaves only about 31 candidates per number."
+  },
+  {
+   "type": "p5",
+   "text": "Since `p` is at most 10^9, checking bits 30 down to 0 is enough. For each bit, form `x = p - (1 << b)`, skip it if it is negative, and test whether `x OR (x + 1)` equals `p`."
+  },
+  {
+   "type": "p5",
+   "text": "A larger `b` subtracts more and gives a smaller `x`. So when we go from high bits to low bits, the first candidate that passes is the minimum. If none passes, the answer is -1."
+  },
+  {
+   "type": "p5",
+   "text": "For `p = 11` (binary 1011), bits 30 to 4 give negative values. Bit 3 gives `x = 3`, but `3 OR 4 = 7`. Bit 2 gives `x = 7`, but `7 OR 8 = 15`. Bit 1 gives `x = 9`, and `9 OR 10 = 11`. The answer is 9."
+  },
+  {
+   "type": "p5",
+   "text": "For `p = 2`, the candidates are `x = 0` (`0 OR 1 = 1`) and `x = 1` (`1 OR 2 = 3`). Neither works, so the answer is -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start each answer as -1.",
+    "Loop `b` from 30 down to 0.",
+    "Set `x = p - (1 << b)` and skip negative values.",
+    "If `x OR (x + 1) == p`, store `x` and stop."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> minBitwiseArray(vector<int>& nums) {\n        vector<int> ans;\n        for (int p : nums) {\n            int best = -1;\n            // Higher bit means smaller x, so the first match is the minimum\n            for (int b = 30; b >= 0; b--) {\n                int x = p - (1 << b);\n                if (x >= 0 && (x | (x + 1)) == p) {\n                    best = x;\n                    break;\n                }\n            }\n            ans.push_back(best);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] minBitwiseArray(int[] nums) {\n        int[] ans = new int[nums.length];\n        for (int i = 0; i < nums.length; i++) {\n            int p = nums[i];\n            ans[i] = -1;\n            // Higher bit means smaller x, so the first match is the minimum\n            for (int b = 30; b >= 0; b--) {\n                int x = p - (1 << b);\n                if (x >= 0 && (x | (x + 1)) == p) {\n                    ans[i] = x;\n                    break;\n                }\n            }\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def minBitwiseArray(self, nums: List[int]) -> List[int]:\n        ans = []\n        for p in nums:\n            best = -1\n            # Higher bit means smaller x, so the first match is the minimum\n            for b in range(30, -1, -1):\n                x = p - (1 << b)\n                if x >= 0 and (x | (x + 1)) == p:\n                    best = x\n                    break\n            ans.append(best)\n        return ans",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar minBitwiseArray = function(nums) {\n    return nums.map((p) => {\n        // Higher bit means smaller x, so the first match is the minimum\n        for (let b = 30; b >= 0; b--) {\n            const x = p - (1 << b);\n            if (x >= 0 && (x | (x + 1)) === p) {\n                return x;\n            }\n        }\n        return -1;\n    });\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log M), where M is the largest value, since each number tries 31 bits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Use the Trailing Ones"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "`x OR (x + 1)` always ends in a 1 bit, so it is odd. The only even prime is 2, so its answer is -1. For an odd `p`, we can remove any one bit inside its block of trailing ones, and removing the highest bit of that block gives the smallest `x`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Suppose `p` ends in exactly `t` ones, with a 0 just above them. We want `x = p - 2^b`. This clears bit `b` of `p`. That bit must become the lowest 0 of `x`, so bit `b` and every bit below it must be 1 in `p`. Therefore `b` can be any position from 0 to `t - 1`. The smallest `x` comes from `b = t - 1`."
+  },
+  {
+   "type": "p5",
+   "text": "We can get `2^t` without a loop. Adding 1 to `p` turns the `t` trailing ones into zeros and sets the bit above them. So `2^t` is the lowest set bit of `p + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "The expression `m & -m` isolates the lowest set bit of `m`. With `m = p + 1`, half of that value is `2^(t-1)`, which is exactly what we subtract."
+  },
+  {
+   "type": "p5",
+   "text": "For `p = 11` (binary 1011), `t = 2`. Here `p + 1 = 12` (binary 1100), and its lowest set bit is 4. Half of 4 is 2, so the answer is `11 - 2 = 9`."
+  },
+  {
+   "type": "p5",
+   "text": "For `p = 7` (binary 111), `p + 1 = 8`. We subtract 4 and get 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `p` is 2, the answer is -1.",
+    "Let `m = p + 1`.",
+    "Find the lowest set bit of `m` with `m & -m`.",
+    "Subtract half of that bit from `p`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> minBitwiseArray(vector<int>& nums) {\n        vector<int> ans;\n        for (int p : nums) {\n            if (p == 2) {\n                ans.push_back(-1);\n                continue;\n            }\n            int m = p + 1;\n            // Half of the lowest set bit of p + 1 is the top trailing one of p\n            ans.push_back(p - ((m & -m) >> 1));\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] minBitwiseArray(int[] nums) {\n        int[] ans = new int[nums.length];\n        for (int i = 0; i < nums.length; i++) {\n            int p = nums[i];\n            int m = p + 1;\n            // Half of the lowest set bit of p + 1 is the top trailing one of p\n            ans[i] = p == 2 ? -1 : p - ((m & -m) >> 1);\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def minBitwiseArray(self, nums: List[int]) -> List[int]:\n        ans = []\n        for p in nums:\n            if p == 2:\n                ans.append(-1)\n                continue\n            m = p + 1\n            # Half of the lowest set bit of p + 1 is the top trailing one of p\n            ans.append(p - ((m & -m) >> 1))\n        return ans",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar minBitwiseArray = function(nums) {\n    return nums.map((p) => {\n        if (p === 2) {\n            return -1;\n        }\n        const m = p + 1;\n        // Half of the lowest set bit of p + 1 is the top trailing one of p\n        return p - ((m & -m) >> 1);\n    });\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each number takes a few constant-time operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output array."
+  }
+ ]
+}

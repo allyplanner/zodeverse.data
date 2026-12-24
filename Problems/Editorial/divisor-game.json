@@ -1,0 +1,220 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recursion with Memoization"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A number is winning if at least one legal move leaves the opponent on a losing number. If no move does that, it is losing. The answer for a number never changes, so we compute it once and save it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `win(m)` as \"the player to move at `m` wins\". Try every `x` from 1 to `m - 1`. When `x` divides `m`, ask `win(m - x)`. If that is false, the opponent loses, so `win(m)` is true."
+  },
+  {
+   "type": "p5",
+   "text": "If the loop ends without finding such a move, `win(m)` is false. This also covers `m = 1`, which has no moves at all."
+  },
+  {
+   "type": "p5",
+   "text": "Different move sequences often reach the same number. The memo stores each result, so no number is solved twice."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 3`, the only move is `x = 1`, which leads to 2. From 2, the move `x = 1` leads to 1. Number 1 is losing, so 2 is winning. That means Alice's only move hands Bob a winning number, and `win(3)` is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a memo for the numbers 1 to `n`.",
+    "Return the saved result if `m` was already solved.",
+    "Try each `x` below `m` that divides `m`.",
+    "If `win(m - x)` is false, save and return true.",
+    "Otherwise, save and return false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool divisorGame(int n) {\n        vector<int> memo(n + 1, -1);  // -1 means not solved yet\n        return win(n, memo);\n    }\n\nprivate:\n    bool win(int m, vector<int>& memo) {\n        if (memo[m] != -1) return memo[m];\n        for (int x = 1; x < m; x++) {\n            // a move that leaves the opponent losing\n            if (m % x == 0 && !win(m - x, memo)) return memo[m] = 1;\n        }\n        return memo[m] = 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean divisorGame(int n) {\n        return win(n, new Boolean[n + 1]);\n    }\n\n    private boolean win(int m, Boolean[] memo) {\n        if (memo[m] != null) return memo[m];\n        for (int x = 1; x < m; x++) {\n            // a move that leaves the opponent losing\n            if (m % x == 0 && !win(m - x, memo)) return memo[m] = true;\n        }\n        return memo[m] = false;\n    }\n}",
+     "python": "class Solution:\n    def divisorGame(self, n: int) -> bool:\n        import sys\n        # the recursion can go about n calls deep\n        sys.setrecursionlimit(max(sys.getrecursionlimit(), 5000))\n        memo = [None] * (n + 1)\n\n        def win(m):\n            if memo[m] is None:\n                # is there a move that leaves the opponent losing?\n                memo[m] = any(m % x == 0 and not win(m - x) for x in range(1, m))\n            return memo[m]\n\n        return win(n)",
+     "javascript": "/**\n * @param {number} n\n * @return {boolean}\n */\nvar divisorGame = function(n) {\n    const memo = new Array(n + 1);\n\n    const win = (m) => {\n        if (memo[m] !== undefined) return memo[m];\n        for (let x = 1; x < m; x++) {\n            // a move that leaves the opponent losing\n            if (m % x === 0 && !win(m - x)) return (memo[m] = true);\n        }\n        return (memo[m] = false);\n    };\n\n    return win(n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the `n` numbers is solved once with a loop of fewer than `n` steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the memo and the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Push from Losing Numbers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of asking where a number can go, ask which numbers can reach a losing number `m`. A move from `m + d` to `m` is legal when `d` divides `m + d`, which is the same as `d` dividing `m`. So every divisor `d` of a losing `m` makes `m + d` a winning number."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with every number marked as losing. Visit `m` from 1 upward. All moves go to smaller numbers, so by the time we reach `m`, its mark is final."
+  },
+  {
+   "type": "p5",
+   "text": "If `m` is winning, skip it. If `m` is losing, find its divisors and mark each `m + d` as winning. Here `d` may equal `m`, because moving from `2m` to `m` is legal."
+  },
+  {
+   "type": "p5",
+   "text": "Divisors come in pairs, `d` and `m / d`, and one of each pair is at most √m. So we only need to test `d` up to √m."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 3`, `m = 1` is losing. Its only divisor is 1, so 2 is marked winning. Next, `m = 2` is winning and is skipped. Nothing marked 3, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a boolean array `win` of size `n + 1`, all false.",
+    "Visit `m` from 1 to `n - 1`, skipping winning numbers.",
+    "Find the divisor pairs of `m` by testing up to √m.",
+    "Mark `m + d` as winning if it does not exceed `n`.",
+    "Return `win[n]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool divisorGame(int n) {\n        vector<bool> win(n + 1, false);\n        for (int m = 1; m < n; m++) {\n            if (win[m]) continue;  // only losing numbers push\n            for (int d = 1; d * d <= m; d++) {\n                if (m % d != 0) continue;\n                if (m + d <= n) win[m + d] = true;\n                if (m + m / d <= n) win[m + m / d] = true;\n            }\n        }\n        return win[n];\n    }\n};",
+     "java": "class Solution {\n    public boolean divisorGame(int n) {\n        boolean[] win = new boolean[n + 1];\n        for (int m = 1; m < n; m++) {\n            if (win[m]) continue;  // only losing numbers push\n            for (int d = 1; d * d <= m; d++) {\n                if (m % d != 0) continue;\n                if (m + d <= n) win[m + d] = true;\n                if (m + m / d <= n) win[m + m / d] = true;\n            }\n        }\n        return win[n];\n    }\n}",
+     "python": "class Solution:\n    def divisorGame(self, n: int) -> bool:\n        win = [False] * (n + 1)\n        for m in range(1, n):\n            if win[m]:  # only losing numbers push\n                continue\n            for d in range(1, math.isqrt(m) + 1):\n                if m % d == 0:\n                    for divisor in (d, m // d):\n                        if m + divisor <= n:\n                            win[m + divisor] = True\n        return win[n]",
+     "javascript": "/**\n * @param {number} n\n * @return {boolean}\n */\nvar divisorGame = function(n) {\n    const win = new Array(n + 1).fill(false);\n    for (let m = 1; m < n; m++) {\n        if (win[m]) continue;  // only losing numbers push\n        for (let d = 1; d * d <= m; d++) {\n            if (m % d !== 0) continue;\n            if (m + d <= n) win[m + d] = true;\n            if (m + m / d <= n) win[m + m / d] = true;\n        }\n    }\n    return win[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n√n), since each of at most `n` numbers tests up to √n divisors."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Parity Observation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Alice wins exactly when `n` is even. An odd number has only odd divisors, and odd minus odd is even. So a player on an odd number is forced to hand over an even one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A player on an even number can always choose `x = 1`. This leaves an odd number for the opponent. The opponent must subtract an odd divisor, which gives back an even number."
+  },
+  {
+   "type": "p5",
+   "text": "So the player who starts on an even number can keep the opponent on odd numbers for the whole game. The number gets smaller every turn and must end at 1. Since 1 is odd, the opponent is the one who gets stuck there."
+  },
+  {
+   "type": "p5",
+   "text": "If Alice starts on an odd number, she must give Bob an even one. Bob then uses the same strategy against her."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 500`, Alice subtracts 1 and leaves 499. Bob's only divisor choice is 1, so he returns 498. Alice subtracts 1 again. She keeps doing this until Bob receives 1, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Check whether `n` is even.",
+    "Return true if it is, and false otherwise."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool divisorGame(int n) {\n        // the player on an even number wins\n        return n % 2 == 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean divisorGame(int n) {\n        // the player on an even number wins\n        return n % 2 == 0;\n    }\n}",
+     "python": "class Solution:\n    def divisorGame(self, n: int) -> bool:\n        # the player on an even number wins\n        return n % 2 == 0",
+     "javascript": "/**\n * @param {number} n\n * @return {boolean}\n */\nvar divisorGame = function(n) {\n    // the player on an even number wins\n    return n % 2 === 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a single parity check."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), nothing is stored."
+  }
+ ]
+}

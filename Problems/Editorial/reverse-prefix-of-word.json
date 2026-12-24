@@ -1,0 +1,233 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Prefix While Scanning"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Reversing a piece of text means that each later character goes in front of the earlier ones. So we can build the reversed prefix while we search for `ch`. The moment we reach `ch`, the reversed part is ready."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read `word` from left to right and keep a string `reversed`, which starts empty. Put each new character at the front of it."
+  },
+  {
+   "type": "p5",
+   "text": "If that character is `ch`, stop. The answer is `reversed` followed by the untouched characters after this position. Stopping at the first match guarantees we use the first occurrence."
+  },
+  {
+   "type": "p5",
+   "text": "If the loop ends without a match, `ch` is not in the word. We ignore what we built and return the original `word`."
+  },
+  {
+   "type": "p5",
+   "text": "For word = \"abcdefd\" and ch = \"d\", `reversed` grows as \"a\", \"ba\", \"cba\", \"dcba\". The last character added is `d`, so we stop. The rest of the word is \"efd\", which gives \"dcbaefd\"."
+  },
+  {
+   "type": "p5",
+   "text": "For word = \"v\" and ch = \"l\", there is no match, so we return \"v\"."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple, but adding to the front of a string copies everything already there. Those repeated copies make it quadratic."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty string `reversed`.",
+    "For each character, put it in front of `reversed`.",
+    "If it equals `ch`, return `reversed` plus the rest of `word`.",
+    "If the loop finishes, return `word`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string reversePrefix(string word, string ch) {\n        string reversed = \"\";\n        for (int i = 0; i < word.size(); i++) {\n            // Newest character goes in front\n            reversed = word[i] + reversed;\n            if (word[i] == ch[0]) {\n                return reversed + word.substr(i + 1);\n            }\n        }\n        return word;\n    }\n};",
+     "java": "class Solution {\n    public String reversePrefix(String word, String ch) {\n        String reversed = \"\";\n        for (int i = 0; i < word.length(); i++) {\n            // Newest character goes in front\n            reversed = word.charAt(i) + reversed;\n            if (word.charAt(i) == ch.charAt(0)) {\n                return reversed + word.substring(i + 1);\n            }\n        }\n        return word;\n    }\n}",
+     "python": "class Solution:\n    def reversePrefix(self, word: str, ch: str) -> str:\n        reversed_part = \"\"\n        for i, c in enumerate(word):\n            # Newest character goes in front\n            reversed_part = c + reversed_part\n            if c == ch:\n                return reversed_part + word[i + 1:]\n        return word",
+     "javascript": "/**\n * @param {string} word\n * @param {string} ch\n * @return {string}\n */\nvar reversePrefix = function(word, ch) {\n    let reversed = \"\";\n    for (let i = 0; i < word.length; i++) {\n        // Newest character goes in front\n        reversed = word[i] + reversed;\n        if (word[i] === ch) {\n            return reversed + word.slice(i + 1);\n        }\n    }\n    return word;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of up to n additions copies the string built so far."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the new strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Find, Then Read Backwards"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The slow part above is copying the string again and again. If we first find where `ch` is, we know the final order of every character. We can then write each one exactly once by appending to the end."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First find `end`, the index of the first `ch`."
+  },
+  {
+   "type": "p5",
+   "text": "The answer has two parts. The first part is the characters at indices `end`, `end - 1`, down to `0`. The second part is the characters after `end`, in their normal order. We append both parts to a growable buffer and turn it into a string."
+  },
+  {
+   "type": "p5",
+   "text": "A missing `ch` needs no special case if the search gives `-1`. The backward loop does nothing. The forward loop starts at index `0` and copies the whole word."
+  },
+  {
+   "type": "p5",
+   "text": "For word = \"xyxzxe\" and ch = \"z\", `end` is 3. Reading indices 3, 2, 1, 0 gives `z`, `x`, `y`, `x`. Then indices 4 and 5 add `x` and `e`. The result is \"zxyxxe\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find `end`, the first index of `ch`, or `-1`.",
+    "Append characters from index `end` down to `0`.",
+    "Append characters from index `end + 1` to the last one.",
+    "Return the buffer as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string reversePrefix(string word, string ch) {\n        size_t pos = word.find(ch);\n        int end = pos == string::npos ? -1 : (int)pos;\n        string result;\n        // Prefix in reverse order\n        for (int i = end; i >= 0; i--) {\n            result.push_back(word[i]);\n        }\n        // Remaining characters unchanged\n        for (int i = end + 1; i < word.size(); i++) {\n            result.push_back(word[i]);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String reversePrefix(String word, String ch) {\n        int end = word.indexOf(ch);\n        StringBuilder result = new StringBuilder();\n        // Prefix in reverse order\n        for (int i = end; i >= 0; i--) {\n            result.append(word.charAt(i));\n        }\n        // Remaining characters unchanged\n        for (int i = end + 1; i < word.length(); i++) {\n            result.append(word.charAt(i));\n        }\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def reversePrefix(self, word: str, ch: str) -> str:\n        end = word.find(ch)\n        result = []\n        # Prefix in reverse order\n        for i in range(end, -1, -1):\n            result.append(word[i])\n        # Remaining characters unchanged\n        for i in range(end + 1, len(word)):\n            result.append(word[i])\n        return \"\".join(result)",
+     "javascript": "/**\n * @param {string} word\n * @param {string} ch\n * @return {string}\n */\nvar reversePrefix = function(word, ch) {\n    const end = word.indexOf(ch);\n    const result = [];\n    // Prefix in reverse order\n    for (let i = end; i >= 0; i--) {\n        result.push(word[i]);\n    }\n    // Remaining characters unchanged\n    for (let i = end + 1; i < word.length; i++) {\n        result.push(word[i]);\n    }\n    return result.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because we search once and append each character once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the buffer that holds the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two-Pointer Swap"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a reversed segment, the first and last characters trade places, then the second and second-last, and so on. Characters after `ch` never move. So we only need to swap pairs inside the prefix, without rebuilding the rest."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find the index of the first `ch` and call it `right`. Set `left` to `0`."
+  },
+  {
+   "type": "p5",
+   "text": "While `left` is smaller than `right`, swap the two characters and move both pointers toward the middle. When they meet or cross, every pair has been swapped. A middle character stays where it is, which is correct."
+  },
+  {
+   "type": "p5",
+   "text": "If `ch` is missing, `right` is `-1`. The loop never runs, so the word stays unchanged. The same happens when `ch` is the first character."
+  },
+  {
+   "type": "p5",
+   "text": "For word = \"abcdefd\" and ch = \"d\", `right` is 3. Swapping indices 0 and 3 gives \"dbcaefd\". Swapping indices 1 and 2 gives \"dcbaefd\". Now `left` is 2 and `right` is 1, so we stop."
+  },
+  {
+   "type": "p5",
+   "text": "Some languages do not allow changing a string directly. There we swap inside a character array and join it back at the end."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `right` to the first index of `ch`, or `-1`.",
+    "Set `left` to `0` and get a changeable copy of the characters if needed.",
+    "While `left < right`, swap the two characters.",
+    "Move `left` forward and `right` backward.",
+    "Return the characters as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string reversePrefix(string word, string ch) {\n        size_t pos = word.find(ch);\n        int left = 0;\n        int right = pos == string::npos ? -1 : (int)pos;\n        // Swap the ends and move inward\n        while (left < right) {\n            swap(word[left++], word[right--]);\n        }\n        return word;\n    }\n};",
+     "java": "class Solution {\n    public String reversePrefix(String word, String ch) {\n        char[] chars = word.toCharArray();\n        int left = 0;\n        int right = word.indexOf(ch);\n        // Swap the ends and move inward\n        while (left < right) {\n            char temp = chars[left];\n            chars[left++] = chars[right];\n            chars[right--] = temp;\n        }\n        return new String(chars);\n    }\n}",
+     "python": "class Solution:\n    def reversePrefix(self, word: str, ch: str) -> str:\n        chars = list(word)\n        left, right = 0, word.find(ch)\n        # Swap the ends and move inward\n        while left < right:\n            chars[left], chars[right] = chars[right], chars[left]\n            left += 1\n            right -= 1\n        return \"\".join(chars)",
+     "javascript": "/**\n * @param {string} word\n * @param {string} ch\n * @return {string}\n */\nvar reversePrefix = function(word, ch) {\n    const chars = word.split(\"\");\n    let left = 0;\n    let right = word.indexOf(ch);\n    // Swap the ends and move inward\n    while (left < right) {\n        [chars[left], chars[right]] = [chars[right], chars[left]];\n        left++;\n        right--;\n    }\n    return chars.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), for one search and at most n/2 swaps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra when the string can be changed directly. O(n) when a character array is needed."
+  }
+ ]
+}

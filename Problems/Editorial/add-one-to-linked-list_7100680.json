@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Digits Into Array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Addition starts at the last digit, but a singly linked list only moves forward. Copying the digits into an array lets you walk them from right to left. Turning the whole list into one number is not safe, because 100 digits do not fit in a standard fixed-size integer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read every digit into an array. Start at the last index with a carry of 1, which is the \"add one\". At each position, add the carry to the digit, keep the sum modulo 10, and carry the sum divided by 10."
+  },
+  {
+   "type": "p5",
+   "text": "Then copy the updated digits back into the same nodes. If a carry is still left, every digit was 9. In that case, put a new node with value 1 in front."
+  },
+  {
+   "type": "p5",
+   "text": "For 1 1 1 9, the array is [1, 1, 1, 9]. The last digit becomes 9 + 1 = 10, so write 0 and carry 1. The next digit becomes 1 + 1 = 2 with no carry. The result is 1 1 2 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Traverse the list and store each digit in an array.",
+    "Set carry to 1 and scan the array from right to left.",
+    "Update each digit and the carry.",
+    "Write the digits back into the nodes.",
+    "If carry is still 1, add a new head with value 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addOne(ListNode* head) {\n        vector<int> digits;\n        for (ListNode* node = head; node; node = node->next) {\n            digits.push_back(node->val);\n        }\n        // Add one from the least significant digit\n        int carry = 1;\n        for (int i = (int)digits.size() - 1; i >= 0; i--) {\n            int sum = digits[i] + carry;\n            digits[i] = sum % 10;\n            carry = sum / 10;\n        }\n        int i = 0;\n        for (ListNode* node = head; node; node = node->next) {\n            node->val = digits[i++];\n        }\n        return carry ? new ListNode(1, head) : head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode addOne(ListNode head) {\n        List<Integer> digits = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            digits.add(node.val);\n        }\n        // Add one from the least significant digit\n        int carry = 1;\n        for (int i = digits.size() - 1; i >= 0; i--) {\n            int sum = digits.get(i) + carry;\n            digits.set(i, sum % 10);\n            carry = sum / 10;\n        }\n        int i = 0;\n        for (ListNode node = head; node != null; node = node.next) {\n            node.val = digits.get(i++);\n        }\n        return carry == 1 ? new ListNode(1, head) : head;\n    }\n}",
+     "python": "class Solution:\n    def addOne(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        digits = []\n        node = head\n        while node:\n            digits.append(node.val)\n            node = node.next\n        # Add one from the least significant digit\n        carry = 1\n        for i in range(len(digits) - 1, -1, -1):\n            carry, digits[i] = divmod(digits[i] + carry, 10)\n        node = head\n        for digit in digits:\n            node.val = digit\n            node = node.next\n        return ListNode(1, head) if carry else head",
+     "javascript": "/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar addOne = function(head) {\n    const digits = [];\n    for (let node = head; node; node = node.next) {\n        digits.push(node.val);\n    }\n    // Add one from the least significant digit\n    let carry = 1;\n    for (let i = digits.length - 1; i >= 0; i--) {\n        const sum = digits[i] + carry;\n        digits[i] = sum % 10;\n        carry = Math.floor(sum / 10);\n    }\n    let i = 0;\n    for (let node = head; node; node = node.next) {\n        node.val = digits[i++];\n    }\n    return carry ? new ListNode(1, head) : head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since the list and the array are each scanned a fixed number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the array of digits."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Reverse, Add, Reverse Back"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The array is only needed to visit digits from right to left. Reversing the list gives the same order without extra storage, because the least significant digit moves to the head. After adding, a second reversal restores the original order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Reverse the list by pointing each node at the one before it. Now walk from the new head and add 1. A 9 becomes 0 and the carry moves on. The first digit below 9 is increased, and the carry stops there."
+  },
+  {
+   "type": "p5",
+   "text": "Reverse the list again. If the carry never stopped, all digits were 9, so add a new node with value 1 in front."
+  },
+  {
+   "type": "p5",
+   "text": "For 2 3 4, reversing gives 4 3 2. The first digit 4 is below 9, so it becomes 5 and the loop stops. Reversing 5 3 2 gives 2 3 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Reverse the list.",
+    "Walk from the head, turning each leading 9 into 0.",
+    "Increase the first digit below 9 and mark the carry as used.",
+    "Reverse the list again.",
+    "If the carry was never used, add a new head with value 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    ListNode* reverse(ListNode* head) {\n        ListNode* prev = nullptr;\n        while (head) {\n            ListNode* next = head->next;\n            head->next = prev;\n            prev = head;\n            head = next;\n        }\n        return prev;\n    }\npublic:\n    ListNode* addOne(ListNode* head) {\n        ListNode* rev = reverse(head);\n        bool carry = true;\n        for (ListNode* node = rev; node && carry; node = node->next) {\n            if (node->val == 9) {\n                node->val = 0;\n            } else {\n                node->val++;\n                carry = false;\n            }\n        }\n        head = reverse(rev);\n        return carry ? new ListNode(1, head) : head;\n    }\n};",
+     "java": "class Solution {\n    private ListNode reverse(ListNode head) {\n        ListNode prev = null;\n        while (head != null) {\n            ListNode next = head.next;\n            head.next = prev;\n            prev = head;\n            head = next;\n        }\n        return prev;\n    }\n\n    public ListNode addOne(ListNode head) {\n        ListNode rev = reverse(head);\n        boolean carry = true;\n        for (ListNode node = rev; node != null && carry; node = node.next) {\n            if (node.val == 9) {\n                node.val = 0;\n            } else {\n                node.val++;\n                carry = false;\n            }\n        }\n        head = reverse(rev);\n        return carry ? new ListNode(1, head) : head;\n    }\n}",
+     "python": "class Solution:\n    def addOne(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        def reverse(node):\n            prev = None\n            while node:\n                node.next, prev, node = prev, node, node.next\n            return prev\n\n        rev = reverse(head)\n        node = rev\n        carry = True\n        while node and carry:\n            if node.val == 9:\n                node.val = 0\n            else:\n                node.val += 1\n                carry = False\n            node = node.next\n        head = reverse(rev)\n        return ListNode(1, head) if carry else head",
+     "javascript": "/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar addOne = function(head) {\n    const reverse = (node) => {\n        let prev = null;\n        while (node) {\n            const next = node.next;\n            node.next = prev;\n            prev = node;\n            node = next;\n        }\n        return prev;\n    };\n\n    const rev = reverse(head);\n    let carry = true;\n    for (let node = rev; node && carry; node = node.next) {\n        if (node.val === 9) {\n            node.val = 0;\n        } else {\n            node.val++;\n            carry = false;\n        }\n    }\n    head = reverse(rev);\n    return carry ? new ListNode(1, head) : head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), for two reversals and at most one pass to add."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few pointers are used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Find Last Non-Nine Digit"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding 1 only changes the end of the number. The trailing 9s become 0, and the digit just before them goes up by 1. Everything further left stays the same, so you only need to find the rightmost node that is not 9."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the list once and remember the last node whose value is not 9. Increase that node by 1. Every node after it must be a 9, so set each of them to 0."
+  },
+  {
+   "type": "p5",
+   "text": "If no such node exists, the number is all 9s. Create a new node with value 0 in front and treat it as the remembered node. It becomes 1, and all the old digits become 0."
+  },
+  {
+   "type": "p5",
+   "text": "For 1 1 1 9, the last node that is not 9 is the third 1. It becomes 2, and the 9 after it becomes 0, giving 1 1 2 0. For 3 3 3 3 3, the remembered node is the final 3. It becomes 4 and nothing follows it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Scan the list and remember the last node that is not 9.",
+    "If there is none, create a 0 node before the head and use it.",
+    "Increase the remembered node by 1.",
+    "Set all nodes after it to 0.",
+    "Return the new node if one was created, otherwise the head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* addOne(ListNode* head) {\n        ListNode* last = nullptr;\n        for (ListNode* node = head; node; node = node->next) {\n            if (node->val != 9) last = node;\n        }\n        // All nines: the number grows by one digit\n        if (!last) {\n            head = new ListNode(0, head);\n            last = head;\n        }\n        last->val++;\n        for (ListNode* node = last->next; node; node = node->next) {\n            node->val = 0;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode addOne(ListNode head) {\n        ListNode last = null;\n        for (ListNode node = head; node != null; node = node.next) {\n            if (node.val != 9) last = node;\n        }\n        // All nines: the number grows by one digit\n        if (last == null) {\n            head = new ListNode(0, head);\n            last = head;\n        }\n        last.val++;\n        for (ListNode node = last.next; node != null; node = node.next) {\n            node.val = 0;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def addOne(self, head: Optional[ListNode]) -> Optional[ListNode]:\n        last = None\n        node = head\n        while node:\n            if node.val != 9:\n                last = node\n            node = node.next\n        # All nines: the number grows by one digit\n        if last is None:\n            head = ListNode(0, head)\n            last = head\n        last.val += 1\n        node = last.next\n        while node:\n            node.val = 0\n            node = node.next\n        return head",
+     "javascript": "/**\n * @param {ListNode} head\n * @return {ListNode}\n */\nvar addOne = function(head) {\n    let last = null;\n    for (let node = head; node; node = node.next) {\n        if (node.val !== 9) last = node;\n    }\n    // All nines: the number grows by one digit\n    if (!last) {\n        head = new ListNode(0, head);\n        last = head;\n    }\n    last.val++;\n    for (let node = last.next; node; node = node.next) {\n        node.val = 0;\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), for one scan plus one pass over the trailing 9s."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), with at most one new node and no reversal."
+  }
+ ]
+}

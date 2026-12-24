@@ -1,0 +1,222 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recursion with Memo"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Look at the first remaining character of each string. If the two are equal, keep both, because this costs nothing. If they differ, they cannot both be the first character of the final string, so at least one of them must be deleted: try both choices and take the cheaper one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `solve(i, j)` as the cheapest way to make the rest of `str1` from index `i` equal to the rest of `str2` from index `j`. If one string is used up, every remaining character of the other must be deleted. If both are used up, the cost is 0."
+  },
+  {
+   "type": "p5",
+   "text": "The plain recursion reaches the same pair `(i, j)` through many different deletion orders. The answer for a pair never changes, so store it the first time and reuse it. This turns an exponential search into one calculation per pair."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"abc\"` and `str2 = \"bcd\"`, `solve(0, 0)` compares `a` and `b`. They differ. Deleting `a` costs 97 and moves to `solve(1, 0)`. There `b` matches `b`, then `c` matches `c`, and only `d` is left, which costs 100. The total is 97 + 100 = 197. Deleting `b` first turns out to be more expensive."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Let `solve(i, j)` be the cost for the suffixes starting at `i` and `j`.",
+    "Return 0 when both suffixes are empty.",
+    "If one is empty, delete the next character of the other.",
+    "On a match, move both indexes forward at no cost.",
+    "Otherwise, take the cheaper of the two deletions.",
+    "Save each result and reuse it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumDeleteSum(string str1, string str2) {\n        vector<vector<int>> memo(str1.size() + 1, vector<int>(str2.size() + 1, -1));\n        return solve(str1, str2, 0, 0, memo);\n    }\n\nprivate:\n    int solve(const string& a, const string& b, int i, int j, vector<vector<int>>& memo) {\n        int n = a.size(), m = b.size();\n        if (i == n && j == m) return 0;\n        int& res = memo[i][j];\n        if (res != -1) return res;\n        if (i == n) res = b[j] + solve(a, b, i, j + 1, memo);\n        else if (j == m) res = a[i] + solve(a, b, i + 1, j, memo);\n        else if (a[i] == b[j]) res = solve(a, b, i + 1, j + 1, memo);\n        else res = min(a[i] + solve(a, b, i + 1, j, memo),\n                       b[j] + solve(a, b, i, j + 1, memo));\n        return res;\n    }\n};",
+     "java": "class Solution {\n    private String a, b;\n    private int[][] memo;\n\n    public int minimumDeleteSum(String str1, String str2) {\n        a = str1;\n        b = str2;\n        memo = new int[a.length() + 1][b.length() + 1];\n        for (int[] row : memo) Arrays.fill(row, -1);\n        return solve(0, 0);\n    }\n\n    private int solve(int i, int j) {\n        int n = a.length(), m = b.length();\n        if (i == n && j == m) return 0;\n        if (memo[i][j] != -1) return memo[i][j];\n        int res;\n        if (i == n) res = b.charAt(j) + solve(i, j + 1);\n        else if (j == m) res = a.charAt(i) + solve(i + 1, j);\n        else if (a.charAt(i) == b.charAt(j)) res = solve(i + 1, j + 1);\n        else res = Math.min(a.charAt(i) + solve(i + 1, j),\n                            b.charAt(j) + solve(i, j + 1));\n        return memo[i][j] = res;\n    }\n}",
+     "python": "class Solution:\n    def minimumDeleteSum(self, str1: str, str2: str) -> int:\n        import sys\n        sys.setrecursionlimit(10000)\n        n, m = len(str1), len(str2)\n        memo = [[-1] * (m + 1) for _ in range(n + 1)]\n\n        def solve(i, j):\n            if i == n and j == m:\n                return 0\n            if memo[i][j] != -1:\n                return memo[i][j]\n            if i == n:\n                res = ord(str2[j]) + solve(i, j + 1)\n            elif j == m:\n                res = ord(str1[i]) + solve(i + 1, j)\n            elif str1[i] == str2[j]:\n                res = solve(i + 1, j + 1)\n            else:\n                res = ord(str1[i]) + solve(i + 1, j)\n                other = ord(str2[j]) + solve(i, j + 1)\n                if other < res:\n                    res = other\n            memo[i][j] = res\n            return res\n\n        return solve(0, 0)",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minimumDeleteSum = function(str1, str2) {\n    const n = str1.length, m = str2.length;\n    const memo = Array.from({ length: n + 1 }, () => new Int32Array(m + 1).fill(-1));\n\n    function solve(i, j) {\n        if (i === n && j === m) return 0;\n        if (memo[i][j] !== -1) return memo[i][j];\n        let res;\n        if (i === n) res = str2.charCodeAt(j) + solve(i, j + 1);\n        else if (j === m) res = str1.charCodeAt(i) + solve(i + 1, j);\n        else if (str1[i] === str2[j]) res = solve(i + 1, j + 1);\n        else res = Math.min(str1.charCodeAt(i) + solve(i + 1, j),\n                            str2.charCodeAt(j) + solve(i, j + 1));\n        memo[i][j] = res;\n        return res;\n    }\n\n    return solve(0, 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * m), since each pair of indexes is solved once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n * m) for the memo, plus O(n + m) for the recursion stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Bottom-Up Table"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each answer depends only on answers for shorter strings. So we can fill a table from the empty prefixes upward, with no recursion."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[i][j]` be the cheapest way to make the first `i` characters of `str1` equal to the first `j` characters of `str2`."
+  },
+  {
+   "type": "p5",
+   "text": "The borders are easy. Against an empty string, everything must be deleted, so `dp[i][0]` and `dp[0][j]` are running sums of ASCII values."
+  },
+  {
+   "type": "p5",
+   "text": "Inside the table, look at the last character of each prefix. If they match, keep both and copy `dp[i-1][j-1]`. If they differ, delete one of them: add its value to the answer for the shorter prefix, and take the cheaper option."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"aaab\"` and `str2 = \"aaa\"`, the three `a` characters match, so `dp[3][3] = 0`. In the last row, `b` does not match `a`. Deleting `b` gives `dp[3][3] + 98 = 98`. Deleting the `a` costs more. So `dp[4][3] = 98`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a table of size `(n + 1)` by `(m + 1)`.",
+    "Fill the first row and column with running ASCII sums.",
+    "Process the rows from top to bottom, left to right.",
+    "On a match, copy the diagonal value.",
+    "Otherwise, take the cheaper of deleting from `str1` or `str2`.",
+    "Return `dp[n][m]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumDeleteSum(string str1, string str2) {\n        int n = str1.size(), m = str2.size();\n        vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));\n        // Empty-prefix borders\n        for (int i = 1; i <= n; i++) dp[i][0] = dp[i - 1][0] + str1[i - 1];\n        for (int j = 1; j <= m; j++) dp[0][j] = dp[0][j - 1] + str2[j - 1];\n\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= m; j++) {\n                if (str1[i - 1] == str2[j - 1]) dp[i][j] = dp[i - 1][j - 1];\n                else dp[i][j] = min(dp[i - 1][j] + str1[i - 1],\n                                    dp[i][j - 1] + str2[j - 1]);\n            }\n        }\n        return dp[n][m];\n    }\n};",
+     "java": "class Solution {\n    public int minimumDeleteSum(String str1, String str2) {\n        int n = str1.length(), m = str2.length();\n        int[][] dp = new int[n + 1][m + 1];\n        // Empty-prefix borders\n        for (int i = 1; i <= n; i++) dp[i][0] = dp[i - 1][0] + str1.charAt(i - 1);\n        for (int j = 1; j <= m; j++) dp[0][j] = dp[0][j - 1] + str2.charAt(j - 1);\n\n        for (int i = 1; i <= n; i++) {\n            char a = str1.charAt(i - 1);\n            for (int j = 1; j <= m; j++) {\n                char b = str2.charAt(j - 1);\n                if (a == b) dp[i][j] = dp[i - 1][j - 1];\n                else dp[i][j] = Math.min(dp[i - 1][j] + a, dp[i][j - 1] + b);\n            }\n        }\n        return dp[n][m];\n    }\n}",
+     "python": "class Solution:\n    def minimumDeleteSum(self, str1: str, str2: str) -> int:\n        n, m = len(str1), len(str2)\n        dp = [[0] * (m + 1) for _ in range(n + 1)]\n        # Empty-prefix borders\n        for i in range(1, n + 1):\n            dp[i][0] = dp[i - 1][0] + ord(str1[i - 1])\n        for j in range(1, m + 1):\n            dp[0][j] = dp[0][j - 1] + ord(str2[j - 1])\n\n        for i in range(1, n + 1):\n            a = str1[i - 1]\n            x = ord(a)\n            prev, cur = dp[i - 1], dp[i]\n            for j in range(1, m + 1):\n                b = str2[j - 1]\n                if a == b:\n                    cur[j] = prev[j - 1]\n                else:\n                    up = prev[j] + x\n                    left = cur[j - 1] + ord(b)\n                    cur[j] = up if up < left else left\n        return dp[n][m]",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minimumDeleteSum = function(str1, str2) {\n    const n = str1.length, m = str2.length;\n    const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));\n    // Empty-prefix borders\n    for (let i = 1; i <= n; i++) dp[i][0] = dp[i - 1][0] + str1.charCodeAt(i - 1);\n    for (let j = 1; j <= m; j++) dp[0][j] = dp[0][j - 1] + str2.charCodeAt(j - 1);\n\n    for (let i = 1; i <= n; i++) {\n        const a = str1.charCodeAt(i - 1);\n        for (let j = 1; j <= m; j++) {\n            const b = str2.charCodeAt(j - 1);\n            if (a === b) dp[i][j] = dp[i - 1][j - 1];\n            else dp[i][j] = Math.min(dp[i - 1][j] + a, dp[i][j - 1] + b);\n        }\n    }\n    return dp[n][m];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * m), one constant-time step per cell."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n * m) for the table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Single Row DP"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A row of the table only reads the row above it and itself. So one array is enough: we overwrite it in place, once for each character of `str1`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Before `row[j]` is updated, it still holds the value from the row above. `row[j-1]` has already been updated, so it is the value to the left."
+  },
+  {
+   "type": "p5",
+   "text": "The only value at risk is the diagonal one, because updating `row[j-1]` overwrites it. Save it in a variable `diag` before each overwrite."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"abc\"` and `str2 = \"bcd\"`, the row starts as `[0, 98, 197, 297]`. This is the cost of deleting each prefix of `str2`."
+  },
+  {
+   "type": "p5",
+   "text": "After processing `a` it is `[97, 195, 294, 394]`. After `b` it is `[195, 97, 196, 296]`. After `c` it is `[294, 196, 97, 197]`. The last entry, 197, is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Fill `row` with running ASCII sums of `str2`.",
+    "For each character of `str1`, save `row[0]` in `diag`, then add the character to `row[0]`.",
+    "For each `j`, remember the old `row[j]` before changing it.",
+    "On a match, set `row[j]` to `diag`; otherwise take the cheaper deletion.",
+    "Move the remembered old value into `diag`.",
+    "Return the last entry of `row`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minimumDeleteSum(string str1, string str2) {\n        int m = str2.size();\n        vector<int> row(m + 1, 0);\n        for (int j = 1; j <= m; j++) row[j] = row[j - 1] + str2[j - 1];\n\n        for (char a : str1) {\n            int diag = row[0];\n            row[0] += a;\n            for (int j = 1; j <= m; j++) {\n                int up = row[j];  // value from the previous row\n                if (a == str2[j - 1]) row[j] = diag;\n                else row[j] = min(up + a, row[j - 1] + str2[j - 1]);\n                diag = up;\n            }\n        }\n        return row[m];\n    }\n};",
+     "java": "class Solution {\n    public int minimumDeleteSum(String str1, String str2) {\n        int m = str2.length();\n        int[] row = new int[m + 1];\n        for (int j = 1; j <= m; j++) row[j] = row[j - 1] + str2.charAt(j - 1);\n\n        for (char a : str1.toCharArray()) {\n            int diag = row[0];\n            row[0] += a;\n            for (int j = 1; j <= m; j++) {\n                int up = row[j];  // value from the previous row\n                char b = str2.charAt(j - 1);\n                if (a == b) row[j] = diag;\n                else row[j] = Math.min(up + a, row[j - 1] + b);\n                diag = up;\n            }\n        }\n        return row[m];\n    }\n}",
+     "python": "class Solution:\n    def minimumDeleteSum(self, str1: str, str2: str) -> int:\n        m = len(str2)\n        codes = [ord(c) for c in str2]\n        row = [0] * (m + 1)\n        for j in range(1, m + 1):\n            row[j] = row[j - 1] + codes[j - 1]\n\n        for ch in str1:\n            a = ord(ch)\n            diag = row[0]\n            row[0] += a\n            for j in range(1, m + 1):\n                up = row[j]  # value from the previous row\n                b = codes[j - 1]\n                if a == b:\n                    row[j] = diag\n                else:\n                    down = up + a\n                    left = row[j - 1] + b\n                    row[j] = down if down < left else left\n                diag = up\n        return row[m]",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minimumDeleteSum = function(str1, str2) {\n    const m = str2.length;\n    const row = new Int32Array(m + 1);\n    for (let j = 1; j <= m; j++) row[j] = row[j - 1] + str2.charCodeAt(j - 1);\n\n    for (let i = 0; i < str1.length; i++) {\n        const a = str1.charCodeAt(i);\n        let diag = row[0];\n        row[0] += a;\n        for (let j = 1; j <= m; j++) {\n            const up = row[j];  // value from the previous row\n            const b = str2.charCodeAt(j - 1);\n            if (a === b) row[j] = diag;\n            else row[j] = Math.min(up + a, row[j - 1] + b);\n            diag = up;\n        }\n    }\n    return row[m];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * m), the same cells are computed as in the full table."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(m), one row of length `m + 1`."
+  }
+ ]
+}

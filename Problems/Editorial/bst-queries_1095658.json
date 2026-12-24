@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Skip Subtrees Outside Range"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Answer each query by walking the tree and counting the values inside [L, R]. The BST order lets you skip work. If a node is smaller than L, its whole left subtree is even smaller, so none of it can count. The same holds on the right for a node larger than R."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a stack of nodes to visit, starting with the root. For each node, there are three cases. If its value is below L, visit only the right child. If it is above R, visit only the left child. Otherwise, count it and visit both children."
+  },
+  {
+   "type": "p5",
+   "text": "Take the second sample with query [14, 20]. The root 19 counts, so visit 10 and 20. Node 10 is too small, so skip 5 and go only to 15. Nodes 20 and 15 count. Nodes 28 and 12 are outside the range and add nothing. The answer is 3."
+  },
+  {
+   "type": "p5",
+   "text": "A stack is used instead of recursion because the tree can be a chain of 3000 nodes."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "For each query, set the count to 0 and push the root.",
+    "Pop a node, and ignore it if it is empty.",
+    "If its value is below L, push only the right child.",
+    "If its value is above R, push only the left child.",
+    "Otherwise, add 1 and push both children.",
+    "Save the count when the stack is empty."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> countInRange(TreeNode* root, vector<vector<int>>& queries) {\n        vector<int> ans;\n        vector<TreeNode*> stack;\n        for (auto& q : queries) {\n            int low = q[0], high = q[1], count = 0;\n            stack.push_back(root);\n            while (!stack.empty()) {\n                TreeNode* node = stack.back();\n                stack.pop_back();\n                if (!node) continue;\n                if (node->val < low) {\n                    stack.push_back(node->right);  // left side is too small\n                } else if (node->val > high) {\n                    stack.push_back(node->left);   // right side is too large\n                } else {\n                    count++;\n                    stack.push_back(node->left);\n                    stack.push_back(node->right);\n                }\n            }\n            ans.push_back(count);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] countInRange(TreeNode root, int[][] queries) {\n        int[] ans = new int[queries.length];\n        List<TreeNode> stack = new ArrayList<>();\n        for (int i = 0; i < queries.length; i++) {\n            int low = queries[i][0], high = queries[i][1], count = 0;\n            stack.add(root);\n            while (!stack.isEmpty()) {\n                TreeNode node = stack.remove(stack.size() - 1);\n                if (node == null) continue;\n                if (node.val < low) {\n                    stack.add(node.right);  // left side is too small\n                } else if (node.val > high) {\n                    stack.add(node.left);   // right side is too large\n                } else {\n                    count++;\n                    stack.add(node.left);\n                    stack.add(node.right);\n                }\n            }\n            ans[i] = count;\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def countInRange(self, root: Optional[TreeNode], queries: List[List[int]]) -> List[int]:\n        ans = []\n        for low, high in queries:\n            count = 0\n            stack = [root]\n            while stack:\n                node = stack.pop()\n                if not node:\n                    continue\n                if node.val < low:\n                    stack.append(node.right)  # left side is too small\n                elif node.val > high:\n                    stack.append(node.left)   # right side is too large\n                else:\n                    count += 1\n                    stack.append(node.left)\n                    stack.append(node.right)\n            ans.append(count)\n        return ans",
+     "javascript": "var countInRange = function(root, queries) {\n    const ans = [];\n    const stack = [];\n    for (const [low, high] of queries) {\n        let count = 0;\n        stack.push(root);\n        while (stack.length > 0) {\n            const node = stack.pop();\n            if (!node) continue;\n            if (node.val < low) {\n                stack.push(node.right);  // left side is too small\n            } else if (node.val > high) {\n                stack.push(node.left);   // right side is too large\n            } else {\n                count++;\n                stack.push(node.left, node.right);\n            }\n        }\n        ans.push(count);\n    }\n    return ans;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * Q), since a wide range can make every query visit all N nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the stack, not counting the answers."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Inorder Plus Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An inorder traversal of a BST (left, node, right) lists the values in increasing order. The tree never changes, so build this sorted list once. The values inside [L, R] then form one continuous block, and two binary searches find its ends."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Do the inorder traversal with a stack. Go left as far as possible, take the top node, then move to its right child."
+  },
+  {
+   "type": "p5",
+   "text": "For each query, find the first position whose value is at least L. Then find the first position whose value is greater than R. The difference between the two positions is the count."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the sorted list is [5, 10, 12, 15, 19, 20, 28]. For query [14, 20], the first value at least 14 is 15, at index 3. The first value greater than 20 is 28, at index 6. The answer is 6 - 3 = 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect the values with an inorder traversal.",
+    "For each query, find the first index with value >= L.",
+    "Find the first index with value > R.",
+    "Store the second index minus the first."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> countInRange(TreeNode* root, vector<vector<int>>& queries) {\n        vector<int> values;\n        vector<TreeNode*> stack;\n        TreeNode* node = root;\n        // Inorder traversal gives sorted values\n        while (node || !stack.empty()) {\n            while (node) {\n                stack.push_back(node);\n                node = node->left;\n            }\n            node = stack.back();\n            stack.pop_back();\n            values.push_back(node->val);\n            node = node->right;\n        }\n\n        vector<int> ans;\n        for (auto& q : queries) {\n            auto first = lower_bound(values.begin(), values.end(), q[0]);\n            auto last = upper_bound(values.begin(), values.end(), q[1]);\n            ans.push_back(last - first);\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public int[] countInRange(TreeNode root, int[][] queries) {\n        List<Integer> values = new ArrayList<>();\n        List<TreeNode> stack = new ArrayList<>();\n        TreeNode node = root;\n        // Inorder traversal gives sorted values\n        while (node != null || !stack.isEmpty()) {\n            while (node != null) {\n                stack.add(node);\n                node = node.left;\n            }\n            node = stack.remove(stack.size() - 1);\n            values.add(node.val);\n            node = node.right;\n        }\n\n        int[] ans = new int[queries.length];\n        for (int i = 0; i < queries.length; i++) {\n            // Values are integers, so \"> high\" means \">= high + 1\"\n            ans[i] = lowerBound(values, queries[i][1] + 1) - lowerBound(values, queries[i][0]);\n        }\n        return ans;\n    }\n\n    // First index whose value is >= target\n    private int lowerBound(List<Integer> values, int target) {\n        int low = 0, high = values.size();\n        while (low < high) {\n            int mid = (low + high) / 2;\n            if (values.get(mid) < target) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    }\n}",
+     "python": "class Solution:\n    def countInRange(self, root: Optional[TreeNode], queries: List[List[int]]) -> List[int]:\n        values = []\n        stack = []\n        node = root\n        # Inorder traversal gives sorted values\n        while node or stack:\n            while node:\n                stack.append(node)\n                node = node.left\n            node = stack.pop()\n            values.append(node.val)\n            node = node.right\n\n        return [bisect.bisect_right(values, high) - bisect.bisect_left(values, low)\n                for low, high in queries]",
+     "javascript": "var countInRange = function(root, queries) {\n    const values = [];\n    const stack = [];\n    let node = root;\n    // Inorder traversal gives sorted values\n    while (node || stack.length > 0) {\n        while (node) {\n            stack.push(node);\n            node = node.left;\n        }\n        node = stack.pop();\n        values.push(node.val);\n        node = node.right;\n    }\n\n    // First index whose value is >= target\n    const lowerBound = (target) => {\n        let low = 0, high = values.length;\n        while (low < high) {\n            const mid = (low + high) >> 1;\n            if (values[mid] < target) low = mid + 1;\n            else high = mid;\n        }\n        return low;\n    };\n\n    // Values are integers, so \"> high\" means \">= high + 1\"\n    return queries.map(([low, high]) => lowerBound(high + 1) - lowerBound(low));\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N + Q log N), one traversal and then two binary searches per query."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the sorted list and the stack, not counting the answers."
+  }
+ ]
+}

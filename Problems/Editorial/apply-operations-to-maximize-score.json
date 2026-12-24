@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan Outward, Then Greedy"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Count, for each position, how many subarrays would select it. Every subarray selects exactly one element and can be used only once, so the best score takes the `k` largest selected values. Sort positions by value and spend operations from the top."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First compute every prime score with a sieve: each prime adds 1 to all of its multiples."
+  },
+  {
+   "type": "p5",
+   "text": "Index `i` wins a subarray when everything to its left inside the subarray has a **smaller** score, and everything to its right has a score that is **not larger**. This handles the smallest-index tie rule. So scan left until a score `>=` its own, at index `L`. Scan right until a score `>` its own, at index `R`. There are `i - L` choices for the start and `R - i` for the end, so `(i - L) * (R - i)` subarrays select it."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [8,3,9,3,8]` with `k = 2`. All scores are 1. The largest value is 9 at index 2. The left scan stops at index 1. The right scan runs off the end, so `R = 5`. It wins `1 * 3 = 3` subarrays. We only have 2 operations, so the score is `9^2 = 81`."
+  },
+  {
+   "type": "p5",
+   "text": "Bounds are only computed for positions we actually use, and we stop when `k` reaches 0. Use fast exponentiation, because a count can be huge."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the prime score of every number up to 100000.",
+    "Sort indices by value, largest first.",
+    "For each index, scan outward to find `L` and `R`.",
+    "Use `take = min(k, (i - L) * (R - i))` operations on it.",
+    "Multiply by `nums[i]^take` and stop when `k` is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maximumScore(vector<int>& nums, int k) {\n        const int M = 100000;\n        const long long MOD = 1000000007;\n        vector<int> score(M + 1, 0);\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.size();\n        vector<int> s(n), order(n);\n        for (int i = 0; i < n; i++) {\n            s[i] = score[nums[i]];\n            order[i] = i;\n        }\n        sort(order.begin(), order.end(), [&](int a, int b) { return nums[a] > nums[b]; });\n        long long result = 1, left = k;\n        for (int i : order) {\n            if (left == 0) break;\n            int l = i - 1, r = i + 1;\n            while (l >= 0 && s[l] < s[i]) l--;\n            while (r < n && s[r] <= s[i]) r++;\n            long long take = min(left, (long long)(i - l) * (r - i));\n            left -= take;\n            long long base = nums[i];\n            while (take > 0) {\n                if (take & 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int maximumScore(int[] nums, int k) {\n        final int M = 100000;\n        final long MOD = 1000000007L;\n        int[] score = new int[M + 1];\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.length;\n        int[] s = new int[n];\n        Integer[] order = new Integer[n];\n        for (int i = 0; i < n; i++) {\n            s[i] = score[nums[i]];\n            order[i] = i;\n        }\n        Arrays.sort(order, (a, b) -> nums[b] - nums[a]);\n        long result = 1, left = k;\n        for (int i : order) {\n            if (left == 0) break;\n            int l = i - 1, r = i + 1;\n            while (l >= 0 && s[l] < s[i]) l--;\n            while (r < n && s[r] <= s[i]) r++;\n            long take = Math.min(left, (long) (i - l) * (r - i));\n            left -= take;\n            long base = nums[i];\n            while (take > 0) {\n                if ((take & 1) == 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return (int) result;\n    }\n}",
+     "python": "class Solution:\n    def maximumScore(self, nums: List[int], k: int) -> int:\n        M, MOD = 100000, 10**9 + 7\n        score = [0] * (M + 1)\n        for p in range(2, M + 1):\n            if score[p] == 0:\n                for m in range(p, M + 1, p):\n                    score[m] += 1\n        n = len(nums)\n        s = [score[x] for x in nums]\n        result = 1\n        for i in sorted(range(n), key=lambda j: nums[j], reverse=True):\n            if k == 0:\n                break\n            l, r = i - 1, i + 1\n            while l >= 0 and s[l] < s[i]:\n                l -= 1\n            while r < n and s[r] <= s[i]:\n                r += 1\n            take = min(k, (i - l) * (r - i))\n            k -= take\n            result = result * pow(nums[i], take, MOD) % MOD\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maximumScore = function(nums, k) {\n    const M = 100000, MOD = 1000000007;\n    const score = new Array(M + 1).fill(0);\n    for (let p = 2; p <= M; p++)\n        if (score[p] === 0)\n            for (let m = p; m <= M; m += p) score[m]++;\n    // split b so every intermediate value stays exact\n    const mul = (a, b) => ((a * (b >>> 16)) % MOD * 65536 + a * (b & 65535)) % MOD;\n    const n = nums.length;\n    const s = nums.map(x => score[x]);\n    const order = nums.map((_, i) => i).sort((a, b) => nums[b] - nums[a]);\n    let result = 1;\n    for (const i of order) {\n        if (k === 0) break;\n        let l = i - 1, r = i + 1;\n        while (l >= 0 && s[l] < s[i]) l--;\n        while (r < n && s[r] <= s[i]) r++;\n        let take = Math.min(k, (i - l) * (r - i));\n        k -= take;\n        let base = nums[i];\n        while (take > 0) {\n            if (take % 2 === 1) result = mul(result, base);\n            base = mul(base, base);\n            take = Math.floor(take / 2);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2) in the worst case, since each scan can cross the whole array. Sorting and the sieve are much cheaper."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + M), where M = 100000 is the sieve size."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Monotonic Stack Bounds"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The slow part is rescanning the same elements to find each boundary. A stack can remember the indices that are still waiting for a strictly larger score on their right. One pass then finds both boundaries for every index."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a stack of indices whose scores never increase from bottom to top."
+  },
+  {
+   "type": "p5",
+   "text": "When index `i` arrives, pop every index with a **smaller** score. For each popped index, `i` is the first strictly larger score on its right, so its `R` is `i`. The index now on top has a score `>=` that of `i`, so it is `L` for `i`. Then push `i`. Indices never popped keep `R = n`."
+  },
+  {
+   "type": "p5",
+   "text": "A popped index can never be the left boundary of a later element. Index `i` is closer and has a higher score."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [19,12,14,6,10,18]` with `k = 3`. The scores are `[1,2,2,2,2,2]`. Index 0 is pushed. Index 1 pops it, so 19 gets `R = 1` and wins 1 subarray. No later score is larger, so nothing else is popped. For 14 at index 2, `L = 1` and `R = 6`, giving 4 subarrays. For 18, `L = 4` and `R = 6`, giving 1 subarray."
+  },
+  {
+   "type": "p5",
+   "text": "The greedy step takes 19 once, 18 once and 14 once: `19 * 18 * 14 = 4788`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the prime scores.",
+    "Sweep once with the stack to fill `left` and `right`.",
+    "Sort indices by value, largest first.",
+    "Use `min(k, count)` operations on each index with fast exponentiation.",
+    "Stop when `k` is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maximumScore(vector<int>& nums, int k) {\n        const int M = 100000;\n        const long long MOD = 1000000007;\n        vector<int> score(M + 1, 0);\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.size();\n        vector<int> l(n, -1), r(n, n), st, order(n);\n        for (int i = 0; i < n; i++) {\n            order[i] = i;\n            while (!st.empty() && score[nums[st.back()]] < score[nums[i]]) {\n                r[st.back()] = i;\n                st.pop_back();\n            }\n            if (!st.empty()) l[i] = st.back();\n            st.push_back(i);\n        }\n        sort(order.begin(), order.end(), [&](int a, int b) { return nums[a] > nums[b]; });\n        long long result = 1, left = k;\n        for (int i : order) {\n            if (left == 0) break;\n            long long take = min(left, (long long)(i - l[i]) * (r[i] - i));\n            left -= take;\n            long long base = nums[i];\n            while (take > 0) {\n                if (take & 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int maximumScore(int[] nums, int k) {\n        final int M = 100000;\n        final long MOD = 1000000007L;\n        int[] score = new int[M + 1];\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.length;\n        int[] l = new int[n], r = new int[n], st = new int[n];\n        Integer[] order = new Integer[n];\n        int top = 0;\n        for (int i = 0; i < n; i++) {\n            order[i] = i;\n            r[i] = n;\n            while (top > 0 && score[nums[st[top - 1]]] < score[nums[i]]) r[st[--top]] = i;\n            l[i] = top > 0 ? st[top - 1] : -1;\n            st[top++] = i;\n        }\n        Arrays.sort(order, (a, b) -> nums[b] - nums[a]);\n        long result = 1, left = k;\n        for (int i : order) {\n            if (left == 0) break;\n            long take = Math.min(left, (long) (i - l[i]) * (r[i] - i));\n            left -= take;\n            long base = nums[i];\n            while (take > 0) {\n                if ((take & 1) == 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return (int) result;\n    }\n}",
+     "python": "class Solution:\n    def maximumScore(self, nums: List[int], k: int) -> int:\n        M, MOD = 100000, 10**9 + 7\n        score = [0] * (M + 1)\n        for p in range(2, M + 1):\n            if score[p] == 0:\n                for m in range(p, M + 1, p):\n                    score[m] += 1\n        n = len(nums)\n        s = [score[x] for x in nums]\n        left, right, stack = [-1] * n, [n] * n, []\n        for i in range(n):\n            while stack and s[stack[-1]] < s[i]:\n                right[stack.pop()] = i\n            if stack:\n                left[i] = stack[-1]\n            stack.append(i)\n        result = 1\n        for i in sorted(range(n), key=lambda j: nums[j], reverse=True):\n            if k == 0:\n                break\n            take = min(k, (i - left[i]) * (right[i] - i))\n            k -= take\n            result = result * pow(nums[i], take, MOD) % MOD\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maximumScore = function(nums, k) {\n    const M = 100000, MOD = 1000000007;\n    const score = new Array(M + 1).fill(0);\n    for (let p = 2; p <= M; p++)\n        if (score[p] === 0)\n            for (let m = p; m <= M; m += p) score[m]++;\n    // split b so every intermediate value stays exact\n    const mul = (a, b) => ((a * (b >>> 16)) % MOD * 65536 + a * (b & 65535)) % MOD;\n    const n = nums.length;\n    const left = new Array(n).fill(-1), right = new Array(n).fill(n), stack = [];\n    for (let i = 0; i < n; i++) {\n        while (stack.length && score[nums[stack[stack.length - 1]]] < score[nums[i]])\n            right[stack.pop()] = i;\n        if (stack.length) left[i] = stack[stack.length - 1];\n        stack.push(i);\n    }\n    const order = nums.map((_, i) => i).sort((a, b) => nums[b] - nums[a]);\n    let result = 1;\n    for (const i of order) {\n        if (k === 0) break;\n        let take = Math.min(k, (i - left[i]) * (right[i] - i));\n        k -= take;\n        let base = nums[i];\n        while (take > 0) {\n            if (take % 2 === 1) result = mul(result, base);\n            base = mul(base, base);\n            take = Math.floor(take / 2);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for sorting, plus the sieve. The stack pass is O(n) because each index is pushed and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + M) for the arrays, stack and sieve."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Score Table, Value Buckets"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A number up to 100000 has at most 6 distinct primes, because the product of the first 7 primes is 510510. So instead of a stack, we can remember the latest index seen for each of the 7 scores. Values are also at most 100000, so we can group counts by value and skip sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sweep left to right with `last[t]`, the latest index with score `t`. For score `s`, the left boundary is the largest of `last[s..6]`. Then set `last[s] = i`."
+  },
+  {
+   "type": "p5",
+   "text": "Sweep right to left the same way. The right boundary is the smallest index among scores `s+1..6`, since it must be strictly larger. Each lookup checks at most 7 entries."
+  },
+  {
+   "type": "p5",
+   "text": "Add each position's count to `gain[value]`. Equal values multiply the score identically, so their counts can be merged. Then walk values from 100000 down to 1 and spend operations."
+  },
+  {
+   "type": "p5",
+   "text": "Take `nums = [19,12,14,6,10,18]` with `k = 3`. At 14 (index 2, score 2), `last[2] = 1`, so `L = 1`. No score above 2 exists, so `R = 6`. Thus `gain[14] = 4`. Also `gain[19] = 1` and `gain[18] = 1`. Walking down takes 19, then 18, then one copy of 14, giving 4788."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the prime scores.",
+    "Sweep left to right to get each left boundary.",
+    "Sweep right to left to get each right boundary.",
+    "Add `(i - L) * (R - i)` to `gain[nums[i]]`.",
+    "Walk values downward, using `min(k, gain[v])` operations on each."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maximumScore(vector<int>& nums, int k) {\n        const int M = 100000;\n        const long long MOD = 1000000007;\n        vector<int> score(M + 1, 0);\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.size();\n        vector<int> l(n);\n        vector<int> last(7, -1), nxt(7, n);\n        for (int i = 0; i < n; i++) {\n            int s = score[nums[i]];\n            l[i] = *max_element(last.begin() + s, last.end());\n            last[s] = i;\n        }\n        vector<long long> gain(M + 1, 0);\n        for (int i = n - 1; i >= 0; i--) {\n            int s = score[nums[i]];\n            int r = n;\n            for (int t = s + 1; t < 7; t++) r = min(r, nxt[t]);\n            nxt[s] = i;\n            gain[nums[i]] += (long long)(i - l[i]) * (r - i);\n        }\n        long long result = 1, left = k;\n        for (int v = M; v > 0 && left > 0; v--) {\n            long long take = min(left, gain[v]);\n            left -= take;\n            long long base = v;\n            while (take > 0) {\n                if (take & 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int maximumScore(int[] nums, int k) {\n        final int M = 100000;\n        final long MOD = 1000000007L;\n        int[] score = new int[M + 1];\n        for (int p = 2; p <= M; p++)\n            if (score[p] == 0)\n                for (int m = p; m <= M; m += p) score[m]++;\n        int n = nums.length;\n        int[] l = new int[n], last = new int[7], nxt = new int[7];\n        Arrays.fill(last, -1);\n        Arrays.fill(nxt, n);\n        for (int i = 0; i < n; i++) {\n            int s = score[nums[i]];\n            l[i] = -1;\n            for (int t = s; t < 7; t++) l[i] = Math.max(l[i], last[t]);\n            last[s] = i;\n        }\n        long[] gain = new long[M + 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int s = score[nums[i]];\n            int r = n;\n            for (int t = s + 1; t < 7; t++) r = Math.min(r, nxt[t]);\n            nxt[s] = i;\n            gain[nums[i]] += (long) (i - l[i]) * (r - i);\n        }\n        long result = 1, left = k;\n        for (int v = M; v > 0 && left > 0; v--) {\n            long take = Math.min(left, gain[v]);\n            left -= take;\n            long base = v;\n            while (take > 0) {\n                if ((take & 1) == 1) result = result * base % MOD;\n                base = base * base % MOD;\n                take >>= 1;\n            }\n        }\n        return (int) result;\n    }\n}",
+     "python": "class Solution:\n    def maximumScore(self, nums: List[int], k: int) -> int:\n        M, MOD = 100000, 10**9 + 7\n        score = [0] * (M + 1)\n        for p in range(2, M + 1):\n            if score[p] == 0:\n                for m in range(p, M + 1, p):\n                    score[m] += 1\n        n = len(nums)\n        left, last, nxt = [-1] * n, [-1] * 7, [n] * 7\n        for i, x in enumerate(nums):\n            s = score[x]\n            left[i] = max(last[s:])\n            last[s] = i\n        gain = [0] * (M + 1)\n        for i in range(n - 1, -1, -1):\n            s = score[nums[i]]\n            r = min(nxt[s + 1:], default=n)\n            nxt[s] = i\n            gain[nums[i]] += (i - left[i]) * (r - i)\n        result = 1\n        for v in range(M, 0, -1):\n            if k == 0:\n                break\n            take = min(k, gain[v])\n            if take:\n                k -= take\n                result = result * pow(v, take, MOD) % MOD\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar maximumScore = function(nums, k) {\n    const M = 100000, MOD = 1000000007;\n    const score = new Array(M + 1).fill(0);\n    for (let p = 2; p <= M; p++)\n        if (score[p] === 0)\n            for (let m = p; m <= M; m += p) score[m]++;\n    // split b so every intermediate value stays exact\n    const mul = (a, b) => ((a * (b >>> 16)) % MOD * 65536 + a * (b & 65535)) % MOD;\n    const n = nums.length;\n    const left = new Array(n), last = new Array(7).fill(-1), nxt = new Array(7).fill(n);\n    for (let i = 0; i < n; i++) {\n        const s = score[nums[i]];\n        left[i] = -1;\n        for (let t = s; t < 7; t++) left[i] = Math.max(left[i], last[t]);\n        last[s] = i;\n    }\n    const gain = new Array(M + 1).fill(0);\n    for (let i = n - 1; i >= 0; i--) {\n        const s = score[nums[i]];\n        let r = n;\n        for (let t = s + 1; t < 7; t++) r = Math.min(r, nxt[t]);\n        nxt[s] = i;\n        gain[nums[i]] += (i - left[i]) * (r - i);\n    }\n    let result = 1;\n    for (let v = M; v > 0 && k > 0; v--) {\n        let take = Math.min(k, gain[v]);\n        k -= take;\n        let base = v;\n        while (take > 0) {\n            if (take % 2 === 1) result = mul(result, base);\n            base = mul(base, base);\n            take = Math.floor(take / 2);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(M log log M + 7n + M log k) at most, for the sieve, the two sweeps and the value walk. With fixed limits this is linear in n."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + M) for the boundaries, sieve and buckets."
+  }
+ ]
+}

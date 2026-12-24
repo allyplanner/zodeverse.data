@@ -1,0 +1,141 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Create Nodes, Then Link"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A linked list is a set of nodes where each node points to the next one. You can split the job into two easy parts: first make one node per value, then connect neighbors. Keeping the nodes in an array lets you reach any neighbor by its index."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array of nodes, where `nodes[i]` holds `arr[i]`. At this point every `next` is empty, so nothing is connected."
+  },
+  {
+   "type": "p5",
+   "text": "Then set `nodes[i].next = nodes[i + 1]` for every index except the last. The last node keeps an empty `next`, which marks the end of the list. The head is `nodes[0]`, and it always exists because `arr` has at least one element."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [1, 2, 3, 4, 5]`, you first get five separate nodes. Linking index 0 gives `1 -> 2`. Linking index 1 gives `1 -> 2 -> 3`. After index 3, the list is `1 -> 2 -> 3 -> 4 -> 5`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create one node for each value and store it in an array.",
+    "Loop over every index except the last.",
+    "Point each node to the node after it.",
+    "Return the first node."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* arrayToLinkedList(vector<int>& arr) {\n        vector<ListNode*> nodes;\n        for (int x : arr) nodes.push_back(new ListNode(x));\n        // connect each node to its neighbor\n        for (size_t i = 0; i + 1 < nodes.size(); i++) {\n            nodes[i]->next = nodes[i + 1];\n        }\n        return nodes[0];\n    }\n};",
+     "java": "class Solution {\n    public ListNode arrayToLinkedList(int[] arr) {\n        ListNode[] nodes = new ListNode[arr.length];\n        for (int i = 0; i < arr.length; i++) nodes[i] = new ListNode(arr[i]);\n        // connect each node to its neighbor\n        for (int i = 0; i + 1 < nodes.length; i++) {\n            nodes[i].next = nodes[i + 1];\n        }\n        return nodes[0];\n    }\n}",
+     "python": "class Solution:\n    def arrayToLinkedList(self, arr: List[int]) -> Optional[ListNode]:\n        nodes = [ListNode(x) for x in arr]\n        # connect each node to its neighbor\n        for i in range(len(nodes) - 1):\n            nodes[i].next = nodes[i + 1]\n        return nodes[0]",
+     "javascript": "var arrayToLinkedList = function(arr) {\n    const nodes = arr.map(x => new ListNode(x));\n    // connect each node to its neighbor\n    for (let i = 0; i + 1 < nodes.length; i++) {\n        nodes[i].next = nodes[i + 1];\n    }\n    return nodes[0];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass to create the nodes and one pass to link them."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the extra array of node references, in addition to the list itself."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Keep a Tail Pointer"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A new node only ever attaches to the current last node. So you do not need to store all the nodes. Remember the head to return it, and remember the tail to add the next value."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Create the head from `arr[0]`. The list has one node, so `tail` also points to it."
+  },
+  {
+   "type": "p5",
+   "text": "For each later value, create a node and set `tail.next` to it. Then move `tail` to that new node. This keeps `tail` on the last node, so you never walk the list to find the end. `head` never moves, so it still points to the start."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 4, 6, 7, 5, 1, 0]`, start with `head = tail = 2`. Reading 4 gives `2 -> 4`, and `tail` moves to 4. Reading 6 gives `2 -> 4 -> 6`, and `tail` moves to 6. Continue until the last value, 0, is attached."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create the head node from the first value.",
+    "Set `tail` to the head.",
+    "For each remaining value, attach a new node after `tail`.",
+    "Move `tail` to the new node.",
+    "Return the head."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* arrayToLinkedList(vector<int>& arr) {\n        ListNode* head = new ListNode(arr[0]);\n        ListNode* tail = head;\n        for (size_t i = 1; i < arr.size(); i++) {\n            // append, then advance the tail\n            tail->next = new ListNode(arr[i]);\n            tail = tail->next;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode arrayToLinkedList(int[] arr) {\n        ListNode head = new ListNode(arr[0]);\n        ListNode tail = head;\n        for (int i = 1; i < arr.length; i++) {\n            // append, then advance the tail\n            tail.next = new ListNode(arr[i]);\n            tail = tail.next;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def arrayToLinkedList(self, arr: List[int]) -> Optional[ListNode]:\n        head = tail = ListNode(arr[0])\n        for i in range(1, len(arr)):\n            # append, then advance the tail\n            tail.next = ListNode(arr[i])\n            tail = tail.next\n        return head",
+     "javascript": "var arrayToLinkedList = function(arr) {\n    const head = new ListNode(arr[0]);\n    let tail = head;\n    for (let i = 1; i < arr.length; i++) {\n        // append, then advance the tail\n        tail.next = new ListNode(arr[i]);\n        tail = tail.next;\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), each value is handled once with constant work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, only two pointers besides the list itself."
+  }
+ ]
+}

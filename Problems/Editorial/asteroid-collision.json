@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Adjacent Collisions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Two neighbors can collide only when the left one moves right (positive) and the right one moves left (negative). All speeds are equal, so any other neighboring pair never gets closer. Keep resolving such pairs until none are left."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan the list with an index `i` and compare the items at `i` and `i + 1`. If they are not a colliding pair, move forward. If they are, remove the smaller one, or both if their sizes are equal."
+  },
+  {
+   "type": "p5",
+   "text": "A removal creates new neighbors. The only new pair starts just before `i`, so step back one position. Everything further left has already been checked."
+  },
+  {
+   "type": "p5",
+   "text": "For `[5, 10, -5]`, the pair `5, 10` is safe. Then `10` meets `-5`. Since 10 is larger, `-5` is removed, leaving `[5, 10]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the asteroids into a resizable list.",
+    "Look at each neighboring pair from left to right.",
+    "If the pair is positive then negative, remove the loser or both.",
+    "After a removal, step back one index.",
+    "Otherwise, step forward, and stop at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> asteroidCollision(vector<int>& asteroids) {\n        vector<int> row = asteroids;\n        int i = 0;\n        while (i + 1 < (int)row.size()) {\n            int left = row[i], right = row[i + 1];\n            if (left > 0 && right < 0) {\n                if (left < -right) {\n                    row.erase(row.begin() + i);\n                } else if (left > -right) {\n                    row.erase(row.begin() + i + 1);\n                } else {\n                    row.erase(row.begin() + i, row.begin() + i + 2);\n                }\n                i = max(i - 1, 0); // check the new neighbors\n            } else {\n                i++;\n            }\n        }\n        return row;\n    }\n};",
+     "java": "class Solution {\n    public int[] asteroidCollision(int[] asteroids) {\n        List<Integer> row = new ArrayList<>();\n        for (int a : asteroids) row.add(a);\n        int i = 0;\n        while (i + 1 < row.size()) {\n            int left = row.get(i), right = row.get(i + 1);\n            if (left > 0 && right < 0) {\n                if (left < -right) {\n                    row.remove(i);\n                } else if (left > -right) {\n                    row.remove(i + 1);\n                } else {\n                    row.remove(i + 1);\n                    row.remove(i);\n                }\n                i = Math.max(i - 1, 0); // check the new neighbors\n            } else {\n                i++;\n            }\n        }\n        int[] result = new int[row.size()];\n        for (int k = 0; k < result.length; k++) result[k] = row.get(k);\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def asteroidCollision(self, asteroids: List[int]) -> List[int]:\n        row = list(asteroids)\n        i = 0\n        while i + 1 < len(row):\n            left, right = row[i], row[i + 1]\n            if left > 0 and right < 0:\n                if left < -right:\n                    del row[i]\n                elif left > -right:\n                    del row[i + 1]\n                else:\n                    del row[i:i + 2]\n                i = max(i - 1, 0)  # check the new neighbors\n            else:\n                i += 1\n        return row",
+     "javascript": "/**\n * @param {number[]} asteroids\n * @return {number[]}\n */\nvar asteroidCollision = function(asteroids) {\n    const row = asteroids.slice();\n    let i = 0;\n    while (i + 1 < row.length) {\n        const left = row[i], right = row[i + 1];\n        if (left > 0 && right < 0) {\n            if (left < -right) {\n                row.splice(i, 1);\n            } else if (left > -right) {\n                row.splice(i + 1, 1);\n            } else {\n                row.splice(i, 2);\n            }\n            i = Math.max(i - 1, 0); // check the new neighbors\n        } else {\n            i++;\n        }\n    }\n    return row;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because there are up to n removals and each one shifts up to n items."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the list copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Stack of Survivors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Process asteroids from left to right and keep the ones still alive. A new left-moving asteroid can only hit the nearest survivor first, which is the most recently added one. That last-in, first-out order is exactly a stack."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A right-moving asteroid hits nothing on its left, so push it. A left-moving one fights the top of the stack while the top is positive."
+  },
+  {
+   "type": "p5",
+   "text": "If the top is smaller, pop it and keep fighting. If the sizes are equal, pop it and discard the new one too. If the top is larger, only the new one is destroyed. If it survives every fight, push it."
+  },
+  {
+   "type": "p5",
+   "text": "For `[820, -24, -752]`, push `820`. Then `-24` hits 820 and is destroyed. Then `-752` also hits 820 and is destroyed. The result is `[820]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty stack.",
+    "Take each asteroid in order.",
+    "While it moves left and the top moves right, resolve the collision.",
+    "Push the asteroid if it is still alive.",
+    "Return the stack from bottom to top."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> asteroidCollision(vector<int>& asteroids) {\n        vector<int> st;\n        for (int a : asteroids) {\n            bool alive = true;\n            while (alive && a < 0 && !st.empty() && st.back() > 0) {\n                if (st.back() < -a) {\n                    st.pop_back(); // top explodes, keep going\n                } else {\n                    if (st.back() == -a) st.pop_back();\n                    alive = false;\n                }\n            }\n            if (alive) st.push_back(a);\n        }\n        return st;\n    }\n};",
+     "java": "class Solution {\n    public int[] asteroidCollision(int[] asteroids) {\n        int[] st = new int[asteroids.length];\n        int size = 0;\n        for (int a : asteroids) {\n            boolean alive = true;\n            while (alive && a < 0 && size > 0 && st[size - 1] > 0) {\n                if (st[size - 1] < -a) {\n                    size--; // top explodes, keep going\n                } else {\n                    if (st[size - 1] == -a) size--;\n                    alive = false;\n                }\n            }\n            if (alive) st[size++] = a;\n        }\n        return Arrays.copyOf(st, size);\n    }\n}",
+     "python": "class Solution:\n    def asteroidCollision(self, asteroids: List[int]) -> List[int]:\n        stack = []\n        for a in asteroids:\n            alive = True\n            while alive and a < 0 and stack and stack[-1] > 0:\n                if stack[-1] < -a:\n                    stack.pop()  # top explodes, keep going\n                else:\n                    if stack[-1] == -a:\n                        stack.pop()\n                    alive = False\n            if alive:\n                stack.append(a)\n        return stack",
+     "javascript": "/**\n * @param {number[]} asteroids\n * @return {number[]}\n */\nvar asteroidCollision = function(asteroids) {\n    const stack = [];\n    for (const a of asteroids) {\n        let alive = true;\n        while (alive && a < 0 && stack.length && stack[stack.length - 1] > 0) {\n            const top = stack[stack.length - 1];\n            if (top < -a) {\n                stack.pop(); // top explodes, keep going\n            } else {\n                if (top === -a) stack.pop();\n                alive = false;\n            }\n        }\n        if (alive) stack.push(a);\n    }\n    return stack;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each asteroid is pushed once and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the stack."
+  }
+ ]
+}

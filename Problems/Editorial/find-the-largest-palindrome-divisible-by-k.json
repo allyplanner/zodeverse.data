@@ -1,0 +1,158 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Remainder DP, Then Greedy"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A palindrome is fixed by its first half, and a bigger digit further left always gives a bigger number. So we can pick digits from left to right, taking the largest one that can still be completed to a multiple of `k`. There are only `k` possible remainders, so we can precompute which of them can be completed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `m = (n + 1) / 2` be the number of digits we choose. Digit `i` appears at places `i` and `n-1-i`, so it adds `d * w[i]` to the remainder, where `w[i] = (10^i + 10^(n-1-i)) mod k`. The middle digit of an odd length appears once, so its weight is just `10^i mod k`."
+  },
+  {
+   "type": "p5",
+   "text": "`can[i][r]` is true if the current remainder is `r` and digits `i` to `m-1` can be chosen to end at remainder 0. The base case is `can[m][0] = true`. We fill the table backwards. Then we walk forwards and take the largest digit that leads to a true state. The first digit is never 0, because a valid palindrome with a larger first digit always exists for `k` from 1 to 9."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 3, k = 5`: `m = 2` and the weights are `[1, 0]`. The middle digit cannot change the remainder, so the first digit must reach remainder 0 on its own. The largest such digit is 5. The middle digit is then free, so it is 9. The answer is `595`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute powers of 10 modulo `k`.",
+    "Compute the weight of each position in the first half.",
+    "Fill `can` from the last position back to the first.",
+    "From left to right, take the largest digit that keeps a true state.",
+    "Mirror each chosen digit to the other side."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string largestPalindrome(int n, int k) {\n        int m = (n + 1) / 2;\n        vector<int> p(n, 1 % k), w(m);\n        for (int i = 1; i < n; i++) p[i] = p[i - 1] * 10 % k;\n        for (int i = 0; i < m; i++)\n            w[i] = i == n - 1 - i ? p[i] : (p[i] + p[n - 1 - i]) % k;\n\n        // can[i][r]: from remainder r, positions i.. can reach 0\n        vector<vector<char>> can(m + 1, vector<char>(k, 0));\n        can[m][0] = 1;\n        for (int i = m - 1; i >= 0; i--)\n            for (int r = 0; r < k; r++)\n                for (int d = 0; d <= 9; d++)\n                    if (can[i + 1][(r + d * w[i]) % k]) can[i][r] = 1;\n\n        string res(n, '0');\n        int r = 0;\n        for (int i = 0; i < m; i++) {\n            for (int d = 9; d >= 0; d--) {\n                int next = (r + d * w[i]) % k;\n                if (can[i + 1][next]) {\n                    res[i] = res[n - 1 - i] = '0' + d;\n                    r = next;\n                    break;\n                }\n            }\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public String largestPalindrome(int n, int k) {\n        int m = (n + 1) / 2;\n        int[] p = new int[n];\n        p[0] = 1 % k;\n        for (int i = 1; i < n; i++) p[i] = p[i - 1] * 10 % k;\n        int[] w = new int[m];\n        for (int i = 0; i < m; i++)\n            w[i] = i == n - 1 - i ? p[i] : (p[i] + p[n - 1 - i]) % k;\n\n        // can[i][r]: from remainder r, positions i.. can reach 0\n        boolean[][] can = new boolean[m + 1][k];\n        can[m][0] = true;\n        for (int i = m - 1; i >= 0; i--)\n            for (int r = 0; r < k; r++)\n                for (int d = 0; d <= 9; d++)\n                    if (can[i + 1][(r + d * w[i]) % k]) can[i][r] = true;\n\n        char[] res = new char[n];\n        int r = 0;\n        for (int i = 0; i < m; i++) {\n            for (int d = 9; d >= 0; d--) {\n                int next = (r + d * w[i]) % k;\n                if (can[i + 1][next]) {\n                    res[i] = res[n - 1 - i] = (char) ('0' + d);\n                    r = next;\n                    break;\n                }\n            }\n        }\n        return new String(res);\n    }\n}",
+     "python": "class Solution:\n    def largestPalindrome(self, n: int, k: int) -> str:\n        m = (n + 1) // 2\n        p = [1 % k] * n\n        for i in range(1, n):\n            p[i] = p[i - 1] * 10 % k\n        w = [p[i] if i == n - 1 - i else (p[i] + p[n - 1 - i]) % k\n             for i in range(m)]\n\n        # can[i][r]: from remainder r, positions i.. can reach 0\n        can = [[False] * k for _ in range(m + 1)]\n        can[m][0] = True\n        for i in range(m - 1, -1, -1):\n            for r in range(k):\n                can[i][r] = any(can[i + 1][(r + d * w[i]) % k]\n                                for d in range(10))\n\n        res = [\"0\"] * n\n        r = 0\n        for i in range(m):\n            for d in range(9, -1, -1):\n                nxt = (r + d * w[i]) % k\n                if can[i + 1][nxt]:\n                    res[i] = res[n - 1 - i] = str(d)\n                    r = nxt\n                    break\n        return \"\".join(res)",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {string}\n */\nvar largestPalindrome = function(n, k) {\n    const m = Math.floor((n + 1) / 2);\n    const p = new Array(n).fill(1 % k);\n    for (let i = 1; i < n; i++) p[i] = p[i - 1] * 10 % k;\n    const w = [];\n    for (let i = 0; i < m; i++)\n        w.push(i === n - 1 - i ? p[i] : (p[i] + p[n - 1 - i]) % k);\n\n    // can[i][r]: from remainder r, positions i.. can reach 0\n    const can = Array.from({ length: m + 1 }, () => new Array(k).fill(false));\n    can[m][0] = true;\n    for (let i = m - 1; i >= 0; i--)\n        for (let r = 0; r < k; r++)\n            for (let d = 0; d <= 9; d++)\n                if (can[i + 1][(r + d * w[i]) % k]) can[i][r] = true;\n\n    const res = new Array(n);\n    let r = 0;\n    for (let i = 0; i < m; i++) {\n        for (let d = 9; d >= 0; d--) {\n            const next = (r + d * w[i]) % k;\n            if (can[i + 1][next]) {\n                res[i] = res[n - 1 - i] = String(d);\n                r = next;\n                break;\n            }\n        }\n    }\n    return res.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(10 · n · k), since each of about n/2 positions tries 10 digits for each of k remainders."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n · k) for the table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Divisibility Rules for k"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Since `k` is at most 9, its divisibility rule tells us which digits matter. Almost every digit can stay 9. We only need to fix a few digits at the ends, or one or two digits in the middle."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "- `k = 1, 3, 9`: all nines works, because the digit sum `9n` is divisible by 9."
+  },
+  {
+   "type": "p5",
+   "text": "- `k = 5`: the last digit must be 0 or 5. It is also the first digit, so it is 5."
+  },
+  {
+   "type": "p5",
+   "text": "- `k = 2, 4, 8`: only the last 1, 2 or 3 digits matter. Use `8`, `88` or `888` at both ends and 9 elsewhere. If `n` is too short to hold two separate blocks, every digit is 8."
+  },
+  {
+   "type": "p5",
+   "text": "- `k = 6`: the number must be even, so both ends are 8 when `n > 2`. The digit sum must also be divisible by 3, so we adjust the middle."
+  },
+  {
+   "type": "p5",
+   "text": "- `k = 7`: keep all nines and adjust only the middle."
+  },
+  {
+   "type": "p5",
+   "text": "For `k = 6` and `7`, try middle digits from 9 down and keep the first that divides. The middle is the least important part of the first half, so changing it costs the least. For `k = 7`, a middle digit always exists. `999999` is divisible by 7, so adding six nines on each side keeps the remainder. The lengths therefore repeat every 12, and each of those cases has a valid middle."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 3, k = 5`, the ends are 5 and the rest is 9, giving `595`. For `n = 1, k = 4`, the length is too short for two blocks, so the answer is `8`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return all nines for `k` of 1, 3 or 9.",
+    "For 2, 4, 5 and 8, place the fixed block at both ends.",
+    "If `n` is at most twice the block length, repeat its digit `n` times.",
+    "For 6, set both ends to 8 when `n > 2`.",
+    "For 6 and 7, try middle digits from 9 down and test the remainder."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string largestPalindrome(int n, int k) {\n        if (k == 1 || k == 3 || k == 9) return string(n, '9');\n\n        if (k != 6 && k != 7) {\n            // fixed block at both ends\n            string e = k == 2 ? \"8\" : k == 4 ? \"88\" : k == 5 ? \"5\" : \"888\";\n            int len = e.size();\n            if (n <= 2 * len) return string(n, e[0]);\n            return e + string(n - 2 * len, '9') + e;\n        }\n\n        string s(n, '9');\n        if (k == 6 && n > 2) s[0] = s[n - 1] = '8';\n        // try the middle digit(s), largest first\n        for (char d = '9'; d >= '0'; d--) {\n            s[(n - 1) / 2] = s[n / 2] = d;\n            int r = 0;\n            for (char c : s) r = (r * 10 + c - '0') % k;\n            if (r == 0) break;\n        }\n        return s;\n    }\n};",
+     "java": "class Solution {\n    public String largestPalindrome(int n, int k) {\n        if (k == 1 || k == 3 || k == 9) return \"9\".repeat(n);\n\n        if (k != 6 && k != 7) {\n            // fixed block at both ends\n            String e = k == 2 ? \"8\" : k == 4 ? \"88\" : k == 5 ? \"5\" : \"888\";\n            int len = e.length();\n            if (n <= 2 * len) return e.substring(0, 1).repeat(n);\n            return e + \"9\".repeat(n - 2 * len) + e;\n        }\n\n        char[] s = \"9\".repeat(n).toCharArray();\n        if (k == 6 && n > 2) s[0] = s[n - 1] = '8';\n        // try the middle digit(s), largest first\n        for (char d = '9'; d >= '0'; d--) {\n            s[(n - 1) / 2] = s[n / 2] = d;\n            int r = 0;\n            for (char c : s) r = (r * 10 + c - '0') % k;\n            if (r == 0) break;\n        }\n        return new String(s);\n    }\n}",
+     "python": "class Solution:\n    def largestPalindrome(self, n: int, k: int) -> str:\n        if k in (1, 3, 9):\n            return \"9\" * n\n\n        if k not in (6, 7):\n            # fixed block at both ends\n            e = {2: \"8\", 4: \"88\", 5: \"5\", 8: \"888\"}[k]\n            if n <= 2 * len(e):\n                return e[0] * n\n            return e + \"9\" * (n - 2 * len(e)) + e\n\n        s = [\"9\"] * n\n        if k == 6 and n > 2:\n            s[0] = s[-1] = \"8\"\n        # try the middle digit(s), largest first\n        for d in \"9876543210\":\n            s[(n - 1) // 2] = s[n // 2] = d\n            r = 0\n            for c in s:\n                r = (r * 10 + int(c)) % k\n            if r == 0:\n                break\n        return \"\".join(s)",
+     "javascript": "/**\n * @param {number} n\n * @param {number} k\n * @return {string}\n */\nvar largestPalindrome = function(n, k) {\n    if (k === 1 || k === 3 || k === 9) return \"9\".repeat(n);\n\n    if (k !== 6 && k !== 7) {\n        // fixed block at both ends\n        const e = { 2: \"8\", 4: \"88\", 5: \"5\", 8: \"888\" }[k];\n        if (n <= 2 * e.length) return e[0].repeat(n);\n        return e + \"9\".repeat(n - 2 * e.length) + e;\n    }\n\n    const s = new Array(n).fill(\"9\");\n    if (k === 6 && n > 2) s[0] = s[n - 1] = \"8\";\n    // try the middle digit(s), largest first\n    for (let d = 9; d >= 0; d--) {\n        s[Math.floor((n - 1) / 2)] = s[Math.floor(n / 2)] = String(d);\n        let r = 0;\n        for (const c of s) r = (r * 10 + Number(c)) % k;\n        if (r === 0) break;\n    }\n    return s.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since we build the string and test it at most 10 times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result string."
+  }
+ ]
+}

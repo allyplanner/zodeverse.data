@@ -1,0 +1,247 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Pair Up the Divisors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "LCM(X, A) equals X · A / GCD(X, A), so the expression is just A / GCD(X, A). The GCD is always a divisor of A, and choosing X = d produces any divisor d you like, so the answer is the number of divisors of A. Divisors come in pairs (i, A / i), and the smaller one in each pair is at most √A."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Handle A = 0 first. LCM(X, 0) is 0, so every X gives the value 0. That is exactly one distinct value."
+  },
+  {
+   "type": "p5",
+   "text": "For positive A, the range of X reaches 10^18, far beyond A. So every divisor d of A can be picked as X. Then GCD(d, A) = d and the value is A / d. As d runs over all divisors, A / d does too."
+  },
+  {
+   "type": "p5",
+   "text": "Checking every number up to A could take 10^10 steps, which is too slow. Instead, try only i with i · i ≤ A. When i divides A, you have found two divisors, i and A / i. If i · i equals A, both are the same number, so count it once. This takes at most 100,000 steps."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 3, i = 1 divides 3 and gives the pair 1 and 3, so the count is 2. Next, i = 2 has 2 · 2 > 3, so the loop stops. The answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 1, i = 1 satisfies i · i = A, so it adds only 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If A is 0, return 1.",
+    "Loop i from 1 while i · i ≤ A.",
+    "When i divides A, add 2 to the count.",
+    "Add only 1 instead if i · i equals A.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countValues(long long A) {\n        if (A == 0) return 1; // the only value is 0\n        int count = 0;\n        for (long long i = 1; i * i <= A; i++) {\n            if (A % i == 0) count += (i * i == A) ? 1 : 2;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int countValues(long A) {\n        if (A == 0) return 1; // the only value is 0\n        int count = 0;\n        for (long i = 1; i * i <= A; i++) {\n            if (A % i == 0) count += (i * i == A) ? 1 : 2;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countValues(self, A: int) -> int:\n        if A == 0:\n            return 1  # the only value is 0\n        count = 0\n        i = 1\n        while i * i <= A:\n            if A % i == 0:\n                count += 1 if i * i == A else 2\n            i += 1\n        return count",
+     "javascript": "/**\n * @param {number} A\n * @return {number}\n */\nvar countValues = function(A) {\n    if (A === 0) return 1; // the only value is 0\n    let count = 0;\n    for (let i = 1; i * i <= A; i++) {\n        if (A % i === 0) count += (i * i === A) ? 1 : 2;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√A), because i stops at the square root of A."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a counter and a loop variable."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Using Prime Factors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "You do not need to find each divisor to count them. If A = p^a · q^b · ..., a divisor picks an exponent for p from 0 to a, one for q from 0 to b, and so on. The count is therefore (a + 1) · (b + 1) · ...."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "As before, A = 0 gives 1, and otherwise we count the divisors of A."
+  },
+  {
+   "type": "p5",
+   "text": "Keep n, the part of A not yet factored. Try p = 2, 3, 4, and so on. When p divides n, divide it out as many times as possible and count those divisions as e. Then multiply the answer by e + 1."
+  },
+  {
+   "type": "p5",
+   "text": "A composite p never divides n, because its smaller prime factors have already been removed."
+  },
+  {
+   "type": "p5",
+   "text": "The loop only runs while p · p ≤ n. Since n shrinks as factors are removed, the loop can end much earlier than √A. For A = 2^33, it finishes right after handling p = 2."
+  },
+  {
+   "type": "p5",
+   "text": "When the loop ends, n may still be greater than 1. That leftover has no factor up to its square root, so it is a single prime with exponent 1. It doubles the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 3, the answer starts at 1 and n = 3. The loop does not run, because 2 · 2 > 3. The leftover 3 is prime, so the answer becomes 1 · 2 = 2."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 1, there is no loop and no leftover, so the answer stays 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If A is 0, return 1.",
+    "Set n = A and the answer to 1.",
+    "For each p with p · p ≤ n, divide p out of n and count e.",
+    "Multiply the answer by e + 1.",
+    "If n > 1 at the end, multiply the answer by 2."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countValues(long long A) {\n        if (A == 0) return 1;\n        long long n = A;\n        int result = 1;\n        for (long long p = 2; p * p <= n; p++) {\n            int e = 0;\n            while (n % p == 0) {\n                n /= p;\n                e++;\n            }\n            result *= e + 1;\n        }\n        if (n > 1) result *= 2; // one prime is left\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int countValues(long A) {\n        if (A == 0) return 1;\n        long n = A;\n        int result = 1;\n        for (long p = 2; p * p <= n; p++) {\n            int e = 0;\n            while (n % p == 0) {\n                n /= p;\n                e++;\n            }\n            result *= e + 1;\n        }\n        if (n > 1) result *= 2; // one prime is left\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def countValues(self, A: int) -> int:\n        if A == 0:\n            return 1\n        n = A\n        result = 1\n        p = 2\n        while p * p <= n:\n            e = 0\n            while n % p == 0:\n                n //= p\n                e += 1\n            result *= e + 1\n            p += 1\n        if n > 1:\n            result *= 2  # one prime is left\n        return result",
+     "javascript": "/**\n * @param {number} A\n * @return {number}\n */\nvar countValues = function(A) {\n    if (A === 0) return 1;\n    let n = A;\n    let result = 1;\n    for (let p = 2; p * p <= n; p++) {\n        let e = 0;\n        while (n % p === 0) {\n            n /= p;\n            e++;\n        }\n        result *= e + 1;\n    }\n    if (n > 1) result *= 2; // one prime is left\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√A) in the worst case (A is prime), often much less because n shrinks."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Divide by Primes Only"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In the previous method, trying a composite p is wasted work, since it can never divide what is left of n. So only primes need to be tried. A is at most 10^10, so the primes up to 100,000 are enough, and we can build that list once and reuse it for every test."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the primes with a sieve. Go through the numbers from 2 to 100,000. A number that is still unmarked is prime. Add it to the list and mark its multiples as composite."
+  },
+  {
+   "type": "p5",
+   "text": "Then factor A exactly as before, but take p from this list. Stop as soon as p · p > n. Each prime with exponent e multiplies the answer by e + 1."
+  },
+  {
+   "type": "p5",
+   "text": "The limit is safe. A composite n ≤ 10^10 always has a prime factor no larger than 100,000. So if n is still above 1 after the loop, it is one prime, and the answer doubles."
+  },
+  {
+   "type": "p5",
+   "text": "There are only 9,592 primes below 100,000. A test now needs at most that many candidates instead of about 100,000. The sieve has its own cost, but it is paid once and shared across calls."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 3, the first prime is 2. Since 2 · 2 > 3, the loop stops immediately. The leftover n = 3 is prime, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "For A = 0, return 1 before doing any factoring."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sieve the primes up to 100,000 once and store them.",
+    "If A is 0, return 1.",
+    "Go through the primes while p · p ≤ n.",
+    "Divide out each prime and multiply the answer by e + 1.",
+    "If n > 1 at the end, multiply the answer by 2."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // primes up to sqrt(10^10)\n    static vector<long long> sieve() {\n        const int L = 100000;\n        vector<bool> composite(L + 1, false);\n        vector<long long> primes;\n        for (long long i = 2; i <= L; i++) {\n            if (composite[i]) continue;\n            primes.push_back(i);\n            for (long long j = i * i; j <= L; j += i) composite[j] = true;\n        }\n        return primes;\n    }\n\npublic:\n    int countValues(long long A) {\n        static const vector<long long> primes = sieve(); // built once\n        if (A == 0) return 1;\n        long long n = A;\n        int result = 1;\n        for (long long p : primes) {\n            if (p * p > n) break;\n            int e = 0;\n            while (n % p == 0) {\n                n /= p;\n                e++;\n            }\n            result *= e + 1;\n        }\n        if (n > 1) result *= 2; // one prime is left\n        return result;\n    }\n};",
+     "java": "class Solution {\n    // primes up to sqrt(10^10), built once\n    private static final List<Integer> PRIMES = sieve();\n\n    private static List<Integer> sieve() {\n        int limit = 100000;\n        boolean[] composite = new boolean[limit + 1];\n        List<Integer> primes = new ArrayList<>();\n        for (int i = 2; i <= limit; i++) {\n            if (composite[i]) continue;\n            primes.add(i);\n            for (long j = (long) i * i; j <= limit; j += i) composite[(int) j] = true;\n        }\n        return primes;\n    }\n\n    public int countValues(long A) {\n        if (A == 0) return 1;\n        long n = A;\n        int result = 1;\n        for (long p : PRIMES) {\n            if (p * p > n) break;\n            int e = 0;\n            while (n % p == 0) {\n                n /= p;\n                e++;\n            }\n            result *= e + 1;\n        }\n        if (n > 1) result *= 2; // one prime is left\n        return result;\n    }\n}",
+     "python": "class Solution:\n    primes = None  # shared by all calls\n\n    def countValues(self, A: int) -> int:\n        if Solution.primes is None:\n            limit = 100000  # sqrt(10^10)\n            composite = [False] * (limit + 1)\n            primes = []\n            for i in range(2, limit + 1):\n                if composite[i]:\n                    continue\n                primes.append(i)\n                for j in range(i * i, limit + 1, i):\n                    composite[j] = True\n            Solution.primes = primes\n\n        if A == 0:\n            return 1\n        n = A\n        result = 1\n        for p in Solution.primes:\n            if p * p > n:\n                break\n            e = 0\n            while n % p == 0:\n                n //= p\n                e += 1\n            result *= e + 1\n        if n > 1:\n            result *= 2  # one prime is left\n        return result",
+     "javascript": "/**\n * @param {number} A\n * @return {number}\n */\nvar countValues = function(A) {\n    if (!countValues.primes) {\n        const limit = 100000; // sqrt(10^10), built once\n        const composite = new Array(limit + 1).fill(false);\n        const primes = [];\n        for (let i = 2; i <= limit; i++) {\n            if (composite[i]) continue;\n            primes.push(i);\n            for (let j = i * i; j <= limit; j += i) composite[j] = true;\n        }\n        countValues.primes = primes;\n    }\n\n    if (A === 0) return 1;\n    let n = A;\n    let result = 1;\n    for (const p of countValues.primes) {\n        if (p * p > n) break;\n        let e = 0;\n        while (n % p === 0) {\n            n /= p;\n            e++;\n        }\n        result *= e + 1;\n    }\n    if (n > 1) result *= 2; // one prime is left\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√A / log A) per test, the number of primes up to √A, after a one-time sieve of O(L log log L) with L = 100,000."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(L) for the sieve and the prime list."
+  }
+ ]
+}

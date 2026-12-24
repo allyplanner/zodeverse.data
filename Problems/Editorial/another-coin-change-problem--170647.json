@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recursion with Memoization"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Pick the coins one at a time. After each pick, you face a smaller version of the same question: can the remaining sum be made with one coin fewer? Many different pick orders lead to the same pair (coins left, sum left), so solve each pair once and remember the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `solve(left, rem)`: can exactly `left` coins add up to `rem`?"
+  },
+  {
+   "type": "p5",
+   "text": "When `left` is 0, the answer is true only if `rem` is also 0. Otherwise, try every coin `c` that is not larger than `rem`, and ask `solve(left - 1, rem - c)`. One success is enough."
+  },
+  {
+   "type": "p5",
+   "text": "Plain recursion would branch up to 100 ways at each of up to 100 levels, which is far too slow. But there are only about 100 × 1000 different `(left, rem)` pairs. Storing each result means no pair is expanded twice."
+  },
+  {
+   "type": "p5",
+   "text": "For coins = [1, 10, 5, 8, 6], k = 3, target = 11: `solve(3, 11)` first takes 1 and asks `solve(2, 10)`. Taking 1 again leaves `solve(1, 9)`, which fails because there is no coin 9. Taking 10 leaves `solve(1, 0)`, which also fails. Taking 5 leaves `solve(1, 5)`, and coin 5 finishes it. The answer is true: 1 + 5 + 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Define the state as (coins left, sum left).",
+    "With no coins left, return whether the sum left is 0.",
+    "Return the stored answer if this state was already solved.",
+    "Try each coin that fits, and stop at the first success.",
+    "Store the result for the state and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormTarget(int n, vector<int>& coins, int k, int target) {\n        // 0 = unknown, 1 = true, -1 = false\n        vector<vector<int>> memo(k + 1, vector<int>(target + 1, 0));\n        function<bool(int, int)> solve = [&](int left, int rem) {\n            if (left == 0) return rem == 0;\n            int& state = memo[left][rem];\n            if (state != 0) return state == 1;\n            for (int c : coins) {\n                if (c <= rem && solve(left - 1, rem - c)) {\n                    state = 1;\n                    return true;\n                }\n            }\n            state = -1;\n            return false;\n        };\n        return solve(k, target);\n    }\n};",
+     "java": "class Solution {\n    private int[] coins;\n    private Boolean[][] memo;\n\n    public boolean canFormTarget(int n, int[] coins, int k, int target) {\n        this.coins = coins;\n        memo = new Boolean[k + 1][target + 1];\n        return solve(k, target);\n    }\n\n    private boolean solve(int left, int rem) {\n        if (left == 0) return rem == 0;\n        if (memo[left][rem] != null) return memo[left][rem];\n        for (int c : coins) {\n            if (c <= rem && solve(left - 1, rem - c)) {\n                return memo[left][rem] = true;\n            }\n        }\n        return memo[left][rem] = false;\n    }\n}",
+     "python": "class Solution:\n    def canFormTarget(self, n: int, coins: List[int], k: int, target: int) -> bool:\n        # solve(left, rem): can exactly `left` coins sum to `rem`?\n        @functools.lru_cache(maxsize=None)\n        def solve(left, rem):\n            if left == 0:\n                return rem == 0\n            # Try every coin as the next one\n            for c in coins:\n                if c <= rem and solve(left - 1, rem - c):\n                    return True\n            return False\n\n        return solve(k, target)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} coins\n * @param {number} k\n * @param {number} target\n * @return {boolean}\n */\nvar canFormTarget = function(n, coins, k, target) {\n    const memo = Array.from({ length: k + 1 }, () => new Array(target + 1));\n    const solve = (left, rem) => {\n        if (left === 0) return rem === 0;\n        if (memo[left][rem] !== undefined) return memo[left][rem];\n        for (const c of coins) {\n            if (c <= rem && solve(left - 1, rem - c)) {\n                return memo[left][rem] = true;\n            }\n        }\n        return memo[left][rem] = false;\n    };\n    return solve(k, target);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k · target · n), since each of the k · target states tries n coins once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k · target) for the stored answers, plus O(k) recursion depth."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Reachable Sums as Bits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Track every sum that can be made with exactly 0 coins, then 1 coin, then 2, up to k. A set of sums fits in a row of bits, where bit `s` means \"sum s is reachable\". Adding coin `c` to every sum in the set is then a single left shift by `c`, which handles many sums at once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with only bit 0 set, because zero coins make only the sum 0."
+  },
+  {
+   "type": "p5",
+   "text": "To add one more coin, shift the current set by each denomination and combine the results with OR. The new set replaces the old one. It must not be merged with it, since that would keep sums that use fewer coins."
+  },
+  {
+   "type": "p5",
+   "text": "After k rounds, check bit `target`. Coins are positive, so a sum that has passed `target` can never come back. Those bits can be dropped."
+  },
+  {
+   "type": "p5",
+   "text": "For coins = [7, 2, 4], k = 5, target = 25: after one round the set is {2, 4, 7}. After two rounds it is {4, 6, 8, 9, 11, 14}. After five rounds it contains 25 (7 + 7 + 7 + 2 + 2), so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a bit set holding only sum 0.",
+    "Repeat k times, starting each round with an empty set.",
+    "OR in the old set shifted by each coin.",
+    "Drop sums larger than target.",
+    "Return whether bit target is set."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormTarget(int n, vector<int>& coins, int k, int target) {\n        bitset<1001> sums;\n        sums[0] = 1;\n        for (int i = 0; i < k; i++) {\n            bitset<1001> next;\n            for (int c : coins) next |= sums << c;\n            sums = next;\n        }\n        return sums[target];\n    }\n};",
+     "java": "class Solution {\n    public boolean canFormTarget(int n, int[] coins, int k, int target) {\n        java.math.BigInteger one = java.math.BigInteger.ONE;\n        java.math.BigInteger mask = one.shiftLeft(target + 1).subtract(one);\n        java.math.BigInteger sums = one;\n        for (int i = 0; i < k; i++) {\n            java.math.BigInteger next = java.math.BigInteger.ZERO;\n            for (int c : coins) next = next.or(sums.shiftLeft(c));\n            sums = next.and(mask);\n        }\n        return sums.testBit(target);\n    }\n}",
+     "python": "class Solution:\n    def canFormTarget(self, n: int, coins: List[int], k: int, target: int) -> bool:\n        mask = (1 << (target + 1)) - 1\n        sums = 1\n        for _ in range(k):\n            nxt = 0\n            for c in coins:\n                nxt |= sums << c\n            sums = nxt & mask\n        return bool((sums >> target) & 1)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} coins\n * @param {number} k\n * @param {number} target\n * @return {boolean}\n */\nvar canFormTarget = function(n, coins, k, target) {\n    const shifts = coins.map(c => BigInt(c));\n    const mask = (1n << BigInt(target + 1)) - 1n;\n    let sums = 1n;\n    for (let i = 0; i < k; i++) {\n        let next = 0n;\n        for (const c of shifts) next |= sums << c;\n        sums = next & mask;\n    }\n    return ((sums >> BigInt(target)) & 1n) === 1n;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(k · n · target / w), where w is the machine word size, since one shift processes w sums together."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(target / w) for the bit sets."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Subtract the Smallest Coin"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every one of the k coins is worth at least the smallest coin `m`. Pay `m` for all k positions up front, and each coin only contributes its extra amount `c - m`. An extra of 0 is free to use, so the question becomes: can the leftover be made with at most k positive extras?"
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `rest = target - k · m`. If `rest` is negative, even the k smallest coins are too large."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, find the fewest positive extras that add up to `rest`. This is the classic minimum-coins DP: `best[s]` is the smallest `best[s - e] + 1` over all extras `e`."
+  },
+  {
+   "type": "p5",
+   "text": "If `best[rest]` is at most k, the unused positions take the smallest coin, whose extra is 0. That gives exactly k coins. If even the minimum is above k, no choice works."
+  },
+  {
+   "type": "p5",
+   "text": "This removes the coin count from the DP state, so there is no loop over k."
+  },
+  {
+   "type": "p5",
+   "text": "For coins = [7, 2, 4], k = 5, target = 25: `m` is 2, the extras are 5, 0 and 2, and `rest` is 25 - 10 = 15. The fewest extras for 15 is three (5 + 5 + 5). Since 3 ≤ 5, the answer is true: three 7s and two 2s."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the smallest coin m.",
+    "Compute rest = target - k · m, and return false if it is negative.",
+    "Set best[0] = 0 and every other entry to \"unreachable\".",
+    "For each sum up to rest, try every positive extra c - m.",
+    "Return whether best[rest] is at most k."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canFormTarget(int n, vector<int>& coins, int k, int target) {\n        int m = *min_element(coins.begin(), coins.end());\n        int rest = target - k * m;\n        if (rest < 0) return false;\n        // best[s] = fewest positive extras summing to s\n        vector<int> best(rest + 1, 1000000);\n        best[0] = 0;\n        for (int s = 1; s <= rest; s++) {\n            for (int c : coins) {\n                int e = c - m;\n                if (e > 0 && e <= s) best[s] = min(best[s], best[s - e] + 1);\n            }\n        }\n        return best[rest] <= k;\n    }\n};",
+     "java": "class Solution {\n    public boolean canFormTarget(int n, int[] coins, int k, int target) {\n        int m = Arrays.stream(coins).min().getAsInt();\n        int rest = target - k * m;\n        if (rest < 0) return false;\n        // best[s] = fewest positive extras summing to s\n        int[] best = new int[rest + 1];\n        Arrays.fill(best, 1000000);\n        best[0] = 0;\n        for (int s = 1; s <= rest; s++) {\n            for (int c : coins) {\n                int e = c - m;\n                if (e > 0 && e <= s) best[s] = Math.min(best[s], best[s - e] + 1);\n            }\n        }\n        return best[rest] <= k;\n    }\n}",
+     "python": "class Solution:\n    def canFormTarget(self, n: int, coins: List[int], k: int, target: int) -> bool:\n        m = min(coins)\n        rest = target - k * m\n        if rest < 0:\n            return False\n        extras = {c - m for c in coins if c > m}\n        # best[s] = fewest positive extras summing to s\n        best = [0] + [float(\"inf\")] * rest\n        for s in range(1, rest + 1):\n            for e in extras:\n                if e <= s:\n                    best[s] = min(best[s], best[s - e] + 1)\n        return best[rest] <= k",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} coins\n * @param {number} k\n * @param {number} target\n * @return {boolean}\n */\nvar canFormTarget = function(n, coins, k, target) {\n    const m = Math.min(...coins);\n    const rest = target - k * m;\n    if (rest < 0) return false;\n    // best[s] = fewest positive extras summing to s\n    const best = new Array(rest + 1).fill(Infinity);\n    best[0] = 0;\n    for (let s = 1; s <= rest; s++) {\n        for (const c of coins) {\n            const e = c - m;\n            if (e > 0 && e <= s) best[s] = Math.min(best[s], best[s - e] + 1);\n        }\n    }\n    return best[rest] <= k;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · target), since each sum up to rest tries every coin once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(target) for the DP array."
+  }
+ ]
+}

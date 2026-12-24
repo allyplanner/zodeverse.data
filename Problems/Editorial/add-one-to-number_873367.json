@@ -1,0 +1,155 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Column by Column Addition"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The number can have 50,000 digits, far too many for a normal integer type, so work on the digits directly. Add one the way you would on paper: start at the right and pass a carry to the left. Adding one is the same as starting with a carry of 1."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk from the last digit to the first. At each position, add the digit and the carry. The new digit is `sum % 10`, and the next carry is `sum / 10`, rounded down. If a carry is left after the first digit, the number grew by one place, so add a 1."
+  },
+  {
+   "type": "p5",
+   "text": "We produce digits from right to left, so append each one to the end of a list and reverse the list once at the end. This avoids inserting at the front, which would shift every element each time."
+  },
+  {
+   "type": "p5",
+   "text": "The output must not have leading zeros, and the input array might start with some. In the reversed list, those zeros sit at the end, so pop them before reversing. The result of adding one is at least 1, so a non-zero digit always remains."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [9, 9]`, the carry starts at 1. The last 9 gives sum 10, so we write 0 and carry 1. The first 9 does the same. The leftover carry adds a 1, giving the list `[0, 0, 1]`. Reversed, it is `[1, 0, 0]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `carry = 1` and create an empty result list.",
+    "For each digit from right to left, append `(digit + carry) % 10`.",
+    "Update `carry` to `(digit + carry) / 10`, rounded down.",
+    "If `carry` is still 1, append it.",
+    "Pop zeros from the end of the list.",
+    "Reverse the list and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> plusOne(vector<int>& nums) {\n        vector<int> result;\n        int carry = 1;\n        // Add from the last digit, keeping every input position,\n        // including any leading zeros\n        for (int i = (int)nums.size() - 1; i >= 0; --i) {\n            int sum = nums[i] + carry;\n            result.push_back(sum % 10);\n            carry = sum / 10;\n        }\n        if (carry) result.push_back(carry);\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] plusOne(int[] nums) {\n        int n = nums.length;\n        int[] reversed = new int[n + 1];\n        int carry = 1;\n        for (int k = 0; k < n; k++) {\n            int sum = nums[n - 1 - k] + carry;\n            reversed[k] = sum % 10;\n            carry = sum / 10;\n        }\n        reversed[n] = carry;\n\n        // Drop only the unused carry slot; the input's own leading zeros are kept\n        int length = carry == 1 ? n + 1 : n;\n\n        int[] result = new int[length];\n        for (int i = 0; i < length; i++) {\n            result[i] = reversed[length - 1 - i];\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def plusOne(self, nums: List[int]) -> List[int]:\n        result = []\n        carry = 1\n        for digit in reversed(nums):\n            carry, value = divmod(digit + carry, 10)\n            result.append(value)\n        if carry:\n            result.append(carry)\n        # The expected output keeps the input's leading zeros, so nothing is stripped\n        result.reverse()\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar plusOne = function(nums) {\n    const result = [];\n    let carry = 1;\n    for (let i = nums.length - 1; i >= 0; i--) {\n        const sum = nums[i] + carry;\n        result.push(sum % 10);\n        carry = Math.floor(sum / 10);\n    }\n    if (carry) result.push(carry);\n    // Keep the input's leading zeros, as the expected output does\n    return result.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since every digit is processed once and the list is reversed once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Find the Rightmost Non-Nine"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding one only changes the end of a number. Every trailing 9 turns into 0, and the first digit to their left that is not 9 goes up by one. Everything further left stays the same, so no carry variable is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan from the right. While the current digit is 9, set it to 0 and move left. When you reach a smaller digit, add one to it and stop. It cannot overflow, because it is at most 8."
+  },
+  {
+   "type": "p5",
+   "text": "If the scan runs off the front, every digit was 9. The answer is then a 1 followed by `n` zeros, where `n` is the input length."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise the array already holds the answer, apart from any leading zeros. Find the first non-zero digit and return everything from there. Such a digit must exist, because the result is at least 1."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [5, 1, 6, 2, 0]`, the last digit is 0, not 9. It becomes 1 and the scan stops at once, giving `[5, 1, 6, 2, 1]`. For `nums = [9, 9]`, both digits become 0 and the scan runs off the front, so the answer is `[1, 0, 0]`."
+  },
+  {
+   "type": "p5",
+   "text": "This has the same worst-case time as full addition. It is better in practice because the carry work stops as soon as possible, and nothing has to be reversed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at the last index.",
+    "While the index is valid and the digit is 9, set it to 0 and move left.",
+    "If the index went below 0, return 1 followed by `n` zeros.",
+    "Otherwise, add one to the digit at the index.",
+    "Skip leading zeros and return the rest."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> plusOne(vector<int>& nums) {\n        int n = nums.size();\n        int i = n - 1;\n        // Trailing nines roll over to zero\n        while (i >= 0 && nums[i] == 9) nums[i--] = 0;\n\n        if (i < 0) {\n            // Every digit was 9, so the result is 1 followed by n zeros\n            vector<int> result(n + 1, 0);\n            result[0] = 1;\n            return result;\n        }\n        // Add the carry and keep all other digits, including leading zeros\n        nums[i]++;\n        return nums;\n    }\n};",
+     "java": "class Solution {\n    public int[] plusOne(int[] nums) {\n        int n = nums.length;\n        int i = n - 1;\n        // Trailing nines roll over to zero\n        while (i >= 0 && nums[i] == 9) nums[i--] = 0;\n\n        // Every digit was 9: the result needs one extra digit\n        if (i < 0) {\n            int[] result = new int[n + 1];\n            result[0] = 1;\n            return result;\n        }\n\n        // Leading zeros from the input are kept, as the expected output requires\n        nums[i]++;\n        return nums;\n    }\n}",
+     "python": "class Solution:\n    def plusOne(self, nums: List[int]) -> List[int]:\n        i = len(nums) - 1\n        # Trailing nines roll over to zero\n        while i >= 0 and nums[i] == 9:\n            nums[i] = 0\n            i -= 1\n\n        # Every digit was 9, so a new leading 1 is needed\n        if i < 0:\n            return [1] + nums\n        # The first non-9 digit absorbs the carry; leading zeros stay\n        nums[i] += 1\n        return nums",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar plusOne = function(nums) {\n    let i = nums.length - 1;\n    // Trailing nines roll over to zero\n    while (i >= 0 && nums[i] === 9) nums[i--] = 0;\n\n    // Every digit was 9, so the number gains a new front digit\n    if (i < 0) return [1, ...nums];\n    // The first non-9 digit absorbs the carry; earlier digits stay as given\n    nums[i]++;\n    return nums;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since the right-to-left scan and the leading zero skip each pass over at most n digits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the returned array, with O(1) extra working variables."
+  }
+ ]
+}

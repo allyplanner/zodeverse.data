@@ -1,0 +1,218 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Rebuild From Sorted Values"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An in-order walk of a binary search tree lists its values in sorted order. Add the new value to that list, then build a fresh tree by always picking the middle value as the root. The two halves differ in size by at most one, so every node is balanced without any rotations."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk the tree in order (left, node, right) and store the values. Binary search for the position of `data` and insert it there. If the value is already present, leave the list as it is."
+  },
+  {
+   "type": "p5",
+   "text": "Build the new tree recursively. The middle value of a range becomes the root, the values before it form the left subtree, and the values after it form the right subtree. Finally, return the in-order values of the new tree."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the walk gives `[10, 20, 50, 60]`. Inserting 8 gives `[8, 10, 20, 50, 60]`. The middle value 20 becomes the root. `[8, 10]` builds the left side (8 with right child 10), and `[50, 60]` builds the right side (50 with right child 60). The answer is `8 10 20 50 60`."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but wasteful. It throws away a tree that was already balanced except, at most, along one path."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect the tree's values with an in-order walk.",
+    "Insert `data` at its sorted position if it is missing.",
+    "Build a balanced tree, using the middle value as each root.",
+    "Return the in-order values of the new tree."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    void inorder(TreeNode* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\n    // Middle value becomes the root of each range [lo, hi)\n    TreeNode* build(const vector<int>& a, int lo, int hi) {\n        if (lo >= hi) return nullptr;\n        int mid = (lo + hi) / 2;\n        return new TreeNode(a[mid], build(a, lo, mid), build(a, mid + 1, hi));\n    }\npublic:\n    vector<int> avlInsert(TreeNode* root, int data) {\n        vector<int> values, result;\n        inorder(root, values);\n        auto it = lower_bound(values.begin(), values.end(), data);\n        if (it == values.end() || *it != data) values.insert(it, data);\n        root = build(values, 0, values.size());\n        inorder(root, result);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] avlInsert(TreeNode root, int data) {\n        List<Integer> values = new ArrayList<>();\n        inorder(root, values);\n        int pos = Collections.binarySearch(values, data);\n        if (pos < 0) values.add(-pos - 1, data);\n        root = build(values, 0, values.size());\n        List<Integer> result = new ArrayList<>();\n        inorder(root, result);\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    private void inorder(TreeNode node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n\n    // Middle value becomes the root of each range [lo, hi)\n    private TreeNode build(List<Integer> a, int lo, int hi) {\n        if (lo >= hi) return null;\n        int mid = (lo + hi) / 2;\n        return new TreeNode(a.get(mid), build(a, lo, mid), build(a, mid + 1, hi));\n    }\n}",
+     "python": "class Solution:\n    def avlInsert(self, root: Optional[TreeNode], data: int) -> List[int]:\n        def inorder(node, out):\n            if node:\n                inorder(node.left, out)\n                out.append(node.val)\n                inorder(node.right, out)\n\n        # Middle value becomes the root of each range [lo, hi)\n        def build(a, lo, hi):\n            if lo >= hi:\n                return None\n            mid = (lo + hi) // 2\n            return TreeNode(a[mid], build(a, lo, mid), build(a, mid + 1, hi))\n\n        values, result = [], []\n        inorder(root, values)\n        pos = bisect.bisect_left(values, data)\n        if pos == len(values) or values[pos] != data:\n            values.insert(pos, data)\n        root = build(values, 0, len(values))\n        inorder(root, result)\n        return result",
+     "javascript": "var avlInsert = function(root, data) {\n    const inorder = (node, out) => {\n        if (!node) return;\n        inorder(node.left, out);\n        out.push(node.val);\n        inorder(node.right, out);\n    };\n    // Middle value becomes the root of each range [lo, hi)\n    const build = (a, lo, hi) => {\n        if (lo >= hi) return null;\n        const mid = (lo + hi) >> 1;\n        return new TreeNode(a[mid], build(a, lo, mid), build(a, mid + 1, hi));\n    };\n\n    const values = [], result = [];\n    inorder(root, values);\n    let lo = 0, hi = values.length;\n    while (lo < hi) {\n        const mid = (lo + hi) >> 1;\n        if (values[mid] < data) lo = mid + 1;\n        else hi = mid;\n    }\n    if (values[lo] !== data) values.splice(lo, 0, data);\n    root = build(values, 0, values.length);\n    inorder(root, result);\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since every value is visited a constant number of times, and inserting into the list shifts at most N items."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the value list and the new nodes."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Rotations With Recomputed Heights"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Inserting a value only changes the subtrees on the path from the root to the new leaf. So only those nodes can become unbalanced. On the way back up the recursion, check each of them and fix it with one or two rotations, which keep the sorted order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Insert as in a normal binary search tree. After each recursive call returns, measure the heights of the node's two children by traversing them."
+  },
+  {
+   "type": "p5",
+   "text": "Suppose the left side is taller by 2. If the left child leans right, first rotate that child left. Then rotate the node right, which lifts the left child into the node's place. A right-heavy node is the mirror image. These cover the four cases: left-left, left-right, right-right and right-left."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, 8 becomes the left child of 10. Node 10 is balanced. At node 20, the left height is 2 and the right height is 0. Its left child 10 leans left, so one right rotation is enough: 10 takes the place of 20, with children 8 and 20. At the root 50, the heights are 2 and 1, so nothing changes. The in-order result is `8 10 20 50 60`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Recurse left or right to find the empty spot for `data`.",
+    "Create the new leaf there.",
+    "While returning, measure both child heights of each node.",
+    "If they differ by 2, apply a single or double rotation.",
+    "Return the in-order values of the tree."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    int height(TreeNode* n) {\n        return n ? 1 + max(height(n->left), height(n->right)) : 0;\n    }\n    TreeNode* rotateRight(TreeNode* y) {\n        TreeNode* x = y->left;\n        y->left = x->right;\n        x->right = y;\n        return x;\n    }\n    TreeNode* rotateLeft(TreeNode* x) {\n        TreeNode* y = x->right;\n        x->right = y->left;\n        y->left = x;\n        return y;\n    }\n    TreeNode* insert(TreeNode* node, int data) {\n        if (!node) return new TreeNode(data);\n        if (data < node->val) node->left = insert(node->left, data);\n        else if (data > node->val) node->right = insert(node->right, data);\n        else return node;\n\n        int diff = height(node->left) - height(node->right);\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (height(node->left->left) < height(node->left->right))\n                node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (height(node->right->right) < height(node->right->left))\n                node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n    void inorder(TreeNode* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\npublic:\n    vector<int> avlInsert(TreeNode* root, int data) {\n        vector<int> result;\n        inorder(insert(root, data), result);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] avlInsert(TreeNode root, int data) {\n        List<Integer> result = new ArrayList<>();\n        inorder(insert(root, data), result);\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    private int height(TreeNode n) {\n        return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right));\n    }\n\n    private TreeNode rotateRight(TreeNode y) {\n        TreeNode x = y.left;\n        y.left = x.right;\n        x.right = y;\n        return x;\n    }\n\n    private TreeNode rotateLeft(TreeNode x) {\n        TreeNode y = x.right;\n        x.right = y.left;\n        y.left = x;\n        return y;\n    }\n\n    private TreeNode insert(TreeNode node, int data) {\n        if (node == null) return new TreeNode(data);\n        if (data < node.val) node.left = insert(node.left, data);\n        else if (data > node.val) node.right = insert(node.right, data);\n        else return node;\n\n        int diff = height(node.left) - height(node.right);\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    private void inorder(TreeNode node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n}",
+     "python": "class Solution:\n    def avlInsert(self, root: Optional[TreeNode], data: int) -> List[int]:\n        def height(n):\n            return 1 + max(height(n.left), height(n.right)) if n else 0\n\n        def rotate_right(y):\n            x = y.left\n            y.left = x.right\n            x.right = y\n            return x\n\n        def rotate_left(x):\n            y = x.right\n            x.right = y.left\n            y.left = x\n            return y\n\n        def insert(node):\n            if not node:\n                return TreeNode(data)\n            if data < node.val:\n                node.left = insert(node.left)\n            elif data > node.val:\n                node.right = insert(node.right)\n            else:\n                return node\n\n            diff = height(node.left) - height(node.right)\n            if diff > 1:\n                # Left-right case needs an extra rotation first\n                if height(node.left.left) < height(node.left.right):\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if diff < -1:\n                if height(node.right.right) < height(node.right.left):\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        result = []\n\n        def inorder(node):\n            if node:\n                inorder(node.left)\n                result.append(node.val)\n                inorder(node.right)\n\n        inorder(insert(root))\n        return result",
+     "javascript": "var avlInsert = function(root, data) {\n    const height = n => n ? 1 + Math.max(height(n.left), height(n.right)) : 0;\n    const rotateRight = y => {\n        const x = y.left;\n        y.left = x.right;\n        x.right = y;\n        return x;\n    };\n    const rotateLeft = x => {\n        const y = x.right;\n        x.right = y.left;\n        y.left = x;\n        return y;\n    };\n    const insert = node => {\n        if (!node) return new TreeNode(data);\n        if (data < node.val) node.left = insert(node.left);\n        else if (data > node.val) node.right = insert(node.right);\n        else return node;\n\n        const diff = height(node.left) - height(node.right);\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    };\n\n    const result = [];\n    const inorder = node => {\n        if (!node) return;\n        inorder(node.left);\n        result.push(node.val);\n        inorder(node.right);\n    };\n    inorder(insert(root));\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), because subtree sizes shrink geometrically down an AVL path, so all the height measurements add up to O(N), as does the output."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the output, with only O(log N) recursion depth."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Rotations With Cached Heights"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The previous method measures the same subtrees again and again. The nodes have no height field, so compute every height once and keep it in a map. After that, each balance check and rotation takes constant time, and only the nodes that move need new heights."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, one traversal records the height of every node. An empty child has height 0. Then insert recursively. A new leaf gets height 1. On the way back up, each node on the path reads its children's heights from the map, updates its own, and rotates if the difference is 2."
+  },
+  {
+   "type": "p5",
+   "text": "A rotation changes the children of only two nodes. Update the one that moved down first, then the one that moved up."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the map starts with 10 → 1, 20 → 2, 60 → 1 and 50 → 3. Leaf 8 gets 1, and 10 becomes 2. Node 20 sees heights 2 and 0, so it rotates right. Now 20 has height 1 and 10 has height 2. The root 50 sees 2 and 1, so it stays. The result is `8 10 20 50 60`."
+  },
+  {
+   "type": "p5",
+   "text": "Building the map and listing the answer each visit all nodes. The insertion itself, including rebalancing, takes only O(log N)."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Record every node's height in a map with one traversal.",
+    "Insert `data` recursively as in a binary search tree.",
+    "Update each path node's height from its children.",
+    "Rotate if the heights differ by 2, updating the two moved nodes.",
+    "Return the in-order values of the tree."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    unordered_map<TreeNode*, int> h;  // node -> height, empty -> 0\n\n    void update(TreeNode* n) {\n        h[n] = 1 + max(h[n->left], h[n->right]);\n    }\n    int measure(TreeNode* n) {\n        if (!n) return 0;\n        return h[n] = 1 + max(measure(n->left), measure(n->right));\n    }\n    TreeNode* rotateRight(TreeNode* y) {\n        TreeNode* x = y->left;\n        y->left = x->right;\n        x->right = y;\n        update(y);\n        update(x);\n        return x;\n    }\n    TreeNode* rotateLeft(TreeNode* x) {\n        TreeNode* y = x->right;\n        x->right = y->left;\n        y->left = x;\n        update(x);\n        update(y);\n        return y;\n    }\n    TreeNode* insert(TreeNode* node, int data) {\n        if (!node) {\n            TreeNode* leaf = new TreeNode(data);\n            h[leaf] = 1;\n            return leaf;\n        }\n        if (data < node->val) node->left = insert(node->left, data);\n        else if (data > node->val) node->right = insert(node->right, data);\n        else return node;\n\n        update(node);\n        int diff = h[node->left] - h[node->right];\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (h[node->left->left] < h[node->left->right])\n                node->left = rotateLeft(node->left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (h[node->right->right] < h[node->right->left])\n                node->right = rotateRight(node->right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n    void inorder(TreeNode* node, vector<int>& out) {\n        if (!node) return;\n        inorder(node->left, out);\n        out.push_back(node->val);\n        inorder(node->right, out);\n    }\npublic:\n    vector<int> avlInsert(TreeNode* root, int data) {\n        h.clear();\n        measure(root);\n        vector<int> result;\n        inorder(insert(root, data), result);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    private final Map<TreeNode, Integer> h = new HashMap<>();\n\n    public int[] avlInsert(TreeNode root, int data) {\n        h.clear();\n        measure(root);\n        List<Integer> result = new ArrayList<>();\n        inorder(insert(root, data), result);\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    // Empty subtrees have height 0\n    private int height(TreeNode n) {\n        return h.getOrDefault(n, 0);\n    }\n\n    private void update(TreeNode n) {\n        h.put(n, 1 + Math.max(height(n.left), height(n.right)));\n    }\n\n    private void measure(TreeNode n) {\n        if (n == null) return;\n        measure(n.left);\n        measure(n.right);\n        update(n);\n    }\n\n    private TreeNode rotateRight(TreeNode y) {\n        TreeNode x = y.left;\n        y.left = x.right;\n        x.right = y;\n        update(y);\n        update(x);\n        return x;\n    }\n\n    private TreeNode rotateLeft(TreeNode x) {\n        TreeNode y = x.right;\n        x.right = y.left;\n        y.left = x;\n        update(x);\n        update(y);\n        return y;\n    }\n\n    private TreeNode insert(TreeNode node, int data) {\n        if (node == null) {\n            TreeNode leaf = new TreeNode(data);\n            h.put(leaf, 1);\n            return leaf;\n        }\n        if (data < node.val) node.left = insert(node.left, data);\n        else if (data > node.val) node.right = insert(node.right, data);\n        else return node;\n\n        update(node);\n        int diff = height(node.left) - height(node.right);\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (height(node.left.left) < height(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (height(node.right.right) < height(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    }\n\n    private void inorder(TreeNode node, List<Integer> out) {\n        if (node == null) return;\n        inorder(node.left, out);\n        out.add(node.val);\n        inorder(node.right, out);\n    }\n}",
+     "python": "class Solution:\n    def avlInsert(self, root: Optional[TreeNode], data: int) -> List[int]:\n        h = {None: 0}  # node -> height\n\n        def update(n):\n            h[n] = 1 + max(h[n.left], h[n.right])\n\n        def measure(n):\n            if n:\n                measure(n.left)\n                measure(n.right)\n                update(n)\n\n        def rotate_right(y):\n            x = y.left\n            y.left = x.right\n            x.right = y\n            update(y)\n            update(x)\n            return x\n\n        def rotate_left(x):\n            y = x.right\n            x.right = y.left\n            y.left = x\n            update(x)\n            update(y)\n            return y\n\n        def insert(node):\n            if not node:\n                leaf = TreeNode(data)\n                h[leaf] = 1\n                return leaf\n            if data < node.val:\n                node.left = insert(node.left)\n            elif data > node.val:\n                node.right = insert(node.right)\n            else:\n                return node\n\n            update(node)\n            diff = h[node.left] - h[node.right]\n            if diff > 1:\n                # Left-right case needs an extra rotation first\n                if h[node.left.left] < h[node.left.right]:\n                    node.left = rotate_left(node.left)\n                return rotate_right(node)\n            if diff < -1:\n                if h[node.right.right] < h[node.right.left]:\n                    node.right = rotate_right(node.right)\n                return rotate_left(node)\n            return node\n\n        result = []\n\n        def inorder(node):\n            if node:\n                inorder(node.left)\n                result.append(node.val)\n                inorder(node.right)\n\n        measure(root)\n        inorder(insert(root))\n        return result",
+     "javascript": "var avlInsert = function(root, data) {\n    const h = new Map([[null, 0]]);  // node -> height\n\n    const update = n => h.set(n, 1 + Math.max(h.get(n.left), h.get(n.right)));\n    const measure = n => {\n        if (!n) return;\n        measure(n.left);\n        measure(n.right);\n        update(n);\n    };\n    const rotateRight = y => {\n        const x = y.left;\n        y.left = x.right;\n        x.right = y;\n        update(y);\n        update(x);\n        return x;\n    };\n    const rotateLeft = x => {\n        const y = x.right;\n        x.right = y.left;\n        y.left = x;\n        update(x);\n        update(y);\n        return y;\n    };\n    const insert = node => {\n        if (!node) {\n            const leaf = new TreeNode(data);\n            h.set(leaf, 1);\n            return leaf;\n        }\n        if (data < node.val) node.left = insert(node.left);\n        else if (data > node.val) node.right = insert(node.right);\n        else return node;\n\n        update(node);\n        const diff = h.get(node.left) - h.get(node.right);\n        if (diff > 1) {\n            // Left-right case needs an extra rotation first\n            if (h.get(node.left.left) < h.get(node.left.right))\n                node.left = rotateLeft(node.left);\n            return rotateRight(node);\n        }\n        if (diff < -1) {\n            if (h.get(node.right.right) < h.get(node.right.left))\n                node.right = rotateRight(node.right);\n            return rotateLeft(node);\n        }\n        return node;\n    };\n\n    const result = [];\n    const inorder = node => {\n        if (!node) return;\n        inorder(node.left);\n        result.push(node.val);\n        inorder(node.right);\n    };\n    measure(root);\n    inorder(insert(root));\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) in total, made of O(N) to fill the map, O(log N) to insert and rebalance, and O(N) to produce the output."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the height map and the output."
+  }
+ ]
+}

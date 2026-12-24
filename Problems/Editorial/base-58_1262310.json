@@ -1,0 +1,141 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Up One by One"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A Base58 number can be increased by one just like a car's odometer. If we start at zero and add one N times, the digits we end with represent N. No division is needed, only the rule for carrying."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Store the digit values in a list, lowest digit first. It starts as [0]."
+  },
+  {
+   "type": "p5",
+   "text": "To add one, look at the lowest digit. A digit of 57 is the largest possible, so it rolls over to 0 and the carry moves to the next position. The first digit below 57 is increased by one. If every digit rolled over, append a new digit 1."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 67, after 57 steps the list is [57]. Step 58 rolls it over and gives [0, 1]. Nine more steps give [9, 1]. Read from the highest digit, the values 1 and 9 map to \"2\" and \"A\", so the answer is \"2A\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with the digit list [0].",
+    "Repeat N times: turn trailing 57s into 0s.",
+    "Increase the next digit, or append 1 if none is left.",
+    "Map each digit to its character, from highest to lowest."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string base58(int N) {\n        string alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n        vector<int> digits = {0};  // lowest digit first\n        for (int step = 0; step < N; step++) {\n            size_t i = 0;\n            while (i < digits.size() && digits[i] == 57) digits[i++] = 0;  // carry\n            if (i == digits.size()) digits.push_back(1);\n            else digits[i]++;\n        }\n        string result;\n        for (int i = (int)digits.size() - 1; i >= 0; i--) result += alphabet[digits[i]];\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String base58(int N) {\n        String alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n        List<Integer> digits = new ArrayList<>();  // lowest digit first\n        digits.add(0);\n        for (int step = 0; step < N; step++) {\n            int i = 0;\n            while (i < digits.size() && digits.get(i) == 57) digits.set(i++, 0);  // carry\n            if (i == digits.size()) digits.add(1);\n            else digits.set(i, digits.get(i) + 1);\n        }\n        StringBuilder result = new StringBuilder();\n        for (int i = digits.size() - 1; i >= 0; i--) result.append(alphabet.charAt(digits.get(i)));\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def base58(self, N: int) -> str:\n        alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\"\n        digits = [0]  # lowest digit first\n        for _ in range(N):\n            i = 0\n            while i < len(digits) and digits[i] == 57:  # carry\n                digits[i] = 0\n                i += 1\n            if i == len(digits):\n                digits.append(1)\n            else:\n                digits[i] += 1\n        return \"\".join(alphabet[d] for d in reversed(digits))",
+     "javascript": "/**\n * @param {number} N\n * @return {string}\n */\nvar base58 = function(N) {\n    const alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n    const digits = [0];  // lowest digit first\n    for (let step = 0; step < N; step++) {\n        let i = 0;\n        while (i < digits.length && digits[i] === 57) digits[i++] = 0;  // carry\n        if (i === digits.length) digits.push(1);\n        else digits[i]++;\n    }\n    return digits.reverse().map(d => alphabet[d]).join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since there are N increments and carries are rare enough to average O(1) each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N) for the digits."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Repeated Division by 58"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The remainder of N divided by 58 is exactly the lowest Base58 digit. The quotient holds all the higher digits. So we can peel off one digit at a time instead of counting up to N."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Take N % 58, write down the matching character, and replace N with N / 58 (integer division). Stop when N becomes 0."
+  },
+  {
+   "type": "p5",
+   "text": "The digits come out lowest first, so reverse them at the end. The loop must run at least once, so that N = 0 produces \"1\", the character for digit 0."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 10000, the first division gives quotient 172 and remainder 24, which is \"R\". Next, 172 gives quotient 2 and remainder 56, which is \"y\". Finally, 2 gives quotient 0 and remainder 2, which is \"3\". We collected \"Ry3\", and reversing it gives \"3yR\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result.",
+    "Append the character at index N % 58.",
+    "Divide N by 58, dropping the fraction.",
+    "Repeat while N is greater than 0.",
+    "Reverse the result and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string base58(int N) {\n        string alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n        string result;\n        do {\n            result += alphabet[N % 58];  // lowest digit\n            N /= 58;\n        } while (N > 0);\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String base58(int N) {\n        String alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n        StringBuilder result = new StringBuilder();\n        do {\n            result.append(alphabet.charAt(N % 58));  // lowest digit\n            N /= 58;\n        } while (N > 0);\n        return result.reverse().toString();\n    }\n}",
+     "python": "class Solution:\n    def base58(self, N: int) -> str:\n        alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\"\n        result = []\n        while True:\n            N, digit = divmod(N, 58)  # peel off the lowest digit\n            result.append(alphabet[digit])\n            if N == 0:\n                break\n        return \"\".join(reversed(result))",
+     "javascript": "/**\n * @param {number} N\n * @return {string}\n */\nvar base58 = function(N) {\n    const alphabet = \"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz\";\n    let result = \"\";\n    do {\n        result = alphabet[N % 58] + result;  // prepend, so no reverse needed\n        N = Math.floor(N / 58);\n    } while (N > 0);\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log N), one iteration per Base58 digit."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N) for the output string."
+  }
+ ]
+}

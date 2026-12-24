@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan per Index Sum"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Moving from (i, j) to (i+1, j-1) leaves i + j unchanged, so all cells on one anti-diagonal share the same sum. The sums run from 0 (top-left) to 2n - 2 (bottom-right). If we collect the cells for each sum in that order, we get the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop over every sum s from 0 to 2n - 2. For each s, scan the whole matrix row by row and keep the cells where i + j equals s."
+  },
+  {
+   "type": "p5",
+   "text": "Scanning rows from top to bottom gives the right order inside a diagonal. The cell with the smaller row, which is further up and to the right, comes first."
+  },
+  {
+   "type": "p5",
+   "text": "Take the matrix with rows [3, 2, 3], [4, 5, 1], [7, 8, 9]. For s = 0 the only match is 3. For s = 1 the scan finds 2 at (0, 1) and then 4 at (1, 0). For s = 2 it finds 3, 5 and 7. Sums 3 and 4 add 1, 8 and then 9, giving 3 2 4 3 5 7 1 8 9."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple and correct, but it reads all n * n cells once for every diagonal, and most of those reads do not match."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result list.",
+    "Loop s from 0 to 2n - 2.",
+    "For each s, visit every cell row by row.",
+    "Append the cell if i + j equals s.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> antiDiagonalTraversal(int n, vector<vector<int>>& matrix) {\n        vector<int> result;\n        // One full scan for each anti-diagonal\n        for (int s = 0; s <= 2 * n - 2; s++) {\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    if (i + j == s) result.push_back(matrix[i][j]);\n                }\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] antiDiagonalTraversal(int n, int[][] matrix) {\n        int[] result = new int[n * n];\n        int k = 0;\n        // One full scan for each anti-diagonal\n        for (int s = 0; s <= 2 * n - 2; s++) {\n            for (int i = 0; i < n; i++) {\n                for (int j = 0; j < n; j++) {\n                    if (i + j == s) result[k++] = matrix[i][j];\n                }\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def antiDiagonalTraversal(self, n: int, matrix: List[List[int]]) -> List[int]:\n        result = []\n        # One full scan for each anti-diagonal\n        for s in range(2 * n - 1):\n            for i in range(n):\n                for j in range(n):\n                    if i + j == s:\n                        result.append(matrix[i][j])\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} matrix\n * @return {number[]}\n */\nvar antiDiagonalTraversal = function(n, matrix) {\n    const result = [];\n    // One full scan for each anti-diagonal\n    for (let s = 0; s <= 2 * n - 2; s++) {\n        for (let i = 0; i < n; i++) {\n            for (let j = 0; j < n; j++) {\n                if (i + j === s) result.push(matrix[i][j]);\n            }\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3), because each of the 2n - 1 sums scans n * n cells."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Group Cells into Buckets"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A cell's sum i + j tells us exactly which anti-diagonal it belongs to. So we do not need to search for each diagonal. We can read every cell once and drop it into the bucket for its sum."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make 2n - 1 empty lists, one for each possible sum. Visit the matrix row by row and append matrix[i][j] to bucket i + j. Then join the buckets from first to last."
+  },
+  {
+   "type": "p5",
+   "text": "Each bucket is already in the right order. Rows are visited from top to bottom, so a cell higher on a diagonal is added before a cell lower on it."
+  },
+  {
+   "type": "p5",
+   "text": "Take the matrix with rows [3, 2, 3], [4, 5, 1], [7, 8, 9]. Row 0 puts 3, 2, 3 into buckets 0, 1, 2. Row 1 puts 4, 5, 1 into buckets 1, 2, 3. Row 2 puts 7, 8, 9 into buckets 2, 3, 4. The buckets are now [3], [2, 4], [3, 5, 7], [1, 8], [9]. Joined, they give 3 2 4 3 5 7 1 8 9."
+  },
+  {
+   "type": "p5",
+   "text": "This removes the repeated scans, but the buckets hold a second copy of the whole matrix."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create 2n - 1 empty buckets.",
+    "Visit every cell row by row.",
+    "Append each value to bucket i + j.",
+    "Join the buckets in index order.",
+    "Return the joined list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> antiDiagonalTraversal(int n, vector<vector<int>>& matrix) {\n        // Bucket s holds the cells with i + j == s\n        vector<vector<int>> buckets(2 * n - 1);\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                buckets[i + j].push_back(matrix[i][j]);\n            }\n        }\n        vector<int> result;\n        for (const auto& bucket : buckets) {\n            result.insert(result.end(), bucket.begin(), bucket.end());\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] antiDiagonalTraversal(int n, int[][] matrix) {\n        // Bucket s holds the cells with i + j == s\n        List<List<Integer>> buckets = new ArrayList<>();\n        for (int s = 0; s < 2 * n - 1; s++) {\n            buckets.add(new ArrayList<>());\n        }\n        for (int i = 0; i < n; i++) {\n            for (int j = 0; j < n; j++) {\n                buckets.get(i + j).add(matrix[i][j]);\n            }\n        }\n        int[] result = new int[n * n];\n        int k = 0;\n        for (List<Integer> bucket : buckets) {\n            for (int value : bucket) {\n                result[k++] = value;\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def antiDiagonalTraversal(self, n: int, matrix: List[List[int]]) -> List[int]:\n        # Bucket s holds the cells with i + j == s\n        buckets = [[] for _ in range(2 * n - 1)]\n        for i in range(n):\n            for j in range(n):\n                buckets[i + j].append(matrix[i][j])\n        return [value for bucket in buckets for value in bucket]",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} matrix\n * @return {number[]}\n */\nvar antiDiagonalTraversal = function(n, matrix) {\n    // Bucket s holds the cells with i + j === s\n    const buckets = Array.from({ length: 2 * n - 1 }, () => []);\n    for (let i = 0; i < n; i++) {\n        for (let j = 0; j < n; j++) {\n            buckets[i + j].push(matrix[i][j]);\n        }\n    }\n    return buckets.flat();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each cell is added once and copied out once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2), for the buckets."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Walk Each Diagonal Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "For a given sum s, we can work out which rows are on that diagonal. Once the row i is known, the column must be s - i. So we can visit exactly the needed cells, in order, with no searching and no buckets."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each s from 0 to 2n - 2, both i and s - i must lie between 0 and n - 1."
+  },
+  {
+   "type": "p5",
+   "text": "The column s - i can be at most n - 1, so i is at least s - (n - 1). It also cannot be negative. This makes the first row max(0, s - n + 1). The column cannot be negative either, so the last row is min(s, n - 1)."
+  },
+  {
+   "type": "p5",
+   "text": "Walk i from the first row to the last and append matrix[i][s - i]. Each step goes one row down and one column left."
+  },
+  {
+   "type": "p5",
+   "text": "Take the matrix with rows [3, 2, 3], [4, 5, 1], [7, 8, 9], where n = 3. For s = 1, rows go from 0 to 1, giving 2 and 4. For s = 3, rows go from 1 to 2, giving matrix[1][2] = 1 and matrix[2][1] = 8. All five sums together give 3 2 4 3 5 7 1 8 9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop s from 0 to 2n - 2.",
+    "Set the first row to max(0, s - n + 1).",
+    "Set the last row to min(s, n - 1).",
+    "For each row i in that range, append matrix[i][s - i].",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> antiDiagonalTraversal(int n, vector<vector<int>>& matrix) {\n        vector<int> result;\n        result.reserve(n * n);\n        for (int s = 0; s <= 2 * n - 2; s++) {\n            // Rows that keep the column s - i inside the matrix\n            int first = max(0, s - n + 1);\n            int last = min(s, n - 1);\n            for (int i = first; i <= last; i++) {\n                result.push_back(matrix[i][s - i]);\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] antiDiagonalTraversal(int n, int[][] matrix) {\n        int[] result = new int[n * n];\n        int k = 0;\n        for (int s = 0; s <= 2 * n - 2; s++) {\n            // Rows that keep the column s - i inside the matrix\n            int first = Math.max(0, s - n + 1);\n            int last = Math.min(s, n - 1);\n            for (int i = first; i <= last; i++) {\n                result[k++] = matrix[i][s - i];\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def antiDiagonalTraversal(self, n: int, matrix: List[List[int]]) -> List[int]:\n        result = []\n        for s in range(2 * n - 1):\n            # Rows that keep the column s - i inside the matrix\n            first = max(0, s - n + 1)\n            last = min(s, n - 1)\n            for i in range(first, last + 1):\n                result.append(matrix[i][s - i])\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} matrix\n * @return {number[]}\n */\nvar antiDiagonalTraversal = function(n, matrix) {\n    const result = [];\n    for (let s = 0; s <= 2 * n - 2; s++) {\n        // Rows that keep the column s - i inside the matrix\n        const first = Math.max(0, s - n + 1);\n        const last = Math.min(s, n - 1);\n        for (let i = first; i <= last; i++) {\n            result.push(matrix[i][s - i]);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each cell is visited exactly once. This is optimal since every cell must be output."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output."
+  }
+ ]
+}

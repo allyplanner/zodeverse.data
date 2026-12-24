@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build Rows Letter by Letter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each row uses exactly one letter, and both the letter and the length depend only on the row number. With rows numbered from 0, row `i` uses the letter `i` steps after A and holds `i + 1` copies of it. So one loop can pick the row, and a second loop can write its letters one at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The outer loop runs `i` from 0 to `n - 1`. For each `i`, find the row's letter by moving `i` places forward from A. So 0 gives A, 1 gives B, and 2 gives C. Since `n` is at most 26, the letter never goes past Z."
+  },
+  {
+   "type": "p5",
+   "text": "Start with an empty row. The inner loop runs `i + 1` times and adds the same letter each time. When it finishes, the row is complete, so add it to the answer. Rows are added from top to bottom, which gives the required order."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `n = 3`: when `i = 0`, the letter is A and it is added once, giving \"A\". When `i = 1`, the letter is B and it is added twice, giving \"BB\". When `i = 2`, the letter is C and it is added three times, giving \"CCC\". The answer is [\"A\", \"BB\", \"CCC\"]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty list of rows.",
+    "Loop `i` from 0 to `n - 1`.",
+    "Pick the letter `i` places after A.",
+    "Add that letter to an empty row `i + 1` times.",
+    "Append the row to the list, and return the list at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> alphaPattern(int n) {\n        vector<string> rows;\n        for (int i = 0; i < n; i++) {\n            char letter = 'A' + i;\n            string row;\n            // Row i holds i + 1 copies of its letter\n            for (int j = 0; j <= i; j++) {\n                row += letter;\n            }\n            rows.push_back(row);\n        }\n        return rows;\n    }\n};",
+     "java": "class Solution {\n    public String[] alphaPattern(int n) {\n        String[] rows = new String[n];\n        for (int i = 0; i < n; i++) {\n            char letter = (char) ('A' + i);\n            StringBuilder row = new StringBuilder();\n            // Row i holds i + 1 copies of its letter\n            for (int j = 0; j <= i; j++) {\n                row.append(letter);\n            }\n            rows[i] = row.toString();\n        }\n        return rows;\n    }\n}",
+     "python": "class Solution:\n    def alphaPattern(self, n: int) -> List[str]:\n        rows = []\n        for i in range(n):\n            letter = chr(ord('A') + i)\n            row = []\n            # Row i holds i + 1 copies of its letter\n            for _ in range(i + 1):\n                row.append(letter)\n            rows.append(\"\".join(row))\n        return rows",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar alphaPattern = function(n) {\n    const rows = [];\n    for (let i = 0; i < n; i++) {\n        const letter = String.fromCharCode(65 + i);\n        let row = \"\";\n        // Row i holds i + 1 copies of its letter\n        for (let j = 0; j <= i; j++) {\n            row += letter;\n        }\n        rows.push(row);\n    }\n    return rows;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because the rows hold 1 + 2 + ... + n = n(n + 1) / 2 letters in total."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2) for the returned rows. Apart from the output, only a temporary row of at most `n` letters is used."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Repeat Each Letter Directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A row is just one letter repeated, so there is no need to manage its letters one by one. Once you know the letter and the count, a single string operation can create the whole row. This is the best approach: every output letter must be produced, and it does that with only one visible loop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop `i` from 0 to `n - 1`, as there is one row for each value. The letter is `i` places after A, and the count is `i + 1`. Pass both to the language's string repeat or fill operation, then store the result as the next row."
+  },
+  {
+   "type": "p5",
+   "text": "The inner loop has not disappeared in terms of work. The string operation still writes every letter. The gain is shorter code with fewer places for an off-by-one mistake, and built-in repetition is usually fast. The growth rate stays the same, because the answer itself contains about n² / 2 letters. No method can return it with less work than that."
+  },
+  {
+   "type": "p5",
+   "text": "For the sample `n = 3`: `i = 0` repeats A once to get \"A\". `i = 1` repeats B twice to get \"BB\". `i = 2` repeats C three times to get \"CCC\". These three strings are returned in that order."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a container for `n` rows.",
+    "Loop `i` from 0 to `n - 1`.",
+    "Pick the letter `i` places after A.",
+    "Create a string with that letter repeated `i + 1` times.",
+    "Store it as row `i`, and return all rows."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> alphaPattern(int n) {\n        vector<string> rows;\n        for (int i = 0; i < n; i++) {\n            // i + 1 copies of the i-th letter\n            rows.push_back(string(i + 1, char('A' + i)));\n        }\n        return rows;\n    }\n};",
+     "java": "class Solution {\n    public String[] alphaPattern(int n) {\n        String[] rows = new String[n];\n        for (int i = 0; i < n; i++) {\n            // i + 1 copies of the i-th letter\n            rows[i] = String.valueOf((char) ('A' + i)).repeat(i + 1);\n        }\n        return rows;\n    }\n}",
+     "python": "class Solution:\n    def alphaPattern(self, n: int) -> List[str]:\n        # Row i is i + 1 copies of the i-th letter\n        return [chr(ord('A') + i) * (i + 1) for i in range(n)]",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar alphaPattern = function(n) {\n    // Row i is i + 1 copies of the i-th letter\n    return Array.from({ length: n }, (_, i) =>\n        String.fromCharCode(65 + i).repeat(i + 1)\n    );\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because the repeat operations write n(n + 1) / 2 letters in total."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2) for the returned rows, which hold all of those letters."
+  }
+ ]
+}

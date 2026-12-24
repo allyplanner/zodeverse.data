@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate, Then Collect Non-Zeros"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The statement describes two separate phases, so do them one after the other. First apply the operations from left to right. Then copy the non-zero values, in order, into a new array that starts filled with zeros."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The order of the operations matters. Each one sees the changes made by the earlier ones, so update `nums` directly while scanning from left to right."
+  },
+  {
+   "type": "p5",
+   "text": "For the second phase, create a result of length `n` filled with zeros. Keep a position `k` for the next non-zero value. The slots you never write stay zero, which puts all zeros at the end."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [1, 2, 2, 1, 1, 0]`, `i = 1` finds `2, 2` and gives `[1, 4, 0, 1, 1, 0]`. Then `i = 3` finds `1, 1` and gives `[1, 4, 0, 2, 0, 0]`. At `i = 4` both values are `0`, so nothing changes. Copying the non-zeros `1, 4, 2` gives `[1, 4, 2, 0, 0, 0]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop `i` from `0` to `n - 2`.",
+    "If `nums[i] == nums[i + 1]`, double `nums[i]` and zero `nums[i + 1]`.",
+    "Create a result array of `n` zeros and set `k = 0`.",
+    "Write each non-zero value to `result[k]`, then increase `k`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> applyOperations(vector<int>& nums) {\n        int n = nums.size();\n        // Phase 1: apply operations left to right\n        for (int i = 0; i + 1 < n; i++) {\n            if (nums[i] == nums[i + 1]) {\n                nums[i] *= 2;\n                nums[i + 1] = 0;\n            }\n        }\n        // Phase 2: collect non-zeros; the rest stay 0\n        vector<int> result(n, 0);\n        int k = 0;\n        for (int x : nums) {\n            if (x != 0) result[k++] = x;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] applyOperations(int[] nums) {\n        int n = nums.length;\n        // Phase 1: apply operations left to right\n        for (int i = 0; i + 1 < n; i++) {\n            if (nums[i] == nums[i + 1]) {\n                nums[i] *= 2;\n                nums[i + 1] = 0;\n            }\n        }\n        // Phase 2: collect non-zeros; the rest stay 0\n        int[] result = new int[n];\n        int k = 0;\n        for (int x : nums) {\n            if (x != 0) result[k++] = x;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def applyOperations(self, nums: List[int]) -> List[int]:\n        n = len(nums)\n        # Phase 1: apply operations left to right\n        for i in range(n - 1):\n            if nums[i] == nums[i + 1]:\n                nums[i] *= 2\n                nums[i + 1] = 0\n        # Phase 2: collect non-zeros, then pad with zeros\n        result = [x for x in nums if x != 0]\n        return result + [0] * (n - len(result))",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar applyOperations = function(nums) {\n    const n = nums.length;\n    // Phase 1: apply operations left to right\n    for (let i = 0; i + 1 < n; i++) {\n        if (nums[i] === nums[i + 1]) {\n            nums[i] *= 2;\n            nums[i + 1] = 0;\n        }\n    }\n    // Phase 2: collect non-zeros; the rest stay 0\n    const result = new Array(n).fill(0);\n    let k = 0;\n    for (const x of nums) {\n        if (x !== 0) result[k++] = x;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), two passes over the array."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One Pass, In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After operation `i`, no later operation touches `nums[i]`, so its value is final. You can move it to its place at once. This merges both phases into one pass and needs no second array."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `write`, the position where the next non-zero value belongs. At each `i`, first apply the operation if there is a right neighbor. Then, if `nums[i]` is not zero, swap it with `nums[write]` and advance `write`."
+  },
+  {
+   "type": "p5",
+   "text": "The swap is safe. Every slot from `write` up to `i - 1` holds a zero. So the swap either leaves the value where it is or sends a zero to position `i`. It never changes `nums[i + 1]` or anything after it."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [1, 2, 2, 1, 1, 0]`, `i = 0` keeps `1` and `i = 1` makes `4`, so `write = 2`. At `i = 2` the value is `0`, so it is skipped. At `i = 3` the pair `1, 1` makes `2`. Swapping it into position `2` gives `[1, 4, 2, 0, 0, 0]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `write = 0`.",
+    "Loop `i` over every index.",
+    "If `i + 1` exists and the pair is equal, double `nums[i]` and zero `nums[i + 1]`.",
+    "If `nums[i]` is non-zero, swap it with `nums[write]` and increase `write`.",
+    "Return `nums`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> applyOperations(vector<int>& nums) {\n        int n = nums.size();\n        int write = 0;\n        for (int i = 0; i < n; i++) {\n            if (i + 1 < n && nums[i] == nums[i + 1]) {\n                nums[i] *= 2;\n                nums[i + 1] = 0;\n            }\n            // nums[i] is now final: move it forward\n            if (nums[i] != 0) {\n                swap(nums[write], nums[i]);\n                write++;\n            }\n        }\n        return nums;\n    }\n};",
+     "java": "class Solution {\n    public int[] applyOperations(int[] nums) {\n        int n = nums.length;\n        int write = 0;\n        for (int i = 0; i < n; i++) {\n            if (i + 1 < n && nums[i] == nums[i + 1]) {\n                nums[i] *= 2;\n                nums[i + 1] = 0;\n            }\n            // nums[i] is now final: move it forward\n            if (nums[i] != 0) {\n                int temp = nums[write];\n                nums[write] = nums[i];\n                nums[i] = temp;\n                write++;\n            }\n        }\n        return nums;\n    }\n}",
+     "python": "class Solution:\n    def applyOperations(self, nums: List[int]) -> List[int]:\n        n = len(nums)\n        write = 0\n        for i in range(n):\n            if i + 1 < n and nums[i] == nums[i + 1]:\n                nums[i] *= 2\n                nums[i + 1] = 0\n            # nums[i] is now final: move it forward\n            if nums[i] != 0:\n                nums[write], nums[i] = nums[i], nums[write]\n                write += 1\n        return nums",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar applyOperations = function(nums) {\n    const n = nums.length;\n    let write = 0;\n    for (let i = 0; i < n; i++) {\n        if (i + 1 < n && nums[i] === nums[i + 1]) {\n            nums[i] *= 2;\n            nums[i + 1] = 0;\n        }\n        // nums[i] is now final: move it forward\n        if (nums[i] !== 0) {\n            [nums[write], nums[i]] = [nums[i], nums[write]];\n            write++;\n        }\n    }\n    return nums;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass with constant work per index."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables besides the input."
+  }
+ ]
+}

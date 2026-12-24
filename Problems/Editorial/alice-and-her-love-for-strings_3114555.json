@@ -1,0 +1,224 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Match and Remove"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The samples show that order does not matter: \"ninjaa\" differs from \"coding\" at all 6 positions, yet 4 steps are enough. So each character of A only needs its own partner somewhere in B, and every character of A left without a partner costs exactly one change."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First compare the lengths. Changing characters never changes the length of B, so different lengths mean the answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "Then go through A one character at a time. Search for that character in a copy of B. If you find it, remove it so it cannot be used twice. If you don't, count one missing character. An unused character of B will be changed into it."
+  },
+  {
+   "type": "p5",
+   "text": "Equal characters are interchangeable, so it does not matter which copy you remove."
+  },
+  {
+   "type": "p5",
+   "text": "For A = \"coding\" and B = \"ninjaa\", `c`, `o` and `d` are not found. `i` is found and removed, leaving \"nnjaa\". `n` is found, leaving \"njaa\". `g` is not found. That makes 4 missing characters, so the answer is true for K = 4 and false for K = 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if the lengths differ.",
+    "Make a copy of B that holds the unused characters.",
+    "For each character of A, search the copy.",
+    "If found, remove it. Otherwise add 1 to the missing count.",
+    "Return whether the missing count is at most K."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canTransform(int K, string A, string B) {\n        if (A.size() != B.size()) return false;\n        int missing = 0;\n        for (char c : A) {\n            size_t pos = B.find(c);\n            if (pos == string::npos) missing++;\n            else B.erase(pos, 1); // each character is used once\n        }\n        return missing <= K;\n    }\n};",
+     "java": "class Solution {\n    public boolean canTransform(int K, String A, String B) {\n        if (A.length() != B.length()) return false;\n        StringBuilder rest = new StringBuilder(B);\n        int missing = 0;\n        for (int i = 0; i < A.length(); i++) {\n            int pos = rest.indexOf(String.valueOf(A.charAt(i)));\n            if (pos < 0) missing++;\n            else rest.deleteCharAt(pos); // each character is used once\n        }\n        return missing <= K;\n    }\n}",
+     "python": "class Solution:\n    def canTransform(self, K: int, A: str, B: str) -> bool:\n        if len(A) != len(B):\n            return False\n        missing = 0\n        for c in A:\n            pos = B.find(c)\n            if pos < 0:\n                missing += 1\n            else:\n                B = B[:pos] + B[pos + 1:]  # each character is used once\n        return missing <= K",
+     "javascript": "/**\n * @param {number} K\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canTransform = function(K, A, B) {\n    if (A.length !== B.length) return false;\n    let missing = 0;\n    for (const c of A) {\n        const pos = B.indexOf(c);\n        if (pos < 0) missing++;\n        else B = B.slice(0, pos) + B.slice(pos + 1); // each character is used once\n    }\n    return missing <= K;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because each of the n characters may scan and shift the whole copy."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the copy of B."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The slow part above is searching B again and again. Since order does not matter, we can sort both strings. Equal characters can then be paired in a single left-to-right pass."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "After checking the lengths, sort A and B. Put one pointer at the start of each."
+  },
+  {
+   "type": "p5",
+   "text": "If the two characters are equal, they form a pair, so move both pointers. If they differ, move the pointer at the smaller character. The other string is sorted and is already past that value, so the smaller character can never find a partner."
+  },
+  {
+   "type": "p5",
+   "text": "When either string ends, every possible pair has been found. The number of changes is the length minus the number of pairs."
+  },
+  {
+   "type": "p5",
+   "text": "For \"coding\" and \"ninjaa\", the sorted strings are \"cdgino\" and \"aaijnn\". Both `a`s are skipped, then `c`, `d` and `g`. The `i`s pair up. `j` is skipped, and the `n`s pair up. That gives 2 pairs, so 6 - 2 = 4 changes are needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if the lengths differ.",
+    "Sort both strings.",
+    "Walk through them with two pointers.",
+    "On equal characters, count a pair and move both.",
+    "Otherwise, move the pointer at the smaller character.",
+    "Return whether length minus pairs is at most K."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canTransform(int K, string A, string B) {\n        if (A.size() != B.size()) return false;\n        sort(A.begin(), A.end());\n        sort(B.begin(), B.end());\n        int n = A.size(), i = 0, j = 0, pairs = 0;\n        while (i < n && j < n) {\n            if (A[i] == B[j]) {\n                pairs++;\n                i++;\n                j++;\n            } else if (A[i] < B[j]) i++;\n            else j++;\n        }\n        return n - pairs <= K;\n    }\n};",
+     "java": "class Solution {\n    public boolean canTransform(int K, String A, String B) {\n        if (A.length() != B.length()) return false;\n        char[] a = A.toCharArray();\n        char[] b = B.toCharArray();\n        Arrays.sort(a);\n        Arrays.sort(b);\n        int n = a.length, i = 0, j = 0, pairs = 0;\n        while (i < n && j < n) {\n            if (a[i] == b[j]) {\n                pairs++;\n                i++;\n                j++;\n            } else if (a[i] < b[j]) i++;\n            else j++;\n        }\n        return n - pairs <= K;\n    }\n}",
+     "python": "class Solution:\n    def canTransform(self, K: int, A: str, B: str) -> bool:\n        if len(A) != len(B):\n            return False\n        a, b = sorted(A), sorted(B)\n        n = len(a)\n        i = j = pairs = 0\n        while i < n and j < n:\n            if a[i] == b[j]:\n                pairs += 1\n                i += 1\n                j += 1\n            elif a[i] < b[j]:\n                i += 1\n            else:\n                j += 1\n        return n - pairs <= K",
+     "javascript": "/**\n * @param {number} K\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canTransform = function(K, A, B) {\n    if (A.length !== B.length) return false;\n    const a = A.split(\"\").sort();\n    const b = B.split(\"\").sort();\n    const n = a.length;\n    let i = 0, j = 0, pairs = 0;\n    while (i < n && j < n) {\n        if (a[i] === b[j]) {\n            pairs++;\n            i++;\n            j++;\n        } else if (a[i] < b[j]) i++;\n        else j++;\n    }\n    return n - pairs <= K;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for sorted copies of the strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count Character Frequencies"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Pairing characters only depends on how many of each one the strings have. We don't need to sort them. Count what A needs, then let B supply it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "After checking the lengths, count each character of A. These counts are the demand."
+  },
+  {
+   "type": "p5",
+   "text": "Now read B. If a character is still needed, use it and lower its count. If it is not needed, either because A lacks it or because B has already supplied enough, it must be changed. Count one change."
+  },
+  {
+   "type": "p5",
+   "text": "Since the lengths are equal, each surplus character in B matches one unfilled need in A. One change fixes both, so the number of surplus characters is the minimum number of steps."
+  },
+  {
+   "type": "p5",
+   "text": "For \"coding\", each of `c`, `o`, `d`, `i`, `n`, `g` is needed once. Reading \"ninjaa\", the first `n` and the `i` are used. The second `n` is surplus, and so are `j`, `a` and `a`. That is 4 changes, so K = 4 works and K = 3 does not."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if the lengths differ.",
+    "Count the characters of A.",
+    "For each character of B, use it if its count is above 0.",
+    "Otherwise, add 1 to the number of changes.",
+    "Return whether the number of changes is at most K."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canTransform(int K, string A, string B) {\n        if (A.size() != B.size()) return false;\n        int need[256] = {0};\n        for (unsigned char c : A) need[c]++;\n        int changes = 0;\n        for (unsigned char c : B) {\n            if (need[c] > 0) need[c]--;\n            else changes++; // surplus character\n        }\n        return changes <= K;\n    }\n};",
+     "java": "class Solution {\n    public boolean canTransform(int K, String A, String B) {\n        if (A.length() != B.length()) return false;\n        int[] need = new int[Character.MAX_VALUE + 1];\n        for (char c : A.toCharArray()) need[c]++;\n        int changes = 0;\n        for (char c : B.toCharArray()) {\n            if (need[c] > 0) need[c]--;\n            else changes++; // surplus character\n        }\n        return changes <= K;\n    }\n}",
+     "python": "class Solution:\n    def canTransform(self, K: int, A: str, B: str) -> bool:\n        if len(A) != len(B):\n            return False\n        need = Counter(A)\n        changes = 0\n        for c in B:\n            if need[c] > 0:\n                need[c] -= 1\n            else:\n                changes += 1  # surplus character\n        return changes <= K",
+     "javascript": "/**\n * @param {number} K\n * @param {string} A\n * @param {string} B\n * @return {boolean}\n */\nvar canTransform = function(K, A, B) {\n    if (A.length !== B.length) return false;\n    const need = new Map();\n    for (const c of A) need.set(c, (need.get(c) || 0) + 1);\n    let changes = 0;\n    for (const c of B) {\n        const left = need.get(c) || 0;\n        if (left > 0) need.set(c, left - 1);\n        else changes++; // surplus character\n    }\n    return changes <= K;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), with one pass over each string."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since the count storage is limited by the size of the character set, not by n."
+  }
+ ]
+}

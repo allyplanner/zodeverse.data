@@ -1,0 +1,224 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is the XOR of some pair of elements, so checking every pair cannot miss it. This is the baseline that the faster methods improve on."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use two loops. The outer loop picks the first number and the inner loop picks a later one. XOR them and keep the largest result."
+  },
+  {
+   "type": "p5",
+   "text": "A number XORed with itself gives 0. Starting the answer at 0 covers all those pairs, so the inner loop can start at `i + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [3, 10, 5, 25, 2, 8]`, the first number 3 gives 9, 6, 26, 1 and 11 against the others, so the best so far is 26. Later the pair (5, 25) is checked. In binary that is `00101 XOR 11001 = 11100`, which is 28. No other pair beats it, so the answer is 28."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct, but with `n = 2 * 10^5` there are about `2 * 10^10` pairs. That is far too slow for the largest inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best = 0`.",
+    "Loop `i` over every index.",
+    "Loop `j` over every index after `i`.",
+    "Update `best` with `nums[i] XOR nums[j]`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        int best = 0;\n        int n = nums.size();\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                best = max(best, nums[i] ^ nums[j]);\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int findMaximumXOR(int[] nums) {\n        int best = 0;\n        for (int i = 0; i < nums.length; i++) {\n            for (int j = i + 1; j < nums.length; j++) {\n                best = Math.max(best, nums[i] ^ nums[j]);\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def findMaximumXOR(self, nums: List[int]) -> int:\n        best = 0\n        for i, a in enumerate(nums):\n            for j in range(i + 1, len(nums)):\n                if a ^ nums[j] > best:\n                    best = a ^ nums[j]\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar findMaximumXOR = function(nums) {\n    let best = 0;\n    for (let i = 0; i < nums.length; i++) {\n        for (let j = i + 1; j < nums.length; j++) {\n            best = Math.max(best, nums[i] ^ nums[j]);\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because every pair is checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running maximum is stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Trie Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A higher bit is worth more than all the lower bits combined. So for a given number `x`, the best partner is found by matching the opposite of `x`'s bits, from the top bit down. A binary trie stores numbers bit by bit, which lets us make those choices without comparing `x` to every number."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each trie node has two children, one for bit 0 and one for bit 1. Every number is a path of 31 bits, from bit 30 down to bit 0, because values are at most `2^31 - 1`."
+  },
+  {
+   "type": "p5",
+   "text": "To find the best partner for `x`, walk down from the root. At each level, take the child with the opposite bit if it exists. That sets this bit of the XOR to 1. Otherwise take the only other child, and this bit stays 0."
+  },
+  {
+   "type": "p5",
+   "text": "Insert each number and then query it. The trie is never empty during a query, and each pair is considered when its later number arrives."
+  },
+  {
+   "type": "p5",
+   "text": "In `nums = [3, 10, 5, 25, 2, 8]`, look at the last 5 bits, since all higher bits are 0. When 25 (`11001`) is queried, the trie holds 3, 10, 5 and 25. We want `00110`. Bit 4 takes 0, leaving 3, 10 and 5. Bit 3 takes 0, leaving 3 and 5. Bit 2 takes 1, leaving only 5. The XOR of 25 and 5 is 28."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a trie with only a root node.",
+    "For each number, insert its 31 bits, highest first.",
+    "Walk the trie again, preferring the opposite bit at each level.",
+    "Set that bit in the current XOR when the opposite child exists.",
+    "Keep the largest XOR over all numbers."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        // node 0 is the root; a child value of 0 means \"missing\"\n        vector<array<int, 2>> trie(1, {0, 0});\n        int best = 0;\n        for (int x : nums) {\n            int node = 0;\n            for (int i = 30; i >= 0; i--) {\n                int b = (x >> i) & 1;\n                if (!trie[node][b]) {\n                    trie[node][b] = trie.size();\n                    trie.push_back({0, 0});\n                }\n                node = trie[node][b];\n            }\n            node = 0;\n            int cur = 0;\n            for (int i = 30; i >= 0; i--) {\n                int want = ((x >> i) & 1) ^ 1;\n                if (trie[node][want]) {\n                    cur |= 1 << i;\n                    node = trie[node][want];\n                } else {\n                    node = trie[node][want ^ 1];\n                }\n            }\n            best = max(best, cur);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int findMaximumXOR(int[] nums) {\n        // children of node v are at 2v and 2v+1; 0 means \"missing\"\n        int[] trie = new int[2 * (31 * nums.length + 1)];\n        int size = 1;\n        int best = 0;\n        for (int x : nums) {\n            int node = 0;\n            for (int i = 30; i >= 0; i--) {\n                int slot = 2 * node + ((x >> i) & 1);\n                if (trie[slot] == 0) trie[slot] = size++;\n                node = trie[slot];\n            }\n            node = 0;\n            int cur = 0;\n            for (int i = 30; i >= 0; i--) {\n                int want = ((x >> i) & 1) ^ 1;\n                if (trie[2 * node + want] != 0) {\n                    cur |= 1 << i;\n                    node = trie[2 * node + want];\n                } else {\n                    node = trie[2 * node + (want ^ 1)];\n                }\n            }\n            best = Math.max(best, cur);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def findMaximumXOR(self, nums: List[int]) -> int:\n        # children of node v are at 2v and 2v+1; 0 means \"missing\"\n        trie = [0] * (2 * (31 * len(nums) + 1))\n        size = 1\n        best = 0\n        bits = range(30, -1, -1)\n        for x in nums:\n            node = 0\n            for i in bits:\n                slot = 2 * node + ((x >> i) & 1)\n                if not trie[slot]:\n                    trie[slot] = size\n                    size += 1\n                node = trie[slot]\n            node = 0\n            cur = 0\n            for i in bits:\n                want = ((x >> i) & 1) ^ 1\n                child = trie[2 * node + want]\n                if child:\n                    cur |= 1 << i\n                    node = child\n                else:\n                    node = trie[2 * node + (want ^ 1)]\n            if cur > best:\n                best = cur\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar findMaximumXOR = function(nums) {\n    // children of node v are at 2v and 2v+1; 0 means \"missing\"\n    const trie = new Int32Array(2 * (31 * nums.length + 1));\n    let size = 1;\n    let best = 0;\n    for (const x of nums) {\n        let node = 0;\n        for (let i = 30; i >= 0; i--) {\n            const slot = 2 * node + ((x >> i) & 1);\n            if (trie[slot] === 0) trie[slot] = size++;\n            node = trie[slot];\n        }\n        node = 0;\n        let cur = 0;\n        for (let i = 30; i >= 0; i--) {\n            const want = ((x >> i) & 1) ^ 1;\n            if (trie[2 * node + want] !== 0) {\n                cur |= 1 << i;\n                node = trie[2 * node + want];\n            } else {\n                node = trie[2 * node + (want ^ 1)];\n            }\n        }\n        best = Math.max(best, cur);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(31 * n), which is O(n), since each number is inserted and queried in 31 steps each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(31 * n), since each number can add up to 31 nodes."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Greedy Bits With Set"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Build the answer itself one bit at a time, from the top, and ask whether the next bit can be 1. Only the bits seen so far matter, so each number can be cut down to its prefix. Since `a XOR b = c` means `a XOR c = b`, a hash set can test whether any two prefixes produce the target `c`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep `best`, the largest XOR possible using only the bits processed so far. For the next bit, form `target = best` with that bit set to 1."
+  },
+  {
+   "type": "p5",
+   "text": "Put every number's prefix into a set. If some prefix `p` has `p XOR target` also in the set, two numbers reach the target, so accept it. Otherwise that bit stays 0. Earlier bits are never given up, because they outweigh everything below them."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [3, 10, 5, 25, 2, 8]`, all bits above bit 4 give 0. At bit 4 the prefixes are {0, 16} and the target 16 works. At bit 3 they are {0, 8, 24} and the target 24 works, since `0 XOR 24 = 24`. At bit 2 they are {0, 4, 8, 24} and the target 28 works, since `4 XOR 28 = 24`. Targets 30 and then 29 have no pair, so the answer is 28."
+  },
+  {
+   "type": "p5",
+   "text": "This matches the trie's running time but only needs one set of at most `n` values, with no tree to build."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with `best = 0` and `mask = 0`.",
+    "For each bit from 30 down to 0, add the bit to `mask`.",
+    "Collect `num & mask` for every number in a set.",
+    "Set `target = best | (1 << bit)`.",
+    "If any `p XOR target` is in the set, set `best = target`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int findMaximumXOR(vector<int>& nums) {\n        int best = 0, mask = 0;\n        unordered_set<int> prefixes;\n        prefixes.reserve(nums.size() * 2);\n        for (int i = 30; i >= 0; i--) {\n            mask |= 1 << i;\n            prefixes.clear();\n            for (int x : nums) prefixes.insert(x & mask);\n            int target = best | (1 << i);\n            // two prefixes reach target if p ^ target is also a prefix\n            for (int p : prefixes) {\n                if (prefixes.count(p ^ target)) {\n                    best = target;\n                    break;\n                }\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int findMaximumXOR(int[] nums) {\n        int best = 0, mask = 0;\n        for (int i = 30; i >= 0; i--) {\n            mask |= 1 << i;\n            Set<Integer> prefixes = new HashSet<>();\n            for (int x : nums) prefixes.add(x & mask);\n            int target = best | (1 << i);\n            // two prefixes reach target if p ^ target is also a prefix\n            for (int p : prefixes) {\n                if (prefixes.contains(p ^ target)) {\n                    best = target;\n                    break;\n                }\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def findMaximumXOR(self, nums: List[int]) -> int:\n        best = mask = 0\n        for i in range(30, -1, -1):\n            mask |= 1 << i\n            prefixes = {x & mask for x in nums}\n            target = best | (1 << i)\n            # two prefixes reach target if p ^ target is also a prefix\n            if any(p ^ target in prefixes for p in prefixes):\n                best = target\n        return best",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar findMaximumXOR = function(nums) {\n    let best = 0;\n    let mask = 0;\n    for (let i = 30; i >= 0; i--) {\n        mask |= 1 << i;\n        const prefixes = new Set();\n        for (const x of nums) prefixes.add(x & mask);\n        const target = best | (1 << i);\n        // two prefixes reach target if p ^ target is also a prefix\n        for (const p of prefixes) {\n            if (prefixes.has(p ^ target)) {\n                best = target;\n                break;\n            }\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(31 * n), which is O(n) on average, since each of 31 rounds does O(n) set operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the set of prefixes, which is rebuilt each round."
+  }
+ ]
+}

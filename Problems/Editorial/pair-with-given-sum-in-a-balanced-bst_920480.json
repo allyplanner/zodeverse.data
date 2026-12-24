@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Pair"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If a valid pair exists, it is one of the pairs of nodes in the tree. So we can try them all and cannot miss it. The tree shape does not matter here, only the values."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, walk the tree and copy every node's value into a list. Each position in the list stands for one node."
+  },
+  {
+   "type": "p5",
+   "text": "Then pair each position `i` with every later position `j`. Starting `j` at `i + 1` means a node is never paired with itself, and no pair is checked twice. Two different nodes that hold equal values still count, because they sit at different positions."
+  },
+  {
+   "type": "p5",
+   "text": "For the first sample, the tree has root 5 with children 2 and 6, and the target is 8. A walk that visits the node before its children gives [5, 2, 6]. We check 5 + 2 = 7, then 5 + 6 = 11, then 2 + 6 = 8. That matches, so the answer is 1."
+  },
+  {
+   "type": "p5",
+   "text": "This is easy to get right, but it ignores that the tree is a binary search tree. With N nodes there are about N²/2 pairs. That is around 500,000 checks for 1000 nodes, which is fine here but grows quickly."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Traverse the tree and store every value in a list.",
+    "Loop `i` over the list.",
+    "Loop `j` from `i + 1` to the end.",
+    "If `values[i] + values[j]` equals the target, return 1.",
+    "If no pair matches, return 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int pairWithSum(TreeNode* root, int target) {\n        vector<int> values;\n        collect(root, values);\n        int n = values.size();\n        // Try every pair of different positions\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                if (values[i] + values[j] == target) return 1;\n            }\n        }\n        return 0;\n    }\n\nprivate:\n    void collect(TreeNode* node, vector<int>& values) {\n        if (!node) return;\n        values.push_back(node->val);\n        collect(node->left, values);\n        collect(node->right, values);\n    }\n};",
+     "java": "class Solution {\n    public int pairWithSum(TreeNode root, int target) {\n        List<Integer> values = new ArrayList<>();\n        collect(root, values);\n        int n = values.size();\n        // Try every pair of different positions\n        for (int i = 0; i < n; i++) {\n            for (int j = i + 1; j < n; j++) {\n                if (values.get(i) + values.get(j) == target) return 1;\n            }\n        }\n        return 0;\n    }\n\n    private void collect(TreeNode node, List<Integer> values) {\n        if (node == null) return;\n        values.add(node.val);\n        collect(node.left, values);\n        collect(node.right, values);\n    }\n}",
+     "python": "class Solution:\n    def pairWithSum(self, root: Optional[TreeNode], target: int) -> int:\n        values = []\n\n        def collect(node):\n            if not node:\n                return\n            values.append(node.val)\n            collect(node.left)\n            collect(node.right)\n\n        collect(root)\n        n = len(values)\n        # Try every pair of different positions\n        for i in range(n):\n            for j in range(i + 1, n):\n                if values[i] + values[j] == target:\n                    return 1\n        return 0",
+     "javascript": "var pairWithSum = function(root, target) {\n    const values = [];\n    const collect = (node) => {\n        if (!node) return;\n        values.push(node.val);\n        collect(node.left);\n        collect(node.right);\n    };\n    collect(root);\n\n    // Try every pair of different positions\n    for (let i = 0; i < values.length; i++) {\n        for (let j = i + 1; j < values.length; j++) {\n            if (values[i] + values[j] === target) return 1;\n        }\n    }\n    return 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), because every pair of nodes may be checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the list of values."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sorted List, Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An in-order traversal (left, node, right) of a binary search tree visits values in sorted order. In a sorted list, comparing the sum of the two ends with the target tells us which end can be thrown away. So one pass over the list is enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build the sorted list with an in-order traversal. Put one pointer on the smallest value and one on the largest, then look at their sum."
+  },
+  {
+   "type": "p5",
+   "text": "If the sum is too small, the smallest value cannot be part of any answer. It has already been tried with the largest partner left, and every other partner is no bigger. So move the left pointer right."
+  },
+  {
+   "type": "p5",
+   "text": "If the sum is too big, the same reasoning removes the largest value, so move the right pointer left. Stop when the pointers meet, because a pair needs two different nodes."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the sorted list is [1, 2, 3, 4, 5, 6, 7] and the target is 6. First 1 + 7 = 8 is too big, so the right pointer moves. Next 1 + 6 = 7 is still too big. Then 1 + 5 = 6 matches, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Do an in-order traversal to get the values in sorted order.",
+    "Set `lo` to the first index and `hi` to the last.",
+    "While `lo < hi`, compute the sum of the two values.",
+    "Return 1 on a match. If the sum is small, increase `lo`; otherwise decrease `hi`.",
+    "If the pointers meet, return 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int pairWithSum(TreeNode* root, int target) {\n        vector<int> values;\n        inorder(root, values);\n        int lo = 0, hi = (int)values.size() - 1;\n        while (lo < hi) {\n            int sum = values[lo] + values[hi];\n            if (sum == target) return 1;\n            if (sum < target) lo++;  // need a larger sum\n            else hi--;               // need a smaller sum\n        }\n        return 0;\n    }\n\nprivate:\n    void inorder(TreeNode* node, vector<int>& values) {\n        if (!node) return;\n        inorder(node->left, values);\n        values.push_back(node->val);\n        inorder(node->right, values);\n    }\n};",
+     "java": "class Solution {\n    public int pairWithSum(TreeNode root, int target) {\n        List<Integer> values = new ArrayList<>();\n        inorder(root, values);\n        int lo = 0, hi = values.size() - 1;\n        while (lo < hi) {\n            int sum = values.get(lo) + values.get(hi);\n            if (sum == target) return 1;\n            if (sum < target) lo++;  // need a larger sum\n            else hi--;               // need a smaller sum\n        }\n        return 0;\n    }\n\n    private void inorder(TreeNode node, List<Integer> values) {\n        if (node == null) return;\n        inorder(node.left, values);\n        values.add(node.val);\n        inorder(node.right, values);\n    }\n}",
+     "python": "class Solution:\n    def pairWithSum(self, root: Optional[TreeNode], target: int) -> int:\n        values = []\n\n        def inorder(node):\n            if not node:\n                return\n            inorder(node.left)\n            values.append(node.val)\n            inorder(node.right)\n\n        inorder(root)\n        lo, hi = 0, len(values) - 1\n        while lo < hi:\n            total = values[lo] + values[hi]\n            if total == target:\n                return 1\n            if total < target:\n                lo += 1  # need a larger sum\n            else:\n                hi -= 1  # need a smaller sum\n        return 0",
+     "javascript": "var pairWithSum = function(root, target) {\n    const values = [];\n    const inorder = (node) => {\n        if (!node) return;\n        inorder(node.left);\n        values.push(node.val);\n        inorder(node.right);\n    };\n    inorder(root);\n\n    let lo = 0, hi = values.length - 1;\n    while (lo < hi) {\n        const sum = values[lo] + values[hi];\n        if (sum === target) return 1;\n        if (sum < target) lo++;  // need a larger sum\n        else hi--;               // need a smaller sum\n    }\n    return 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one traversal plus at most N pointer moves."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the sorted list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two Tree Iterators"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The two pointers only ever need the next larger value on one side and the next smaller value on the other. A stack can produce these straight from the tree, one node at a time. So we never build the full list, and each stack holds only one path of the tree."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The left stack starts with the path from the root going left as far as possible. Its top is the smallest node. To advance, pop the top, then push that node's right child and all of that child's left descendants. The new top is the next node in sorted order."
+  },
+  {
+   "type": "p5",
+   "text": "The right stack is the mirror image. It starts with the path going right, so its top is the largest node. To advance, pop it, then push its left child and all of that child's right descendants."
+  },
+  {
+   "type": "p5",
+   "text": "Now apply the two-pointer rule to the two tops. Stop when both tops are the same node. Compare nodes, not values, since two different nodes may hold equal values."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample with target 6, the left stack is [4, 2, 1] and the right stack is [4, 6, 7], with tops on the right. 1 + 7 = 8 is too big, so pop 7. 1 + 6 = 7 is too big, so pop 6 and push its left child 5. Now 1 + 5 = 6, so the answer is 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Fill one stack with the leftmost path and another with the rightmost path.",
+    "While the two top nodes are different, add their values.",
+    "Return 1 if the sum equals the target.",
+    "If the sum is small, advance the left stack; otherwise advance the right stack.",
+    "If the tops become the same node, return 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int pairWithSum(TreeNode* root, int target) {\n        stack<TreeNode*> small, large;\n        pushLeft(root, small);\n        pushRight(root, large);\n\n        // Stop when both sides reach the same node\n        while (small.top() != large.top()) {\n            int sum = small.top()->val + large.top()->val;\n            if (sum == target) return 1;\n            if (sum < target) {\n                TreeNode* node = small.top();\n                small.pop();\n                pushLeft(node->right, small);   // next larger node\n            } else {\n                TreeNode* node = large.top();\n                large.pop();\n                pushRight(node->left, large);   // next smaller node\n            }\n        }\n        return 0;\n    }\n\nprivate:\n    void pushLeft(TreeNode* node, stack<TreeNode*>& st) {\n        for (; node; node = node->left) st.push(node);\n    }\n\n    void pushRight(TreeNode* node, stack<TreeNode*>& st) {\n        for (; node; node = node->right) st.push(node);\n    }\n};",
+     "java": "class Solution {\n    public int pairWithSum(TreeNode root, int target) {\n        Deque<TreeNode> small = new ArrayDeque<>();\n        Deque<TreeNode> large = new ArrayDeque<>();\n        pushLeft(root, small);\n        pushRight(root, large);\n\n        // Stop when both sides reach the same node\n        while (small.peek() != large.peek()) {\n            int sum = small.peek().val + large.peek().val;\n            if (sum == target) return 1;\n            if (sum < target) {\n                pushLeft(small.pop().right, small);   // next larger node\n            } else {\n                pushRight(large.pop().left, large);   // next smaller node\n            }\n        }\n        return 0;\n    }\n\n    private void pushLeft(TreeNode node, Deque<TreeNode> stack) {\n        for (; node != null; node = node.left) stack.push(node);\n    }\n\n    private void pushRight(TreeNode node, Deque<TreeNode> stack) {\n        for (; node != null; node = node.right) stack.push(node);\n    }\n}",
+     "python": "class Solution:\n    def pairWithSum(self, root: Optional[TreeNode], target: int) -> int:\n        def push_left(node, stack):\n            while node:\n                stack.append(node)\n                node = node.left\n\n        def push_right(node, stack):\n            while node:\n                stack.append(node)\n                node = node.right\n\n        small, large = [], []\n        push_left(root, small)\n        push_right(root, large)\n\n        # Stop when both sides reach the same node\n        while small[-1] is not large[-1]:\n            total = small[-1].val + large[-1].val\n            if total == target:\n                return 1\n            if total < target:\n                push_left(small.pop().right, small)  # next larger node\n            else:\n                push_right(large.pop().left, large)  # next smaller node\n        return 0",
+     "javascript": "var pairWithSum = function(root, target) {\n    const pushLeft = (node, stack) => {\n        for (; node; node = node.left) stack.push(node);\n    };\n    const pushRight = (node, stack) => {\n        for (; node; node = node.right) stack.push(node);\n    };\n\n    const small = [], large = [];\n    pushLeft(root, small);\n    pushRight(root, large);\n\n    // Stop when both sides reach the same node\n    while (small[small.length - 1] !== large[large.length - 1]) {\n        const sum = small[small.length - 1].val + large[large.length - 1].val;\n        if (sum === target) return 1;\n        if (sum < target) {\n            pushLeft(small.pop().right, small);   // next larger node\n        } else {\n            pushRight(large.pop().left, large);   // next smaller node\n        }\n    }\n    return 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each node is pushed and popped at most once per stack."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log N), because each stack holds at most one path of a balanced tree."
+  }
+ ]
+}

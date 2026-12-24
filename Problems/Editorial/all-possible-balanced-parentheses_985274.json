@@ -1,0 +1,216 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Generate All, Then Filter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A sequence with `n` pairs has exactly `2n` characters, and each one is either `(` or `)`. So we can build every such string and keep only the balanced ones. Nothing can be missed, because every possible answer is among the strings we build."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Fill the string one position at a time. Try `(` first, then `)`. This also produces the strings in the same order as the sample output."
+  },
+  {
+   "type": "p5",
+   "text": "To check a finished string, scan it from left to right with a counter. Add 1 for `(` and subtract 1 for `)`. If the counter drops below 0, some `)` has no earlier `(` to match, so the string is invalid. At the end the counter must be exactly 0, or some `(` was never closed."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 2` there are 16 strings of length 4. The string `(())` gives counts 1, 2, 1, 0, so it is kept. The string `())(` gives 1, 0, -1, so it is rejected at the third character. The string `(((()` is never built, because we stop at length 4. Only `(())` and `()()` survive."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build strings of length `2n`, trying `(` before `)`.",
+    "When a string is complete, scan it with a balance counter.",
+    "Reject it as soon as the balance goes negative.",
+    "Keep it if the final balance is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    vector<string> result;\n    string current;\n\n    bool isValid() {\n        int balance = 0;\n        for (char c : current) {\n            balance += c == '(' ? 1 : -1;\n            if (balance < 0) return false;\n        }\n        return balance == 0;\n    }\n\n    void generate(int length) {\n        if ((int)current.size() == length) {\n            if (isValid()) result.push_back(current);\n            return;\n        }\n        for (char c : {'(', ')'}) {\n            current.push_back(c);\n            generate(length);\n            current.pop_back();\n        }\n    }\n\npublic:\n    vector<string> balancedParentheses(int n) {\n        result.clear();\n        current.clear();\n        generate(2 * n);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    private final List<String> result = new ArrayList<>();\n    private char[] current;\n\n    public String[] balancedParentheses(int n) {\n        result.clear();\n        current = new char[2 * n];\n        generate(0);\n        return result.toArray(new String[0]);\n    }\n\n    private void generate(int pos) {\n        if (pos == current.length) {\n            if (isValid()) result.add(new String(current));\n            return;\n        }\n        current[pos] = '(';\n        generate(pos + 1);\n        current[pos] = ')';\n        generate(pos + 1);\n    }\n\n    private boolean isValid() {\n        int balance = 0;\n        for (char c : current) {\n            balance += c == '(' ? 1 : -1;\n            if (balance < 0) return false;\n        }\n        return balance == 0;\n    }\n}",
+     "python": "class Solution:\n    def balancedParentheses(self, n: int) -> List[str]:\n        def is_valid(s):\n            balance = 0\n            for c in s:\n                balance += 1 if c == \"(\" else -1\n                if balance < 0:\n                    return False\n            return balance == 0\n\n        result = []\n        # product yields every string of length 2n, '(' before ')'\n        for chars in itertools.product(\"()\", repeat=2 * n):\n            # a cheap count test skips most invalid strings early\n            if chars.count(\"(\") == n and is_valid(chars):\n                result.append(\"\".join(chars))\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar balancedParentheses = function(n) {\n    const result = [];\n\n    const isValid = (s) => {\n        let balance = 0;\n        for (let i = 0; i < s.length; i++) {\n            balance += s[i] === '(' ? 1 : -1;\n            if (balance < 0) return false;\n        }\n        return balance === 0;\n    };\n\n    const generate = (current) => {\n        if (current.length === 2 * n) {\n            if (isValid(current)) result.push(current);\n            return;\n        }\n        generate(current + '(');\n        generate(current + ')');\n    };\n\n    generate('');\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(4^n * n), since there are 4^n strings and each takes up to 2n steps to check."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the current string and recursion, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Build From Smaller Answers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In any non-empty balanced string, the first `(` has one matching `)`. This splits the string into `(A)B`, where `A` and `B` are smaller balanced strings. The split is unique, so combining every `A` with every `B` creates each answer exactly once."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `dp[m]` hold all balanced strings with `m` pairs. Start with `dp[0]`, which holds only the empty string."
+  },
+  {
+   "type": "p5",
+   "text": "One pair is used by the outer brackets around `A`. The other `m - 1` pairs are shared between `A` and `B`. If `A` takes `i` pairs, `B` takes `m - 1 - i`."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 3`, we already have `dp[0] = [\"\"]`, `dp[1] = [\"()\"]` and `dp[2] = [\"(())\", \"()()\"]`. With `i = 0`, `A` is empty and `B` comes from `dp[2]`, giving `()(())` and `()()()`. With `i = 1`, we get `(())()`. With `i = 2`, `A` comes from `dp[2]`, giving `((()))` and `(()())`."
+  },
+  {
+   "type": "p5",
+   "text": "These are all 5 answers, but not in the order the sample output shows. Sorting fixes that, because `(` sorts before `)`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `dp[0]` to a list with the empty string.",
+    "For each `m` from 1 to `n`, try every size `i` for `A`.",
+    "Join `(`, each `A`, `)` and each `B`.",
+    "Sort `dp[n]` and return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> balancedParentheses(int n) {\n        vector<vector<string>> dp(n + 1);\n        dp[0] = {\"\"};\n        for (int m = 1; m <= n; m++) {\n            // i pairs go inside the first bracket, the rest after it\n            for (int i = 0; i < m; i++) {\n                for (const string& a : dp[i]) {\n                    for (const string& b : dp[m - 1 - i]) {\n                        dp[m].push_back(\"(\" + a + \")\" + b);\n                    }\n                }\n            }\n        }\n        sort(dp[n].begin(), dp[n].end());\n        return dp[n];\n    }\n};",
+     "java": "class Solution {\n    public String[] balancedParentheses(int n) {\n        List<List<String>> dp = new ArrayList<>();\n        dp.add(List.of(\"\"));\n        for (int m = 1; m <= n; m++) {\n            List<String> current = new ArrayList<>();\n            // i pairs go inside the first bracket, the rest after it\n            for (int i = 0; i < m; i++) {\n                for (String a : dp.get(i)) {\n                    for (String b : dp.get(m - 1 - i)) {\n                        current.add(\"(\" + a + \")\" + b);\n                    }\n                }\n            }\n            dp.add(current);\n        }\n        String[] result = dp.get(n).toArray(new String[0]);\n        Arrays.sort(result);\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def balancedParentheses(self, n: int) -> List[str]:\n        dp = [[\"\"]]\n        for m in range(1, n + 1):\n            # i pairs go inside the first bracket, the rest after it\n            dp.append([\n                \"(\" + a + \")\" + b\n                for i in range(m)\n                for a in dp[i]\n                for b in dp[m - 1 - i]\n            ])\n        return sorted(dp[n])",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar balancedParentheses = function(n) {\n    const dp = [['']];\n    for (let m = 1; m <= n; m++) {\n        const current = [];\n        // i pairs go inside the first bracket, the rest after it\n        for (let i = 0; i < m; i++) {\n            for (const a of dp[i]) {\n                for (const b of dp[m - 1 - i]) {\n                    current.push('(' + a + ')' + b);\n                }\n            }\n        }\n        dp.push(current);\n    }\n    return dp[n].sort();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(C_n * n^2), where C_n is the number of answers (about 4^n / n^1.5). Sorting dominates: about n rounds of comparisons per answer, each up to 2n characters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(C_n * n), for the stored lists of strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Backtracking With Two Counters"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We can avoid building invalid strings at all. A partial string can still be completed if it uses at most `n` opening brackets and never has more `)` than `(`. If we only make moves that keep this true, every finished string is an answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Track two numbers: `open`, the count of `(` used, and `close`, the count of `)` used."
+  },
+  {
+   "type": "p5",
+   "text": "We may add `(` while `open < n`. We may add `)` only while `close < open`, because there must be an unmatched `(` for it to close. When the length reaches `2n`, both counts equal `n`, so we save the string without checking it."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 2`, start with an empty string. Only `(` is allowed. From `(`, we first add another `(`. Now `open = 2`, so only `)` can follow, which gives `(())`. We then go back to `(` and add `)` instead, giving `()`. Here `close = open`, so the next character must be `(`, which leads to `()()`."
+  },
+  {
+   "type": "p5",
+   "text": "No search path hits a dead end. Trying `(` first also produces the answers in the sample's order, so no sorting is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty string and both counts at 0.",
+    "If the length is `2n`, save the string.",
+    "If `open < n`, add `(`, recurse, then remove it.",
+    "If `close < open`, add `)`, recurse, then remove it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    vector<string> result;\n    string current;\n\n    void backtrack(int open, int close, int n) {\n        if (close == n) {\n            result.push_back(current);\n            return;\n        }\n        if (open < n) {\n            current.push_back('(');\n            backtrack(open + 1, close, n);\n            current.pop_back();\n        }\n        if (close < open) {\n            current.push_back(')');\n            backtrack(open, close + 1, n);\n            current.pop_back();\n        }\n    }\n\npublic:\n    vector<string> balancedParentheses(int n) {\n        result.clear();\n        current.clear();\n        backtrack(0, 0, n);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    private final List<String> result = new ArrayList<>();\n    private final StringBuilder current = new StringBuilder();\n\n    public String[] balancedParentheses(int n) {\n        result.clear();\n        current.setLength(0);\n        backtrack(0, 0, n);\n        return result.toArray(new String[0]);\n    }\n\n    private void backtrack(int open, int close, int n) {\n        if (close == n) {\n            result.add(current.toString());\n            return;\n        }\n        if (open < n) {\n            current.append('(');\n            backtrack(open + 1, close, n);\n            current.deleteCharAt(current.length() - 1);\n        }\n        if (close < open) {\n            current.append(')');\n            backtrack(open, close + 1, n);\n            current.deleteCharAt(current.length() - 1);\n        }\n    }\n}",
+     "python": "class Solution:\n    def balancedParentheses(self, n: int) -> List[str]:\n        result = []\n        current = []\n\n        def backtrack(opened, closed):\n            if closed == n:\n                result.append(\"\".join(current))\n                return\n            if opened < n:\n                current.append(\"(\")\n                backtrack(opened + 1, closed)\n                current.pop()\n            if closed < opened:\n                current.append(\")\")\n                backtrack(opened, closed + 1)\n                current.pop()\n\n        backtrack(0, 0)\n        return result",
+     "javascript": "/**\n * @param {number} n\n * @return {string[]}\n */\nvar balancedParentheses = function(n) {\n    const result = [];\n\n    const backtrack = (current, open, close) => {\n        if (close === n) {\n            result.push(current);\n            return;\n        }\n        if (open < n) backtrack(current + '(', open + 1, close);\n        if (close < open) backtrack(current + ')', open, close + 1);\n    };\n\n    backtrack('', 0, 0);\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(C_n * n), where C_n is the number of answers. Each answer takes at most 2n steps to build and copy."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the current string and recursion, not counting the output."
+  }
+ ]
+}

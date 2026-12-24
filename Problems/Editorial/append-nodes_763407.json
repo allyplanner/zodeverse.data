@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy to Array, Rebuild"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Pointer work is easy to get wrong, while walking an array by index is simple. Copy the values out, produce the final sequence of values with the sums added, then build a fresh list from that sequence."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The pattern repeats in blocks. First, up to `M` values are copied as they are. Then up to `N` values are copied while being added into a running sum. The sum is written right after them."
+  },
+  {
+   "type": "p5",
+   "text": "A sum is written only if at least one value is left after the `M` part. If the list ends there, there is nothing to sum, so nothing is added. If fewer than `N` values remain, the sum covers just those."
+  },
+  {
+   "type": "p5",
+   "text": "Take the list 1 to 12 with `N = 2` and `M = 3`. Copy 1, 2, 3. Then copy 4, 5 and write their sum 9. Next copy 6, 7, 8, then copy 9, 10 and write 19. Finally copy 11, 12. The list ends during the `M` part, so no more sums are added. The result is 1 2 3 4 5 9 6 7 8 9 10 19 11 12."
+  },
+  {
+   "type": "p5",
+   "text": "The largest possible sum is 10^4 values of size 10^5, which is 10^9 in size. It fits in a 32-bit integer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Read all node values into an array.",
+    "Copy up to `M` values into the output.",
+    "If values remain, copy up to `N` of them and add them up.",
+    "Append that sum, then repeat until the array ends.",
+    "Build a new linked list from the output."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* appendNodes(ListNode* head, int N, int M) {\n        vector<int> vals, out;\n        for (ListNode* p = head; p; p = p->next) vals.push_back(p->val);\n        int n = vals.size(), i = 0;\n        while (i < n) {\n            // keep M values\n            for (int k = 0; k < M && i < n; k++) out.push_back(vals[i++]);\n            if (i == n) break;\n            // keep N values and add their sum\n            int sum = 0;\n            for (int k = 0; k < N && i < n; k++) {\n                sum += vals[i];\n                out.push_back(vals[i++]);\n            }\n            out.push_back(sum);\n        }\n        ListNode dummy;\n        ListNode* tail = &dummy;\n        for (int v : out) {\n            tail->next = new ListNode(v);\n            tail = tail->next;\n        }\n        return dummy.next;\n    }\n};",
+     "java": "class Solution {\n    public ListNode appendNodes(ListNode head, int N, int M) {\n        List<Integer> vals = new ArrayList<>();\n        for (ListNode p = head; p != null; p = p.next) vals.add(p.val);\n        List<Integer> out = new ArrayList<>();\n        int n = vals.size(), i = 0;\n        while (i < n) {\n            // keep M values\n            for (int k = 0; k < M && i < n; k++) out.add(vals.get(i++));\n            if (i == n) break;\n            // keep N values and add their sum\n            int sum = 0;\n            for (int k = 0; k < N && i < n; k++) {\n                sum += vals.get(i);\n                out.add(vals.get(i++));\n            }\n            out.add(sum);\n        }\n        ListNode dummy = new ListNode();\n        ListNode tail = dummy;\n        for (int v : out) {\n            tail.next = new ListNode(v);\n            tail = tail.next;\n        }\n        return dummy.next;\n    }\n}",
+     "python": "class Solution:\n    def appendNodes(self, head: Optional[ListNode], N: int, M: int) -> Optional[ListNode]:\n        vals = []\n        while head:\n            vals.append(head.val)\n            head = head.next\n        out = []\n        i = 0\n        while i < len(vals):\n            # keep M values\n            out.extend(vals[i:i + M])\n            i += M\n            if i >= len(vals):\n                break\n            # keep N values and add their sum\n            block = vals[i:i + N]\n            out.extend(block)\n            out.append(sum(block))\n            i += N\n        dummy = tail = ListNode()\n        for v in out:\n            tail.next = ListNode(v)\n            tail = tail.next\n        return dummy.next",
+     "javascript": "var appendNodes = function(head, N, M) {\n    const vals = [];\n    for (let p = head; p; p = p.next) vals.push(p.val);\n    const out = [];\n    const n = vals.length;\n    let i = 0;\n    while (i < n) {\n        // keep M values\n        for (let k = 0; k < M && i < n; k++) out.push(vals[i++]);\n        if (i === n) break;\n        // keep N values and add their sum\n        let sum = 0;\n        for (let k = 0; k < N && i < n; k++) {\n            sum += vals[i];\n            out.push(vals[i++]);\n        }\n        out.push(sum);\n    }\n    const dummy = new ListNode();\n    let tail = dummy;\n    for (const v of out) {\n        tail.next = new ListNode(v);\n        tail = tail.next;\n    }\n    return dummy.next;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each value is handled a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the arrays and the new list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Recursive Block Insertion"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to copy the list, because inserting a node only changes two links. After one block of `M` and `N` nodes is handled, the remaining nodes form the same problem on a shorter list, so recursion can solve it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Each call handles one block. It walks to the `M`-th node. If the list ends at or before that node, there is nothing to sum, and the list is returned unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise it walks up to `N` more nodes, adding their values. It stops early if the list ends. The last node visited is where the sum belongs."
+  },
+  {
+   "type": "p5",
+   "text": "It saves the node that follows, solves that remainder recursively, and links a new sum node in between. The new node points to the solved remainder. The sum is never counted in a later block, because the recursive call starts after it."
+  },
+  {
+   "type": "p5",
+   "text": "Take the list 5, 4, 3, 7, 9 with `N = 4` and `M = 3`. The `M`-th node is 3. Two nodes follow it, 7 and 9, so the sum is 16. The remainder is empty, and the call on it returns nothing. Linking 16 after 9 gives 5 4 3 7 9 16."
+  },
+  {
+   "type": "p5",
+   "text": "The recursion goes one level deeper per block. With `M = N = 1` and 10^4 nodes, that is about 5000 levels. Python's default limit is lower, so the Python code raises it."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Walk to the `M`-th node of the current part.",
+    "If no node follows it, return the part unchanged.",
+    "Walk up to `N` nodes further and add their values.",
+    "Recurse on the nodes after the last one summed.",
+    "Insert the sum node between the block and that result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* appendNodes(ListNode* head, int N, int M) {\n        ListNode* cur = head;\n        // move to the M-th node\n        for (int i = 1; i < M && cur; i++) cur = cur->next;\n        if (!cur || !cur->next) return head;\n        int sum = 0;\n        for (int i = 0; i < N && cur->next; i++) {\n            cur = cur->next;\n            sum += cur->val;\n        }\n        // solve the rest, then link the sum before it\n        cur->next = new ListNode(sum, appendNodes(cur->next, N, M));\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode appendNodes(ListNode head, int N, int M) {\n        ListNode cur = head;\n        // move to the M-th node\n        for (int i = 1; i < M && cur != null; i++) cur = cur.next;\n        if (cur == null || cur.next == null) return head;\n        int sum = 0;\n        for (int i = 0; i < N && cur.next != null; i++) {\n            cur = cur.next;\n            sum += cur.val;\n        }\n        // solve the rest, then link the sum before it\n        cur.next = new ListNode(sum, appendNodes(cur.next, N, M));\n        return head;\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def appendNodes(self, head: Optional[ListNode], N: int, M: int) -> Optional[ListNode]:\n        # one level per block, up to about n / 2 levels\n        sys.setrecursionlimit(20000)\n\n        def solve(node):\n            cur = node\n            # move to the M-th node\n            i = 1\n            while i < M and cur:\n                cur = cur.next\n                i += 1\n            if not cur or not cur.next:\n                return node\n            total = 0\n            i = 0\n            while i < N and cur.next:\n                cur = cur.next\n                total += cur.val\n                i += 1\n            # solve the rest, then link the sum before it\n            cur.next = ListNode(total, solve(cur.next))\n            return node\n\n        return solve(head)",
+     "javascript": "var appendNodes = function(head, N, M) {\n    let cur = head;\n    // move to the M-th node\n    for (let i = 1; i < M && cur; i++) cur = cur.next;\n    if (!cur || !cur.next) return head;\n    let sum = 0;\n    for (let i = 0; i < N && cur.next; i++) {\n        cur = cur.next;\n        sum += cur.val;\n    }\n    // solve the rest, then link the sum before it\n    cur.next = new ListNode(sum, appendNodes(cur.next, N, M));\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since every original node is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n / (M + N)) for the recursion stack, which is O(n) in the worst case."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Iterative In-Place Insertion"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The recursive call is the last piece of work each block needs, and it only has to know where the next block starts. A single pointer can hold that position, so a loop does the same job with no stack."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a pointer `cur` at the first node of the current block. Move it to the `M`-th node. If the list runs out, or nothing follows that node, stop."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise move forward up to `N` nodes, adding each value to a sum. Then insert a new node holding the sum right after the last node visited. The new node takes over the old next link, so the rest of the list stays attached."
+  },
+  {
+   "type": "p5",
+   "text": "The next block starts at the node after the inserted one. Jumping there skips the sum, so it is never counted as part of a later block. The head never changes, because every insertion happens after at least one original node."
+  },
+  {
+   "type": "p5",
+   "text": "Take the list 1 to 12 with `N = 2` and `M = 3`. `cur` starts at 1 and moves to 3. It then visits 4 and 5, and 9 is inserted after 5. `cur` jumps to 6, moves to 8, visits 9 and 10, and inserts 19. From 11, moving toward the third node runs off the end, so the loop stops."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start `cur` at the head.",
+    "Move `cur` to the `M`-th node of the block.",
+    "Stop if `cur` or the node after it is missing.",
+    "Advance up to `N` nodes, summing their values.",
+    "Insert the sum node and move `cur` past it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    ListNode* appendNodes(ListNode* head, int N, int M) {\n        ListNode* cur = head;\n        while (cur) {\n            // move to the M-th node of this block\n            for (int i = 1; i < M && cur; i++) cur = cur->next;\n            if (!cur || !cur->next) break;\n            int sum = 0;\n            for (int i = 0; i < N && cur->next; i++) {\n                cur = cur->next;\n                sum += cur->val;\n            }\n            // insert the sum and skip over it\n            cur->next = new ListNode(sum, cur->next);\n            cur = cur->next->next;\n        }\n        return head;\n    }\n};",
+     "java": "class Solution {\n    public ListNode appendNodes(ListNode head, int N, int M) {\n        ListNode cur = head;\n        while (cur != null) {\n            // move to the M-th node of this block\n            for (int i = 1; i < M && cur != null; i++) cur = cur.next;\n            if (cur == null || cur.next == null) break;\n            int sum = 0;\n            for (int i = 0; i < N && cur.next != null; i++) {\n                cur = cur.next;\n                sum += cur.val;\n            }\n            // insert the sum and skip over it\n            cur.next = new ListNode(sum, cur.next);\n            cur = cur.next.next;\n        }\n        return head;\n    }\n}",
+     "python": "class Solution:\n    def appendNodes(self, head: Optional[ListNode], N: int, M: int) -> Optional[ListNode]:\n        cur = head\n        while cur:\n            # move to the M-th node of this block\n            i = 1\n            while i < M and cur:\n                cur = cur.next\n                i += 1\n            if not cur or not cur.next:\n                break\n            total = 0\n            i = 0\n            while i < N and cur.next:\n                cur = cur.next\n                total += cur.val\n                i += 1\n            # insert the sum and skip over it\n            cur.next = ListNode(total, cur.next)\n            cur = cur.next.next\n        return head",
+     "javascript": "var appendNodes = function(head, N, M) {\n    let cur = head;\n    while (cur) {\n        // move to the M-th node of this block\n        for (let i = 1; i < M && cur; i++) cur = cur.next;\n        if (!cur || !cur.next) break;\n        let sum = 0;\n        for (let i = 0; i < N && cur.next; i++) {\n            cur = cur.next;\n            sum += cur.val;\n        }\n        // insert the sum and skip over it\n        cur.next = new ListNode(sum, cur.next);\n        cur = cur.next.next;\n    }\n    return head;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since every original node is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the new sum nodes that the output requires."
+  }
+ ]
+}

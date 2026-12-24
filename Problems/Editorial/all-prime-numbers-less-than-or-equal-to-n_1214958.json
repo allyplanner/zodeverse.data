@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Possible Divisor"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A number is prime when nothing between 1 and itself divides it. So we can apply the definition directly: test every number from 2 to `n`, and keep the ones that have no divisor."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Take each number `i` from 2 to `n`. Try every `j` from 2 to `i - 1`. If `i % j` is 0, then `j` is a third factor, so `i` is not prime and we can stop early. If no `j` divides it, add `i` to the answer. Going upward through `i` keeps the answer in ascending order."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 5`: 2 has no values to try, so it is prime. 3 is not divisible by 2, so it is prime. 4 is divisible by 2, so it is skipped. 5 is not divisible by 2, 3 or 4, so it is prime. The answer is `[2, 3, 5]`."
+  },
+  {
+   "type": "p5",
+   "text": "This is slow because a prime `i` needs about `i` checks. There can also be up to 100 test cases. The Python code remembers whether each number is prime, so later test cases do not repeat that work."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty list.",
+    "Loop `i` from 2 to `n`.",
+    "Try each `j` from 2 to `i - 1`.",
+    "Stop as soon as `j` divides `i`.",
+    "If nothing divided `i`, add it to the list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allPrimes(int n) {\n        vector<int> primes;\n        for (int i = 2; i <= n; i++) {\n            bool isPrime = true;\n            for (int j = 2; j < i; j++) {\n                if (i % j == 0) {\n                    isPrime = false;\n                    break;\n                }\n            }\n            if (isPrime) primes.push_back(i);\n        }\n        return primes;\n    }\n};",
+     "java": "class Solution {\n    public int[] allPrimes(int n) {\n        int[] primes = new int[n];\n        int count = 0;\n        for (int i = 2; i <= n; i++) {\n            boolean isPrime = true;\n            for (int j = 2; j < i; j++) {\n                if (i % j == 0) {\n                    isPrime = false;\n                    break;\n                }\n            }\n            if (isPrime) primes[count++] = i;\n        }\n        return Arrays.copyOf(primes, count);\n    }\n}",
+     "python": "import functools\n\nclass Solution:\n    def allPrimes(self, n: int) -> List[int]:\n        return [i for i in range(2, n + 1) if self._is_prime(i)]\n\n    # Cached so each number is tested only once across calls\n    @staticmethod\n    @functools.cache\n    def _is_prime(i: int) -> bool:\n        return all(i % j for j in range(2, i))",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allPrimes = function(n) {\n    const primes = [];\n    for (let i = 2; i <= n; i++) {\n        let isPrime = true;\n        for (let j = 2; j < i; j++) {\n            if (i % j === 0) {\n                isPrime = false;\n                break;\n            }\n        }\n        if (isPrime) primes.push(i);\n    }\n    return primes;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), since each number may be divided by all smaller numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the answer. The Python cache uses O(n)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Stop at Square Root"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Divisors come in pairs: if `i = a × b`, then the smaller of `a` and `b` is at most the square root of `i`. So if `i` has any divisor besides 1 and itself, one will show up by the square root. Checking further is wasted work."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "We still test each number from 2 to `n`, but we only try divisors `j` while `j * j <= i`. This condition avoids computing a square root. It also includes the exact root, which matters for squares such as 4 or 9."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 8`: 2 and 3 have no `j` to try, because `2 * 2` is already larger. 4 is divisible by 2. 5 only needs `j = 2`, since `3 * 3 = 9` is greater than 5, so it is prime. 6 is divisible by 2. 7 only needs `j = 2`, so it is prime. 8 is divisible by 2. The answer is `[2, 3, 5, 7]`."
+  },
+  {
+   "type": "p5",
+   "text": "The saving is large. Near 5000, a prime now needs about 70 checks instead of about 5000."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty list.",
+    "Loop `i` from 2 to `n`.",
+    "Try each `j` from 2 while `j * j <= i`.",
+    "Stop as soon as `j` divides `i`.",
+    "If nothing divided `i`, add it to the list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allPrimes(int n) {\n        vector<int> primes;\n        for (int i = 2; i <= n; i++) {\n            bool isPrime = true;\n            // A composite has a divisor no larger than its square root\n            for (int j = 2; j * j <= i; j++) {\n                if (i % j == 0) {\n                    isPrime = false;\n                    break;\n                }\n            }\n            if (isPrime) primes.push_back(i);\n        }\n        return primes;\n    }\n};",
+     "java": "class Solution {\n    public int[] allPrimes(int n) {\n        int[] primes = new int[n];\n        int count = 0;\n        for (int i = 2; i <= n; i++) {\n            boolean isPrime = true;\n            // A composite has a divisor no larger than its square root\n            for (int j = 2; j * j <= i; j++) {\n                if (i % j == 0) {\n                    isPrime = false;\n                    break;\n                }\n            }\n            if (isPrime) primes[count++] = i;\n        }\n        return Arrays.copyOf(primes, count);\n    }\n}",
+     "python": "class Solution:\n    def allPrimes(self, n: int) -> List[int]:\n        primes = []\n        for i in range(2, n + 1):\n            # A composite has a divisor no larger than its square root\n            for j in range(2, math.isqrt(i) + 1):\n                if i % j == 0:\n                    break\n            else:\n                primes.append(i)\n        return primes",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allPrimes = function(n) {\n    const primes = [];\n    for (let i = 2; i <= n; i++) {\n        let isPrime = true;\n        // A composite has a divisor no larger than its square root\n        for (let j = 2; j * j <= i; j++) {\n            if (i % j === 0) {\n                isPrime = false;\n                break;\n            }\n        }\n        if (isPrime) primes.push(i);\n    }\n    return primes;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n√n), since each of the `n` numbers needs at most √n checks."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sieve of Eratosthenes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of asking whether each number has a divisor, start from the divisors and cross out their multiples. Every multiple of a prime, other than the prime itself, is composite. Whatever is never crossed out is prime."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a true/false mark for every number up to `n`. Visit numbers in increasing order. If `p` is still unmarked when we reach it, no smaller prime divides it, so it is prime. We record it and mark its multiples as composite."
+  },
+  {
+   "type": "p5",
+   "text": "Marking can start at `p * p`. A smaller multiple `k * p`, with `1 < k < p`, has a prime factor smaller than `p`, so it is already marked."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = 8`: 2 is unmarked, so record it and mark 4, 6 and 8. 3 is unmarked, so record it. Its first multiple to mark is 9, which is beyond 8. 4 is marked. 5 is unmarked. 6 is marked. 7 is unmarked. 8 is marked. The answer is `[2, 3, 5, 7]`."
+  },
+  {
+   "type": "p5",
+   "text": "No division is needed, and most of the work is done by small primes in simple jumps."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create marks for 0 to `n`, all unmarked.",
+    "Loop `p` from 2 to `n`.",
+    "Skip `p` if it is marked.",
+    "Otherwise add `p` to the answer.",
+    "Mark `p * p`, `p * p + p`, and so on up to `n`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> allPrimes(int n) {\n        vector<bool> composite(n + 1, false);\n        vector<int> primes;\n        for (int p = 2; p <= n; p++) {\n            if (composite[p]) continue;\n            primes.push_back(p);\n            // Smaller multiples were marked by smaller primes\n            for (int m = p * p; m <= n; m += p) {\n                composite[m] = true;\n            }\n        }\n        return primes;\n    }\n};",
+     "java": "class Solution {\n    public int[] allPrimes(int n) {\n        boolean[] composite = new boolean[n + 1];\n        int[] primes = new int[n];\n        int count = 0;\n        for (int p = 2; p <= n; p++) {\n            if (composite[p]) continue;\n            primes[count++] = p;\n            // Smaller multiples were marked by smaller primes\n            for (int m = p * p; m <= n; m += p) {\n                composite[m] = true;\n            }\n        }\n        return Arrays.copyOf(primes, count);\n    }\n}",
+     "python": "class Solution:\n    def allPrimes(self, n: int) -> List[int]:\n        composite = [False] * (n + 1)\n        primes = []\n        for p in range(2, n + 1):\n            if composite[p]:\n                continue\n            primes.append(p)\n            # Smaller multiples were marked by smaller primes\n            for m in range(p * p, n + 1, p):\n                composite[m] = True\n        return primes",
+     "javascript": "/**\n * @param {number} n\n * @return {number[]}\n */\nvar allPrimes = function(n) {\n    const composite = new Array(n + 1).fill(false);\n    const primes = [];\n    for (let p = 2; p <= n; p++) {\n        if (composite[p]) continue;\n        primes.push(p);\n        // Smaller multiples were marked by smaller primes\n        for (let m = p * p; m <= n; m += p) {\n            composite[m] = true;\n        }\n    }\n    return primes;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log log n), since we only step through the multiples of primes."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the marks."
+  }
+ ]
+}

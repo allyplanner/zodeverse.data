@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Add One, k Times"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding k is the same as adding 1 to the number k times. Adding 1 is easy on digits: every trailing 9 becomes 0, and the next digit goes up by one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The array can hold 10^4 digits, which is too long for ordinary fixed-size integers. So work on the digits directly. Reverse them first, so the ones digit is at index 0 and a new leading digit can be appended at the end."
+  },
+  {
+   "type": "p5",
+   "text": "For each of the k increments, start at index 0. Turn each 9 into 0 and move on. Then add 1 to the first digit that is not 9. If every digit was 9, append a 1. Reverse the digits back at the end."
+  },
+  {
+   "type": "p5",
+   "text": "For num = [2,7,4] and k = 181, the reversed digits are [4,7,2]. The first increment gives [5,7,2], which is 275. On the sixth, the digit 9 in 279 becomes 0 and 7 becomes 8, giving 280. After all 181 increments the number is 455."
+  },
+  {
+   "type": "p5",
+   "text": "This is fast enough here because k is at most 10^4. Most increments change only one or two digits. A very long run of 9s turns into zeros once, and it cannot rebuild within 10^4 increments."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Reverse the digits so the ones digit comes first.",
+    "Repeat k times: start at index 0.",
+    "Change each 9 to 0 and move right.",
+    "Add 1 to the next digit, or append 1 if none is left.",
+    "Reverse the digits and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addToArrayForm(vector<int>& num, int k) {\n        // Ones digit first\n        vector<int> d(num.rbegin(), num.rend());\n        while (k-- > 0) {\n            size_t i = 0;\n            while (i < d.size() && d[i] == 9) d[i++] = 0;\n            if (i == d.size()) d.push_back(1);\n            else d[i]++;\n        }\n        reverse(d.begin(), d.end());\n        return d;\n    }\n};",
+     "java": "class Solution {\n    public int[] addToArrayForm(int[] num, int k) {\n        // Ones digit first\n        List<Integer> d = new ArrayList<>();\n        for (int i = num.length - 1; i >= 0; i--) d.add(num[i]);\n        while (k-- > 0) {\n            int i = 0;\n            while (i < d.size() && d.get(i) == 9) d.set(i++, 0);\n            if (i == d.size()) d.add(1);\n            else d.set(i, d.get(i) + 1);\n        }\n        int[] res = new int[d.size()];\n        for (int i = 0; i < res.length; i++) res[i] = d.get(res.length - 1 - i);\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def addToArrayForm(self, num: List[int], k: int) -> List[int]:\n        # Ones digit first\n        d = num[::-1]\n        for _ in range(k):\n            i = 0\n            while i < len(d) and d[i] == 9:\n                d[i] = 0\n                i += 1\n            if i == len(d):\n                d.append(1)\n            else:\n                d[i] += 1\n        return d[::-1]",
+     "javascript": "/**\n * @param {number[]} num\n * @param {number} k\n * @return {number[]}\n */\nvar addToArrayForm = function(num, k) {\n    // Ones digit first\n    const d = num.slice().reverse();\n    while (k-- > 0) {\n        let i = 0;\n        while (i < d.length && d[i] === 9) d[i++] = 0;\n        if (i === d.length) d.push(1);\n        else d[i]++;\n    }\n    return d.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), because carries average a constant number of steps per increment, plus at most one long run of 9s."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the digit array that becomes the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Column Addition of Digits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of adding 1 many times, add all of k at once, the way you would on paper. Split k into digits, then add the two numbers column by column from the right, carrying into the next column."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, collect the digits of k with the ones digit first. Then walk both numbers from their ones digits. In each column, add the carry, the digit of num and the digit of k. A missing digit counts as 0."
+  },
+  {
+   "type": "p5",
+   "text": "Write the sum modulo 10 and carry the sum divided by 10. Keep going while either number has digits left or the carry is not zero. This handles answers longer than both inputs. The answer is built backwards, so reverse it."
+  },
+  {
+   "type": "p5",
+   "text": "For num = [2,7,4] and k = 181, the digits of k are [1,8,1]. The ones column is 4 + 1 = 5. The tens column is 7 + 8 = 15, so write 5 and carry 1. The hundreds column is 2 + 1 + 1 = 4. Reversing 5, 5, 4 gives [4,5,5]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Split k into digits, ones digit first.",
+    "Walk the columns from right to left.",
+    "Add the carry and any digits present in this column.",
+    "Append sum % 10 and keep sum / 10 as the carry.",
+    "Reverse the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addToArrayForm(vector<int>& num, int k) {\n        // Digits of k, ones first\n        vector<int> b;\n        while (k > 0) {\n            b.push_back(k % 10);\n            k /= 10;\n        }\n        int n = num.size(), m = b.size(), carry = 0;\n        vector<int> res;\n        for (int i = 0; i < n || i < m || carry > 0; i++) {\n            int sum = carry;\n            if (i < n) sum += num[n - 1 - i];\n            if (i < m) sum += b[i];\n            res.push_back(sum % 10);\n            carry = sum / 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] addToArrayForm(int[] num, int k) {\n        // Digits of k, ones first\n        List<Integer> b = new ArrayList<>();\n        while (k > 0) {\n            b.add(k % 10);\n            k /= 10;\n        }\n        int n = num.length, m = b.size(), carry = 0;\n        List<Integer> out = new ArrayList<>();\n        for (int i = 0; i < n || i < m || carry > 0; i++) {\n            int sum = carry;\n            if (i < n) sum += num[n - 1 - i];\n            if (i < m) sum += b.get(i);\n            out.add(sum % 10);\n            carry = sum / 10;\n        }\n        int[] res = new int[out.size()];\n        for (int i = 0; i < res.length; i++) res[i] = out.get(res.length - 1 - i);\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def addToArrayForm(self, num: List[int], k: int) -> List[int]:\n        # Digits of k, ones first\n        b = []\n        while k > 0:\n            b.append(k % 10)\n            k //= 10\n        n, m = len(num), len(b)\n        res = []\n        carry = i = 0\n        while i < n or i < m or carry:\n            total = carry\n            if i < n:\n                total += num[n - 1 - i]\n            if i < m:\n                total += b[i]\n            res.append(total % 10)\n            carry = total // 10\n            i += 1\n        return res[::-1]",
+     "javascript": "/**\n * @param {number[]} num\n * @param {number} k\n * @return {number[]}\n */\nvar addToArrayForm = function(num, k) {\n    // Digits of k, ones first\n    const b = [];\n    while (k > 0) {\n        b.push(k % 10);\n        k = Math.floor(k / 10);\n    }\n    const n = num.length, m = b.length;\n    const res = [];\n    let carry = 0;\n    for (let i = 0; i < n || i < m || carry > 0; i++) {\n        let sum = carry;\n        if (i < n) sum += num[n - 1 - i];\n        if (i < m) sum += b[i];\n        res.push(sum % 10);\n        carry = Math.floor(sum / 10);\n    }\n    return res.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + log k), one pass over the digits of both numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log k) extra for the digits of k, not counting the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Use k as Carry"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to split k into digits or keep a separate carry. Add the current digit of num to the whole of k. The last digit of that total belongs in the answer, and everything above it is what still has to be added further left."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start at the rightmost digit of num. Add it to k, append k % 10 to the result, then divide k by 10. The new k holds both the unused digits of k and the carry, shifted into the next column."
+  },
+  {
+   "type": "p5",
+   "text": "Continue while num has digits left or k is greater than 0. If num runs out first, the rest of k supplies the leading digits. The value of k stays small, since it starts at most 10^4 and adding one digit adds at most 9."
+  },
+  {
+   "type": "p5",
+   "text": "For num = [2,7,4] and k = 181: adding 4 gives 185, so write 5 and keep 18. Adding 7 gives 25, so write 5 and keep 2. Adding 2 gives 4, so write 4 and keep 0. Reversing the written digits gives [4,5,5]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Point to the last digit of num.",
+    "While digits remain or k > 0, continue.",
+    "If a digit remains, add it to k and move left.",
+    "Append k % 10, then divide k by 10.",
+    "Reverse the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addToArrayForm(vector<int>& num, int k) {\n        vector<int> res;\n        int i = (int)num.size() - 1;\n        while (i >= 0 || k > 0) {\n            // k holds the carry plus its unused digits\n            if (i >= 0) k += num[i--];\n            res.push_back(k % 10);\n            k /= 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] addToArrayForm(int[] num, int k) {\n        List<Integer> out = new ArrayList<>();\n        int i = num.length - 1;\n        while (i >= 0 || k > 0) {\n            // k holds the carry plus its unused digits\n            if (i >= 0) k += num[i--];\n            out.add(k % 10);\n            k /= 10;\n        }\n        int[] res = new int[out.size()];\n        for (int j = 0; j < res.length; j++) res[j] = out.get(res.length - 1 - j);\n        return res;\n    }\n}",
+     "python": "class Solution:\n    def addToArrayForm(self, num: List[int], k: int) -> List[int]:\n        res = []\n        i = len(num) - 1\n        while i >= 0 or k > 0:\n            # k holds the carry plus its unused digits\n            if i >= 0:\n                k += num[i]\n                i -= 1\n            res.append(k % 10)\n            k //= 10\n        return res[::-1]",
+     "javascript": "/**\n * @param {number[]} num\n * @param {number} k\n * @return {number[]}\n */\nvar addToArrayForm = function(num, k) {\n    const res = [];\n    let i = num.length - 1;\n    while (i >= 0 || k > 0) {\n        // k holds the carry plus its unused digits\n        if (i >= 0) k += num[i--];\n        res.push(k % 10);\n        k = Math.floor(k / 10);\n    }\n    return res.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + log k), at most one step per digit of num and of k."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the answer."
+  }
+ ]
+}

@@ -1,0 +1,236 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Fill Gaps"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The sum is smallest when we append the k smallest positive integers that are missing from `nums`. After sorting, the missing integers form blocks between neighboring values. A whole block can be added with one formula, so we never count one integer at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort `nums` and keep `prev`, the last value passed, starting at 0. For each value `x`, the integers from `prev + 1` to `x - 1` are missing. Take as many as you still need, starting from the smallest: `take = min(k, x - prev - 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "The taken integers are consecutive, so their sum is `(first + last) * take / 2`. A duplicate or adjacent value leaves no gap, so `take` is zero or less and we skip it."
+  },
+  {
+   "type": "p5",
+   "text": "If `k` is still positive after the last value, take the next `k` integers after it."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [1, 4, 25, 10, 25]` and `k = 2`, sorting gives `[1, 4, 10, 25, 25]`. The value 1 leaves no gap. The value 4 has the gap 2, 3. We take both, add 5, and `k` becomes 0. The answer is 5."
+  },
+  {
+   "type": "p5",
+   "text": "The sum can exceed the 32-bit range, so use a 64-bit type where the language needs one."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `nums` and set `prev = 0`.",
+    "For each `x`, count how many of the missing integers below it to take.",
+    "Add that block with the arithmetic series formula and reduce `k`.",
+    "Set `prev = x`.",
+    "Add the remaining `k` integers after the largest value."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minimalKSum(vector<int>& nums, int k) {\n        sort(nums.begin(), nums.end());\n        long long total = 0, prev = 0, left = k;\n        for (int x : nums) {\n            long long take = min(left, x - prev - 1);\n            if (take > 0) {\n                // sum of prev+1 .. prev+take\n                total += (2 * prev + 1 + take) * take / 2;\n                left -= take;\n            }\n            prev = x;\n        }\n        total += (2 * prev + 1 + left) * left / 2;\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long minimalKSum(int[] nums, int k) {\n        Arrays.sort(nums);\n        long total = 0, prev = 0, left = k;\n        for (int x : nums) {\n            long take = Math.min(left, x - prev - 1);\n            if (take > 0) {\n                // sum of prev+1 .. prev+take\n                total += (2 * prev + 1 + take) * take / 2;\n                left -= take;\n            }\n            prev = x;\n        }\n        total += (2 * prev + 1 + left) * left / 2;\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def minimalKSum(self, nums: List[int], k: int) -> int:\n        total = 0\n        prev = 0\n        for x in sorted(nums):\n            take = min(k, x - prev - 1)\n            if take > 0:\n                # sum of prev+1 .. prev+take\n                total += (2 * prev + 1 + take) * take // 2\n                k -= take\n            prev = x\n        total += (2 * prev + 1 + k) * k // 2\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minimalKSum = function(nums, k) {\n    const sorted = Int32Array.from(nums).sort();\n    let total = 0, prev = 0;\n    for (const x of sorted) {\n        const take = Math.min(k, x - prev - 1);\n        if (take > 0) {\n            // sum of prev+1 .. prev+take\n            total += (2 * prev + 1 + take) * take / 2;\n            k -= take;\n        }\n        prev = x;\n    }\n    total += (2 * prev + 1 + k) * k / 2;\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case for sorting or a sorted copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Start With 1 to K"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If `nums` blocked nothing, the answer would be 1 + 2 + ... + k. Each distinct value inside that range is not allowed, so we remove it and take the next integer after the range instead. This avoids working out any gaps."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with `total = k * (k + 1) / 2` and `end = k`, the largest integer chosen so far. Visit the values of `nums` in increasing order, skipping duplicates."
+  },
+  {
+   "type": "p5",
+   "text": "If `x <= end`, then `x` is in our range but must not be used. Extend the range by one and update `total` by adding the new `end` and subtracting `x`."
+  },
+  {
+   "type": "p5",
+   "text": "The new `end` might itself be in `nums`. That is fine: it is larger than `x`, so we reach it later in sorted order and replace it too."
+  },
+  {
+   "type": "p5",
+   "text": "If `x > end`, this value and all later ones are outside the range, so we stop."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [5, 6]` and `k = 6`, we start with `total = 21` and `end = 6`. The value 5 is replaced by 7, giving 23. The value 6 is replaced by 8, giving 25."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `total` to the sum of 1 to `k`, and `end = k`.",
+    "Sort `nums`.",
+    "Skip any value equal to the one before it.",
+    "Stop at the first value greater than `end`.",
+    "Otherwise increase `end` and add `end - x` to `total`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minimalKSum(vector<int>& nums, int k) {\n        sort(nums.begin(), nums.end());\n        long long total = (long long)k * (k + 1) / 2;\n        long long end = k;\n        int prev = 0;\n        for (int x : nums) {\n            if (x > end) break;\n            if (x != prev) {\n                end++;              // replace x with the next integer\n                total += end - x;\n                prev = x;\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long minimalKSum(int[] nums, int k) {\n        Arrays.sort(nums);\n        long total = (long) k * (k + 1) / 2;\n        long end = k;\n        int prev = 0;\n        for (int x : nums) {\n            if (x > end) break;\n            if (x != prev) {\n                end++;              // replace x with the next integer\n                total += end - x;\n                prev = x;\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def minimalKSum(self, nums: List[int], k: int) -> int:\n        total = k * (k + 1) // 2\n        end = k\n        prev = 0\n        for x in sorted(nums):\n            if x > end:\n                break\n            if x != prev:\n                end += 1  # replace x with the next integer\n                total += end - x\n                prev = x\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minimalKSum = function(nums, k) {\n    const sorted = Int32Array.from(nums).sort();\n    let total = k * (k + 1) / 2;\n    let end = k;\n    let prev = 0;\n    for (const x of sorted) {\n        if (x > end) break;\n        if (x !== prev) {\n            end++;              // replace x with the next integer\n            total += end - x;\n            prev = x;\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because of sorting."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case for sorting or a sorted copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Partition Without Sorting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need to know how many distinct values get replaced, and their sum. A value `p` is replaced exactly when fewer than `k` integers are missing below it. This is true for all small values and false for all large ones, so we can find the split like quickselect does, without sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Remove duplicates with a set. Keep `count` and `removed`: the number and sum of values already known to be replaced."
+  },
+  {
+   "type": "p5",
+   "text": "Pick a random pivot `p` from the remaining candidates and split the others into smaller and larger. The number of distinct values below `p` is `count + len(smaller)`, so the number of missing integers below `p` is `p - 1` minus that."
+  },
+  {
+   "type": "p5",
+   "text": "If it is less than `k`, then `p` and every smaller value are replaced. Record them and continue with the larger side. Otherwise, `p` and everything larger lie beyond our range, so continue with the smaller side."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, the chosen integers are 1 to `k + count`, without the replaced values."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [5, 6]` and `k = 6`, suppose the pivot is 5. Only 4 integers are missing below it, so record 5. Next, the pivot 6 also has 4 missing below it, so record it too. The answer is 1 + ... + 8 = 36, minus 11, which is 25."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect the distinct values of `nums`.",
+    "Pick a random pivot and split the candidates around it.",
+    "Count the missing integers below the pivot.",
+    "If fewer than `k`, record the pivot and smaller values, then keep the larger side.",
+    "Otherwise keep the smaller side.",
+    "When no candidates remain, return the sum of 1 to `k + count` minus `removed`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long minimalKSum(vector<int>& nums, int k) {\n        unordered_set<int> seen(nums.begin(), nums.end());\n        vector<int> cand(seen.begin(), seen.end());\n        mt19937 rng(random_device{}());\n        long long count = 0, removed = 0;\n        while (!cand.empty()) {\n            int p = cand[rng() % cand.size()];\n            vector<int> smaller, larger;\n            long long smallSum = 0;\n            for (int x : cand) {\n                if (x < p) {\n                    smaller.push_back(x);\n                    smallSum += x;\n                } else if (x > p) {\n                    larger.push_back(x);\n                }\n            }\n            long long below = count + smaller.size();\n            if (p - 1 - below < k) {\n                // p and all smaller values are replaced\n                count = below + 1;\n                removed += smallSum + p;\n                cand = move(larger);\n            } else {\n                cand = move(smaller);\n            }\n        }\n        long long end = k + count;\n        return end * (end + 1) / 2 - removed;\n    }\n};",
+     "java": "class Solution {\n    public long minimalKSum(int[] nums, int k) {\n        Set<Integer> seen = new HashSet<>();\n        for (int x : nums) seen.add(x);\n        int[] cand = new int[seen.size()];\n        int size = 0;\n        for (int x : seen) cand[size++] = x;\n\n        Random rng = new Random();\n        long count = 0, removed = 0;\n        int lo = 0, hi = size;   // candidates are cand[lo..hi)\n        while (lo < hi) {\n            int p = cand[lo + rng.nextInt(hi - lo)];\n            int lt = lo, i = lo, gt = hi;\n            long smallSum = 0;\n            // partition into < p, == p, > p\n            while (i < gt) {\n                int x = cand[i];\n                if (x < p) {\n                    smallSum += x;\n                    cand[i++] = cand[lt];\n                    cand[lt++] = x;\n                } else if (x > p) {\n                    cand[i] = cand[--gt];\n                    cand[gt] = x;\n                } else {\n                    i++;\n                }\n            }\n            long below = count + (lt - lo);\n            if (p - 1 - below < k) {\n                // p and all smaller values are replaced\n                count = below + 1;\n                removed += smallSum + p;\n                lo = gt;\n            } else {\n                hi = lt;\n            }\n        }\n        long end = k + count;\n        return end * (end + 1) / 2 - removed;\n    }\n}",
+     "python": "import random\n\nclass Solution:\n    def minimalKSum(self, nums: List[int], k: int) -> int:\n        cand = list(set(nums))\n        count = 0\n        removed = 0\n        while cand:\n            p = random.choice(cand)\n            smaller = [x for x in cand if x < p]\n            below = count + len(smaller)\n            if p - 1 - below < k:\n                # p and all smaller values are replaced\n                count = below + 1\n                removed += sum(smaller) + p\n                cand = [x for x in cand if x > p]\n            else:\n                cand = smaller\n        end = k + count\n        return end * (end + 1) // 2 - removed",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minimalKSum = function(nums, k) {\n    let cand = Array.from(new Set(nums));\n    let count = 0, removed = 0;\n    while (cand.length > 0) {\n        const p = cand[Math.floor(Math.random() * cand.length)];\n        const smaller = [], larger = [];\n        let smallSum = 0;\n        for (const x of cand) {\n            if (x < p) {\n                smaller.push(x);\n                smallSum += x;\n            } else if (x > p) {\n                larger.push(x);\n            }\n        }\n        const below = count + smaller.length;\n        if (p - 1 - below < k) {\n            // p and all smaller values are replaced\n            count = below + 1;\n            removed += smallSum + p;\n            cand = larger;\n        } else {\n            cand = smaller;\n        }\n    }\n    const end = k + count;\n    return end * (end + 1) / 2 - removed;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n) on average, because a random pivot shrinks the candidates by a constant fraction in expectation."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the set and the candidate lists."
+  }
+ ]
+}

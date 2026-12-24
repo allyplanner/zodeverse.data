@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Divisor of a"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer must divide a, so only the divisors of a can be the GCD. Divisors come in pairs (i, a / i), and one of each pair is at most √a. So we can find them all quickly and keep the largest one that also divides b."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Loop i from 1 while i * i <= a. When i divides a, we get two candidates, i and a / i. For each candidate larger than the best so far, check whether it divides b."
+  },
+  {
+   "type": "p5",
+   "text": "b can have 251 digits, so it does not fit in a normal integer. We only need its remainder, and we can build that one digit at a time, as in long division. Start with r = 0. For each digit, set r = (r * 10 + digit) % d. At the end, r equals b % d. Use a 64-bit type where needed, because r * 10 can pass the 32-bit limit. Python integers can hold b directly."
+  },
+  {
+   "type": "p5",
+   "text": "Take a = 1000000000 and b = \"4\". At i = 1 the candidates are 1 and 1000000000. Only 1 divides 4. At i = 2, the candidate 2 works. At i = 4, the candidate 4 works. No larger divisor of a divides 4, so the answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop i from 1 while i * i <= a.",
+    "Skip i if it does not divide a.",
+    "Take both i and a / i as candidates.",
+    "Compute b % candidate digit by digit.",
+    "Keep the largest candidate with remainder 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int advancedGcd(int a, string b) {\n        int best = 1;\n        for (int i = 1; i <= a / i; i++) {\n            if (a % i != 0) continue;\n            // Check both members of the divisor pair\n            for (int d : {i, a / i}) {\n                if (d > best && remainder(b, d) == 0) best = d;\n            }\n        }\n        return best;\n    }\n\nprivate:\n    // b % d, built one digit at a time\n    long long remainder(const string& b, int d) {\n        long long r = 0;\n        for (char c : b) r = (r * 10 + (c - '0')) % d;\n        return r;\n    }\n};",
+     "java": "class Solution {\n    public int advancedGcd(int a, String b) {\n        int best = 1;\n        for (int i = 1; i <= a / i; i++) {\n            if (a % i != 0) continue;\n            // Check both members of the divisor pair\n            for (int d : new int[]{i, a / i}) {\n                if (d > best && remainder(b, d) == 0) best = d;\n            }\n        }\n        return best;\n    }\n\n    // b % d, built one digit at a time\n    private long remainder(String b, int d) {\n        long r = 0;\n        for (int k = 0; k < b.length(); k++) {\n            r = (r * 10 + (b.charAt(k) - '0')) % d;\n        }\n        return r;\n    }\n}",
+     "python": "class Solution:\n    def advancedGcd(self, a: int, b: str) -> int:\n        # Python ints hold b exactly, so % works directly\n        value = int(b)\n        best = 1\n        for i in range(1, math.isqrt(a) + 1):\n            if a % i != 0:\n                continue\n            # Check both members of the divisor pair\n            for d in (i, a // i):\n                if d > best and value % d == 0:\n                    best = d\n        return best",
+     "javascript": "/**\n * @param {number} a\n * @param {string} b\n * @return {number}\n */\nvar advancedGcd = function(a, b) {\n    // b % d, built one digit at a time\n    const remainder = (d) => {\n        let r = 0;\n        for (const c of b) r = (r * 10 + Number(c)) % d;\n        return r;\n    };\n\n    let best = 1;\n    for (let i = 1; i * i <= a; i++) {\n        if (a % i !== 0) continue;\n        // Check both members of the divisor pair\n        for (const d of [i, a / i]) {\n            if (d > best && remainder(d) === 0) best = d;\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√a + D · L), where D is the number of divisors of a and L is the length of b."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) for the digit-by-digit check. Python's converted copy of b takes O(L)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Build From Prime Factors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The GCD is a product of primes that a and b share. Instead of testing whole divisors, we can split a into primes and build the answer one prime at a time. A prime copy is kept only if b is still divisible by the answer after adding it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Factor a by trial division. Try p = 2, 3, 4 and so on while p * p <= n, where n is the part of a not yet factored. Composite values of p never divide n, because their smaller primes were already removed."
+  },
+  {
+   "type": "p5",
+   "text": "Start with g = 1. Each time p divides n, remove one copy from n. If b % (g * p) is 0, set g = g * p. This test tells us whether b has enough copies of p. Different primes do not interfere with each other. Whatever is left in n above 1 is one last prime, so test it too."
+  },
+  {
+   "type": "p5",
+   "text": "The remainder of the long string b is computed digit by digit: r = (r * 10 + digit) % m."
+  },
+  {
+   "type": "p5",
+   "text": "Take a = 1000000000 and b = \"4\". Here a has nine 2s and nine 5s. The first 2 gives g = 2, and the second gives g = 4. The next test is 4 % 8, which fails, as do the other 2s. Each 5 asks whether 20 divides 4, which fails. The answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "This needs at most about 30 passes over b, since a has fewer than 30 prime factors."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set g = 1 and n = a.",
+    "Find each prime factor p of n by trial division.",
+    "For every copy of p, test whether g * p divides b.",
+    "If it does, multiply g by p.",
+    "Test the leftover prime if n > 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int advancedGcd(int a, string b) {\n        int g = 1, n = a;\n        for (int p = 2; p <= n / p; p++) {\n            while (n % p == 0) {\n                n /= p;\n                // Keep this copy of p only if b allows it\n                if (remainder(b, g * p) == 0) g *= p;\n            }\n        }\n        // Whatever remains is a single prime\n        if (n > 1 && remainder(b, g * n) == 0) g *= n;\n        return g;\n    }\n\nprivate:\n    long long remainder(const string& b, int m) {\n        long long r = 0;\n        for (char c : b) r = (r * 10 + (c - '0')) % m;\n        return r;\n    }\n};",
+     "java": "class Solution {\n    public int advancedGcd(int a, String b) {\n        int g = 1, n = a;\n        for (int p = 2; p <= n / p; p++) {\n            while (n % p == 0) {\n                n /= p;\n                // Keep this copy of p only if b allows it\n                if (remainder(b, g * p) == 0) g *= p;\n            }\n        }\n        // Whatever remains is a single prime\n        if (n > 1 && remainder(b, g * n) == 0) g *= n;\n        return g;\n    }\n\n    private long remainder(String b, int m) {\n        long r = 0;\n        for (int k = 0; k < b.length(); k++) {\n            r = (r * 10 + (b.charAt(k) - '0')) % m;\n        }\n        return r;\n    }\n}",
+     "python": "class Solution:\n    def advancedGcd(self, a: int, b: str) -> int:\n        # Python ints hold b exactly, so % works directly\n        value = int(b)\n        g, n, p = 1, a, 2\n        while p * p <= n:\n            while n % p == 0:\n                n //= p\n                # Keep this copy of p only if b allows it\n                if value % (g * p) == 0:\n                    g *= p\n            p += 1\n        # Whatever remains is a single prime\n        if n > 1 and value % (g * n) == 0:\n            g *= n\n        return g",
+     "javascript": "/**\n * @param {number} a\n * @param {string} b\n * @return {number}\n */\nvar advancedGcd = function(a, b) {\n    const remainder = (m) => {\n        let r = 0;\n        for (const c of b) r = (r * 10 + Number(c)) % m;\n        return r;\n    };\n\n    let g = 1, n = a;\n    for (let p = 2; p * p <= n; p++) {\n        while (n % p === 0) {\n            n /= p;\n            // Keep this copy of p only if b allows it\n            if (remainder(g * p) === 0) g *= p;\n        }\n    }\n    // Whatever remains is a single prime\n    if (n > 1 && remainder(g * n) === 0) g *= n;\n    return g;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(√a + L · log a), since there are at most log₂ a prime copies to test."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) for the digit-by-digit check. Python's converted copy of b takes O(L)."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Remainder, Then Euclid"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Euclid's rule says gcd(a, b) = gcd(a, b % a). Any number that divides both a and b also divides b % a, and the reverse is true as well. So one pass over the string turns the huge b into a number smaller than a."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First compute r = b % a digit by digit. For each digit, set r = (r * 10 + digit) % a. This works because appending a digit means multiplying by 10 and adding it, and taking the remainder at each step does not change the final remainder. Since r stays below a, r * 10 + digit stays below about 10^10. That needs a 64-bit type in C++ and Java."
+  },
+  {
+   "type": "p5",
+   "text": "Now both numbers are small. Run the usual Euclidean loop: replace (x, y) with (y, x % y) until y is 0. Then x is the GCD. If r is 0 at the start, the answer is a itself."
+  },
+  {
+   "type": "p5",
+   "text": "Take a = 50 and b = \"25\". The digit 2 gives r = 2. The digit 5 gives r = (20 + 5) % 50 = 25. Then (50, 25) becomes (25, 0), so the answer is 25."
+  },
+  {
+   "type": "p5",
+   "text": "This reads b only once, with no search over divisors or primes."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set r = 0.",
+    "For each digit of b, set r = (r * 10 + digit) % a.",
+    "Set x = a and y = r.",
+    "While y is not 0, replace (x, y) with (y, x % y).",
+    "Return x."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int advancedGcd(int a, string b) {\n        // Reduce b modulo a, one digit at a time\n        long long r = 0;\n        for (char c : b) r = (r * 10 + (c - '0')) % a;\n\n        // Euclidean algorithm on two small numbers\n        long long x = a, y = r;\n        while (y != 0) {\n            long long t = x % y;\n            x = y;\n            y = t;\n        }\n        return (int) x;\n    }\n};",
+     "java": "class Solution {\n    public int advancedGcd(int a, String b) {\n        // Reduce b modulo a, one digit at a time\n        long r = 0;\n        for (int k = 0; k < b.length(); k++) {\n            r = (r * 10 + (b.charAt(k) - '0')) % a;\n        }\n\n        // Euclidean algorithm on two small numbers\n        long x = a, y = r;\n        while (y != 0) {\n            long t = x % y;\n            x = y;\n            y = t;\n        }\n        return (int) x;\n    }\n}",
+     "python": "class Solution:\n    def advancedGcd(self, a: int, b: str) -> int:\n        # Reduce b modulo a, one digit at a time\n        r = 0\n        for c in b:\n            r = (r * 10 + int(c)) % a\n\n        # Euclidean algorithm on two small numbers\n        x, y = a, r\n        while y:\n            x, y = y, x % y\n        return x",
+     "javascript": "/**\n * @param {number} a\n * @param {string} b\n * @return {number}\n */\nvar advancedGcd = function(a, b) {\n    // Reduce b modulo a, one digit at a time\n    let r = 0;\n    for (const c of b) r = (r * 10 + Number(c)) % a;\n\n    // Euclidean algorithm on two small numbers\n    let x = a, y = r;\n    while (y !== 0) {\n        [x, y] = [y, x % y];\n    }\n    return x;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L + log a), one pass over b and then Euclid's loop."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

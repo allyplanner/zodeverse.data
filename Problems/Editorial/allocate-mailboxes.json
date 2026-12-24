@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Memoized Split Into Groups"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, each mailbox serves a block of neighbouring houses. For one block, the best spot is its median house, because moving away from the median brings you closer to fewer houses than you move away from. So the problem becomes: cut the sorted houses into `k` consecutive blocks with the smallest total cost."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `solve(i, m)` be the cheapest way to serve the houses from index `i` onward with `m` mailboxes. Choose where the first block ends, at index `j`. Pay the cost of that block, then add `solve(j + 1, m - 1)`. Leave at least one house for each remaining mailbox. With one mailbox left, the block is all the remaining houses."
+  },
+  {
+   "type": "p5",
+   "text": "Many different first cuts lead to the same `(i, m)` pair. Store each answer so it is computed only once."
+  },
+  {
+   "type": "p5",
+   "text": "For houses `[1, 4, 8, 10, 20]` and `k = 3`, the first block can be `[1]`, `[1, 4]` or `[1, 4, 8]`. These cost 0, 3 and 7. The best costs for the rest with 2 mailboxes are 6, 2 and 0. The totals are 6, 5 and 7, so the answer is 5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the houses.",
+    "Write a function that sums distances from a block to its median.",
+    "For `solve(i, m)`, try every end `j` of the first block.",
+    "With one mailbox left, return the cost of the whole suffix.",
+    "Memoize results and return `solve(0, k)`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDistance(vector<int>& houses, int k) {\n        sort(houses.begin(), houses.end());\n        int n = houses.size();\n        vector<vector<int>> memo(n, vector<int>(k + 1, -1));\n        // Cost of one mailbox at the median of houses[l..r]\n        auto cost = [&](int l, int r) {\n            int median = houses[(l + r) / 2], total = 0;\n            for (int x = l; x <= r; x++) total += abs(houses[x] - median);\n            return total;\n        };\n        function<int(int, int)> solve = [&](int i, int m) {\n            if (m == 1) return cost(i, n - 1);\n            int& best = memo[i][m];\n            if (best >= 0) return best;\n            int res = INT_MAX;\n            // Leave at least m - 1 houses for the other mailboxes\n            for (int j = i; j <= n - m; j++)\n                res = min(res, cost(i, j) + solve(j + 1, m - 1));\n            return best = res;\n        };\n        return solve(0, k);\n    }\n};",
+     "java": "class Solution {\n    private int[] h;\n    private Integer[][] memo;\n\n    public int minDistance(int[] houses, int k) {\n        Arrays.sort(houses);\n        h = houses;\n        memo = new Integer[h.length][k + 1];\n        return solve(0, k);\n    }\n\n    private int solve(int i, int m) {\n        int n = h.length;\n        if (m == 1) return cost(i, n - 1);\n        if (memo[i][m] != null) return memo[i][m];\n        int best = Integer.MAX_VALUE;\n        // Leave at least m - 1 houses for the other mailboxes\n        for (int j = i; j <= n - m; j++)\n            best = Math.min(best, cost(i, j) + solve(j + 1, m - 1));\n        return memo[i][m] = best;\n    }\n\n    // Cost of one mailbox at the median of h[l..r]\n    private int cost(int l, int r) {\n        int median = h[(l + r) / 2], total = 0;\n        for (int x = l; x <= r; x++) total += Math.abs(h[x] - median);\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def minDistance(self, houses: List[int], k: int) -> int:\n        houses.sort()\n        n = len(houses)\n\n        # Cost of one mailbox at the median of houses[l..r]\n        @functools.lru_cache(maxsize=None)\n        def cost(l, r):\n            median = houses[(l + r) // 2]\n            return sum(abs(houses[x] - median) for x in range(l, r + 1))\n\n        @functools.lru_cache(maxsize=None)\n        def solve(i, m):\n            if m == 1:\n                return cost(i, n - 1)\n            # Leave at least m - 1 houses for the other mailboxes\n            return min(cost(i, j) + solve(j + 1, m - 1) for j in range(i, n - m + 1))\n\n        return solve(0, k)",
+     "javascript": "/**\n * @param {number[]} houses\n * @param {number} k\n * @return {number}\n */\nvar minDistance = function(houses, k) {\n    houses.sort((a, b) => a - b);\n    const n = houses.length;\n    const memo = Array.from({ length: n }, () => new Array(k + 1).fill(-1));\n    // Cost of one mailbox at the median of houses[l..r]\n    const cost = (l, r) => {\n        const median = houses[(l + r) >> 1];\n        let total = 0;\n        for (let x = l; x <= r; x++) total += Math.abs(houses[x] - median);\n        return total;\n    };\n    const solve = (i, m) => {\n        if (m === 1) return cost(i, n - 1);\n        if (memo[i][m] >= 0) return memo[i][m];\n        let best = Infinity;\n        // Leave at least m - 1 houses for the other mailboxes\n        for (let j = i; j <= n - m; j++) {\n            best = Math.min(best, cost(i, j) + solve(j + 1, m - 1));\n        }\n        return memo[i][m] = best;\n    };\n    return solve(0, k);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n³ · k) as an upper bound, since there are n · k states, up to n cuts each, and O(n) work per block cost."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n · k) for the memo table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Precomputed Costs, Bottom-Up DP"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The first approach adds up the same block distances again and again. A block's cost can be built from the block one house shorter. When house `r` joins block `l..r-1`, the total grows by exactly `houses[r] - houses[mid]`, where `mid = (l + r) / 2`, rounded down."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "This update works even when the median shifts. A shift only happens when the old block has an even size. Every point between its two middle houses then gives the same total, so moving the mailbox costs nothing. The new house adds its distance to the new median."
+  },
+  {
+   "type": "p5",
+   "text": "Fill a table `cost[l][r]` this way. Then let `dp[i]` be the cheapest way to serve the first `i` houses with the current number of mailboxes. To add a mailbox, try every start `l` of the last block: `dp[l] + cost[l][i-1]`."
+  },
+  {
+   "type": "p5",
+   "text": "For `[2, 3, 5, 12, 18]` and `k = 2`, one mailbox gives prefix costs `0, 1, 3, 12, 25`. For all five houses with two mailboxes, the last block can start at index 1, 2, 3 or 4. The totals are 22, 14, 9 and 12. The best is 9: blocks `[2, 3, 5]` and `[12, 18]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the houses.",
+    "Fill `cost[l][r]` from `cost[l][r-1]` in O(1) each.",
+    "Start `dp` with the one-mailbox cost of every prefix.",
+    "For each extra mailbox, try every start of the last block.",
+    "Return `dp[n]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDistance(vector<int>& houses, int k) {\n        sort(houses.begin(), houses.end());\n        int n = houses.size();\n        vector<vector<int>> cost(n, vector<int>(n, 0));\n        for (int l = 0; l < n; l++)\n            for (int r = l + 1; r < n; r++)\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) / 2];\n\n        // dp[i]: best cost for the first i houses\n        vector<int> dp(n + 1, 0);\n        for (int i = 1; i <= n; i++) dp[i] = cost[0][i - 1];\n        for (int m = 2; m <= k; m++) {\n            vector<int> next(n + 1, INT_MAX);\n            for (int i = m; i <= n; i++)\n                for (int l = m - 1; l < i; l++)\n                    next[i] = min(next[i], dp[l] + cost[l][i - 1]);\n            dp = next;\n        }\n        return dp[n];\n    }\n};",
+     "java": "class Solution {\n    public int minDistance(int[] houses, int k) {\n        Arrays.sort(houses);\n        int n = houses.length;\n        int[][] cost = new int[n][n];\n        for (int l = 0; l < n; l++)\n            for (int r = l + 1; r < n; r++)\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) / 2];\n\n        // dp[i]: best cost for the first i houses\n        int[] dp = new int[n + 1];\n        for (int i = 1; i <= n; i++) dp[i] = cost[0][i - 1];\n        for (int m = 2; m <= k; m++) {\n            int[] next = new int[n + 1];\n            Arrays.fill(next, Integer.MAX_VALUE);\n            for (int i = m; i <= n; i++)\n                for (int l = m - 1; l < i; l++)\n                    next[i] = Math.min(next[i], dp[l] + cost[l][i - 1]);\n            dp = next;\n        }\n        return dp[n];\n    }\n}",
+     "python": "class Solution:\n    def minDistance(self, houses: List[int], k: int) -> int:\n        houses.sort()\n        n = len(houses)\n        cost = [[0] * n for _ in range(n)]\n        for l in range(n):\n            for r in range(l + 1, n):\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) // 2]\n\n        # dp[i]: best cost for the first i houses\n        dp = [0] + cost[0][:]\n        for m in range(2, k + 1):\n            nxt = [float(\"inf\")] * (n + 1)\n            for i in range(m, n + 1):\n                nxt[i] = min(dp[l] + cost[l][i - 1] for l in range(m - 1, i))\n            dp = nxt\n        return dp[n]",
+     "javascript": "/**\n * @param {number[]} houses\n * @param {number} k\n * @return {number}\n */\nvar minDistance = function(houses, k) {\n    houses.sort((a, b) => a - b);\n    const n = houses.length;\n    const cost = Array.from({ length: n }, () => new Array(n).fill(0));\n    for (let l = 0; l < n; l++) {\n        for (let r = l + 1; r < n; r++) {\n            cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) >> 1];\n        }\n    }\n\n    // dp[i]: best cost for the first i houses\n    let dp = [0, ...cost[0]];\n    for (let m = 2; m <= k; m++) {\n        const next = new Array(n + 1).fill(Infinity);\n        for (let i = m; i <= n; i++) {\n            for (let l = m - 1; l < i; l++) {\n                next[i] = Math.min(next[i], dp[l] + cost[l][i - 1]);\n            }\n        }\n        dp = next;\n    }\n    return dp[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n² · k), since each of the n · k states tries up to n cuts in O(1) each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n²) for the cost table."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Narrowing the Cut Range"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The best start of the last block only moves right, or stays, when you add a house or a mailbox. This holds because these median costs satisfy the quadrangle inequality: for two overlapping blocks, their total cost is at most that of the larger combined block plus the shared part. So most cuts tried by the previous approach can be skipped."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let `opt(m, i)` be the best start of the last block for `i` houses and `m` mailboxes. It is bounded on both sides: `opt(m-1, i) ≤ opt(m, i) ≤ opt(m, i+1)`. This speed-up is known as Knuth's optimization."
+  },
+  {
+   "type": "p5",
+   "text": "Process `i` from `n` down to `m`. One array for `dp` and one for `opt` are then enough. At position `i`, `opt[i]` still holds the previous row's choice, which is the lower bound. `opt[i+1]` already holds the current row's choice, which is the upper bound. `dp[l]` for `l < i` is also still from the previous row."
+  },
+  {
+   "type": "p5",
+   "text": "For `[2, 3, 5, 12, 18]` and `k = 2`, `i = 5` tries starts 1 to 4 and picks 3, with cost 9. Then `i = 4` only needs starts 1 to 3 and picks 3. Next, `i = 3` only tries starts 1 to 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the houses and build the cost table as before.",
+    "Start with the one-mailbox row, where every best start is 0.",
+    "For each extra mailbox, visit `i` from `n` down to `m`.",
+    "Try only starts between the two bounds.",
+    "Save the best cost and its start, then return `dp[n]`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minDistance(vector<int>& houses, int k) {\n        sort(houses.begin(), houses.end());\n        int n = houses.size();\n        vector<vector<int>> cost(n, vector<int>(n, 0));\n        for (int l = 0; l < n; l++)\n            for (int r = l + 1; r < n; r++)\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) / 2];\n\n        vector<int> dp(n + 1, 0), opt(n + 2, 0);\n        for (int i = 1; i <= n; i++) dp[i] = cost[0][i - 1];\n        opt[n + 1] = n - 1;  // upper bound for i = n\n        for (int m = 2; m <= k; m++) {\n            // Descending i keeps smaller entries from the previous row\n            for (int i = n; i >= m; i--) {\n                int lo = max(opt[i], m - 1), hi = min(opt[i + 1], i - 1);\n                int best = INT_MAX, cut = lo;\n                for (int l = lo; l <= hi; l++) {\n                    int value = dp[l] + cost[l][i - 1];\n                    if (value < best) {\n                        best = value;\n                        cut = l;\n                    }\n                }\n                dp[i] = best;\n                opt[i] = cut;\n            }\n        }\n        return dp[n];\n    }\n};",
+     "java": "class Solution {\n    public int minDistance(int[] houses, int k) {\n        Arrays.sort(houses);\n        int n = houses.length;\n        int[][] cost = new int[n][n];\n        for (int l = 0; l < n; l++)\n            for (int r = l + 1; r < n; r++)\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) / 2];\n\n        int[] dp = new int[n + 1];\n        int[] opt = new int[n + 2];\n        for (int i = 1; i <= n; i++) dp[i] = cost[0][i - 1];\n        opt[n + 1] = n - 1;  // upper bound for i = n\n        for (int m = 2; m <= k; m++) {\n            // Descending i keeps smaller entries from the previous row\n            for (int i = n; i >= m; i--) {\n                int lo = Math.max(opt[i], m - 1), hi = Math.min(opt[i + 1], i - 1);\n                int best = Integer.MAX_VALUE, cut = lo;\n                for (int l = lo; l <= hi; l++) {\n                    int value = dp[l] + cost[l][i - 1];\n                    if (value < best) {\n                        best = value;\n                        cut = l;\n                    }\n                }\n                dp[i] = best;\n                opt[i] = cut;\n            }\n        }\n        return dp[n];\n    }\n}",
+     "python": "class Solution:\n    def minDistance(self, houses: List[int], k: int) -> int:\n        houses.sort()\n        n = len(houses)\n        cost = [[0] * n for _ in range(n)]\n        for l in range(n):\n            for r in range(l + 1, n):\n                cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) // 2]\n\n        dp = [0] + cost[0][:]\n        opt = [0] * (n + 2)\n        opt[n + 1] = n - 1  # upper bound for i = n\n        for m in range(2, k + 1):\n            # Descending i keeps smaller entries from the previous row\n            for i in range(n, m - 1, -1):\n                lo = max(opt[i], m - 1)\n                hi = min(opt[i + 1], i - 1)\n                best, cut = float(\"inf\"), lo\n                for l in range(lo, hi + 1):\n                    value = dp[l] + cost[l][i - 1]\n                    if value < best:\n                        best, cut = value, l\n                dp[i] = best\n                opt[i] = cut\n        return dp[n]",
+     "javascript": "/**\n * @param {number[]} houses\n * @param {number} k\n * @return {number}\n */\nvar minDistance = function(houses, k) {\n    houses.sort((a, b) => a - b);\n    const n = houses.length;\n    const cost = Array.from({ length: n }, () => new Array(n).fill(0));\n    for (let l = 0; l < n; l++) {\n        for (let r = l + 1; r < n; r++) {\n            cost[l][r] = cost[l][r - 1] + houses[r] - houses[(l + r) >> 1];\n        }\n    }\n\n    const dp = [0, ...cost[0]];\n    const opt = new Array(n + 2).fill(0);\n    opt[n + 1] = n - 1;  // upper bound for i = n\n    for (let m = 2; m <= k; m++) {\n        // Descending i keeps smaller entries from the previous row\n        for (let i = n; i >= m; i--) {\n            const lo = Math.max(opt[i], m - 1);\n            const hi = Math.min(opt[i + 1], i - 1);\n            let best = Infinity;\n            let cut = lo;\n            for (let l = lo; l <= hi; l++) {\n                const value = dp[l] + cost[l][i - 1];\n                if (value < best) {\n                    best = value;\n                    cut = l;\n                }\n            }\n            dp[i] = best;\n            opt[i] = cut;\n        }\n    }\n    return dp[n];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), since the search ranges add up to O(n · (n + k)) and k ≤ n."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n²) for the cost table."
+  }
+ ]
+}

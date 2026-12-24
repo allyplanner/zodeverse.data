@@ -1,0 +1,162 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort, Split, Then Interleave"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Alternating is possible only if the number of vowels and the number of consonants differ by at most 1. Once you know which type goes first, every position has a fixed type. To get the smallest string, each type should fill its own positions in sorted order, so that smaller letters come earlier."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the string. Then walk through it and put each letter into a vowel list or a consonant list. Both lists come out sorted."
+  },
+  {
+   "type": "p5",
+   "text": "If the list sizes differ by more than 1, return \"-1\"."
+  },
+  {
+   "type": "p5",
+   "text": "Now choose which list goes first. A longer list must go first, because it has to take both ends of the string. If the sizes are equal, either type can start. Pick the list whose first letter is smaller, since the first position matters most in lexicographic order."
+  },
+  {
+   "type": "p5",
+   "text": "Finally, take one letter from the first list, one from the second, and repeat."
+  },
+  {
+   "type": "p5",
+   "text": "For \"aeroplane\", the vowels are \"aaeeo\" and the consonants are \"lnpr\". There are 5 vowels and 4 consonants, so vowels go first. Interleaving gives a, l, a, n, e, p, e, r, o, which is \"alanepero\"."
+  },
+  {
+   "type": "p5",
+   "text": "For \"mississippi\" there are 4 vowels and 7 consonants. They differ by 3, so the answer is \"-1\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the characters.",
+    "Split them into vowels and consonants.",
+    "Return \"-1\" if the sizes differ by more than 1.",
+    "Put the longer list first, or on a tie the one with the smaller first letter.",
+    "Interleave the two lists."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string alternate(string s) {\n        sort(s.begin(), s.end());\n        string first, second;\n        for (char ch : s) {\n            if (string(\"aeiou\").find(ch) != string::npos) first += ch;\n            else second += ch;\n        }\n        int a = first.size(), b = second.size();\n        if (abs(a - b) > 1) return \"-1\";\n        // the longer group, or on a tie the smaller letter, leads\n        if (b > a || (a == b && second[0] < first[0])) swap(first, second);\n        string res;\n        for (size_t i = 0; i < first.size(); i++) {\n            res += first[i];\n            if (i < second.size()) res += second[i];\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public String alternate(String s) {\n        char[] chars = s.toCharArray();\n        Arrays.sort(chars);\n        StringBuilder first = new StringBuilder();\n        StringBuilder second = new StringBuilder();\n        for (char ch : chars) {\n            if (\"aeiou\".indexOf(ch) >= 0) first.append(ch);\n            else second.append(ch);\n        }\n        int a = first.length(), b = second.length();\n        if (Math.abs(a - b) > 1) return \"-1\";\n        // the longer group, or on a tie the smaller letter, leads\n        if (b > a || (a == b && second.charAt(0) < first.charAt(0))) {\n            StringBuilder temp = first;\n            first = second;\n            second = temp;\n        }\n        StringBuilder res = new StringBuilder();\n        for (int i = 0; i < first.length(); i++) {\n            res.append(first.charAt(i));\n            if (i < second.length()) res.append(second.charAt(i));\n        }\n        return res.toString();\n    }\n}",
+     "python": "class Solution:\n    def alternate(self, s: str) -> str:\n        first, second = [], []\n        for ch in sorted(s):\n            (first if ch in \"aeiou\" else second).append(ch)\n        a, b = len(first), len(second)\n        if abs(a - b) > 1:\n            return \"-1\"\n        # the longer group, or on a tie the smaller letter, leads\n        if b > a or (a == b and second[0] < first[0]):\n            first, second = second, first\n        res = []\n        for i, ch in enumerate(first):\n            res.append(ch)\n            if i < len(second):\n                res.append(second[i])\n        return \"\".join(res)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar alternate = function(s) {\n    let first = [], second = [];\n    for (const ch of s.split(\"\").sort()) {\n        if (\"aeiou\".includes(ch)) first.push(ch);\n        else second.push(ch);\n    }\n    const a = first.length, b = second.length;\n    if (Math.abs(a - b) > 1) return \"-1\";\n    // the longer group, or on a tie the smaller letter, leads\n    if (b > a || (a === b && second[0] < first[0])) {\n        [first, second] = [second, first];\n    }\n    const res = [];\n    for (let i = 0; i < first.length; i++) {\n        res.push(first[i]);\n        if (i < second.length) res.push(second[i]);\n    }\n    return res.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because of the sort. Splitting and interleaving are O(N)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the two lists and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Letters, Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only 26 possible letters, so you do not need a comparison sort. Count each letter once. Then build the answer by always taking the smallest remaining letter of the type the current position needs, using one pointer for vowels and one for consonants."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count how often each letter appears, and count the total number of vowels. The number of consonants is N minus that. If the two totals differ by more than 1, return \"-1\"."
+  },
+  {
+   "type": "p5",
+   "text": "The type with more letters starts. On a tie, find the smallest letter that appears at all and start with its type."
+  },
+  {
+   "type": "p5",
+   "text": "Keep two pointers into the alphabet, one for each type. At every position, move the pointer of the needed type forward until it reaches a letter of that type with a count above zero. Append it, lower its count, and switch types."
+  },
+  {
+   "type": "p5",
+   "text": "A pointer never needs to move back, because counts only go down. So each pointer crosses the alphabet at most once in total."
+  },
+  {
+   "type": "p5",
+   "text": "For \"aeroplane\", the counts are a:2, e:2, l:1, n:1, o:1, p:1, r:1. Vowels total 5 and consonants 4, so vowels start. The vowel pointer gives \"a\" and the consonant pointer gives \"l\". The vowel pointer still has one \"a\" left, then the consonant pointer moves to \"n\". Continuing this way produces \"alanepero\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count each letter and the total number of vowels.",
+    "Return \"-1\" if the two totals differ by more than 1.",
+    "Choose the starting type.",
+    "For each position, advance that type's pointer to an available letter.",
+    "Append the letter, lower its count, and switch types."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string alternate(string s) {\n        int cnt[26] = {0};\n        for (char ch : s) cnt[ch - 'a']++;\n\n        auto vowel = [](int i) {\n            return i == 0 || i == 4 || i == 8 || i == 14 || i == 20;\n        };\n        int n = s.size(), v = 0;\n        for (int i = 0; i < 26; i++)\n            if (vowel(i)) v += cnt[i];\n        int c = n - v;\n        if (abs(v - c) > 1) return \"-1\";\n\n        // turn: 1 = vowel, 0 = consonant\n        int turn = v > c;\n        if (v == c) {\n            int i = 0;\n            while (cnt[i] == 0) i++;\n            turn = vowel(i);\n        }\n\n        int ptr[2] = {0, 0};\n        string res;\n        for (int k = 0; k < n; k++) {\n            int& p = ptr[turn];\n            while (cnt[p] == 0 || vowel(p) != turn) p++;\n            res += char('a' + p);\n            cnt[p]--;\n            turn ^= 1;\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public String alternate(String s) {\n        int n = s.length();\n        int[] cnt = new int[26];\n        for (int i = 0; i < n; i++) cnt[s.charAt(i) - 'a']++;\n\n        // type 1 = vowel, 0 = consonant\n        int[] type = new int[26];\n        int v = 0;\n        for (char ch : \"aeiou\".toCharArray()) {\n            type[ch - 'a'] = 1;\n            v += cnt[ch - 'a'];\n        }\n        int c = n - v;\n        if (Math.abs(v - c) > 1) return \"-1\";\n\n        int turn = v > c ? 1 : 0;\n        if (v == c) {\n            int i = 0;\n            while (cnt[i] == 0) i++;\n            turn = type[i];\n        }\n\n        int[] ptr = new int[2];\n        StringBuilder res = new StringBuilder();\n        for (int k = 0; k < n; k++) {\n            while (cnt[ptr[turn]] == 0 || type[ptr[turn]] != turn) ptr[turn]++;\n            int p = ptr[turn];\n            res.append((char) ('a' + p));\n            cnt[p]--;\n            turn ^= 1;\n        }\n        return res.toString();\n    }\n}",
+     "python": "class Solution:\n    def alternate(self, s: str) -> str:\n        letters = \"abcdefghijklmnopqrstuvwxyz\"\n        cnt = [s.count(ch) for ch in letters]\n        # type 1 = vowel, 0 = consonant\n        kind = [int(ch in \"aeiou\") for ch in letters]\n\n        n = len(s)\n        v = sum(cnt[i] for i in range(26) if kind[i])\n        c = n - v\n        if abs(v - c) > 1:\n            return \"-1\"\n\n        turn = int(v > c)\n        if v == c:\n            turn = kind[next(i for i in range(26) if cnt[i])]\n\n        ptr = [0, 0]\n        res = []\n        for _ in range(n):\n            p = ptr[turn]\n            while cnt[p] == 0 or kind[p] != turn:\n                p += 1\n            ptr[turn] = p\n            res.append(letters[p])\n            cnt[p] -= 1\n            turn ^= 1\n        return \"\".join(res)",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar alternate = function(s) {\n    const letters = \"abcdefghijklmnopqrstuvwxyz\";\n    const cnt = new Array(26).fill(0);\n    for (const ch of s) cnt[ch.charCodeAt(0) - 97]++;\n    // type 1 = vowel, 0 = consonant\n    const type = [...letters].map(ch => \"aeiou\".includes(ch) ? 1 : 0);\n\n    const n = s.length;\n    let v = 0;\n    for (let i = 0; i < 26; i++) {\n        if (type[i]) v += cnt[i];\n    }\n    const c = n - v;\n    if (Math.abs(v - c) > 1) return \"-1\";\n\n    let turn = v > c ? 1 : 0;\n    if (v === c) {\n        turn = type[cnt.findIndex(x => x > 0)];\n    }\n\n    const ptr = [0, 0];\n    const res = [];\n    for (let k = 0; k < n; k++) {\n        while (cnt[ptr[turn]] === 0 || type[ptr[turn]] !== turn) ptr[turn]++;\n        const p = ptr[turn];\n        res.push(letters[p]);\n        cnt[p]--;\n        turn ^= 1;\n    }\n    return res.join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since counting and building are linear and the pointers move at most 26 steps each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra for the counts and pointers, plus O(N) for the result."
+  }
+ ]
+}

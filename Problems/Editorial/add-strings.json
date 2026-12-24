@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Add Columns, Then Carry"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A number can be stored as a list of digit slots, with the ones digit first. Then digits with the same place value share the same index, even when the two numbers have different lengths. You can add the columns first, ignore that a slot may exceed 9, and fix all the carries afterwards."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array with one more slot than the longer string. The extra slot holds a possible final carry. Read each string from right to left and add each digit into slot 0, 1, 2 and so on."
+  },
+  {
+   "type": "p5",
+   "text": "A slot now holds at most 18. Walk the array from slot 0 upward. For each slot, move `value / 10` (rounded down) into the next slot and keep `value % 10`. Going upward matters, because a slot must receive its carry before it is processed."
+  },
+  {
+   "type": "p5",
+   "text": "For num1 = \"456\" and num2 = \"77\", the slots after adding are [13, 12, 4, 0]. Slot 0 keeps 3 and passes 1 up. Slot 1 becomes 13, keeps 3 and passes 1 up. Slot 2 becomes 5. The array is [3, 3, 5, 0]."
+  },
+  {
+   "type": "p5",
+   "text": "The top slot is 0 here, so drop it. Read the rest from high to low to get \"533\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an array of zeros with length max(n, m) + 1.",
+    "Add the digits of both strings into it, ones digit at index 0.",
+    "Move carries upward, one slot at a time.",
+    "Drop the top slot if it is 0.",
+    "Join the digits from the highest slot to the lowest."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addStrings(string num1, string num2) {\n        int n = num1.size(), m = num2.size();\n        vector<int> slots(max(n, m) + 1, 0);\n        // Add columns, ones digit at index 0\n        for (int k = 0; k < n; k++) slots[k] += num1[n - 1 - k] - '0';\n        for (int k = 0; k < m; k++) slots[k] += num2[m - 1 - k] - '0';\n        // Propagate carries upward\n        for (int k = 0; k + 1 < (int)slots.size(); k++) {\n            slots[k + 1] += slots[k] / 10;\n            slots[k] %= 10;\n        }\n        if (slots.back() == 0) slots.pop_back();\n        string result;\n        for (int k = (int)slots.size() - 1; k >= 0; k--) result += char('0' + slots[k]);\n        return result;\n    }\n}\n;",
+     "java": "class Solution {\n    public String addStrings(String num1, String num2) {\n        int n = num1.length(), m = num2.length();\n        int[] slots = new int[Math.max(n, m) + 1];\n        // Add columns, ones digit at index 0\n        for (int k = 0; k < n; k++) slots[k] += num1.charAt(n - 1 - k) - '0';\n        for (int k = 0; k < m; k++) slots[k] += num2.charAt(m - 1 - k) - '0';\n        // Propagate carries upward\n        for (int k = 0; k + 1 < slots.length; k++) {\n            slots[k + 1] += slots[k] / 10;\n            slots[k] %= 10;\n        }\n        int top = slots.length - 1;\n        if (slots[top] == 0) top--;\n        StringBuilder result = new StringBuilder();\n        for (int k = top; k >= 0; k--) result.append(slots[k]);\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def addStrings(self, num1: str, num2: str) -> str:\n        slots = [0] * (max(len(num1), len(num2)) + 1)\n        # Add columns, ones digit at index 0\n        for num in (num1, num2):\n            for k, ch in enumerate(reversed(num)):\n                slots[k] += ord(ch) - ord('0')\n        # Propagate carries upward\n        for k in range(len(slots) - 1):\n            slots[k + 1] += slots[k] // 10\n            slots[k] %= 10\n        if slots[-1] == 0:\n            slots.pop()\n        return \"\".join(str(d) for d in reversed(slots))",
+     "javascript": "/**\n * @param {string} num1\n * @param {string} num2\n * @return {string}\n */\nvar addStrings = function(num1, num2) {\n    const slots = new Array(Math.max(num1.length, num2.length) + 1).fill(0);\n    // Add columns, ones digit at index 0\n    for (const num of [num1, num2]) {\n        for (let k = 0; k < num.length; k++) {\n            slots[k] += num.charCodeAt(num.length - 1 - k) - 48;\n        }\n    }\n    // Propagate carries upward\n    for (let k = 0; k + 1 < slots.length; k++) {\n        slots[k + 1] += Math.floor(slots[k] / 10);\n        slots[k] %= 10;\n    }\n    if (slots[slots.length - 1] === 0) slots.pop();\n    return slots.reverse().join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + m), since each digit is added once and each slot is carried once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(max(n, m)) for the slot array and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Pointers, One Pass"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When you add by hand, a column is finished as soon as you know its two digits and the carry from the column to its right. So there is no need to store unfinished sums. One pass from right to left can write each final digit directly, keeping only a single carry."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Point i at the last character of num1 and j at the last character of num2. At each step, add the carry and whichever digits still exist. A pointer that has run off the front of its string adds nothing."
+  },
+  {
+   "type": "p5",
+   "text": "Write `sum % 10` as the next result digit and keep `sum / 10` (rounded down) as the carry. Continue while either string has digits left or the carry is not zero. The last condition handles cases like \"5\" + \"5\", where the answer is longer than both inputs."
+  },
+  {
+   "type": "p5",
+   "text": "For num1 = \"88\" and num2 = \"606\", the first step is 8 + 6 = 14, so write 4 and carry 1. Next is 8 + 0 + 1 = 9, so write 9 and carry 0. Then num1 is used up, and 6 gives 6."
+  },
+  {
+   "type": "p5",
+   "text": "The digits were produced as 4, 9, 6. Reverse them to get \"694\". Appending and reversing once is better than inserting at the front, which would shift the whole result every time."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set i and j to the last indexes, and carry to 0.",
+    "Loop while i >= 0, j >= 0, or carry > 0.",
+    "Add the carry and the available digits, moving those pointers left.",
+    "Append sum % 10 and set carry to sum / 10.",
+    "Reverse the collected digits and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addStrings(string num1, string num2) {\n        int i = num1.size() - 1, j = num2.size() - 1, carry = 0;\n        string result;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += num1[i--] - '0';\n            if (j >= 0) sum += num2[j--] - '0';\n            result += char('0' + sum % 10);\n            carry = sum / 10;\n        }\n        // Digits were collected ones first\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String addStrings(String num1, String num2) {\n        int i = num1.length() - 1, j = num2.length() - 1, carry = 0;\n        StringBuilder result = new StringBuilder();\n        while (i >= 0 || j >= 0 || carry > 0) {\n            int sum = carry;\n            if (i >= 0) sum += num1.charAt(i--) - '0';\n            if (j >= 0) sum += num2.charAt(j--) - '0';\n            result.append(sum % 10);\n            carry = sum / 10;\n        }\n        // Digits were collected ones first\n        return result.reverse().toString();\n    }\n}",
+     "python": "class Solution:\n    def addStrings(self, num1: str, num2: str) -> str:\n        i, j, carry = len(num1) - 1, len(num2) - 1, 0\n        result = []\n        while i >= 0 or j >= 0 or carry:\n            total = carry\n            if i >= 0:\n                total += ord(num1[i]) - ord('0')\n                i -= 1\n            if j >= 0:\n                total += ord(num2[j]) - ord('0')\n                j -= 1\n            carry, digit = divmod(total, 10)\n            result.append(str(digit))\n        # Digits were collected ones first\n        return \"\".join(reversed(result))",
+     "javascript": "/**\n * @param {string} num1\n * @param {string} num2\n * @return {string}\n */\nvar addStrings = function(num1, num2) {\n    let i = num1.length - 1, j = num2.length - 1, carry = 0;\n    const result = [];\n    while (i >= 0 || j >= 0 || carry > 0) {\n        let sum = carry;\n        if (i >= 0) sum += num1.charCodeAt(i--) - 48;\n        if (j >= 0) sum += num2.charCodeAt(j--) - 48;\n        result.push(sum % 10);\n        carry = Math.floor(sum / 10);\n    }\n    // Digits were collected ones first\n    return result.reverse().join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(max(n, m)), one step per column plus one reversal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(max(n, m)) for the result, with O(1) extra working memory besides it and any buffer used to build it."
+  }
+ ]
+}

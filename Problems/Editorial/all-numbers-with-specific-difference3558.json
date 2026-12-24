@@ -1,0 +1,230 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Number"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The statement gives a direct test for any number: subtract its digit sum and compare the result with `d`. Running that test on every number from 1 to `n` and counting the passes is correct by definition. It is far too slow for large `n`, but it shows the pattern that the faster methods use."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each `x` from 1 to `n`, add up its digits by repeatedly taking `x % 10` and dividing `x` by 10. If `x - digitSum >= d`, add one to the count."
+  },
+  {
+   "type": "p5",
+   "text": "Take `n = 13` and `d = 2`. Every `x` from 1 to 9 is a single digit, so its digit sum is `x` itself and the difference is 0. None of them count. For `x = 10`, the digit sum is 1 and the difference is 9, so it counts. The numbers 11, 12 and 13 also give 9. The answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "The limit on `n` is 10^16. Checking that many numbers one by one will not finish in time, so this version only works for small inputs. Notice that the difference was 0 for a whole run of numbers and then 9 for the next run. It never went down."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a counter at 0.",
+    "Loop `x` from 1 to `n`.",
+    "Compute the digit sum of `x`.",
+    "If `x - digitSum >= d`, increase the counter.",
+    "Return the counter."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countNumbers(long long n, long long d) {\n        long long count = 0;\n        for (long long x = 1; x <= n; x++) {\n            long long sum = 0;\n            for (long long t = x; t > 0; t /= 10) sum += t % 10;\n            if (x - sum >= d) count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public long countNumbers(long n, long d) {\n        long count = 0;\n        for (long x = 1; x <= n; x++) {\n            long sum = 0;\n            for (long t = x; t > 0; t /= 10) sum += t % 10;\n            if (x - sum >= d) count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def countNumbers(self, n: int, d: int) -> int:\n        count = 0\n        for x in range(1, n + 1):\n            if x - sum(map(int, str(x))) >= d:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {number} n\n * @param {number} d\n * @return {number}\n */\nvar countNumbers = function(n, d) {\n    // BigInt keeps the arithmetic exact for large values\n    const N = BigInt(n), D = BigInt(d);\n    let count = 0n;\n    for (let x = 1n; x <= N; x++) {\n        let sum = 0n;\n        for (let t = x; t > 0n; t /= 10n) sum += t % 10n;\n        if (x - sum >= D) count++;\n    }\n    return Number(count);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), since each of the `n` numbers has O(log n) digits to add."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Scan a Small Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Let `f(x) = x - digitSum(x)`. It never decreases as `x` grows, so once one number passes, every larger number passes too. The first passing number must also be very close to `d`, so only a tiny range needs checking."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why does `f` never decrease? Going from `x` to `x + 1` usually raises the last digit by 1. Then both `x` and its digit sum grow by 1, and `f` stays the same. When there is a carry, some 9s turn into 0s, so the digit sum drops and `f` goes up."
+  },
+  {
+   "type": "p5",
+   "text": "So the answer is `n - first + 1`, where `first` is the smallest passing number."
+  },
+  {
+   "type": "p5",
+   "text": "Where can `first` be? A number below `d` cannot pass, because `f(x) < x`. A number up to 10^16 has a digit sum of at most 144 (sixteen 9s). So any `x >= d + 144` gives `f(x) >= d` and always passes. That means we only need to scan from `d` to `d + 144`, stopping at `n`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `n = 14` and `d = 3`. Start at `x = 3`. Every number from 3 to 9 has `f(x) = 0`. At `x = 10`, `f(10) = 9`, which is at least 3. So `first = 10` and the answer is `14 - 10 + 1 = 5`."
+  },
+  {
+   "type": "p5",
+   "text": "If the scan finds nothing, no number up to `n` passes, and the answer is 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start scanning at `x = d`.",
+    "Stop at the smaller of `n` and `d + 144`.",
+    "At the first `x` with `f(x) >= d`, return `n - x + 1`.",
+    "If the loop ends, return 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countNumbers(long long n, long long d) {\n        long long end = min(n, d + 144);\n        for (long long x = d; x <= end; x++) {\n            long long sum = 0;\n            for (long long t = x; t > 0; t /= 10) sum += t % 10;\n            // first passing number: all larger ones pass too\n            if (x - sum >= d) return n - x + 1;\n        }\n        return 0;\n    }\n};",
+     "java": "class Solution {\n    public long countNumbers(long n, long d) {\n        long end = Math.min(n, d + 144);\n        for (long x = d; x <= end; x++) {\n            long sum = 0;\n            for (long t = x; t > 0; t /= 10) sum += t % 10;\n            // first passing number: all larger ones pass too\n            if (x - sum >= d) return n - x + 1;\n        }\n        return 0;\n    }\n}",
+     "python": "class Solution:\n    def countNumbers(self, n: int, d: int) -> int:\n        for x in range(d, min(n, d + 144) + 1):\n            # first passing number: all larger ones pass too\n            if x - sum(map(int, str(x))) >= d:\n                return n - x + 1\n        return 0",
+     "javascript": "/**\n * @param {number} n\n * @param {number} d\n * @return {number}\n */\nvar countNumbers = function(n, d) {\n    const N = BigInt(n), D = BigInt(d);\n    const end = N < D + 144n ? N : D + 144n;\n    for (let x = D; x <= end; x++) {\n        let sum = 0n;\n        for (let t = x; t > 0n; t /= 10n) sum += t % 10n;\n        // first passing number: all larger ones pass too\n        if (x - sum >= D) return Number(N - x + 1n);\n    }\n    return 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log² n), since at most about 9 · log₁₀ n numbers are checked, each with O(log n) digits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Binary Search the Boundary"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Because `f(x) = x - digitSum(x)` never decreases, the numbers from 1 to `n` split into two blocks: all failing ones, then all passing ones. Binary search finds where the second block starts by halving the range each time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Search for the smallest `x` with `f(x) >= d`. Keep `lo = 1` and `hi = n + 1`. The extra value `n + 1` stands for \"nothing passes\"."
+  },
+  {
+   "type": "p5",
+   "text": "Look at the middle value. If it passes, the first passing number is there or to the left, so set `hi = mid`. If it fails, everything up to `mid` fails too, so set `lo = mid + 1`. When `lo` meets `hi`, that is the boundary, and the answer is `n - lo + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `n = 13` and `d = 2`, so `lo = 1` and `hi = 14`."
+  },
+  {
+   "type": "p5",
+   "text": "`mid = 7` has `f = 0` and fails, so `lo = 8`. `mid = 11` has `f = 9` and passes, so `hi = 11`. `mid = 9` fails, so `lo = 10`. `mid = 10` passes, so `hi = 10`."
+  },
+  {
+   "type": "p5",
+   "text": "The boundary is 10 and the answer is `13 - 10 + 1 = 4`."
+  },
+  {
+   "type": "p5",
+   "text": "For `n` near 10^16 this takes about 54 checks, compared with up to 145 for the window scan. Both grow at the same rate, but binary search does less work in the worst case. It also does not need the bound of 144."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `lo = 1` and `hi = n + 1`.",
+    "While `lo < hi`, take the middle value `mid`.",
+    "If `f(mid) >= d`, set `hi = mid`.",
+    "Otherwise, set `lo = mid + 1`.",
+    "Return `n - lo + 1`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long countNumbers(long long n, long long d) {\n        long long lo = 1, hi = n + 1;\n        while (lo < hi) {\n            long long mid = lo + (hi - lo) / 2;\n            long long sum = 0;\n            for (long long t = mid; t > 0; t /= 10) sum += t % 10;\n            if (mid - sum >= d) hi = mid;\n            else lo = mid + 1;\n        }\n        return n - lo + 1;\n    }\n};",
+     "java": "class Solution {\n    public long countNumbers(long n, long d) {\n        long lo = 1, hi = n + 1;\n        while (lo < hi) {\n            long mid = lo + (hi - lo) / 2;\n            long sum = 0;\n            for (long t = mid; t > 0; t /= 10) sum += t % 10;\n            if (mid - sum >= d) hi = mid;\n            else lo = mid + 1;\n        }\n        return n - lo + 1;\n    }\n}",
+     "python": "class Solution:\n    def countNumbers(self, n: int, d: int) -> int:\n        lo, hi = 1, n + 1\n        while lo < hi:\n            mid = (lo + hi) // 2\n            if mid - sum(map(int, str(mid))) >= d:\n                hi = mid\n            else:\n                lo = mid + 1\n        return n - lo + 1",
+     "javascript": "/**\n * @param {number} n\n * @param {number} d\n * @return {number}\n */\nvar countNumbers = function(n, d) {\n    const N = BigInt(n), D = BigInt(d);\n    let lo = 1n, hi = N + 1n;\n    while (lo < hi) {\n        const mid = (lo + hi) / 2n;\n        let sum = 0n;\n        for (let t = mid; t > 0n; t /= 10n) sum += t % 10n;\n        if (mid - sum >= D) hi = mid;\n        else lo = mid + 1n;\n    }\n    return Number(N - lo + 1n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log² n), from O(log n) search steps that each add O(log n) digits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

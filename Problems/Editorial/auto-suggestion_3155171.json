@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort, then scan"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If the words are in lexicographic order, the first matches you meet are the smallest ones. So sort once, then for each prefix read the list from the start and keep the first three words that begin with it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The answer has one string for each typed character. It holds the matching words, separated by spaces. If nothing matches, the string is empty."
+  },
+  {
+   "type": "p5",
+   "text": "Grow the prefix one character at a time. For each prefix, walk the sorted list and stop as soon as you have three matches."
+  },
+  {
+   "type": "p5",
+   "text": "For words `[\"abc\", \"ab\", \"aa\", \"a\"]`, sorting gives `a, aa, ab, abc`. For prefix `\"a\"`, all four match, so keep `\"a aa ab\"`. For `\"ab\"`, only `ab` and `abc` match. For `\"abc\"`, only `abc` is left."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the words.",
+    "Extend the prefix by the next character of `P`.",
+    "Scan the words and collect those that start with the prefix.",
+    "Stop the scan at three matches.",
+    "Join them with spaces and add the string to the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> autoSuggest(vector<string>& S, string P) {\n        vector<string> words = S;\n        sort(words.begin(), words.end());\n        vector<string> result;\n        string prefix;\n        for (char c : P) {\n            prefix += c;\n            string line;\n            int count = 0;\n            for (const string& w : words) {\n                if (w.compare(0, prefix.size(), prefix) != 0) continue;\n                if (count > 0) line += ' ';\n                line += w;\n                if (++count == 3) break;\n            }\n            result.push_back(line);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] autoSuggest(String[] S, String P) {\n        String[] words = S.clone();\n        Arrays.sort(words);\n        String[] result = new String[P.length()];\n        for (int i = 0; i < P.length(); i++) {\n            String prefix = P.substring(0, i + 1);\n            List<String> found = new ArrayList<>();\n            for (String w : words) {\n                if (!w.startsWith(prefix)) continue;\n                found.add(w);\n                if (found.size() == 3) break;\n            }\n            result[i] = String.join(\" \", found);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def autoSuggest(self, S: List[str], P: str) -> List[str]:\n        words = sorted(S)\n        result = []\n        for i in range(1, len(P) + 1):\n            prefix = P[:i]\n            found = []\n            for w in words:\n                if w.startswith(prefix):\n                    found.append(w)\n                    if len(found) == 3:\n                        break\n            result.append(\" \".join(found))\n        return result",
+     "javascript": "/**\n * @param {string[]} S\n * @param {string} P\n * @return {string[]}\n */\nvar autoSuggest = function(S, P) {\n    const words = [...S].sort();\n    const result = [];\n    for (let i = 1; i <= P.length; i++) {\n        const prefix = P.slice(0, i);\n        const found = [];\n        for (const w of words) {\n            if (!w.startsWith(prefix)) continue;\n            found.push(w);\n            if (found.length === 3) break;\n        }\n        result.push(found.join(\" \"));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(W log N + L · W), where W is the total word length, N the word count and L the length of P. Each of the L prefixes may scan every word."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(W + L²) for the sorted copy and the answer in the worst case, since there are at most three short matches per prefix and building prefixes takes at most L characters at a time."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and binary search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a sorted list, all words with the same prefix sit next to each other. The block starts at the first word that is not smaller than the prefix. Binary search finds that position, so there is no need to scan the words before it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the words once. For each prefix, binary search for the first word `>= prefix`."
+  },
+  {
+   "type": "p5",
+   "text": "The smallest matches can only be at that position and the two after it. Check those three words and keep the ones that start with the prefix."
+  },
+  {
+   "type": "p5",
+   "text": "The sorted sample is `a, aa, ab, abc`. For prefix `\"ab\"`, the search lands on index 2. The words there are `ab` and `abc`, and both match. The list then ends, so the suggestion is `\"ab abc\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the words.",
+    "Build each prefix of `P` in turn.",
+    "Binary search for the first word not smaller than the prefix.",
+    "Check up to three words from there.",
+    "Join the ones that start with the prefix."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> autoSuggest(vector<string>& S, string P) {\n        vector<string> words = S;\n        sort(words.begin(), words.end());\n        vector<string> result;\n        string prefix;\n        for (char c : P) {\n            prefix += c;\n            int start = lower_bound(words.begin(), words.end(), prefix) - words.begin();\n            int end = min((int)words.size(), start + 3);\n            string line;\n            for (int j = start; j < end; j++) {\n                // matches are contiguous, so stop at the first miss\n                if (words[j].compare(0, prefix.size(), prefix) != 0) break;\n                if (j > start) line += ' ';\n                line += words[j];\n            }\n            result.push_back(line);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String[] autoSuggest(String[] S, String P) {\n        String[] words = S.clone();\n        Arrays.sort(words);\n        String[] result = new String[P.length()];\n        for (int i = 0; i < P.length(); i++) {\n            String prefix = P.substring(0, i + 1);\n            int start = Arrays.binarySearch(words, prefix);\n            // a negative value encodes the insertion point\n            if (start < 0) start = -start - 1;\n            List<String> found = new ArrayList<>();\n            for (int j = start; j < Math.min(words.length, start + 3); j++) {\n                if (!words[j].startsWith(prefix)) break;\n                found.add(words[j]);\n            }\n            result[i] = String.join(\" \", found);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def autoSuggest(self, S: List[str], P: str) -> List[str]:\n        words = sorted(S)\n        result = []\n        for i in range(1, len(P) + 1):\n            prefix = P[:i]\n            start = bisect.bisect_left(words, prefix)\n            found = [w for w in words[start:start + 3] if w.startswith(prefix)]\n            result.append(\" \".join(found))\n        return result",
+     "javascript": "/**\n * @param {string[]} S\n * @param {string} P\n * @return {string[]}\n */\nvar autoSuggest = function(S, P) {\n    const words = [...S].sort();\n    const result = [];\n    for (let i = 1; i <= P.length; i++) {\n        const prefix = P.slice(0, i);\n        // lower bound of prefix\n        let low = 0, high = words.length;\n        while (low < high) {\n            const mid = (low + high) >> 1;\n            if (words[mid] < prefix) low = mid + 1;\n            else high = mid;\n        }\n        const found = words.slice(low, low + 3).filter(w => w.startsWith(prefix));\n        result.push(found.join(\" \"));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(W log N + L² log N). Sorting comes first, then each of the L searches compares up to L characters log N times. Checking and copying three words per prefix adds the output size."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(W + L) working space for the sorted copy and the prefix, plus the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Trie with stored suggestions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A trie has one node for each distinct prefix, so typing a character is just one step down the tree. If each node already remembers its three smallest words, no searching is needed. Inserting words in sorted order makes the first three to pass through a node exactly those words."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the words and insert them one by one. At every node on a word's path, save the word if the node holds fewer than three."
+  },
+  {
+   "type": "p5",
+   "text": "Then follow `P` from the root and read each node's list. If a child is missing, no word has this prefix or any longer one. All remaining answers are empty."
+  },
+  {
+   "type": "p5",
+   "text": "With words `[\"na\", \"bw\", \"a\"]` and `P = \"abc\"`, node `a` stores `a`. It has no child `b`, so the answers are `\"a\"`, `\"\"`, `\"\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the words.",
+    "Insert each word, creating missing nodes.",
+    "At each visited node, save the word if fewer than three are saved.",
+    "Walk the trie using the characters of `P`.",
+    "Output the saved words, or an empty string once the path breaks."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<string> autoSuggest(vector<string>& S, string P) {\n        struct Node {\n            array<int, 26> next{};  // 0 means no child (0 is the root)\n            vector<int> top;        // indices of up to 3 smallest words\n        };\n        vector<string> words = S;\n        sort(words.begin(), words.end());\n        vector<Node> trie(1);\n        for (int i = 0; i < (int)words.size(); i++) {\n            int node = 0;\n            for (char c : words[i]) {\n                int k = c - 'a';\n                if (!trie[node].next[k]) {\n                    trie[node].next[k] = trie.size();\n                    trie.emplace_back();\n                }\n                node = trie[node].next[k];\n                if (trie[node].top.size() < 3) trie[node].top.push_back(i);\n            }\n        }\n        vector<string> result;\n        int node = 0;\n        for (char c : P) {\n            string line;\n            if (node != -1) {\n                int child = trie[node].next[c - 'a'];\n                node = child ? child : -1;  // -1: path is broken\n            }\n            if (node != -1) {\n                for (int i : trie[node].top) {\n                    if (!line.empty()) line += ' ';\n                    line += words[i];\n                }\n            }\n            result.push_back(line);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    private static class Node {\n        Node[] next = new Node[26];\n        List<String> top = new ArrayList<>();\n    }\n\n    public String[] autoSuggest(String[] S, String P) {\n        String[] words = S.clone();\n        Arrays.sort(words);\n        Node root = new Node();\n        for (String w : words) {\n            Node node = root;\n            for (char c : w.toCharArray()) {\n                int k = c - 'a';\n                if (node.next[k] == null) node.next[k] = new Node();\n                node = node.next[k];\n                if (node.top.size() < 3) node.top.add(w);\n            }\n        }\n        String[] result = new String[P.length()];\n        Node node = root;\n        for (int i = 0; i < P.length(); i++) {\n            // once null, the path stays broken\n            if (node != null) node = node.next[P.charAt(i) - 'a'];\n            result[i] = node == null ? \"\" : String.join(\" \", node.top);\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def autoSuggest(self, S: List[str], P: str) -> List[str]:\n        # each node is (children, up to 3 smallest words)\n        root = ({}, [])\n        for w in sorted(S):\n            node = root\n            for c in w:\n                if c not in node[0]:\n                    node[0][c] = ({}, [])\n                node = node[0][c]\n                if len(node[1]) < 3:\n                    node[1].append(w)\n\n        result = []\n        node = root\n        for c in P:\n            # once None, the path stays broken\n            if node:\n                node = node[0].get(c)\n            result.append(\" \".join(node[1]) if node else \"\")\n        return result",
+     "javascript": "/**\n * @param {string[]} S\n * @param {string} P\n * @return {string[]}\n */\nvar autoSuggest = function(S, P) {\n    const makeNode = () => ({ next: {}, top: [] });\n    const root = makeNode();\n    for (const w of [...S].sort()) {\n        let node = root;\n        for (const c of w) {\n            if (!node.next[c]) node.next[c] = makeNode();\n            node = node.next[c];\n            if (node.top.length < 3) node.top.push(w);\n        }\n    }\n    const result = [];\n    let node = root;\n    for (const c of P) {\n        // once undefined, the path stays broken\n        if (node) node = node.next[c];\n        result.push(node ? node.top.join(\" \") : \"\");\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(W log N + L), plus the size of the output. Building takes one step per word character after sorting, and each typed character is one move."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(W) for the trie, with a fixed amount per node, plus the answer."
+  }
+ ]
+}

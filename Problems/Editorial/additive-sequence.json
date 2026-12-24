@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Backtrack Over Every Cut"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Build the split one number at a time, from left to right. The first two numbers can be any pieces, but every later piece must equal the sum of the two before it. So a wrong piece can be rejected as soon as it is cut."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A recursive function receives the current position, the last two numbers and how many numbers have been chosen. From that position it tries every possible end for the next piece."
+  },
+  {
+   "type": "p5",
+   "text": "With fewer than two numbers chosen, every piece is allowed. After that, only a piece equal to the sum of the last two is allowed. The split succeeds if it reaches the end of the string with at least three numbers."
+  },
+  {
+   "type": "p5",
+   "text": "The numbers can be far too long for built-in integer types in some languages. So add them as digit strings: go from right to left and keep a carry, as in addition on paper."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = \"1235813\"`, choose `\"1\"` and `\"2\"`. The next piece must be `\"3\"`, then `\"5\"`, then `\"8\"`. Now the target is `\"13\"`. The piece `\"1\"` does not match, but `\"13\"` does and ends the string, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write a helper that adds two digit strings.",
+    "From the current position, try every end for the next piece.",
+    "After two numbers, skip pieces that differ from their sum.",
+    "Recurse with the last two numbers updated.",
+    "At the end of the string, succeed if there are at least three numbers."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveSequence(string n) {\n        return dfs(n, 0, \"\", \"\", 0);\n    }\n\nprivate:\n    bool dfs(const string& n, int pos, const string& a, const string& b, int count) {\n        if (pos == n.size()) return count >= 3;\n        string target = count >= 2 ? add(a, b) : \"\";\n        for (int end = pos + 1; end <= n.size(); end++) {\n            string piece = n.substr(pos, end - pos);\n            if (count >= 2 && piece != target) continue;\n            if (dfs(n, end, b, piece, count + 1)) return true;\n        }\n        return false;\n    }\n\n    // Digit-by-digit addition, right to left\n    string add(const string& a, const string& b) {\n        string res;\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            if (i >= 0) carry += a[i--] - '0';\n            if (j >= 0) carry += b[j--] - '0';\n            res += char('0' + carry % 10);\n            carry /= 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveSequence(String n) {\n        return dfs(n, 0, \"\", \"\", 0);\n    }\n\n    private boolean dfs(String n, int pos, String a, String b, int count) {\n        if (pos == n.length()) return count >= 3;\n        String target = count >= 2 ? add(a, b) : \"\";\n        for (int end = pos + 1; end <= n.length(); end++) {\n            String piece = n.substring(pos, end);\n            if (count >= 2 && !piece.equals(target)) continue;\n            if (dfs(n, end, b, piece, count + 1)) return true;\n        }\n        return false;\n    }\n\n    // Digit-by-digit addition, right to left\n    private String add(String a, String b) {\n        StringBuilder res = new StringBuilder();\n        int i = a.length() - 1, j = b.length() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            if (i >= 0) carry += a.charAt(i--) - '0';\n            if (j >= 0) carry += b.charAt(j--) - '0';\n            res.append(carry % 10);\n            carry /= 10;\n        }\n        return res.reverse().toString();\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveSequence(self, n: str) -> bool:\n        # Digit-by-digit addition, right to left\n        def add(a, b):\n            res = []\n            i, j, carry = len(a) - 1, len(b) - 1, 0\n            while i >= 0 or j >= 0 or carry:\n                if i >= 0:\n                    carry += int(a[i])\n                    i -= 1\n                if j >= 0:\n                    carry += int(b[j])\n                    j -= 1\n                carry, digit = divmod(carry, 10)\n                res.append(str(digit))\n            return \"\".join(reversed(res))\n\n        def dfs(pos, a, b, count):\n            if pos == len(n):\n                return count >= 3\n            target = add(a, b) if count >= 2 else \"\"\n            for end in range(pos + 1, len(n) + 1):\n                piece = n[pos:end]\n                if count >= 2 and piece != target:\n                    continue\n                if dfs(end, b, piece, count + 1):\n                    return True\n            return False\n\n        return dfs(0, \"\", \"\", 0)",
+     "javascript": "/**\n * @param {string} n\n * @return {boolean}\n */\nvar isAdditiveSequence = function(n) {\n    // Digit-by-digit addition, right to left\n    const add = (a, b) => {\n        let res = \"\";\n        let i = a.length - 1, j = b.length - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            if (i >= 0) carry += Number(a[i--]);\n            if (j >= 0) carry += Number(b[j--]);\n            res = (carry % 10) + res;\n            carry = Math.floor(carry / 10);\n        }\n        return res;\n    };\n\n    const dfs = (pos, a, b, count) => {\n        if (pos === n.length) return count >= 3;\n        const target = count >= 2 ? add(a, b) : \"\";\n        for (let end = pos + 1; end <= n.length; end++) {\n            const piece = n.substring(pos, end);\n            if (count >= 2 && piece !== target) continue;\n            if (dfs(end, b, piece, count + 1)) return true;\n        }\n        return false;\n    };\n\n    return dfs(0, \"\", \"\", 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^4) for O(n^2) starting pairs, where each chain step may copy and compare up to n pieces of length up to n."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the recursion and the pieces held along one chain."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Fix Two, Generate Rest"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The first two numbers decide the whole sequence. The third must be their sum, the fourth follows from the second and third, and so on. So there is no need to search for later cuts: compute each sum and check that the string continues with it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use two loops to choose where the first number ends and where the second ends. Leave at least one digit for a third number."
+  },
+  {
+   "type": "p5",
+   "text": "Then repeat: add the last two numbers as digit strings, and check whether that sum appears at the current position. If it does, jump past it and shift the pair forward. If it does not, this starting pair is wrong, so try the next one."
+  },
+  {
+   "type": "p5",
+   "text": "Reaching the end of the string means success. Since at least one digit was left after the second number, the sequence has three or more numbers."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = \"11235815\"`, start with `\"1\"` and `\"1\"`. The sums `\"2\"`, `\"3\"`, `\"5\"` and `\"8\"` all match. The next sum is `\"13\"`, but the remaining digits are `\"15\"`, so this pair fails. Every other pair fails too, and the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Loop over the end of the first number.",
+    "Loop over the end of the second number.",
+    "Compute the sum of the last two numbers.",
+    "If the string continues with it, advance; otherwise stop.",
+    "Return true if a chain reaches the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveSequence(string n) {\n        int len = n.size();\n        for (int i = 1; i < len; i++) {\n            for (int j = i + 1; j < len; j++) {\n                string a = n.substr(0, i), b = n.substr(i, j - i);\n                int pos = j;\n                while (pos < len) {\n                    string sum = add(a, b);\n                    if (n.compare(pos, sum.size(), sum) != 0) break;\n                    pos += sum.size();\n                    a = b;\n                    b = sum;\n                }\n                if (pos == len) return true;\n            }\n        }\n        return false;\n    }\n\nprivate:\n    // Digit-by-digit addition, right to left\n    string add(const string& a, const string& b) {\n        string res;\n        int i = a.size() - 1, j = b.size() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            if (i >= 0) carry += a[i--] - '0';\n            if (j >= 0) carry += b[j--] - '0';\n            res += char('0' + carry % 10);\n            carry /= 10;\n        }\n        reverse(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveSequence(String n) {\n        int len = n.length();\n        for (int i = 1; i < len; i++) {\n            for (int j = i + 1; j < len; j++) {\n                String a = n.substring(0, i), b = n.substring(i, j);\n                int pos = j;\n                while (pos < len) {\n                    String sum = add(a, b);\n                    if (!n.startsWith(sum, pos)) break;\n                    pos += sum.length();\n                    a = b;\n                    b = sum;\n                }\n                if (pos == len) return true;\n            }\n        }\n        return false;\n    }\n\n    // Digit-by-digit addition, right to left\n    private String add(String a, String b) {\n        StringBuilder res = new StringBuilder();\n        int i = a.length() - 1, j = b.length() - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry > 0) {\n            if (i >= 0) carry += a.charAt(i--) - '0';\n            if (j >= 0) carry += b.charAt(j--) - '0';\n            res.append(carry % 10);\n            carry /= 10;\n        }\n        return res.reverse().toString();\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveSequence(self, n: str) -> bool:\n        # Digit-by-digit addition, right to left\n        def add(a, b):\n            res = []\n            i, j, carry = len(a) - 1, len(b) - 1, 0\n            while i >= 0 or j >= 0 or carry:\n                if i >= 0:\n                    carry += int(a[i])\n                    i -= 1\n                if j >= 0:\n                    carry += int(b[j])\n                    j -= 1\n                carry, digit = divmod(carry, 10)\n                res.append(str(digit))\n            return \"\".join(reversed(res))\n\n        size = len(n)\n        for i in range(1, size):\n            for j in range(i + 1, size):\n                a, b, pos = n[:i], n[i:j], j\n                while pos < size:\n                    total = add(a, b)\n                    if not n.startswith(total, pos):\n                        break\n                    pos += len(total)\n                    a, b = b, total\n                if pos == size:\n                    return True\n        return False",
+     "javascript": "/**\n * @param {string} n\n * @return {boolean}\n */\nvar isAdditiveSequence = function(n) {\n    // Digit-by-digit addition, right to left\n    const add = (a, b) => {\n        let res = \"\";\n        let i = a.length - 1, j = b.length - 1, carry = 0;\n        while (i >= 0 || j >= 0 || carry) {\n            if (i >= 0) carry += Number(a[i--]);\n            if (j >= 0) carry += Number(b[j--]);\n            res = (carry % 10) + res;\n            carry = Math.floor(carry / 10);\n        }\n        return res;\n    };\n\n    const len = n.length;\n    for (let i = 1; i < len; i++) {\n        for (let j = i + 1; j < len; j++) {\n            let a = n.substring(0, i), b = n.substring(i, j);\n            let pos = j;\n            while (pos < len) {\n                const sum = add(a, b);\n                if (!n.startsWith(sum, pos)) break;\n                pos += sum.length;\n                a = b;\n                b = sum;\n            }\n            if (pos === len) return true;\n        }\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3) for O(n^2) starting pairs, each checked with O(n) digit work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the current numbers and their sum."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Prune and Check In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A sum of two numbers is at least as long as the longer one. So a starting pair is useless if fewer digits than that remain. Also, the sum has either that length or one digit more, so it can be checked directly inside the string without building any new strings."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Describe the two latest numbers by three indexes: the first is `[x, y)` and the second is `[y, z)`. Let `L` be the longer of their lengths."
+  },
+  {
+   "type": "p5",
+   "text": "The next number starts at `z` and has length `L` or `L + 1`. For each length, add the two numbers from right to left. Compare each result digit with the matching digit of the candidate. The candidate is correct only if every digit matches and no carry is left."
+  },
+  {
+   "type": "p5",
+   "text": "When choosing the starting pair, stop as soon as fewer than `L` digits remain. A longer second number only makes this worse. For the same reason, the first number never needs more than half the string."
+  },
+  {
+   "type": "p5",
+   "text": "For `n = \"99999999\"`, start with `\"9\"` and `\"9\"`. Their sum is 18. The candidate `\"9\"` fails on its last digit, since 9 is not 8. The candidate `\"99\"` fails the same way, so this pair is rejected. All other pairs also fail, giving false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Choose the first length, at most half the string.",
+    "Extend the second number while enough digits remain for a sum.",
+    "Try a next number of length `L`, then `L + 1`.",
+    "Verify it digit by digit with a carry.",
+    "Slide the indexes forward and repeat until the end or a mismatch."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAdditiveSequence(string n) {\n        int len = n.size();\n        for (int i = 1; i <= len / 2; i++) {\n            for (int j = i + 1; len - j >= max(i, j - i); j++) {\n                int x = 0, y = i, z = j;\n                while (z < len) {\n                    int w = z + max(y - x, z - y);\n                    if (!isSum(n, x, y, z, w) && !isSum(n, x, y, z, ++w)) break;\n                    x = y;\n                    y = z;\n                    z = w;\n                }\n                if (z == len) return true;\n            }\n        }\n        return false;\n    }\n\nprivate:\n    // Does n[x,y) + n[y,z) equal n[z,w)?\n    bool isSum(const string& n, int x, int y, int z, int w) {\n        if (w > n.size()) return false;\n        int i = y - 1, j = z - 1, carry = 0;\n        for (int k = w - 1; k >= z; k--) {\n            if (i >= x) carry += n[i--] - '0';\n            if (j >= y) carry += n[j--] - '0';\n            if (n[k] - '0' != carry % 10) return false;\n            carry /= 10;\n        }\n        return carry == 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAdditiveSequence(String n) {\n        int len = n.length();\n        for (int i = 1; i <= len / 2; i++) {\n            for (int j = i + 1; len - j >= Math.max(i, j - i); j++) {\n                int x = 0, y = i, z = j;\n                while (z < len) {\n                    int w = z + Math.max(y - x, z - y);\n                    if (!isSum(n, x, y, z, w) && !isSum(n, x, y, z, ++w)) break;\n                    x = y;\n                    y = z;\n                    z = w;\n                }\n                if (z == len) return true;\n            }\n        }\n        return false;\n    }\n\n    // Does n[x,y) + n[y,z) equal n[z,w)?\n    private boolean isSum(String n, int x, int y, int z, int w) {\n        if (w > n.length()) return false;\n        int i = y - 1, j = z - 1, carry = 0;\n        for (int k = w - 1; k >= z; k--) {\n            if (i >= x) carry += n.charAt(i--) - '0';\n            if (j >= y) carry += n.charAt(j--) - '0';\n            if (n.charAt(k) - '0' != carry % 10) return false;\n            carry /= 10;\n        }\n        return carry == 0;\n    }\n}",
+     "python": "class Solution:\n    def isAdditiveSequence(self, n: str) -> bool:\n        size = len(n)\n\n        # Does n[x:y] + n[y:z] equal n[z:w]?\n        def is_sum(x, y, z, w):\n            if w > size:\n                return False\n            i, j, carry = y - 1, z - 1, 0\n            for k in range(w - 1, z - 1, -1):\n                if i >= x:\n                    carry += int(n[i])\n                    i -= 1\n                if j >= y:\n                    carry += int(n[j])\n                    j -= 1\n                if int(n[k]) != carry % 10:\n                    return False\n                carry //= 10\n            return carry == 0\n\n        for i in range(1, size // 2 + 1):\n            j = i + 1\n            while size - j >= max(i, j - i):\n                x, y, z = 0, i, j\n                while z < size:\n                    w = z + max(y - x, z - y)\n                    if not is_sum(x, y, z, w):\n                        w += 1\n                        if not is_sum(x, y, z, w):\n                            break\n                    x, y, z = y, z, w\n                if z == size:\n                    return True\n                j += 1\n        return False",
+     "javascript": "/**\n * @param {string} n\n * @return {boolean}\n */\nvar isAdditiveSequence = function(n) {\n    const len = n.length;\n\n    // Does n[x,y) + n[y,z) equal n[z,w)?\n    const isSum = (x, y, z, w) => {\n        if (w > len) return false;\n        let i = y - 1, j = z - 1, carry = 0;\n        for (let k = w - 1; k >= z; k--) {\n            if (i >= x) carry += Number(n[i--]);\n            if (j >= y) carry += Number(n[j--]);\n            if (Number(n[k]) !== carry % 10) return false;\n            carry = Math.floor(carry / 10);\n        }\n        return carry === 0;\n    };\n\n    for (let i = 1; i <= Math.floor(len / 2); i++) {\n        for (let j = i + 1; len - j >= Math.max(i, j - i); j++) {\n            let x = 0, y = i, z = j;\n            while (z < len) {\n                let w = z + Math.max(y - x, z - y);\n                if (!isSum(x, y, z, w) && !isSum(x, y, z, ++w)) break;\n                x = y;\n                y = z;\n                z = w;\n            }\n            if (z === len) return true;\n        }\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^3) in the worst case, for O(n^2) starting pairs with O(n) digit checks each."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) because only indexes and a carry are stored."
+  }
+ ]
+}

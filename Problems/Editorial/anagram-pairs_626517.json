@@ -1,0 +1,209 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort Both Strings"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Anagrams use the same letters the same number of times, only in a different order. Sorting removes the order. So two strings are anagrams exactly when their sorted forms are identical."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First compare the lengths. Strings of different lengths cannot hold the same letters with the same counts, so the answer is false right away."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, sort the characters of each string and compare the results. Sorting puts equal letters next to each other in alphabetical order. This means a set of letters has only one sorted form."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"rasp\"` and `str2 = \"spar\"`, both lengths are 4. Both strings sort to `\"aprs\"`, so the answer is true. With `str2 = \"spaz\"`, the sorted form is `\"apsz\"`. It differs from `\"aprs\"`, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If the lengths differ, return false.",
+    "Sort the characters of `str1`.",
+    "Sort the characters of `str2`.",
+    "Return whether the two sorted results are equal."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAnagram(string str1, string str2) {\n        if (str1.size() != str2.size()) return false;\n        // Sorted anagrams are identical\n        sort(str1.begin(), str1.end());\n        sort(str2.begin(), str2.end());\n        return str1 == str2;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAnagram(String str1, String str2) {\n        if (str1.length() != str2.length()) return false;\n        // Sorted anagrams are identical\n        char[] a = str1.toCharArray();\n        char[] b = str2.toCharArray();\n        Arrays.sort(a);\n        Arrays.sort(b);\n        return Arrays.equals(a, b);\n    }\n}",
+     "python": "class Solution:\n    def isAnagram(self, str1: str, str2: str) -> bool:\n        if len(str1) != len(str2):\n            return False\n        # Sorted anagrams are identical\n        return sorted(str1) == sorted(str2)",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {boolean}\n */\nvar isAnagram = function(str1, str2) {\n    if (str1.length !== str2.length) return false;\n    // Sorted anagrams are identical\n    const a = str1.split(\"\").sort().join(\"\");\n    const b = str2.split(\"\").sort().join(\"\");\n    return a === b;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because sorting dominates once the lengths are known to be equal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the sorted copies of the strings."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Letter by Letter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need to put the letters in order. We only need to know that every letter appears equally often in both strings. There are just 26 lowercase letters, so we can check them one at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "If the lengths differ, return false. Otherwise, take each letter from `a` to `z`. Count how many times it appears in `str1`, then in `str2`. If the two counts differ, the strings are not anagrams and we can stop."
+  },
+  {
+   "type": "p5",
+   "text": "If all 26 letters match, the strings have the same characters with the same frequencies. This avoids sorting and keeps only a couple of counters in memory. The cost is that each string may be read 26 times."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"bgjkltvv\"` and `str2 = \"nrzklgeh\"`, both lengths are 8. The letter `a` appears 0 times in each, so we continue. The letter `b` appears once in `str1` and 0 times in `str2`, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If the lengths differ, return false.",
+    "Loop over the letters `a` to `z`.",
+    "Count the current letter in both strings.",
+    "If the counts differ, return false.",
+    "After all 26 letters match, return true."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAnagram(string str1, string str2) {\n        if (str1.size() != str2.size()) return false;\n        // Compare the frequency of one letter at a time\n        for (char c = 'a'; c <= 'z'; c++) {\n            if (count(str1.begin(), str1.end(), c) != count(str2.begin(), str2.end(), c)) {\n                return false;\n            }\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAnagram(String str1, String str2) {\n        if (str1.length() != str2.length()) return false;\n        // Compare the frequency of one letter at a time\n        for (char c = 'a'; c <= 'z'; c++) {\n            int diff = 0;\n            for (int i = 0; i < str1.length(); i++) {\n                if (str1.charAt(i) == c) diff++;\n                if (str2.charAt(i) == c) diff--;\n            }\n            if (diff != 0) return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def isAnagram(self, str1: str, str2: str) -> bool:\n        if len(str1) != len(str2):\n            return False\n        # Compare the frequency of one letter at a time\n        for c in \"abcdefghijklmnopqrstuvwxyz\":\n            if str1.count(c) != str2.count(c):\n                return False\n        return True",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {boolean}\n */\nvar isAnagram = function(str1, str2) {\n    if (str1.length !== str2.length) return false;\n    // Compare the frequency of one letter at a time\n    for (const c of \"abcdefghijklmnopqrstuvwxyz\") {\n        let diff = 0;\n        for (let i = 0; i < str1.length; i++) {\n            if (str1[i] === c) diff++;\n            if (str2[i] === c) diff--;\n        }\n        if (diff !== 0) return false;\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(26 · N), which is O(N), because each of the 26 letters scans both strings once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a few counters are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One Frequency Array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Reading the strings once for every letter repeats work. A table of 26 counters can track all letters at the same time. Letters from `str1` add to the table and letters from `str2` subtract, so anagrams cancel out to all zeros."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Check the lengths first. Then walk through both strings together. At each index, add 1 to the counter for the letter in `str1` and subtract 1 for the letter in `str2`. The counter for a letter is at position `letter - 'a'`."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, each counter holds the count in `str1` minus the count in `str2`. The strings are anagrams exactly when every counter is 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"rasp\"` and `str2 = \"spaz\"`, the letters of `str1` add one each to `r`, `a`, `s` and `p`. The letters of `str2` subtract one each from `s`, `p`, `a` and `z`. The final table has `r = 1` and `z = -1`, with all others 0. The answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If the lengths differ, return false.",
+    "Create 26 counters, all set to 0.",
+    "For each index, increment for `str1` and decrement for `str2`.",
+    "Return true only if every counter is 0."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isAnagram(string str1, string str2) {\n        if (str1.size() != str2.size()) return false;\n        int freq[26] = {0};\n        // str1 adds, str2 subtracts\n        for (size_t i = 0; i < str1.size(); i++) {\n            freq[str1[i] - 'a']++;\n            freq[str2[i] - 'a']--;\n        }\n        for (int f : freq) {\n            if (f != 0) return false;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean isAnagram(String str1, String str2) {\n        if (str1.length() != str2.length()) return false;\n        int[] freq = new int[26];\n        // str1 adds, str2 subtracts\n        for (int i = 0; i < str1.length(); i++) {\n            freq[str1.charAt(i) - 'a']++;\n            freq[str2.charAt(i) - 'a']--;\n        }\n        for (int f : freq) {\n            if (f != 0) return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def isAnagram(self, str1: str, str2: str) -> bool:\n        if len(str1) != len(str2):\n            return False\n        freq = [0] * 26\n        # str1 adds, str2 subtracts\n        for a, b in zip(str1, str2):\n            freq[ord(a) - ord('a')] += 1\n            freq[ord(b) - ord('a')] -= 1\n        return all(f == 0 for f in freq)",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {boolean}\n */\nvar isAnagram = function(str1, str2) {\n    if (str1.length !== str2.length) return false;\n    const freq = new Array(26).fill(0);\n    // str1 adds, str2 subtracts\n    for (let i = 0; i < str1.length; i++) {\n        freq[str1.charCodeAt(i) - 97]++;\n        freq[str2.charCodeAt(i) - 97]--;\n    }\n    return freq.every(f => f === 0);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since each string is read once and then 26 counters are checked."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), because the table always has 26 entries."
+  }
+ ]
+}

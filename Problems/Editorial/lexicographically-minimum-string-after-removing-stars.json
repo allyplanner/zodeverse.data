@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan and delete directly"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Read the string from left to right and keep the letters that are still alive. When a `*` appears, the kept letters are exactly those to its left, so find the smallest one and delete it. If the smallest letter appears several times, delete the rightmost copy."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why the rightmost copy? Say the smallest letter is `c`. Every letter after an earlier copy of `c` is `c` or larger. Deleting that earlier copy would pull one of those letters forward, which can never make the string smaller. Deleting the last copy keeps every `c` as far left as possible."
+  },
+  {
+   "type": "p5",
+   "text": "For each star, scan the kept letters from right to left. Move the best position only when you see a strictly smaller letter, so ties stay with the rightmost copy. You can stop early at `a`, since nothing is smaller. The Python version gets the same position by trying the letters from `a` to `z` and looking up the last occurrence of each."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"aaba*\"`, the kept letters before the star are `\"aaba\"`. The smallest letter is `a`, and its rightmost copy is at index 3. Deleting it leaves `\"aab\"`."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple, but each star may scan and shift almost the whole kept string."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty list of kept letters.",
+    "Append each letter as you read it.",
+    "On `*`, find the rightmost copy of the smallest kept letter.",
+    "Delete that letter from the list.",
+    "Return the kept letters as a string."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string removeStars(string s) {\n        string kept;\n        for (char c : s) {\n            if (c != '*') {\n                kept += c;\n                continue;\n            }\n            // a star with no letter to its left is just dropped\n            if (kept.empty()) continue;\n            // rightmost copy of the smallest letter\n            int best = kept.size() - 1;\n            for (int j = best - 1; j >= 0 && kept[best] != 'a'; --j) {\n                if (kept[j] < kept[best]) best = j;\n            }\n            kept.erase(best, 1);\n        }\n        return kept;\n    }\n};",
+     "java": "class Solution {\n    public String removeStars(String s) {\n        char[] kept = new char[s.length()];\n        int size = 0;\n        for (int i = 0; i < s.length(); i++) {\n            char c = s.charAt(i);\n            if (c != '*') {\n                kept[size++] = c;\n                continue;\n            }\n            // a star with no letter to its left is just dropped\n            if (size == 0) continue;\n            // rightmost copy of the smallest letter\n            int best = size - 1;\n            for (int j = best - 1; j >= 0 && kept[best] != 'a'; j--) {\n                if (kept[j] < kept[best]) best = j;\n            }\n            System.arraycopy(kept, best + 1, kept, best, size - best - 1);\n            size--;\n        }\n        return new String(kept, 0, size);\n    }\n}",
+     "python": "class Solution:\n    def removeStars(self, s: str) -> str:\n        kept = bytearray()\n        for code in s.encode():\n            if code != ord('*'):\n                kept.append(code)\n                continue\n            # first letter present is the smallest; rfind gives its rightmost copy\n            for letter in range(ord('a'), ord('z') + 1):\n                j = kept.rfind(letter)\n                if j >= 0:\n                    del kept[j]\n                    break\n        return kept.decode()",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar removeStars = function(s) {\n    const kept = new Uint8Array(s.length);\n    let size = 0;\n    for (let i = 0; i < s.length; i++) {\n        if (s[i] !== '*') {\n            kept[size++] = s.charCodeAt(i);\n            continue;\n        }\n        // a star with no letter to its left removes nothing\n        if (size === 0) continue;\n        // rightmost copy of the smallest letter (97 is 'a')\n        let best = size - 1;\n        for (let j = best - 1; j >= 0 && kept[best] !== 97; j--) {\n            if (kept[j] < kept[best]) best = j;\n        }\n        kept.copyWithin(best, best + 1, size);\n        size--;\n    }\n    return Array.from(kept.subarray(0, size), c => String.fromCharCode(c)).join('');\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each star can scan and shift O(n) letters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the kept letters."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Min-heap of letters"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each star asks for the minimum of a changing collection, which is what a min-heap does well. Order the entries by letter first, and for equal letters put the larger index first. The top of the heap is then always the letter to delete."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Deleting from the middle of a string is costly, so don't do it. Keep the characters in an array and overwrite a deleted letter with `*`. At the end, drop every `*`. This removes the real stars and the deleted letters together."
+  },
+  {
+   "type": "p5",
+   "text": "Each heap entry can be a single number: `letter * n + (n - 1 - i)`, where `letter` is 0 for `a`, 1 for `b`, and so on. The second part is between 0 and `n - 1`, so the letter always decides first. Among equal letters, a larger `i` gives a smaller number. The index comes back as `n - 1 - key % n`."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"aaba*\"`, `n = 5`. The letters at indices 0 to 3 get keys 4, 3, 7 and 1. The star pops key 1, which means index `4 - 1 = 3`. That `a` is overwritten with `*`. Dropping the stars leaves `\"aab\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the string into a character array.",
+    "For each letter, push its key onto the min-heap.",
+    "For each star, pop the smallest key and recover its index.",
+    "Overwrite the letter at that index with `*`.",
+    "Join all characters that are not `*`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string removeStars(string s) {\n        int n = s.size();\n        priority_queue<int, vector<int>, greater<int>> heap;\n        for (int i = 0; i < n; ++i) {\n            if (s[i] != '*') {\n                // smaller letter first, then larger index\n                heap.push((s[i] - 'a') * n + (n - 1 - i));\n            } else if (!heap.empty()) {\n                // a star with no letter to its left removes nothing\n                int j = n - 1 - heap.top() % n;\n                heap.pop();\n                s[j] = '*';\n            }\n        }\n        string result;\n        for (char c : s) {\n            if (c != '*') result += c;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String removeStars(String s) {\n        int n = s.length();\n        char[] chars = s.toCharArray();\n        PriorityQueue<Integer> heap = new PriorityQueue<>();\n        for (int i = 0; i < n; i++) {\n            if (chars[i] != '*') {\n                // smaller letter first, then larger index\n                heap.add((chars[i] - 'a') * n + (n - 1 - i));\n            } else if (!heap.isEmpty()) {\n                // a star with no letter to its left deletes nothing else\n                int j = n - 1 - heap.poll() % n;\n                chars[j] = '*';\n            }\n        }\n        StringBuilder result = new StringBuilder();\n        for (char c : chars) {\n            if (c != '*') result.append(c);\n        }\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def removeStars(self, s: str) -> str:\n        n = len(s)\n        chars = list(s)\n        heap = []\n        for i, c in enumerate(s):\n            if c != '*':\n                # smaller letter first, then larger index\n                heapq.heappush(heap, (ord(c) - ord('a')) * n + (n - 1 - i))\n            elif heap:\n                # a star with no letter left of it deletes nothing\n                j = n - 1 - heapq.heappop(heap) % n\n                chars[j] = '*'\n        return ''.join(c for c in chars if c != '*')",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar removeStars = function(s) {\n    const n = s.length;\n    const chars = s.split('');\n    const heap = [];\n\n    const push = (key) => {\n        let i = heap.length;\n        heap.push(key);\n        while (i > 0) {\n            const parent = (i - 1) >> 1;\n            if (heap[parent] <= key) break;\n            heap[i] = heap[parent];\n            i = parent;\n        }\n        heap[i] = key;\n    };\n\n    const pop = () => {\n        const top = heap[0];\n        const last = heap.pop();\n        if (heap.length > 0) {\n            let i = 0;\n            while (2 * i + 1 < heap.length) {\n                let child = 2 * i + 1;\n                if (child + 1 < heap.length && heap[child + 1] < heap[child]) child++;\n                if (heap[child] >= last) break;\n                heap[i] = heap[child];\n                i = child;\n            }\n            heap[i] = last;\n        }\n        return top;\n    };\n\n    for (let i = 0; i < n; i++) {\n        if (s[i] !== '*') {\n            // smaller letter first, then larger index\n            push((s.charCodeAt(i) - 97) * n + (n - 1 - i));\n        } else {\n            const j = n - 1 - (pop() % n);\n            chars[j] = '*';\n        }\n    }\n    return chars.filter(c => c !== '*').join('');\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because each letter is pushed once and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the heap and the character array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One stack per letter"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only 26 possible letters, so a general heap is more than we need. Keep the positions of each letter in its own stack. Indices are pushed in increasing order, so the top of a stack is the rightmost copy of that letter."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "When you read a letter, push its index onto that letter's stack. When you read a star, check the stacks from `a` to `z`. The first non-empty one belongs to the smallest letter. Pop its top to get the rightmost copy, and overwrite that position with `*`."
+  },
+  {
+   "type": "p5",
+   "text": "A star costs at most 26 checks, however long the string is. Pushing and popping take constant time."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"aaba*\"`, reading the first four letters gives the stack `a = [0, 1, 3]` and the stack `b = [2]`. At the star, the `a` stack is not empty, so pop 3. Position 3 becomes `*`. Dropping all stars leaves `\"aab\"`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create 26 empty stacks, one per letter.",
+    "For each letter, push its index onto its stack.",
+    "For each star, find the first non-empty stack from `a` to `z`.",
+    "Pop its top index and overwrite that position with `*`.",
+    "Join all characters that are not `*`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string removeStars(string s) {\n        vector<vector<int>> stacks(26);\n        for (int i = 0; i < (int)s.size(); ++i) {\n            if (s[i] != '*') {\n                stacks[s[i] - 'a'].push_back(i);\n                continue;\n            }\n            // first non-empty stack holds the smallest letter\n            for (auto& st : stacks) {\n                if (!st.empty()) {\n                    s[st.back()] = '*';\n                    st.pop_back();\n                    break;\n                }\n            }\n        }\n        string result;\n        for (char c : s) {\n            if (c != '*') result += c;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String removeStars(String s) {\n        char[] chars = s.toCharArray();\n        List<Deque<Integer>> stacks = new ArrayList<>();\n        for (int k = 0; k < 26; k++) {\n            stacks.add(new ArrayDeque<>());\n        }\n        for (int i = 0; i < chars.length; i++) {\n            if (chars[i] != '*') {\n                stacks.get(chars[i] - 'a').push(i);\n                continue;\n            }\n            // first non-empty stack holds the smallest letter\n            for (Deque<Integer> stack : stacks) {\n                if (!stack.isEmpty()) {\n                    chars[stack.pop()] = '*';\n                    break;\n                }\n            }\n        }\n        StringBuilder result = new StringBuilder();\n        for (char c : chars) {\n            if (c != '*') result.append(c);\n        }\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def removeStars(self, s: str) -> str:\n        chars = list(s)\n        stacks = [[] for _ in range(26)]\n        for i, c in enumerate(s):\n            if c != '*':\n                stacks[ord(c) - ord('a')].append(i)\n                continue\n            # first non-empty stack holds the smallest letter\n            for stack in stacks:\n                if stack:\n                    chars[stack.pop()] = '*'\n                    break\n        return ''.join(c for c in chars if c != '*')",
+     "javascript": "/**\n * @param {string} s\n * @return {string}\n */\nvar removeStars = function(s) {\n    const chars = s.split('');\n    const stacks = Array.from({ length: 26 }, () => []);\n    for (let i = 0; i < s.length; i++) {\n        if (s[i] !== '*') {\n            stacks[s.charCodeAt(i) - 97].push(i);\n            continue;\n        }\n        // first non-empty stack holds the smallest letter\n        for (const stack of stacks) {\n            if (stack.length > 0) {\n                chars[stack.pop()] = '*';\n                break;\n            }\n        }\n    }\n    return chars.filter(c => c !== '*').join('');\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each star checks at most 26 stacks, a constant."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the stored indices and the character array."
+  }
+ ]
+}

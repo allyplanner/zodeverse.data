@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Split Into Two Lists"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Even and odd positions never affect each other. So we can put them in two separate lists and solve the same small problem twice: find how far any value is from the first value in its list."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the array once. Send `nums[i]` to the even list if `i` is even, and to the odd list otherwise. Each list keeps the original order, so its first item is the value we compare against."
+  },
+  {
+   "type": "p5",
+   "text": "Then scan each list. For every value, take its absolute difference from the first value and keep the largest. Start the answer at 0. A list with one item only compares that item with itself, which gives 0. An empty list, such as the odd list when there is one element, also stays at 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [3, 5, 3, 1]`, the even list is `[3, 3]` and the odd list is `[5, 1]`. The even list gives `|3 - 3| = 0`. The odd list gives `|1 - 5| = 4`. The answer is `[0, 4]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create one list for even indices and one for odd indices.",
+    "Append each element to the list that matches its index.",
+    "For each list, set the best difference to 0.",
+    "Compare every value with the list's first value and keep the maximum.",
+    "Return the even result, then the odd result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> absoluteDifference(vector<int>& nums) {\n        vector<int> groups[2];\n        for (int i = 0; i < (int)nums.size(); i++) {\n            groups[i % 2].push_back(nums[i]);\n        }\n\n        vector<int> result = {0, 0};\n        for (int p = 0; p < 2; p++) {\n            // Compare each value with the first of its group\n            for (int value : groups[p]) {\n                result[p] = max(result[p], abs(value - groups[p][0]));\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] absoluteDifference(int[] nums) {\n        List<List<Integer>> groups = List.of(new ArrayList<>(), new ArrayList<>());\n        for (int i = 0; i < nums.length; i++) {\n            groups.get(i % 2).add(nums[i]);\n        }\n\n        int[] result = new int[2];\n        for (int p = 0; p < 2; p++) {\n            // Compare each value with the first of its group\n            for (int value : groups.get(p)) {\n                result[p] = Math.max(result[p], Math.abs(value - groups.get(p).get(0)));\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def absoluteDifference(self, nums: List[int]) -> List[int]:\n        groups = [nums[0::2], nums[1::2]]\n        result = [0, 0]\n        for p, group in enumerate(groups):\n            # Compare each value with the first of its group\n            for value in group:\n                result[p] = max(result[p], abs(value - group[0]))\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar absoluteDifference = function(nums) {\n    const groups = [[], []];\n    for (let i = 0; i < nums.length; i++) {\n        groups[i % 2].push(nums[i]);\n    }\n\n    const result = [0, 0];\n    for (let p = 0; p < 2; p++) {\n        // Compare each value with the first of its group\n        for (const value of groups[p]) {\n            result[p] = Math.max(result[p], Math.abs(value - groups[p][0]));\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each element is placed once and scanned once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), since the two lists together hold every element."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Single Pass In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The separate lists are not needed. The first even-indexed value is always `nums[0]`, and the first odd-indexed value is always `nums[1]`. So for any index `i`, the value to compare against is `nums[i % 2]`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep two numbers in the result, one for each parity, both starting at 0. Visit each index once. The remainder `p = i % 2` tells us which group the element belongs to. It also gives the position of that group's first element."
+  },
+  {
+   "type": "p5",
+   "text": "Compute `|nums[i] - nums[p]|` and keep it if it beats `result[p]`. At indices 0 and 1 an element is compared with itself, which gives 0 and changes nothing. With only one element, index 1 is never read, so the odd result stays 0."
+  },
+  {
+   "type": "p5",
+   "text": "For `nums = [3, 5, 3, 1]`, indices 0 and 1 both give 0. Index 2 compares 3 with `nums[0] = 3`, giving 0. Index 3 compares 1 with `nums[1] = 5`, giving 4. The answer is `[0, 4]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the result to `[0, 0]`.",
+    "Loop over every index `i`.",
+    "Let `p = i % 2`.",
+    "Update `result[p]` with `|nums[i] - nums[p]|` if it is larger.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> absoluteDifference(vector<int>& nums) {\n        vector<int> result = {0, 0};\n        for (int i = 0; i < (int)nums.size(); i++) {\n            int p = i % 2;\n            // nums[p] is the first element with this parity\n            result[p] = max(result[p], abs(nums[i] - nums[p]));\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] absoluteDifference(int[] nums) {\n        int[] result = new int[2];\n        for (int i = 0; i < nums.length; i++) {\n            int p = i % 2;\n            // nums[p] is the first element with this parity\n            result[p] = Math.max(result[p], Math.abs(nums[i] - nums[p]));\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def absoluteDifference(self, nums: List[int]) -> List[int]:\n        result = [0, 0]\n        for i, value in enumerate(nums):\n            p = i % 2\n            # nums[p] is the first element with this parity\n            result[p] = max(result[p], abs(value - nums[p]))\n        return result",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number[]}\n */\nvar absoluteDifference = function(nums) {\n    const result = [0, 0];\n    for (let i = 0; i < nums.length; i++) {\n        const p = i % 2;\n        // nums[p] is the first element with this parity\n        result[p] = Math.max(result[p], Math.abs(nums[i] - nums[p]));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each element is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only the two results are stored."
+  }
+ ]
+}

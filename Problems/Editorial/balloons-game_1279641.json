@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and count runs"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Equal numbers sit next to each other after sorting. So each number's frequency is just the length of its block. Scanning from small to large also handles ties naturally."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, visit every node and copy its value into a list. A stack does this without deep recursion, which matters if the tree is one long chain of 3000 nodes."
+  },
+  {
+   "type": "p5",
+   "text": "Do not count on the tree order to give you a sorted list. The sample `1 2 1` has a left child larger than its parent. Sorting the values yourself is always safe."
+  },
+  {
+   "type": "p5",
+   "text": "Then walk the sorted list and track the length of the current block. Replace the answer only when a block is strictly longer than the best so far. An equal block comes from a larger number, so it must not win."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the sorted values are [4, 5, 5, 6, 7, 7, 7]. The number 4 sets the best length to 1. The second 5 raises it to 2, with answer 5. The third 7 raises it to 3, so the answer is 7."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect all node values using a stack.",
+    "Sort the values in increasing order.",
+    "Track the length of the current block of equal values.",
+    "If it beats the best length, save the length and the value.",
+    "Return the saved value."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int mostFrequentBalloon(TreeNode* root) {\n        vector<int> values;\n        vector<TreeNode*> stack = {root};\n        while (!stack.empty()) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            if (!node) continue;\n            values.push_back(node->val);\n            stack.push_back(node->left);\n            stack.push_back(node->right);\n        }\n        sort(values.begin(), values.end());\n\n        int answer = 0, best = 0, run = 0;\n        for (int i = 0; i < (int)values.size(); i++) {\n            // Extend the current block or start a new one\n            run = (i > 0 && values[i] == values[i - 1]) ? run + 1 : 1;\n            // Strictly greater keeps the smallest value on ties\n            if (run > best) {\n                best = run;\n                answer = values[i];\n            }\n        }\n        return answer;\n    }\n};",
+     "java": "class Solution {\n    public int mostFrequentBalloon(TreeNode root) {\n        List<Integer> values = new ArrayList<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (root != null) stack.push(root);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            values.add(node.val);\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        Collections.sort(values);\n\n        int answer = 0, best = 0, run = 0;\n        for (int i = 0; i < values.size(); i++) {\n            // Extend the current block or start a new one\n            boolean same = i > 0 && values.get(i).equals(values.get(i - 1));\n            run = same ? run + 1 : 1;\n            // Strictly greater keeps the smallest value on ties\n            if (run > best) {\n                best = run;\n                answer = values.get(i);\n            }\n        }\n        return answer;\n    }\n}",
+     "python": "class Solution:\n    def mostFrequentBalloon(self, root: Optional[TreeNode]) -> int:\n        values = []\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            if node:\n                values.append(node.val)\n                stack.append(node.left)\n                stack.append(node.right)\n        values.sort()\n\n        answer = best = run = 0\n        for i, value in enumerate(values):\n            # Extend the current block or start a new one\n            run = run + 1 if i > 0 and value == values[i - 1] else 1\n            # Strictly greater keeps the smallest value on ties\n            if run > best:\n                best = run\n                answer = value\n        return answer",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar mostFrequentBalloon = function(root) {\n    const values = [];\n    const stack = [root];\n    while (stack.length) {\n        const node = stack.pop();\n        if (!node) continue;\n        values.push(node.val);\n        stack.push(node.left, node.right);\n    }\n    values.sort((a, b) => a - b);\n\n    let answer = 0, best = 0, run = 0;\n    for (let i = 0; i < values.length; i++) {\n        // Extend the current block or start a new one\n        run = i > 0 && values[i] === values[i - 1] ? run + 1 : 1;\n        // Strictly greater keeps the smallest value on ties\n        if (run > best) {\n            best = run;\n            answer = values[i];\n        }\n    }\n    return answer;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), because sorting dominates the traversal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the value list and the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count with hash map"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need to know how often each number appears, not the full sorted order. A hash map keeps one counter per number, so a single traversal gathers everything. This removes the cost of sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Visit every node with a stack. For each node, add one to the counter for its value."
+  },
+  {
+   "type": "p5",
+   "text": "After each increase, compare that value with the current answer. It takes over if its count is higher. It also takes over if the count is equal and the value is smaller. Counts only go up, so the answer is always correct for the nodes seen so far."
+  },
+  {
+   "type": "p5",
+   "text": "The first sample holds the values 6, 5, 7, 4, 5, 7, 7. The final counts are 6:1, 5:2, 7:3 and 4:1. The number 7 has the highest count, so the result is 7."
+  },
+  {
+   "type": "p5",
+   "text": "The order of visiting does not change the final counts or the tie rule. That is why no property of the tree is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map from value to count.",
+    "Traverse the tree using a stack.",
+    "Increase the count of each node's value.",
+    "Update the answer on a higher count, or a tie with a smaller value.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int mostFrequentBalloon(TreeNode* root) {\n        unordered_map<int, int> count;\n        vector<TreeNode*> stack = {root};\n        int answer = 0, best = 0;\n        while (!stack.empty()) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            if (!node) continue;\n            int c = ++count[node->val];\n            // Higher count wins; on a tie the smaller value wins\n            if (c > best || (c == best && node->val < answer)) {\n                best = c;\n                answer = node->val;\n            }\n            stack.push_back(node->left);\n            stack.push_back(node->right);\n        }\n        return answer;\n    }\n};",
+     "java": "class Solution {\n    public int mostFrequentBalloon(TreeNode root) {\n        Map<Integer, Integer> count = new HashMap<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (root != null) stack.push(root);\n        int answer = 0, best = 0;\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            int c = count.merge(node.val, 1, Integer::sum);\n            // Higher count wins; on a tie the smaller value wins\n            if (c > best || (c == best && node.val < answer)) {\n                best = c;\n                answer = node.val;\n            }\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        return answer;\n    }\n}",
+     "python": "class Solution:\n    def mostFrequentBalloon(self, root: Optional[TreeNode]) -> int:\n        count = collections.defaultdict(int) if False else {}\n        stack = [root]\n        answer = best = 0\n        while stack:\n            node = stack.pop()\n            if not node:\n                continue\n            c = count.get(node.val, 0) + 1\n            count[node.val] = c\n            # Higher count wins; on a tie the smaller value wins\n            if c > best or (c == best and node.val < answer):\n                best = c\n                answer = node.val\n            stack.append(node.left)\n            stack.append(node.right)\n        return answer",
+     "javascript": "/**\n * @param {TreeNode} root\n * @return {number}\n */\nvar mostFrequentBalloon = function(root) {\n    const count = new Map();\n    const stack = [root];\n    let answer = 0, best = 0;\n    while (stack.length) {\n        const node = stack.pop();\n        if (!node) continue;\n        const c = (count.get(node.val) || 0) + 1;\n        count.set(node.val, c);\n        // Higher count wins; on a tie the smaller value wins\n        if (c > best || (c === best && node.val < answer)) {\n            best = c;\n            answer = node.val;\n        }\n        stack.push(node.left, node.right);\n    }\n    return answer;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) on average, since each node does constant map work."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N), for the map and the stack."
+  }
+ ]
+}

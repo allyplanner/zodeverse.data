@@ -1,0 +1,221 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Position"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Follow the definition directly. An index is beautiful if `a` starts there and at least one start of `b` is within distance `k`. So find every start of both words, then compare the pairs."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Try each position of `s` and check whether `a` begins there. Do the same for `b`. This gives two lists, `A` and `B`, both in increasing order."
+  },
+  {
+   "type": "p5",
+   "text": "For each `i` in `A`, scan `B` until some `j` satisfies `|i - j| <= k`. One such `j` is enough, so stop there. Because `A` is read in order, the answer is already sorted."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `a = \"my\"` gives `A = [16, 33]`, `b = \"squirrel\"` gives `B = [4, 18]`, and `k = 15`. For `i = 16`, `j = 4` is 12 away, so 16 is kept. For `i = 33`, `j = 4` is 29 away, but `j = 18` is exactly 15 away, so 33 is kept."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow on large inputs. Each position may compare a long word, and each `i` may scan all of `B`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Collect every position where `a` starts.",
+    "Collect every position where `b` starts.",
+    "For each start of `a`, scan the starts of `b`.",
+    "Keep the index as soon as one is within `k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> beautifulIndices(string s, string a, string b, int k) {\n        int n = s.size(), x = a.size(), y = b.size();\n        vector<int> A, B, res;\n        // All starting positions of each word\n        for (int i = 0; i + x <= n; i++)\n            if (s.compare(i, x, a) == 0) A.push_back(i);\n        for (int j = 0; j + y <= n; j++)\n            if (s.compare(j, y, b) == 0) B.push_back(j);\n        // One close enough j makes i beautiful\n        for (int i : A) {\n            for (int j : B) {\n                if (abs(i - j) <= k) {\n                    res.push_back(i);\n                    break;\n                }\n            }\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] beautifulIndices(String s, String a, String b, int k) {\n        List<Integer> first = find(s, a);\n        List<Integer> second = find(s, b);\n        List<Integer> res = new ArrayList<>();\n        // One close enough j makes i beautiful\n        for (int i : first) {\n            for (int j : second) {\n                if (Math.abs(i - j) <= k) {\n                    res.add(i);\n                    break;\n                }\n            }\n        }\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    // All starting positions of word in s\n    private List<Integer> find(String s, String word) {\n        List<Integer> pos = new ArrayList<>();\n        for (int i = 0; i + word.length() <= s.length(); i++)\n            if (s.startsWith(word, i)) pos.add(i);\n        return pos;\n    }\n}",
+     "python": "class Solution:\n    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:\n        # All starting positions of each word\n        first = [i for i in range(len(s) - len(a) + 1) if s.startswith(a, i)]\n        second = [j for j in range(len(s) - len(b) + 1) if s.startswith(b, j)]\n        res = []\n        # One close enough j makes i beautiful\n        for i in first:\n            for j in second:\n                if abs(i - j) <= k:\n                    res.append(i)\n                    break\n        return res",
+     "javascript": "/**\n * @param {string} s\n * @param {string} a\n * @param {string} b\n * @param {number} k\n * @return {number[]}\n */\nvar beautifulIndices = function(s, a, b, k) {\n    // All starting positions of word in s\n    const find = (word) => {\n        const pos = [];\n        for (let i = 0; i + word.length <= s.length; i++) {\n            if (s.startsWith(word, i)) pos.push(i);\n        }\n        return pos;\n    };\n    const first = find(a);\n    const second = find(b);\n    const res = [];\n    // One close enough j makes i beautiful\n    for (const i of first) {\n        for (const j of second) {\n            if (Math.abs(i - j) <= k) {\n                res.push(i);\n                break;\n            }\n        }\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n·(|a| + |b|) + n²), for direct word comparisons and then all pairs."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the two lists of positions."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: KMP and Binary Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Direct comparison throws away what it has already matched. KMP keeps that information, so it never moves backwards in `s`. Also, `B` is sorted, so we only need its first value that is at least `i - k`. If that value is larger than `i + k`, no other value can work."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each word, build a table `fail`. `fail[t]` is the length of the longest proper prefix of the word that is also a suffix of its first `t + 1` characters."
+  },
+  {
+   "type": "p5",
+   "text": "Then read `s` once, tracking how many characters of the word are matched. On a mismatch, fall back to `fail[matched - 1]`. That is the longest shorter match that is still possible. When the whole word is matched, record its start and fall back the same way, so overlapping matches are found."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, searching for `\"my\"`, the `m` at position 16 raises the match to 1. The `y` at position 17 raises it to 2, so start 16 is recorded. The result is `A = [16, 33]`, and `\"squirrel\"` gives `B = [4, 18]`."
+  },
+  {
+   "type": "p5",
+   "text": "With `k = 15` and `i = 33`, binary search for the first value at least 18. It finds 18, which is at most 48, so 33 is beautiful."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build the fallback table for a word.",
+    "Scan `s` once to list that word's starts.",
+    "Do this for both `a` and `b`.",
+    "For each `i` in `A`, binary search `B` for `i - k`.",
+    "Keep `i` if the value found is at most `i + k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // KMP: all starting positions of p in s\n    vector<int> find(const string& s, const string& p) {\n        int m = p.size();\n        vector<int> fail(m, 0), pos;\n        for (int i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p[i] != p[j]) j = fail[j - 1];\n            if (p[i] == p[j]) j++;\n            fail[i] = j;\n        }\n        for (int i = 0, j = 0; i < (int)s.size(); i++) {\n            while (j > 0 && s[i] != p[j]) j = fail[j - 1];\n            if (s[i] == p[j]) j++;\n            if (j == m) {\n                pos.push_back(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    }\npublic:\n    vector<int> beautifulIndices(string s, string a, string b, int k) {\n        vector<int> A = find(s, a), B = find(s, b), res;\n        for (int i : A) {\n            // First start of b that is not too far left\n            auto it = lower_bound(B.begin(), B.end(), i - k);\n            if (it != B.end() && *it <= i + k) res.push_back(i);\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] beautifulIndices(String s, String a, String b, int k) {\n        List<Integer> first = find(s, a);\n        List<Integer> second = find(s, b);\n        List<Integer> res = new ArrayList<>();\n        for (int i : first) {\n            // First start of b that is not too far left\n            int lo = 0, hi = second.size();\n            while (lo < hi) {\n                int mid = (lo + hi) / 2;\n                if (second.get(mid) < i - k) lo = mid + 1;\n                else hi = mid;\n            }\n            if (lo < second.size() && second.get(lo) <= i + k) res.add(i);\n        }\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    // KMP: all starting positions of p in s\n    private List<Integer> find(String s, String p) {\n        int m = p.length();\n        int[] fail = new int[m];\n        for (int i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p.charAt(i) != p.charAt(j)) j = fail[j - 1];\n            if (p.charAt(i) == p.charAt(j)) j++;\n            fail[i] = j;\n        }\n        List<Integer> pos = new ArrayList<>();\n        for (int i = 0, j = 0; i < s.length(); i++) {\n            while (j > 0 && s.charAt(i) != p.charAt(j)) j = fail[j - 1];\n            if (s.charAt(i) == p.charAt(j)) j++;\n            if (j == m) {\n                pos.add(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    }\n}",
+     "python": "class Solution:\n    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:\n        # KMP: all starting positions of p in s\n        def find(p):\n            m = len(p)\n            fail = [0] * m\n            j = 0\n            for i in range(1, m):\n                while j and p[i] != p[j]:\n                    j = fail[j - 1]\n                if p[i] == p[j]:\n                    j += 1\n                fail[i] = j\n            pos = []\n            j = 0\n            for i, c in enumerate(s):\n                while j and c != p[j]:\n                    j = fail[j - 1]\n                if c == p[j]:\n                    j += 1\n                if j == m:\n                    pos.append(i - m + 1)\n                    j = fail[j - 1]\n            return pos\n\n        first, second = find(a), find(b)\n        res = []\n        for i in first:\n            # First start of b that is not too far left\n            t = bisect.bisect_left(second, i - k)\n            if t < len(second) and second[t] <= i + k:\n                res.append(i)\n        return res",
+     "javascript": "/**\n * @param {string} s\n * @param {string} a\n * @param {string} b\n * @param {number} k\n * @return {number[]}\n */\nvar beautifulIndices = function(s, a, b, k) {\n    // KMP: all starting positions of p in s\n    const find = (p) => {\n        const m = p.length;\n        const fail = new Array(m).fill(0);\n        for (let i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p[i] !== p[j]) j = fail[j - 1];\n            if (p[i] === p[j]) j++;\n            fail[i] = j;\n        }\n        const pos = [];\n        for (let i = 0, j = 0; i < s.length; i++) {\n            while (j > 0 && s[i] !== p[j]) j = fail[j - 1];\n            if (s[i] === p[j]) j++;\n            if (j === m) {\n                pos.push(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    };\n    const first = find(a);\n    const second = find(b);\n    const res = [];\n    for (const i of first) {\n        // First start of b that is not too far left\n        let lo = 0, hi = second.length;\n        while (lo < hi) {\n            const mid = (lo + hi) >> 1;\n            if (second[mid] < i - k) lo = mid + 1;\n            else hi = mid;\n        }\n        if (lo < second.length && second[lo] <= i + k) res.push(i);\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + |a| + |b| + n log n), for two linear searches and one binary search per start of `a`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + |a| + |b|) for the position lists and fallback tables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: KMP and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The starts of `a` are visited from left to right, so the left limit `i - k` never decreases. A start of `b` that is too far left for this `i` is also too far left for every later `i`. One pointer into `B` can therefore move forward only, with no binary search."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find `A` and `B` with KMP as before. Keep a pointer `p` at the start of `B`."
+  },
+  {
+   "type": "p5",
+   "text": "For each `i` in `A`, advance `p` while `B[p] < i - k`. Now `B[p]` is the smallest start of `b` that is not too far left. If it is also at most `i + k`, then `i` is beautiful. Otherwise every later value is even farther right, so no value works."
+  },
+  {
+   "type": "p5",
+   "text": "The pointer passes each element of `B` at most once, so matching the two lists takes linear time."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, `A = [16, 33]`, `B = [4, 18]` and `k = 15`. For `i = 16`, the left limit is 1, so `p` stays on 4. Since 4 is at most 31, 16 is kept. For `i = 33`, the left limit is 18, so `p` moves past 4 to 18. Since 18 is at most 48, 33 is kept."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Use KMP to list the starts of `a` and of `b`.",
+    "Set a pointer to the first start of `b`.",
+    "For each start `i` of `a`, skip values below `i - k`.",
+    "Keep `i` if the current value is at most `i + k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // KMP: all starting positions of p in s\n    vector<int> find(const string& s, const string& p) {\n        int m = p.size();\n        vector<int> fail(m, 0), pos;\n        for (int i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p[i] != p[j]) j = fail[j - 1];\n            if (p[i] == p[j]) j++;\n            fail[i] = j;\n        }\n        for (int i = 0, j = 0; i < (int)s.size(); i++) {\n            while (j > 0 && s[i] != p[j]) j = fail[j - 1];\n            if (s[i] == p[j]) j++;\n            if (j == m) {\n                pos.push_back(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    }\npublic:\n    vector<int> beautifulIndices(string s, string a, string b, int k) {\n        vector<int> A = find(s, a), B = find(s, b), res;\n        size_t p = 0;\n        for (int i : A) {\n            // Skip starts of b that are too far left for good\n            while (p < B.size() && B[p] < i - k) p++;\n            if (p < B.size() && B[p] <= i + k) res.push_back(i);\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] beautifulIndices(String s, String a, String b, int k) {\n        List<Integer> first = find(s, a);\n        List<Integer> second = find(s, b);\n        List<Integer> res = new ArrayList<>();\n        int p = 0;\n        for (int i : first) {\n            // Skip starts of b that are too far left for good\n            while (p < second.size() && second.get(p) < i - k) p++;\n            if (p < second.size() && second.get(p) <= i + k) res.add(i);\n        }\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    // KMP: all starting positions of p in s\n    private List<Integer> find(String s, String p) {\n        int m = p.length();\n        int[] fail = new int[m];\n        for (int i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p.charAt(i) != p.charAt(j)) j = fail[j - 1];\n            if (p.charAt(i) == p.charAt(j)) j++;\n            fail[i] = j;\n        }\n        List<Integer> pos = new ArrayList<>();\n        for (int i = 0, j = 0; i < s.length(); i++) {\n            while (j > 0 && s.charAt(i) != p.charAt(j)) j = fail[j - 1];\n            if (s.charAt(i) == p.charAt(j)) j++;\n            if (j == m) {\n                pos.add(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    }\n}",
+     "python": "class Solution:\n    def beautifulIndices(self, s: str, a: str, b: str, k: int) -> List[int]:\n        # KMP: all starting positions of p in s\n        def find(p):\n            m = len(p)\n            fail = [0] * m\n            j = 0\n            for i in range(1, m):\n                while j and p[i] != p[j]:\n                    j = fail[j - 1]\n                if p[i] == p[j]:\n                    j += 1\n                fail[i] = j\n            pos = []\n            j = 0\n            for i, c in enumerate(s):\n                while j and c != p[j]:\n                    j = fail[j - 1]\n                if c == p[j]:\n                    j += 1\n                if j == m:\n                    pos.append(i - m + 1)\n                    j = fail[j - 1]\n            return pos\n\n        first, second = find(a), find(b)\n        res = []\n        p = 0\n        for i in first:\n            # Skip starts of b that are too far left for good\n            while p < len(second) and second[p] < i - k:\n                p += 1\n            if p < len(second) and second[p] <= i + k:\n                res.append(i)\n        return res",
+     "javascript": "/**\n * @param {string} s\n * @param {string} a\n * @param {string} b\n * @param {number} k\n * @return {number[]}\n */\nvar beautifulIndices = function(s, a, b, k) {\n    // KMP: all starting positions of p in s\n    const find = (p) => {\n        const m = p.length;\n        const fail = new Array(m).fill(0);\n        for (let i = 1, j = 0; i < m; i++) {\n            while (j > 0 && p[i] !== p[j]) j = fail[j - 1];\n            if (p[i] === p[j]) j++;\n            fail[i] = j;\n        }\n        const pos = [];\n        for (let i = 0, j = 0; i < s.length; i++) {\n            while (j > 0 && s[i] !== p[j]) j = fail[j - 1];\n            if (s[i] === p[j]) j++;\n            if (j === m) {\n                pos.push(i - m + 1);\n                j = fail[j - 1];\n            }\n        }\n        return pos;\n    };\n    const first = find(a);\n    const second = find(b);\n    const res = [];\n    let p = 0;\n    for (const i of first) {\n        // Skip starts of b that are too far left for good\n        while (p < second.length && second[p] < i - k) p++;\n        if (p < second.length && second[p] <= i + k) res.push(i);\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + |a| + |b|), since both searches and the pointer walk are linear."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n + |a| + |b|) for the position lists and fallback tables."
+  }
+ ]
+}

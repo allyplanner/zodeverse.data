@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Rows Backwards"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a reversed row, the last value comes first, then the second to last, and so on. So if you read each original row from right to left and write the values down in that order, you get the answer. Rows never affect each other, so you can handle them one at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make a new row for each row of the matrix. For a row of length M, position j of the new row takes the value at position M - 1 - j of the old row. The `- 1` is there because indexes start at 0, so the last index is M - 1."
+  },
+  {
+   "type": "p5",
+   "text": "Take the matrix [[4, 6, 8], [3, 7, 9]]. For the first row, M = 3. New positions 0, 1, 2 read old positions 2, 1, 0, which gives [8, 6, 4]. The second row becomes [9, 7, 3] in the same way."
+  },
+  {
+   "type": "p5",
+   "text": "The original matrix stays unchanged. The cost is a second matrix of the same size."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty result matrix.",
+    "Take each row of the input in order.",
+    "Read the row from its last index down to 0.",
+    "Collect those values into a new row.",
+    "Add the new row to the result and return the result at the end."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> reverseRows(vector<vector<int>>& mat) {\n        vector<vector<int>> result;\n        for (const vector<int>& row : mat) {\n            // Build the row from last element to first\n            result.push_back(vector<int>(row.rbegin(), row.rend()));\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[][] reverseRows(int[][] mat) {\n        int[][] result = new int[mat.length][];\n        for (int i = 0; i < mat.length; i++) {\n            int m = mat[i].length;\n            result[i] = new int[m];\n            for (int j = 0; j < m; j++) {\n                // Mirror position in the old row\n                result[i][j] = mat[i][m - 1 - j];\n            }\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def reverseRows(self, mat: List[List[int]]) -> List[List[int]]:\n        # row[::-1] is a reversed copy of the row\n        return [row[::-1] for row in mat]",
+     "javascript": "/**\n * @param {number[][]} mat\n * @return {number[][]}\n */\nvar reverseRows = function(mat) {\n    const result = [];\n    for (const row of mat) {\n        const reversed = [];\n        // Read the row from right to left\n        for (let j = row.length - 1; j >= 0; j--) {\n            reversed.push(row[j]);\n        }\n        result.push(reversed);\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), because each of the N * M values is copied once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N * M), for the new matrix that holds the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Pointer Swap"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Reversing a row means the first and last values trade places, then the second and second to last, and so on inward. Each swap puts two values in their final positions. So you can reverse every row inside the original matrix, with no second matrix."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each row, set `left` to the first index and `right` to the last index. Swap the two values, then move `left` forward and `right` back. Stop when `left` is no longer smaller than `right`."
+  },
+  {
+   "type": "p5",
+   "text": "Take the row [28, 49, 42]. At first, left = 0 and right = 2. Swapping 28 and 42 gives [42, 49, 28]. Both pointers then move to index 1. The middle value 49 is already in place, so the loop stops."
+  },
+  {
+   "type": "p5",
+   "text": "In a row of even length, the pointers cross instead of meeting. The condition `left < right` handles both cases, and also a row with one value."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Take each row of the matrix.",
+    "Set `left = 0` and `right = M - 1`.",
+    "While `left < right`, swap the values at these two indexes.",
+    "After each swap, increase `left` and decrease `right`.",
+    "Return the same matrix."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> reverseRows(vector<vector<int>>& mat) {\n        for (vector<int>& row : mat) {\n            int left = 0, right = (int)row.size() - 1;\n            // Swap the two ends and move inward\n            while (left < right) {\n                swap(row[left], row[right]);\n                left++;\n                right--;\n            }\n        }\n        return mat;\n    }\n};",
+     "java": "class Solution {\n    public int[][] reverseRows(int[][] mat) {\n        for (int[] row : mat) {\n            int left = 0, right = row.length - 1;\n            // Swap the two ends and move inward\n            while (left < right) {\n                int temp = row[left];\n                row[left] = row[right];\n                row[right] = temp;\n                left++;\n                right--;\n            }\n        }\n        return mat;\n    }\n}",
+     "python": "class Solution:\n    def reverseRows(self, mat: List[List[int]]) -> List[List[int]]:\n        for row in mat:\n            left, right = 0, len(row) - 1\n            # Swap the two ends and move inward\n            while left < right:\n                row[left], row[right] = row[right], row[left]\n                left += 1\n                right -= 1\n        return mat",
+     "javascript": "/**\n * @param {number[][]} mat\n * @return {number[][]}\n */\nvar reverseRows = function(mat) {\n    for (const row of mat) {\n        let left = 0;\n        let right = row.length - 1;\n        // Swap the two ends and move inward\n        while (left < right) {\n            [row[left], row[right]] = [row[right], row[left]];\n            left++;\n            right--;\n        }\n    }\n    return mat;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), because each row takes about M / 2 swaps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, because the swaps happen inside the input matrix."
+  }
+ ]
+}

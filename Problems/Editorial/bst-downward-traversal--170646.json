@@ -1,0 +1,146 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Search Every Node"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is the sum of every node in the target's subtree, not counting the target itself. The simplest way to get it is to check nodes one by one until the target turns up, then add up everything under it. This works on any binary tree, so it does not use the BST ordering."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "\"Below\" means all descendants, on both the left and the right. In the sample with root 149859 and right child 611370, the right child counts."
+  },
+  {
+   "type": "p5",
+   "text": "First, walk the tree with your own stack until you pop a node equal to `target`. If the stack empties first, return -1. Then start a second walk from the target's children and add every value you pop. A leaf has no children, so its sum is 0."
+  },
+  {
+   "type": "p5",
+   "text": "Use a stack instead of recursion. A tree with close to a million nodes can be one long chain, which can overflow the call stack. The sum can also exceed 32 bits, so keep it in a 64-bit number."
+  },
+  {
+   "type": "p5",
+   "text": "Example: for root 149859 and target 149859, the first pop is the target. The second walk starts with 611370 and adds it, giving 611370. For target 25 in the first sample, all 8 nodes are checked, none match, and the answer is -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the root onto a stack.",
+    "Pop nodes and push their children until one equals `target`.",
+    "Return -1 if no node matches.",
+    "Push the matching node's children onto a new stack.",
+    "Pop each node, add its value, and push its children."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long bstDownwardSum(TreeNode* root, int target) {\n        vector<TreeNode*> stack{root};\n        TreeNode* found = nullptr;\n        // Find the target by checking any node\n        while (!stack.empty() && !found) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            if (!node) continue;\n            if (node->val == target) found = node;\n            stack.push_back(node->left);\n            stack.push_back(node->right);\n        }\n        if (!found) return -1;\n\n        // Sum all descendants\n        long long total = 0;\n        stack = {found->left, found->right};\n        while (!stack.empty()) {\n            TreeNode* node = stack.back();\n            stack.pop_back();\n            if (!node) continue;\n            total += node->val;\n            stack.push_back(node->left);\n            stack.push_back(node->right);\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long bstDownwardSum(TreeNode root, int target) {\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (root != null) stack.push(root);\n        TreeNode found = null;\n        // Find the target by checking any node\n        while (!stack.isEmpty() && found == null) {\n            TreeNode node = stack.pop();\n            if (node.val == target) found = node;\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        if (found == null) return -1;\n\n        // Sum all descendants\n        long total = 0;\n        stack.clear();\n        if (found.left != null) stack.push(found.left);\n        if (found.right != null) stack.push(found.right);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            total += node.val;\n            if (node.left != null) stack.push(node.left);\n            if (node.right != null) stack.push(node.right);\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def bstDownwardSum(self, root: Optional[TreeNode], target: int) -> int:\n        stack = [root]\n        found = None\n        # Find the target by checking any node\n        while stack and not found:\n            node = stack.pop()\n            if not node:\n                continue\n            if node.val == target:\n                found = node\n            stack.append(node.left)\n            stack.append(node.right)\n        if not found:\n            return -1\n\n        # Sum all descendants\n        total = 0\n        stack = [found.left, found.right]\n        while stack:\n            node = stack.pop()\n            if not node:\n                continue\n            total += node.val\n            stack.append(node.left)\n            stack.append(node.right)\n        return total",
+     "javascript": "var bstDownwardSum = function(root, target) {\n    let stack = [root];\n    let found = null;\n    // Find the target by checking any node\n    while (stack.length && !found) {\n        const node = stack.pop();\n        if (!node) continue;\n        if (node.val === target) found = node;\n        stack.push(node.left, node.right);\n    }\n    if (!found) return -1;\n\n    // Sum all descendants\n    let total = 0;\n    stack = [found.left, found.right];\n    while (stack.length) {\n        const node = stack.pop();\n        if (!node) continue;\n        total += node.val;\n        stack.push(node.left, node.right);\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is visited at most once by each walk."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the stacks in the worst case."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Follow BST Ordering"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In a BST, smaller values are on the left and larger values are on the right. One comparison tells you which side can hold the target, so the other side can be skipped. Once the target is found, every descendant must still be added, because each one is part of the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start at the root. If `target` is smaller than the current value, move left. If it is larger, move right. Stop when the values match or you fall off the tree. Falling off means the target is not present, so return -1. This search follows a single path and needs no stack."
+  },
+  {
+   "type": "p5",
+   "text": "If the node is found, sum its subtree with a stack, starting from its two children. The stack avoids deep recursion on a chain-shaped tree."
+  },
+  {
+   "type": "p5",
+   "text": "Example: in the first sample with target 25, start at 50 and go left to 30. Go left again to 20. Since 25 is larger than 20, go right. There is no node there, so return -1. Only 3 nodes were checked. In the sample with target 149859, the root matches at once, and adding its subtree below gives 611370."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `node` to the root.",
+    "While `node` exists and differs from `target`, move left or right.",
+    "Return -1 if `node` is empty.",
+    "Push the found node's children onto a stack.",
+    "Pop each node, add its value, and push its children."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long bstDownwardSum(TreeNode* root, int target) {\n        // BST search along one path\n        TreeNode* node = root;\n        while (node && node->val != target) {\n            node = target < node->val ? node->left : node->right;\n        }\n        if (!node) return -1;\n\n        // Sum all descendants\n        long long total = 0;\n        vector<TreeNode*> stack{node->left, node->right};\n        while (!stack.empty()) {\n            TreeNode* cur = stack.back();\n            stack.pop_back();\n            if (!cur) continue;\n            total += cur->val;\n            stack.push_back(cur->left);\n            stack.push_back(cur->right);\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public long bstDownwardSum(TreeNode root, int target) {\n        // BST search along one path\n        TreeNode node = root;\n        while (node != null && node.val != target) {\n            node = target < node.val ? node.left : node.right;\n        }\n        if (node == null) return -1;\n\n        // Sum all descendants\n        long total = 0;\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        if (node.left != null) stack.push(node.left);\n        if (node.right != null) stack.push(node.right);\n        while (!stack.isEmpty()) {\n            TreeNode cur = stack.pop();\n            total += cur.val;\n            if (cur.left != null) stack.push(cur.left);\n            if (cur.right != null) stack.push(cur.right);\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def bstDownwardSum(self, root: Optional[TreeNode], target: int) -> int:\n        # BST search along one path\n        node = root\n        while node and node.val != target:\n            node = node.left if target < node.val else node.right\n        if not node:\n            return -1\n\n        # Sum all descendants\n        total = 0\n        stack = [node.left, node.right]\n        while stack:\n            cur = stack.pop()\n            if not cur:\n                continue\n            total += cur.val\n            stack.append(cur.left)\n            stack.append(cur.right)\n        return total",
+     "javascript": "var bstDownwardSum = function(root, target) {\n    // BST search along one path\n    let node = root;\n    while (node && node.val !== target) {\n        node = target < node.val ? node.left : node.right;\n    }\n    if (!node) return -1;\n\n    // Sum all descendants\n    let total = 0;\n    const stack = [node.left, node.right];\n    while (stack.length) {\n        const cur = stack.pop();\n        if (!cur) continue;\n        total += cur.val;\n        stack.push(cur.left, cur.right);\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(h + k), where h is the tree height and k is the size of the target's subtree. This is O(n) at worst."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the summing stack, which is O(n) at worst."
+  }
+ ]
+}

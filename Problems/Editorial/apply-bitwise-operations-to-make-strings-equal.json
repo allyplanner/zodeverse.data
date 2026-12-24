@@ -1,0 +1,176 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Build the Target"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A single position holding a `1` can set any other bit to whatever we want, and it stays `1` while doing so. So we pick a position where the target needs a `1`, use it as a helper, and fix every other position one at a time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The operation turns the pair `(s[i], s[j])` into `(OR, XOR)`. Two cases are useful when the helper `p` holds a `1`:"
+  },
+  {
+   "type": "p5",
+   "text": "- To turn a `0` at `i` into `1`, apply it to `(i, p)`. The pair `(0, 1)` becomes `(1, 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "- To turn a `1` at `i` into `0`, apply it to `(p, i)`. The pair `(1, 1)` becomes `(1, 0)`."
+  },
+  {
+   "type": "p5",
+   "text": "In both cases the helper remains `1`."
+  },
+  {
+   "type": "p5",
+   "text": "First handle the strings without a `1`. The pair `(0, 0)` stays `(0, 0)`, so an all-zero `s` can never change. Also, no operation can remove the last `1`, because every possible result of a pair containing a `1` still contains a `1`. So if either string has no `1`, the answer is true only when both have none."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, let `p` be a position where `target` has a `1`. If `s[p]` is `0`, combine it with any position `q` that holds a `1`. Then fix all other positions. The helper ends as `1`, which is exactly what the target wants there."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"1010\"` and `target = \"0110\"`, we get `p = 1` and `q = 0`. Since `s[1]` is `0`, applying the operation to `(1, 0)` gives `1110`. Position 0 must become `0`, so applying it to `(1, 0)` again gives `0110`. Positions 2 and 3 already match, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the first `1` in `target` (`p`) and in `s` (`q`).",
+    "If either is missing, return true only if both are missing.",
+    "Set the helper position `p` to `1`.",
+    "For every other position that differs, flip it using the helper.",
+    "Compare the result with `target`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool makeStringsEqual(string s, string target) {\n        int p = target.find('1');\n        int q = s.find('1');\n        if (p < 0 || q < 0) return p < 0 && q < 0;\n\n        // Make the helper a 1: (0, 1) -> (1, 1)\n        s[p] = '1';\n\n        for (int i = 0; i < s.size(); i++) {\n            // Each flip is one operation with the helper, which stays 1\n            if (i != p && s[i] != target[i]) s[i] = target[i];\n        }\n        return s == target;\n    }\n};",
+     "java": "class Solution {\n    public boolean makeStringsEqual(String s, String target) {\n        int p = target.indexOf('1');\n        int q = s.indexOf('1');\n        if (p < 0 || q < 0) return p < 0 && q < 0;\n\n        char[] cur = s.toCharArray();\n        // Make the helper a 1: (0, 1) -> (1, 1)\n        cur[p] = '1';\n\n        for (int i = 0; i < cur.length; i++) {\n            // Each flip is one operation with the helper, which stays 1\n            if (i != p && cur[i] != target.charAt(i)) cur[i] = target.charAt(i);\n        }\n        return new String(cur).equals(target);\n    }\n}",
+     "python": "class Solution:\n    def makeStringsEqual(self, s: str, target: str) -> bool:\n        p = target.find('1')\n        q = s.find('1')\n        if p < 0 or q < 0:\n            return p < 0 and q < 0\n\n        cur = list(s)\n        # Make the helper a 1: (0, 1) -> (1, 1)\n        cur[p] = '1'\n\n        for i in range(len(cur)):\n            # Each flip is one operation with the helper, which stays 1\n            if i != p and cur[i] != target[i]:\n                cur[i] = target[i]\n        return ''.join(cur) == target",
+     "javascript": "/**\n * @param {string} s\n * @param {string} target\n * @return {boolean}\n */\nvar makeStringsEqual = function(s, target) {\n    const p = target.indexOf('1');\n    const q = s.indexOf('1');\n    if (p < 0 || q < 0) return p < 0 && q < 0;\n\n    const cur = s.split('');\n    // Make the helper a 1: (0, 1) -> (1, 1)\n    cur[p] = '1';\n\n    for (let i = 0; i < cur.length; i++) {\n        // Each flip is one operation with the helper, which stays 1\n        if (i !== p && cur[i] !== target[i]) cur[i] = target[i];\n    }\n    return cur.join('') === target;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each position is fixed with at most one operation."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for a changeable copy of `s`."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Check for a One"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We never need to perform the operations. A string with no `1` can never gain one, and a string with a `1` can never lose all of them. Any two strings that both contain a `1` can be turned into each other, so only this one property matters."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Look at what the operation does to each kind of pair:"
+  },
+  {
+   "type": "p5",
+   "text": "- `(0, 0)` becomes `(0, 0)`."
+  },
+  {
+   "type": "p5",
+   "text": "- `(0, 1)` and `(1, 0)` become `(1, 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "- `(1, 1)` becomes `(1, 0)`."
+  },
+  {
+   "type": "p5",
+   "text": "Zeros alone create nothing, and a pair with a `1` always keeps at least one `1`. So \"the string contains a `1`\" never changes. If `s` and `target` disagree on it, the answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "If both contain a `1`, pick a position where `target` has a `1` and make it `1` in `s`. It can then act as a helper: it turns any other `0` into `1`, or any other `1` into `0`, while staying `1` itself. So every such target is reachable."
+  },
+  {
+   "type": "p5",
+   "text": "If neither contains a `1`, both are all zeros of the same length, so they are already equal."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"11\"` and `target = \"00\"`, `s` contains a `1` but `target` does not, so the answer is false. For `s = \"1010\"` and `target = \"0110\"`, both contain a `1`, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Check whether `s` contains a `1`.",
+    "Check whether `target` contains a `1`.",
+    "Return true if both checks give the same result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool makeStringsEqual(string s, string target) {\n        // Having at least one 1 never changes\n        bool inS = s.find('1') != string::npos;\n        bool inTarget = target.find('1') != string::npos;\n        return inS == inTarget;\n    }\n};",
+     "java": "class Solution {\n    public boolean makeStringsEqual(String s, String target) {\n        // Having at least one 1 never changes\n        boolean inS = s.indexOf('1') >= 0;\n        boolean inTarget = target.indexOf('1') >= 0;\n        return inS == inTarget;\n    }\n}",
+     "python": "class Solution:\n    def makeStringsEqual(self, s: str, target: str) -> bool:\n        # Having at least one 1 never changes\n        return ('1' in s) == ('1' in target)",
+     "javascript": "/**\n * @param {string} s\n * @param {string} target\n * @return {boolean}\n */\nvar makeStringsEqual = function(s, target) {\n    // Having at least one 1 never changes\n    return s.includes('1') === target.includes('1');\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each string is scanned at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only two true or false values are kept."
+  }
+ ]
+}

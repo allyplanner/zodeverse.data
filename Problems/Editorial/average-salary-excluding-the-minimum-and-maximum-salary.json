@@ -1,0 +1,139 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and skip ends"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, the minimum is the first element and the maximum is the last. Every value between them is one we want to average. The values are unique, so there is exactly one minimum and one maximum to drop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort the salaries in increasing order. Add up every element except the first and the last. Then divide by `n - 2`, the number of salaries you added. The constraints give `n >= 3`, so you never divide by zero."
+  },
+  {
+   "type": "p5",
+   "text": "For `salary = [4000, 3000, 1000, 2000]`, sorting gives `[1000, 2000, 3000, 4000]`. Skip 1000 and 4000. The middle values sum to 2000 + 3000 = 5000. Two values remain, so the answer is 5000 / 2 = 2500."
+  },
+  {
+   "type": "p5",
+   "text": "Use floating-point division. The average can have a fractional part, such as 410547.5."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array in increasing order.",
+    "Add the elements from index 1 to index `n - 2`.",
+    "Divide the sum by `n - 2` using floating-point division."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double average(vector<int>& salary) {\n        sort(salary.begin(), salary.end());\n        int n = salary.size();\n        int sum = 0;\n        // Skip the smallest (first) and largest (last)\n        for (int i = 1; i < n - 1; i++) {\n            sum += salary[i];\n        }\n        return static_cast<double>(sum) / (n - 2);\n    }\n};",
+     "java": "class Solution {\n    public double average(int[] salary) {\n        Arrays.sort(salary);\n        int n = salary.length;\n        int sum = 0;\n        // Skip the smallest (first) and largest (last)\n        for (int i = 1; i < n - 1; i++) {\n            sum += salary[i];\n        }\n        return (double) sum / (n - 2);\n    }\n}",
+     "python": "class Solution:\n    def average(self, salary: List[int]) -> float:\n        salary.sort()\n        # Skip the smallest (first) and largest (last)\n        return sum(salary[1:-1]) / (len(salary) - 2)",
+     "javascript": "/**\n * @param {number[]} salary\n * @return {number}\n */\nvar average = function(salary) {\n    salary.sort((a, b) => a - b);\n    const n = salary.length;\n    let sum = 0;\n    // Skip the smallest (first) and largest (last)\n    for (let i = 1; i < n - 1; i++) {\n        sum += salary[i];\n    }\n    return sum / (n - 2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass that adds the values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case, for the sort's working memory."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: One pass tracking extremes"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We do not need the full order of the salaries. We only need their total, the smallest value and the largest value. Subtracting the two extremes from the total leaves exactly the sum of the other salaries."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the array once. Keep three running values: the sum, the minimum and the maximum. Update all three for each salary. At the end, compute `(sum - min - max) / (n - 2)`."
+  },
+  {
+   "type": "p5",
+   "text": "For `salary = [4000, 3000, 1000, 2000]`, start with the first value: sum, min and max are all 4000. After 3000, sum is 7000 and min is 3000. After 1000, sum is 8000 and min is 1000. After 2000, sum is 10000. The max stays 4000. The answer is (10000 - 1000 - 4000) / 2 = 2500."
+  },
+  {
+   "type": "p5",
+   "text": "The largest possible total is 100 × 10^6 = 10^8. This fits in a 32-bit integer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `sum` to 0, and set `lo` and `hi` to the first salary.",
+    "For each salary, add it to `sum`.",
+    "Update `lo` and `hi` with the same salary.",
+    "Return `(sum - lo - hi) / (n - 2)` using floating-point division."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double average(vector<int>& salary) {\n        int sum = 0;\n        int lo = salary[0], hi = salary[0];\n        for (int s : salary) {\n            sum += s;\n            lo = min(lo, s);\n            hi = max(hi, s);\n        }\n        // Remove both extremes from the total\n        return static_cast<double>(sum - lo - hi) / (salary.size() - 2);\n    }\n};",
+     "java": "class Solution {\n    public double average(int[] salary) {\n        int sum = 0;\n        int lo = salary[0], hi = salary[0];\n        for (int s : salary) {\n            sum += s;\n            lo = Math.min(lo, s);\n            hi = Math.max(hi, s);\n        }\n        // Remove both extremes from the total\n        return (double) (sum - lo - hi) / (salary.length - 2);\n    }\n}",
+     "python": "class Solution:\n    def average(self, salary: List[int]) -> float:\n        total = 0\n        lo = hi = salary[0]\n        for s in salary:\n            total += s\n            lo = min(lo, s)\n            hi = max(hi, s)\n        # Remove both extremes from the total\n        return (total - lo - hi) / (len(salary) - 2)",
+     "javascript": "/**\n * @param {number[]} salary\n * @return {number}\n */\nvar average = function(salary) {\n    let sum = 0;\n    let lo = salary[0], hi = salary[0];\n    for (const s of salary) {\n        sum += s;\n        lo = Math.min(lo, s);\n        hi = Math.max(hi, s);\n    }\n    // Remove both extremes from the total\n    return (sum - lo - hi) / (salary.length - 2);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each salary is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), because only three running values are stored."
+  }
+ ]
+}

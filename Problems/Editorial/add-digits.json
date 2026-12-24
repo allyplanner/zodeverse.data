@@ -1,0 +1,222 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate the digit sums"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says. A number with two or more digits is always larger than the sum of its digits, so each round makes it smaller and the process must end."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use two loops. The inner loop reads the digits of the current number: `num % 10` gives the last digit, and integer division by 10 removes it. Add each digit to a total."
+  },
+  {
+   "type": "p5",
+   "text": "The outer loop replaces the number with that total. It repeats while the number is 10 or more, because only then does it have more than one digit."
+  },
+  {
+   "type": "p5",
+   "text": "For num = 38, the first round adds 8 and 3 to get 11. The number 11 still has two digits, so the second round adds 1 and 1 to get 2. That is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "Even the largest inputs shrink very fast. For 2147483646, the digits add to 45, and then 4 + 5 gives 9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "While `num` is at least 10, start a total at 0.",
+    "Add the last digit of `num` to the total.",
+    "Remove that digit, and continue until no digits remain.",
+    "Set `num` to the total.",
+    "Return `num` once it is a single digit."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int addDigits(int num) {\n        while (num >= 10) {\n            int total = 0;\n            while (num > 0) {\n                total += num % 10;\n                num /= 10;\n            }\n            num = total;\n        }\n        return num;\n    }\n};",
+     "java": "class Solution {\n    public int addDigits(int num) {\n        while (num >= 10) {\n            int total = 0;\n            while (num > 0) {\n                total += num % 10;\n                num /= 10;\n            }\n            num = total;\n        }\n        return num;\n    }\n}",
+     "python": "class Solution:\n    def addDigits(self, num: int) -> int:\n        while num >= 10:\n            total = 0\n            while num > 0:\n                total += num % 10\n                num //= 10\n            num = total\n        return num",
+     "javascript": "/**\n * @param {number} num\n * @return {number}\n */\nvar addDigits = function(num) {\n    while (num >= 10) {\n        let total = 0;\n        while (num > 0) {\n            total += num % 10;\n            num = Math.floor(num / 10);\n        }\n        num = total;\n    }\n    return num;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log num), since the first round visits every digit and later rounds work on tiny numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Collapse while adding"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "You do not need to finish the whole sum before reducing it. Replacing part of a sum with the sum of its digits does not change the final result, so you can keep the total a single digit the whole time."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Read the digits once, adding each to a running total. The total was at most 9 and the new digit is at most 9, so the result is at most 18."
+  },
+  {
+   "type": "p5",
+   "text": "If it reaches 10 or more, it has the form 1x, and its digit sum is 1 + x. The value is 10 + x, so subtracting 9 gives exactly 1 + x. One subtraction replaces a whole extra round."
+  },
+  {
+   "type": "p5",
+   "text": "Why is early reduction safe? Turning a 10 into a 1 lowers a number by 9 for each such step. Digit summing always lowers a number by a multiple of 9, so the remainder after dividing by 9 never changes. A positive number also stays positive, and only one digit from 1 to 9 has a given remainder."
+  },
+  {
+   "type": "p5",
+   "text": "For num = 38, the digit 8 makes the total 8. Adding 3 gives 11, which is at least 10, so subtract 9 to get 2. No digits remain, so return 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start `total` at 0.",
+    "Add the last digit of `num` to `total`.",
+    "If `total` is at least 10, subtract 9.",
+    "Remove the last digit and repeat until `num` is 0.",
+    "Return `total`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int addDigits(int num) {\n        int total = 0;\n        while (num > 0) {\n            total += num % 10;\n            // same as summing the two digits of total\n            if (total >= 10) total -= 9;\n            num /= 10;\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int addDigits(int num) {\n        int total = 0;\n        while (num > 0) {\n            total += num % 10;\n            // same as summing the two digits of total\n            if (total >= 10) total -= 9;\n            num /= 10;\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def addDigits(self, num: int) -> int:\n        total = 0\n        while num > 0:\n            total += num % 10\n            # same as summing the two digits of total\n            if total >= 10:\n                total -= 9\n            num //= 10\n        return total",
+     "javascript": "/**\n * @param {number} num\n * @return {number}\n */\nvar addDigits = function(num) {\n    let total = 0;\n    while (num > 0) {\n        total += num % 10;\n        // same as summing the two digits of total\n        if (total >= 10) total -= 9;\n        num = Math.floor(num / 10);\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log num), one pass over the digits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the running total."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Digital root formula"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A number and the sum of its digits leave the same remainder when divided by 9. So the final digit can be computed from `num` directly, with no loop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The reason is that 10, 100, 1000 and so on are each 1 more than a multiple of 9. So in `38 = 3 * 10 + 8`, the part `3 * 10` leaves the same remainder as 3. The whole number behaves like 3 + 8. This holds in every round."
+  },
+  {
+   "type": "p5",
+   "text": "The answer for a positive number is a digit from 1 to 9. Taking `num % 9` almost works, but multiples of 9 give 0 when the answer should be 9. Shifting fixes this: `1 + (num - 1) % 9` maps remainders into the range 1 to 9."
+  },
+  {
+   "type": "p5",
+   "text": "Zero is the one special case. Its answer is 0, and the formula must not be applied to it, because remainders of negative numbers differ between languages."
+  },
+  {
+   "type": "p5",
+   "text": "For num = 38, `(38 - 1) % 9` is 1, so the answer is 2. For 2147483646, `2147483645 % 9` is 8, so the answer is 9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `num` is 0, return 0.",
+    "Subtract 1 from `num`.",
+    "Take the remainder after dividing by 9.",
+    "Add 1 and return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int addDigits(int num) {\n        if (num == 0) return 0;\n        // shift by 1 so multiples of 9 give 9\n        return 1 + (num - 1) % 9;\n    }\n};",
+     "java": "class Solution {\n    public int addDigits(int num) {\n        if (num == 0) return 0;\n        // shift by 1 so multiples of 9 give 9\n        return 1 + (num - 1) % 9;\n    }\n}",
+     "python": "class Solution:\n    def addDigits(self, num: int) -> int:\n        if num == 0:\n            return 0\n        # shift by 1 so multiples of 9 give 9\n        return 1 + (num - 1) % 9",
+     "javascript": "/**\n * @param {number} num\n * @return {number}\n */\nvar addDigits = function(num) {\n    if (num === 0) return 0;\n    // shift by 1 so multiples of 9 give 9\n    return 1 + (num - 1) % 9;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), no extra storage."
+  }
+ ]
+}

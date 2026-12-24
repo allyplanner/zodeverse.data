@@ -1,0 +1,214 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Every Operation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The matrix is at most 200 by 200 and there are at most 200 operations. That is small enough to do exactly what the statement says. Once every increment is applied, the maximum and its count can be read straight from the matrix."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Build an n by m grid of zeros. For each operation [a, b], add 1 to every cell in the first a rows and first b columns. Some sample tests give a or b larger than the matrix. Cells outside the matrix do not exist, so stop at n rows and m columns."
+  },
+  {
+   "type": "p5",
+   "text": "Then scan the grid once. Keep the largest value seen and how many cells hold it. A larger value resets the count to 1. An equal value adds 1 to it."
+  },
+  {
+   "type": "p5",
+   "text": "Take n = 3, m = 3 and operations [2, 2] and [3, 3]. The first adds 1 to the top-left 2 by 2 block. The second adds 1 to all nine cells. The rows become [2, 2, 1], [2, 2, 1] and [1, 1, 1]. The maximum is 2 and it appears 4 times."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an n by m grid filled with zeros.",
+    "For each operation, cap a at n and b at m.",
+    "Add 1 to every cell in that top-left block.",
+    "Scan the grid, tracking the maximum and its count.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxCount(int n, int m, int q, vector<vector<int>>& ops) {\n        vector<vector<int>> grid(n, vector<int>(m, 0));\n        for (auto& op : ops) {\n            // Apply the operation, staying inside the matrix\n            for (int i = 0; i < min(op[0], n); i++)\n                for (int j = 0; j < min(op[1], m); j++)\n                    grid[i][j]++;\n        }\n        int best = 0, count = 0;\n        for (auto& row : grid) {\n            for (int v : row) {\n                if (v > best) {\n                    best = v;\n                    count = 1;\n                } else if (v == best) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int maxCount(int n, int m, int q, int[][] ops) {\n        int[][] grid = new int[n][m];\n        for (int[] op : ops) {\n            // Apply the operation, staying inside the matrix\n            for (int i = 0; i < Math.min(op[0], n); i++)\n                for (int j = 0; j < Math.min(op[1], m); j++)\n                    grid[i][j]++;\n        }\n        int best = 0, count = 0;\n        for (int[] row : grid) {\n            for (int v : row) {\n                if (v > best) {\n                    best = v;\n                    count = 1;\n                } else if (v == best) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def maxCount(self, n: int, m: int, q: int, ops: List[List[int]]) -> int:\n        grid = [[0] * m for _ in range(n)]\n        for a, b in ops:\n            # Apply the operation, staying inside the matrix\n            for i in range(min(a, n)):\n                row = grid[i]\n                for j in range(min(b, m)):\n                    row[j] += 1\n        best = max(max(row) for row in grid)\n        return sum(row.count(best) for row in grid)",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {number} q\n * @param {number[][]} ops\n * @return {number}\n */\nvar maxCount = function(n, m, q, ops) {\n    const grid = Array.from({ length: n }, () => new Array(m).fill(0));\n    for (const [a, b] of ops) {\n        // Apply the operation, staying inside the matrix\n        for (let i = 0; i < Math.min(a, n); i++)\n            for (let j = 0; j < Math.min(b, m); j++)\n                grid[i][j]++;\n    }\n    let best = 0, count = 0;\n    for (const row of grid) {\n        for (const v of row) {\n            if (v > best) {\n                best = v;\n                count = 1;\n            } else if (v === best) {\n                count++;\n            }\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(q · n · m), since each operation may touch every cell."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n · m) for the grid."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Mark Corners, Then Accumulate"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every operation starts at the top-left cell, so its bottom-right corner describes it completely. A cell's final value is the number of corners at or below it and at or to the right of it. A 2D suffix sum computes that for all cells in one pass."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Instead of filling a whole block, add 1 only at the block's corner (a, b), using 1-based positions. Cap a at n and b at m, because cells outside the matrix do not exist."
+  },
+  {
+   "type": "p5",
+   "text": "Then visit the cells from bottom-right to top-left. Each cell adds the total below it and the total to its right. The area diagonally below and to the right is in both totals, so subtract it once. An extra row and column of zeros avoids boundary checks. Now each cell holds its final value, so track the maximum and its count during the same pass."
+  },
+  {
+   "type": "p5",
+   "text": "Take n = 3, m = 3 and operations [2, 2] and [3, 3]. Only positions (2, 2) and (3, 3) get a mark. Cell (3, 3) sums to 1. Cell (2, 2) sees both marks and sums to 2. So do (1, 1), (1, 2) and (2, 1). Cells in row 3 or column 3 see only one mark. The answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an (n + 2) by (m + 2) grid of zeros.",
+    "For each operation, add 1 at its capped corner.",
+    "Loop rows from n to 1 and columns from m to 1.",
+    "Add the below and right totals, then subtract the diagonal.",
+    "Track the maximum value and its count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxCount(int n, int m, int q, vector<vector<int>>& ops) {\n        vector<vector<int>> g(n + 2, vector<int>(m + 2, 0));\n        // Mark only the bottom-right corner of each block\n        for (auto& op : ops)\n            g[min(op[0], n)][min(op[1], m)]++;\n        int best = 0, count = 0;\n        // Suffix sums turn corner marks into cell values\n        for (int i = n; i >= 1; i--) {\n            for (int j = m; j >= 1; j--) {\n                g[i][j] += g[i + 1][j] + g[i][j + 1] - g[i + 1][j + 1];\n                if (g[i][j] > best) {\n                    best = g[i][j];\n                    count = 1;\n                } else if (g[i][j] == best) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int maxCount(int n, int m, int q, int[][] ops) {\n        int[][] g = new int[n + 2][m + 2];\n        // Mark only the bottom-right corner of each block\n        for (int[] op : ops)\n            g[Math.min(op[0], n)][Math.min(op[1], m)]++;\n        int best = 0, count = 0;\n        // Suffix sums turn corner marks into cell values\n        for (int i = n; i >= 1; i--) {\n            for (int j = m; j >= 1; j--) {\n                g[i][j] += g[i + 1][j] + g[i][j + 1] - g[i + 1][j + 1];\n                if (g[i][j] > best) {\n                    best = g[i][j];\n                    count = 1;\n                } else if (g[i][j] == best) {\n                    count++;\n                }\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def maxCount(self, n: int, m: int, q: int, ops: List[List[int]]) -> int:\n        g = [[0] * (m + 2) for _ in range(n + 2)]\n        # Mark only the bottom-right corner of each block\n        for a, b in ops:\n            g[min(a, n)][min(b, m)] += 1\n        best = count = 0\n        # Suffix sums turn corner marks into cell values\n        for i in range(n, 0, -1):\n            for j in range(m, 0, -1):\n                g[i][j] += g[i + 1][j] + g[i][j + 1] - g[i + 1][j + 1]\n                if g[i][j] > best:\n                    best = g[i][j]\n                    count = 1\n                elif g[i][j] == best:\n                    count += 1\n        return count",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {number} q\n * @param {number[][]} ops\n * @return {number}\n */\nvar maxCount = function(n, m, q, ops) {\n    const g = Array.from({ length: n + 2 }, () => new Array(m + 2).fill(0));\n    // Mark only the bottom-right corner of each block\n    for (const [a, b] of ops)\n        g[Math.min(a, n)][Math.min(b, m)]++;\n    let best = 0, count = 0;\n    // Suffix sums turn corner marks into cell values\n    for (let i = n; i >= 1; i--) {\n        for (let j = m; j >= 1; j--) {\n            g[i][j] += g[i + 1][j] + g[i][j + 1] - g[i + 1][j + 1];\n            if (g[i][j] > best) {\n                best = g[i][j];\n                count = 1;\n            } else if (g[i][j] === best) {\n                count++;\n            }\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(q + n · m), one mark per operation and one pass over the grid."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n · m) for the grid."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Intersect All Rectangles"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A cell gains at most 1 per operation, so no value can exceed q. The top-left cell is inside every block, so it reaches q. The maximum cells are therefore exactly the cells that lie inside all the blocks."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "All blocks share the same top-left corner. Their overlap is also a block starting there. Its height is the smallest a, and its width is the smallest b. The answer is the area of that overlap, so no grid is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Start with height = n and width = m. This also handles operations that reach past the matrix, since the overlap can never grow beyond these values. For each operation, shrink height to a if a is smaller, and shrink width to b if b is smaller."
+  },
+  {
+   "type": "p5",
+   "text": "Take n = 100, m = 2 and the single operation [80, 128]. Height drops from 100 to 80. Width stays 2, because 128 is larger. The answer is 80 · 2 = 160."
+  },
+  {
+   "type": "p5",
+   "text": "The height and width are minimized separately. They may come from different operations. For [2, 3] and [3, 1], the overlap is 2 rows by 1 column."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set height to n and width to m.",
+    "For each operation, set height to min(height, a).",
+    "For each operation, set width to min(width, b).",
+    "Return height times width."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxCount(int n, int m, int q, vector<vector<int>>& ops) {\n        int height = n, width = m;\n        // Shrink to the area shared by every operation\n        for (auto& op : ops) {\n            height = min(height, op[0]);\n            width = min(width, op[1]);\n        }\n        return height * width;\n    }\n};",
+     "java": "class Solution {\n    public int maxCount(int n, int m, int q, int[][] ops) {\n        int height = n, width = m;\n        // Shrink to the area shared by every operation\n        for (int[] op : ops) {\n            height = Math.min(height, op[0]);\n            width = Math.min(width, op[1]);\n        }\n        return height * width;\n    }\n}",
+     "python": "class Solution:\n    def maxCount(self, n: int, m: int, q: int, ops: List[List[int]]) -> int:\n        height, width = n, m\n        # Shrink to the area shared by every operation\n        for a, b in ops:\n            height = min(height, a)\n            width = min(width, b)\n        return height * width",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {number} q\n * @param {number[][]} ops\n * @return {number}\n */\nvar maxCount = function(n, m, q, ops) {\n    let height = n, width = m;\n    // Shrink to the area shared by every operation\n    for (const [a, b] of ops) {\n        height = Math.min(height, a);\n        width = Math.min(width, b);\n    }\n    return height * width;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(q), one look at each operation."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only two numbers are stored."
+  }
+ ]
+}

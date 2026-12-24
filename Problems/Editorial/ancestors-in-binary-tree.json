@@ -1,0 +1,235 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Walk Down From Root"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The ancestors are exactly the nodes on the path from the root to the target. You can follow that path one step at a time: at each node, ask which child's subtree holds the target, and go that way."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write a helper `contains(node)` that searches a whole subtree and says whether the target value is in it. First check the whole tree. If the target is missing, return an empty list."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise start at the root. While the current node is not the target, it must be an ancestor, so record it. Then move left if the left subtree contains the target, and move right if it does not."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample the target is 7. At node 1, the left subtree holds 7, so record 1 and move to 2. The left subtree of 2 holds 7, so record 2 and move to 4. Record 4 and move to 7. Now you stop."
+  },
+  {
+   "type": "p5",
+   "text": "The path was recorded from the top down: 1, 2, 4. The expected output lists the closest ancestor first, so reverse it to get 4, 2, 1."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple but wasteful. The same lower nodes are searched again at every step down."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return an empty list if the tree does not contain the target.",
+    "Start at the root.",
+    "While the current value is not the target, record it.",
+    "Move to the left child if its subtree contains the target, else to the right.",
+    "Reverse the recorded values and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // True if the subtree holds the target\n    bool contains(TreeNode* node, int target) {\n        if (!node) return false;\n        return node->val == target || contains(node->left, target) || contains(node->right, target);\n    }\npublic:\n    vector<int> getAncestors(TreeNode* root, int target) {\n        vector<int> path;\n        if (!contains(root, target)) return path;\n        TreeNode* node = root;\n        while (node->val != target) {\n            path.push_back(node->val);\n            node = contains(node->left, target) ? node->left : node->right;\n        }\n        reverse(path.begin(), path.end());\n        return path;\n    }\n};",
+     "java": "class Solution {\n    public int[] getAncestors(TreeNode root, int target) {\n        if (!contains(root, target)) return new int[0];\n        List<Integer> path = new ArrayList<>();\n        TreeNode node = root;\n        while (node.val != target) {\n            path.add(node.val);\n            node = contains(node.left, target) ? node.left : node.right;\n        }\n        // Closest ancestor goes first\n        int[] result = new int[path.size()];\n        for (int i = 0; i < result.length; i++) {\n            result[i] = path.get(result.length - 1 - i);\n        }\n        return result;\n    }\n\n    // True if the subtree holds the target\n    private boolean contains(TreeNode node, int target) {\n        if (node == null) return false;\n        return node.val == target || contains(node.left, target) || contains(node.right, target);\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def getAncestors(self, root: Optional[TreeNode], target: int) -> List[int]:\n        # A chain-shaped tree needs deep recursion\n        sys.setrecursionlimit(5000)\n\n        def contains(node):\n            if not node:\n                return False\n            return node.val == target or contains(node.left) or contains(node.right)\n\n        if not contains(root):\n            return []\n        path = []\n        node = root\n        while node.val != target:\n            path.append(node.val)\n            node = node.left if contains(node.left) else node.right\n        return path[::-1]",
+     "javascript": "var getAncestors = function(root, target) {\n    // True if the subtree holds the target\n    const contains = (node) => {\n        if (!node) return false;\n        return node.val === target || contains(node.left) || contains(node.right);\n    };\n\n    if (!contains(root)) return [];\n    const path = [];\n    let node = root;\n    while (node.val !== target) {\n        path.push(node.val);\n        node = contains(node.left) ? node.left : node.right;\n    }\n    return path.reverse();\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n * h), where h is the tree height, since each step down may search a large subtree. This is O(n²) for a chain."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h) for the recursion and the path."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Store Parent Links"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A tree node does not know its parent. If you save each node's parent while searching, you can start at the target and climb straight up to the root. No subtree is searched twice."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Traverse the tree with your own stack. Each time you see a child, store `parent[child] = node`. Stop as soon as you pop a node whose value is the target."
+  },
+  {
+   "type": "p5",
+   "text": "Push the right child before the left child, so that the left side is visited first."
+  },
+  {
+   "type": "p5",
+   "text": "Then follow the parent links upward from the found node, adding each parent's value. This produces the closest ancestor first, which is the order we need. If the stack empties without finding the target, return an empty list."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the search visits 1, 2, 4, 7. By then it has stored 7 → 4, 4 → 2 and 2 → 1. Climbing from 7 gives 4, then 2, then 1. Node 1 has no parent, so the climb ends."
+  },
+  {
+   "type": "p5",
+   "text": "The links are keyed by the node itself, not by its value."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put the root on a stack.",
+    "Pop a node and stop if it holds the target.",
+    "Otherwise record it as the parent of its children and push them.",
+    "From the found node, follow parent links to the root.",
+    "Collect each parent's value on the way."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> getAncestors(TreeNode* root, int target) {\n        unordered_map<TreeNode*, TreeNode*> parent;\n        stack<TreeNode*> st;\n        st.push(root);\n        vector<int> result;\n        while (!st.empty()) {\n            TreeNode* node = st.top();\n            st.pop();\n            if (node->val == target) {\n                // Climb from the target to the root\n                while (parent.count(node)) {\n                    node = parent[node];\n                    result.push_back(node->val);\n                }\n                break;\n            }\n            // Right first, so left is popped first\n            for (TreeNode* child : {node->right, node->left}) {\n                if (child) {\n                    parent[child] = node;\n                    st.push(child);\n                }\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] getAncestors(TreeNode root, int target) {\n        Map<TreeNode, TreeNode> parent = new HashMap<>();\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        stack.push(root);\n        List<Integer> path = new ArrayList<>();\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            if (node.val == target) {\n                // Climb from the target to the root\n                while (parent.containsKey(node)) {\n                    node = parent.get(node);\n                    path.add(node.val);\n                }\n                break;\n            }\n            // Right first, so left is popped first\n            if (node.right != null) {\n                parent.put(node.right, node);\n                stack.push(node.right);\n            }\n            if (node.left != null) {\n                parent.put(node.left, node);\n                stack.push(node.left);\n            }\n        }\n        return path.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def getAncestors(self, root: Optional[TreeNode], target: int) -> List[int]:\n        parent = {}\n        stack = [root]\n        result = []\n        while stack:\n            node = stack.pop()\n            if node.val == target:\n                # Climb from the target to the root\n                while node in parent:\n                    node = parent[node]\n                    result.append(node.val)\n                break\n            # Right first, so left is popped first\n            for child in (node.right, node.left):\n                if child:\n                    parent[child] = node\n                    stack.append(child)\n        return result",
+     "javascript": "var getAncestors = function(root, target) {\n    const parent = new Map();\n    const stack = [root];\n    const result = [];\n    while (stack.length > 0) {\n        let node = stack.pop();\n        if (node.val === target) {\n            // Climb from the target to the root\n            while (parent.has(node)) {\n                node = parent.get(node);\n                result.push(node.val);\n            }\n            break;\n        }\n        // Right first, so left is popped first\n        for (const child of [node.right, node.left]) {\n            if (child) {\n                parent.set(child, node);\n                stack.push(child);\n            }\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is visited at most once and the climb is at most n steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the parent map and the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Recursive DFS Backtracking"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A node is an ancestor exactly when the target is somewhere below it. A recursive search learns this as its calls return. So each call only has to report \"found or not\", and every node above the target adds itself on the way back up."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Define `find(node)`. It returns false for an empty node. It returns true if the node holds the target, without adding it, because a node is not its own ancestor."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise it searches the left child, and searches the right child only if the left side fails. If either search returns true, add the current value and return true."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the calls go down 1, 2, 4, 7. The call on 7 returns true. Node 4 adds itself, then node 2, then node 1. The list is already 4, 2, 1, so no reversing is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Branches without the target return false and add nothing. If the target is missing, or is the root, the list stays empty."
+  },
+  {
+   "type": "p5",
+   "text": "No parent map is needed. The recursion stack already remembers the path."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false for an empty node.",
+    "Return true if the node holds the target.",
+    "Search the left subtree, then the right one if needed.",
+    "If either found it, add this node's value and return true.",
+    "Return the collected list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    // Returns true if the target is in this subtree\n    bool find(TreeNode* node, int target, vector<int>& result) {\n        if (!node) return false;\n        if (node->val == target) return true;\n        if (find(node->left, target, result) || find(node->right, target, result)) {\n            result.push_back(node->val);\n            return true;\n        }\n        return false;\n    }\npublic:\n    vector<int> getAncestors(TreeNode* root, int target) {\n        vector<int> result;\n        find(root, target, result);\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] getAncestors(TreeNode root, int target) {\n        List<Integer> path = new ArrayList<>();\n        find(root, target, path);\n        return path.stream().mapToInt(Integer::intValue).toArray();\n    }\n\n    // Returns true if the target is in this subtree\n    private boolean find(TreeNode node, int target, List<Integer> path) {\n        if (node == null) return false;\n        if (node.val == target) return true;\n        if (find(node.left, target, path) || find(node.right, target, path)) {\n            path.add(node.val);\n            return true;\n        }\n        return false;\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def getAncestors(self, root: Optional[TreeNode], target: int) -> List[int]:\n        # A chain-shaped tree needs deep recursion\n        sys.setrecursionlimit(5000)\n        result = []\n\n        # Returns True if the target is in this subtree\n        def find(node):\n            if not node:\n                return False\n            if node.val == target:\n                return True\n            if find(node.left) or find(node.right):\n                result.append(node.val)\n                return True\n            return False\n\n        find(root)\n        return result",
+     "javascript": "var getAncestors = function(root, target) {\n    const result = [];\n\n    // Returns true if the target is in this subtree\n    const find = (node) => {\n        if (!node) return false;\n        if (node.val === target) return true;\n        if (find(node.left) || find(node.right)) {\n            result.push(node.val);\n            return true;\n        }\n        return false;\n    };\n\n    find(root);\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is visited at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h) for the recursion stack, where h is the tree height. The returned list is also at most h long."
+  }
+ ]
+}

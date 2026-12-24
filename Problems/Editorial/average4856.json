@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sum Every Prefix Again"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The average of a prefix is its sum divided by its length. The prefix ending at index `i` has length `i + 1`. So we can handle each index on its own by adding up its prefix from the start."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For each index `i`, add `arr[0]` through `arr[i]`, then divide by `i + 1`. The output holds integers, so use integer division, which drops any fractional part."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [10, 20, 30, 40, 50]`, index 0 gives 10 / 1 = 10. Index 1 gives (10 + 20) / 2 = 15. Index 2 gives (10 + 20 + 30) / 3 = 20. Continuing this way gives `[10, 15, 20, 25, 30]`."
+  },
+  {
+   "type": "p5",
+   "text": "A sum can reach 100,000 × 1,000,000 = 10^11. This is too large for a 32-bit integer, so keep it in a 64-bit type where the language has fixed-size integers."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct but slow for large arrays, because the same elements are added again and again."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a result array with the same length as `arr`.",
+    "For each index `i`, start a sum at 0.",
+    "Add every element from index 0 to `i`.",
+    "Store the sum divided by `i + 1`.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> averageOfPrefix(vector<int>& arr) {\n        int n = arr.size();\n        vector<int> result(n);\n        for (int i = 0; i < n; i++) {\n            long long sum = 0;\n            // Add up the whole prefix\n            for (int j = 0; j <= i; j++) {\n                sum += arr[j];\n            }\n            result[i] = sum / (i + 1);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] averageOfPrefix(int[] arr) {\n        int n = arr.length;\n        int[] result = new int[n];\n        for (int i = 0; i < n; i++) {\n            long sum = 0;\n            // Add up the whole prefix\n            for (int j = 0; j <= i; j++) {\n                sum += arr[j];\n            }\n            result[i] = (int) (sum / (i + 1));\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def averageOfPrefix(self, arr: List[int]) -> List[int]:\n        result = []\n        for i in range(len(arr)):\n            # Add up the whole prefix\n            total = sum(arr[:i + 1])\n            result.append(total // (i + 1))\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar averageOfPrefix = function(arr) {\n    const result = new Array(arr.length);\n    for (let i = 0; i < arr.length; i++) {\n        let sum = 0;\n        // Add up the whole prefix\n        for (let j = 0; j <= i; j++) {\n            sum += arr[j];\n        }\n        result[i] = Math.floor(sum / (i + 1));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because the prefixes contain 1 + 2 + ... + n elements in total."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Keep a Running Sum"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The prefix at index `i` is the previous prefix plus one new element, `arr[i]`. So its sum is the previous sum plus `arr[i]`. We never need to add the older elements again."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk through the array once and keep one variable, `sum`. At each index, add the current element to it. Then `sum` is exactly the total of the current prefix, so divide it by `i + 1`."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [10, 20, 30, 40, 50]`, the running sum becomes 10, 30, 60, 100, 150. Dividing these by 1, 2, 3, 4, 5 gives `[10, 15, 20, 25, 30]`."
+  },
+  {
+   "type": "p5",
+   "text": "Keep the exact sum, not the previous average. An average has already lost its fractional part, so building on it can give wrong answers. For `[1, 2, 3]`, the second average is stored as 1. Rebuilding from it gives (1 × 2 + 3) / 3 = 1, but the true answer is 6 / 3 = 2."
+  },
+  {
+   "type": "p5",
+   "text": "The sum can reach 10^11, so it still needs a 64-bit type where integers have a fixed size."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create a result array with the same length as `arr`.",
+    "Start `sum` at 0.",
+    "For each index `i`, add `arr[i]` to `sum`.",
+    "Store `sum` divided by `i + 1`, using integer division.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> averageOfPrefix(vector<int>& arr) {\n        int n = arr.size();\n        vector<int> result(n);\n        long long sum = 0;\n        for (int i = 0; i < n; i++) {\n            // Extend the prefix by one element\n            sum += arr[i];\n            result[i] = sum / (i + 1);\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] averageOfPrefix(int[] arr) {\n        int n = arr.length;\n        int[] result = new int[n];\n        long sum = 0;\n        for (int i = 0; i < n; i++) {\n            // Extend the prefix by one element\n            sum += arr[i];\n            result[i] = (int) (sum / (i + 1));\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def averageOfPrefix(self, arr: List[int]) -> List[int]:\n        result = []\n        total = 0\n        for i, value in enumerate(arr):\n            # Extend the prefix by one element\n            total += value\n            result.append(total // (i + 1))\n        return result",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar averageOfPrefix = function(arr) {\n    const result = new Array(arr.length);\n    let sum = 0;\n    for (let i = 0; i < arr.length; i++) {\n        // Extend the prefix by one element\n        sum += arr[i];\n        result[i] = Math.floor(sum / (i + 1));\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each element is added once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the output array."
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort the Remainders"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Only the remainder of each number mod k matters. A pair works when its two remainders are both 0, or when they add up to exactly k. After sorting the remainders, the partners sit in predictable places."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "An odd-length array can never be split into pairs."
+  },
+  {
+   "type": "p5",
+   "text": "Remainder 0 can only pair with remainder 0, so the number of zeros must be even. After sorting, the zeros are at the front."
+  },
+  {
+   "type": "p5",
+   "text": "In the rest, the smallest remainder needs a large partner: k minus itself. So pair the two ends and move inward. Every pair must add up to k. If one does not, some remainder has no matching number of partners."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [9, 5, 7, 3] and k = 6, the remainders are [3, 5, 1, 3]. Sorted, they are [1, 3, 3, 5]. There are no zeros. The ends give 1 + 5 = 6, and the middle gives 3 + 3 = 6. The answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return false if the length is odd.",
+    "Replace each number with its remainder mod k, then sort.",
+    "Count the zeros and return false if that count is odd.",
+    "Use two pointers on the non-zero part, moving inward.",
+    "Return false if any pair does not sum to k."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canPairDivisible(vector<int>& nums, int k) {\n        int n = nums.size();\n        if (n % 2 != 0) return false;\n        vector<int> rem;\n        for (int x : nums) rem.push_back(x % k);\n        sort(rem.begin(), rem.end());\n        int zeros = 0;\n        while (zeros < n && rem[zeros] == 0) zeros++;\n        if (zeros % 2 != 0) return false;\n        // Non-zero remainders must mirror each other\n        for (int i = zeros, j = n - 1; i < j; i++, j--) {\n            if (rem[i] + rem[j] != k) return false;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canPairDivisible(int[] nums, int k) {\n        int n = nums.length;\n        if (n % 2 != 0) return false;\n        int[] rem = new int[n];\n        for (int i = 0; i < n; i++) rem[i] = nums[i] % k;\n        Arrays.sort(rem);\n        int zeros = 0;\n        while (zeros < n && rem[zeros] == 0) zeros++;\n        if (zeros % 2 != 0) return false;\n        // Non-zero remainders must mirror each other\n        for (int i = zeros, j = n - 1; i < j; i++, j--) {\n            if (rem[i] + rem[j] != k) return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canPairDivisible(self, nums: List[int], k: int) -> bool:\n        n = len(nums)\n        if n % 2 != 0:\n            return False\n        rem = sorted(x % k for x in nums)\n        zeros = rem.count(0)\n        if zeros % 2 != 0:\n            return False\n        # Non-zero remainders must mirror each other\n        i, j = zeros, n - 1\n        while i < j:\n            if rem[i] + rem[j] != k:\n                return False\n            i += 1\n            j -= 1\n        return True",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {boolean}\n */\nvar canPairDivisible = function(nums, k) {\n    const n = nums.length;\n    if (n % 2 !== 0) return false;\n    const rem = Int32Array.from(nums, x => x % k).sort();\n    let zeros = 0;\n    while (zeros < n && rem[zeros] === 0) zeros++;\n    if (zeros % 2 !== 0) return false;\n    // Non-zero remainders must mirror each other\n    for (let i = zeros, j = n - 1; i < j; i++, j--) {\n        if (rem[i] + rem[j] !== k) return false;\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because of sorting."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the remainders."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Each Remainder"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Sorting is not needed, because only the number of times each remainder appears matters. Every number with remainder r needs its own partner with remainder k - r. So those two counts must be equal."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array of size k and count each remainder."
+  },
+  {
+   "type": "p5",
+   "text": "Two cases pair with themselves. Remainder 0 needs another 0. When k is even, remainder k/2 needs another k/2. Both counts must be even."
+  },
+  {
+   "type": "p5",
+   "text": "Every other remainder r, with 0 < r < k/2, must appear exactly as often as k - r. If all checks pass, the pairs can be formed group by group. This also rejects odd-length arrays, since every passing group has an even total size."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [9, 5, 7, 3] and k = 6, the counts are: remainder 1 once, 3 twice, 5 once. Remainder 0 appears zero times, which is even. Remainders 1 and 5 match, 2 and 4 are both zero, and 3 appears an even number of times. The answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "For [4, 4, 4] and k = 4, remainder 0 appears three times, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count how often each remainder mod k appears.",
+    "Check that the count of remainder 0 is even.",
+    "For each r from 1 up to k/2, find its partner k - r.",
+    "If r equals its partner, its count must be even.",
+    "Otherwise the two counts must be equal."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canPairDivisible(vector<int>& nums, int k) {\n        vector<int> count(k, 0);\n        for (int x : nums) count[x % k]++;\n        if (count[0] % 2 != 0) return false;\n        for (int r = 1; r <= k / 2; r++) {\n            // The middle remainder pairs with itself\n            if (r == k - r) {\n                if (count[r] % 2 != 0) return false;\n            } else if (count[r] != count[k - r]) {\n                return false;\n            }\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canPairDivisible(int[] nums, int k) {\n        int[] count = new int[k];\n        for (int x : nums) count[x % k]++;\n        if (count[0] % 2 != 0) return false;\n        for (int r = 1; r <= k / 2; r++) {\n            // The middle remainder pairs with itself\n            if (r == k - r) {\n                if (count[r] % 2 != 0) return false;\n            } else if (count[r] != count[k - r]) {\n                return false;\n            }\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canPairDivisible(self, nums: List[int], k: int) -> bool:\n        count = [0] * k\n        for x in nums:\n            count[x % k] += 1\n        if count[0] % 2 != 0:\n            return False\n        for r in range(1, k // 2 + 1):\n            # The middle remainder pairs with itself\n            if r == k - r:\n                if count[r] % 2 != 0:\n                    return False\n            elif count[r] != count[k - r]:\n                return False\n        return True",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {boolean}\n */\nvar canPairDivisible = function(nums, k) {\n    const count = new Array(k).fill(0);\n    for (const x of nums) count[x % k]++;\n    if (count[0] % 2 !== 0) return false;\n    for (let r = 1; r <= Math.floor(k / 2); r++) {\n        // The middle remainder pairs with itself\n        if (r === k - r) {\n            if (count[r] % 2 !== 0) return false;\n        } else if (count[r] !== count[k - r]) {\n            return false;\n        }\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k), one pass over the array and one over half the remainders."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k) for the counts."
+  }
+ ]
+}

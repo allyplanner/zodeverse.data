@@ -1,0 +1,235 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Delete and Recount"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "There are only a few things you can do: remove nothing, or remove one character. Removing any copy of the same letter leaves the same counts, so you only need to try one copy of each distinct letter. That is at most 26 tries."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write a helper that counts the letters of a string and checks that every letter that appears has the same count. A letter with count 0 is not in the string, so ignore it."
+  },
+  {
+   "type": "p5",
+   "text": "First run the helper on `s` itself, because removing nothing is allowed. Then, for each distinct letter, build a copy of `s` without one occurrence of it and run the helper on that copy."
+  },
+  {
+   "type": "p5",
+   "text": "Trying every position would also be correct. But it means up to 100,000 copies of a string of length 100,000, which is far too slow. Skipping repeated letters avoids this."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `s = \"xyyz\"` has counts x=1, y=2, z=1, which are not equal. Removing `x` gives `\"yyz\"` with counts 2 and 1. Removing one `y` gives `\"xyz\"` with counts 1, 1, 1. They match, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write a helper that checks whether all letters present have equal counts.",
+    "Return true if `s` already passes.",
+    "For each distinct letter, delete its first occurrence from a copy of `s`.",
+    "Return true if any copy passes.",
+    "Otherwise return false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canEqualFrequencies(string s) {\n        if (isEqual(s)) return true;\n        for (char c = 'a'; c <= 'z'; c++) {\n            size_t i = s.find(c);\n            if (i == string::npos) continue;\n            // Remove one copy of c and recount\n            string t = s;\n            t.erase(i, 1);\n            if (isEqual(t)) return true;\n        }\n        return false;\n    }\n\nprivate:\n    bool isEqual(const string& t) {\n        int count[26] = {0};\n        for (char c : t) count[c - 'a']++;\n        int target = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            if (target == 0) target = x;\n            else if (x != target) return false;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canEqualFrequencies(String s) {\n        if (isEqual(s)) return true;\n        for (char c = 'a'; c <= 'z'; c++) {\n            int i = s.indexOf(c);\n            if (i < 0) continue;\n            // Remove one copy of c and recount\n            String t = s.substring(0, i) + s.substring(i + 1);\n            if (isEqual(t)) return true;\n        }\n        return false;\n    }\n\n    private boolean isEqual(String t) {\n        int[] count = new int[26];\n        for (int i = 0; i < t.length(); i++) count[t.charAt(i) - 'a']++;\n        int target = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            if (target == 0) target = x;\n            else if (x != target) return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canEqualFrequencies(self, s: str) -> bool:\n        def is_equal(t):\n            return len(set(collections.Counter(t).values())) <= 1\n\n        if is_equal(s):\n            return True\n        for c in set(s):\n            # Remove one copy of c and recount\n            i = s.index(c)\n            if is_equal(s[:i] + s[i + 1:]):\n                return True\n        return False",
+     "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar canEqualFrequencies = function(s) {\n    const isEqual = (t) => {\n        const count = new Array(26).fill(0);\n        for (let i = 0; i < t.length; i++) count[t.charCodeAt(i) - 97]++;\n        return new Set(count.filter(x => x > 0)).size <= 1;\n    };\n\n    if (isEqual(s)) return true;\n    for (const c of new Set(s)) {\n        // Remove one copy of c and recount\n        const i = s.indexOf(c);\n        if (isEqual(s.slice(0, i) + s.slice(i + 1))) return true;\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(26·n), since at most 27 strings of length up to n are built and counted."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the temporary copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Adjust the Counts"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer depends only on how many times each letter appears, not on where it appears. Removing one character just lowers one count by 1. So you can count once and simulate each removal on the 26 counts, without building any new string."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Count every letter of `s` into an array of size 26. Write a helper that checks whether all non-zero counts are equal."
+  },
+  {
+   "type": "p5",
+   "text": "Check the original counts first. Then go through the 26 letters. For each letter that is present, subtract 1, run the check, and add the 1 back. Restoring the count matters, because each try must start from the original string."
+  },
+  {
+   "type": "p5",
+   "text": "If a count drops to 0, that letter has left the string. The helper already ignores zeros, so this case needs no extra code."
+  },
+  {
+   "type": "p5",
+   "text": "Example: for `s = \"xxxxyyzz\"` the counts are x=4, y=2, z=2. Lowering x gives 3, 2, 2. Lowering y gives 4, 1, 2. Lowering z gives 4, 2, 1. None of these are all equal, and neither is the original, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count each letter once.",
+    "Return true if the non-zero counts are already equal.",
+    "For each present letter, lower its count by 1.",
+    "Return true if the check passes, else restore the count.",
+    "Return false after all letters fail."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canEqualFrequencies(string s) {\n        vector<int> count(26, 0);\n        for (char c : s) count[c - 'a']++;\n        if (isEqual(count)) return true;\n        for (int i = 0; i < 26; i++) {\n            if (count[i] == 0) continue;\n            count[i]--;  // simulate one removal\n            if (isEqual(count)) return true;\n            count[i]++;  // restore\n        }\n        return false;\n    }\n\nprivate:\n    bool isEqual(const vector<int>& count) {\n        int target = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            if (target == 0) target = x;\n            else if (x != target) return false;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canEqualFrequencies(String s) {\n        int[] count = new int[26];\n        for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;\n        if (isEqual(count)) return true;\n        for (int i = 0; i < 26; i++) {\n            if (count[i] == 0) continue;\n            count[i]--;  // simulate one removal\n            if (isEqual(count)) return true;\n            count[i]++;  // restore\n        }\n        return false;\n    }\n\n    private boolean isEqual(int[] count) {\n        int target = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            if (target == 0) target = x;\n            else if (x != target) return false;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canEqualFrequencies(self, s: str) -> bool:\n        count = collections.Counter(s)\n\n        def is_equal():\n            return len({x for x in count.values() if x > 0}) <= 1\n\n        if is_equal():\n            return True\n        for c in count:\n            count[c] -= 1  # simulate one removal\n            if is_equal():\n                return True\n            count[c] += 1  # restore\n        return False",
+     "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar canEqualFrequencies = function(s) {\n    const count = new Array(26).fill(0);\n    for (let i = 0; i < s.length; i++) count[s.charCodeAt(i) - 97]++;\n\n    const isEqual = () => new Set(count.filter(x => x > 0)).size <= 1;\n\n    if (isEqual()) return true;\n    for (let i = 0; i < 26; i++) {\n        if (count[i] === 0) continue;\n        count[i]--;  // simulate one removal\n        if (isEqual()) return true;\n        count[i]++;  // restore\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + 26²), one pass to count, then at most 27 checks of 26 counts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only 26 counts."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Analyze Smallest and Largest"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "One removal changes only one letter's count. All the other letters keep their counts, so those must already be equal. This means a valid string has at most two different counts, and you can decide the answer directly without trying any removal."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Among the letters present, find the smallest count `lo` and the largest count `hi`. Let `a` be the number of letters with count `lo`, `b` the number with count `hi`, and `k` the number of distinct letters."
+  },
+  {
+   "type": "p5",
+   "text": "If `lo == hi`, everything is already equal. If `a + b < k`, there is a third count, so the answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "With exactly two counts, only two removals can work:"
+  },
+  {
+   "type": "p5",
+   "text": "1. One letter appears once (`lo == 1` and `a == 1`). Removing it makes that letter disappear, leaving only `hi`."
+  },
+  {
+   "type": "p5",
+   "text": "2. One letter is exactly one above the rest (`hi == lo + 1` and `b == 1`). Removing one copy brings it down to `lo`."
+  },
+  {
+   "type": "p5",
+   "text": "Nothing else works. A removal can only fix one odd letter, either by erasing it completely or by lowering it to match the others."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `\"xyyz\"` has counts 1, 2, 1, so `lo = 1`, `hi = 2`, `a = 2`, `b = 1`. The second rule applies: true. For `\"xxxxyyzz\"`, `lo = 2`, `hi = 4`, `b = 1`. Here `lo` is not 1 and `hi` is not `lo + 1`: false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count each letter and keep the non-zero counts.",
+    "Find `lo`, `hi`, and how many letters have each.",
+    "Return true if `lo == hi`.",
+    "Return false if some count is neither `lo` nor `hi`.",
+    "Return true only if one of the two removal rules holds."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canEqualFrequencies(string s) {\n        int count[26] = {0};\n        for (char c : s) count[c - 'a']++;\n\n        vector<int> f;\n        for (int x : count)\n            if (x > 0) f.push_back(x);\n\n        int lo = *min_element(f.begin(), f.end());\n        int hi = *max_element(f.begin(), f.end());\n        if (lo == hi) return true;\n\n        int a = std::count(f.begin(), f.end(), lo);\n        int b = std::count(f.begin(), f.end(), hi);\n        if (a + b < (int)f.size()) return false;  // a third count exists\n\n        // Erase a lone single letter, or lower the one larger letter\n        return (lo == 1 && a == 1) || (hi == lo + 1 && b == 1);\n    }\n};",
+     "java": "class Solution {\n    public boolean canEqualFrequencies(String s) {\n        int[] count = new int[26];\n        for (int i = 0; i < s.length(); i++) count[s.charAt(i) - 'a']++;\n\n        int lo = Integer.MAX_VALUE, hi = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            lo = Math.min(lo, x);\n            hi = Math.max(hi, x);\n        }\n        if (lo == hi) return true;\n\n        int a = 0, b = 0;\n        for (int x : count) {\n            if (x == 0) continue;\n            if (x == lo) a++;\n            else if (x == hi) b++;\n            else return false;  // a third count exists\n        }\n\n        // Erase a lone single letter, or lower the one larger letter\n        return (lo == 1 && a == 1) || (hi == lo + 1 && b == 1);\n    }\n}",
+     "python": "class Solution:\n    def canEqualFrequencies(self, s: str) -> bool:\n        f = list(collections.Counter(s).values())\n        lo, hi = min(f), max(f)\n        if lo == hi:\n            return True\n\n        a, b = f.count(lo), f.count(hi)\n        if a + b < len(f):  # a third count exists\n            return False\n\n        # Erase a lone single letter, or lower the one larger letter\n        return (lo == 1 and a == 1) or (hi == lo + 1 and b == 1)",
+     "javascript": "/**\n * @param {string} s\n * @return {boolean}\n */\nvar canEqualFrequencies = function(s) {\n    const count = new Array(26).fill(0);\n    for (let i = 0; i < s.length; i++) count[s.charCodeAt(i) - 97]++;\n\n    const f = count.filter(x => x > 0);\n    const lo = Math.min(...f);\n    const hi = Math.max(...f);\n    if (lo === hi) return true;\n\n    const a = f.filter(x => x === lo).length;\n    const b = f.filter(x => x === hi).length;\n    if (a + b < f.length) return false;  // a third count exists\n\n    // Erase a lone single letter, or lower the one larger letter\n    return (lo === 1 && a === 1) || (hi === lo + 1 && b === 1);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + 26), one pass over the string and a few passes over the counts."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), at most 26 counts."
+  }
+ ]
+}

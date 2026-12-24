@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and compare neighbors"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, equal values sit next to each other. So a value is repeated exactly when it matches its neighbor. We never need to compare elements that are far apart."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort a copy of the array. Then scan it from left to right, comparing each element with the one before it. If they are equal, that value is a duplicate."
+  },
+  {
+   "type": "p5",
+   "text": "A value may appear many times, but it must be reported only once. So before adding it, check that it is not already the last value in the answer. All copies are adjacent, so this one check is enough. The answer also comes out in increasing order."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [2, 3, 1, 2, 3], sorting gives [1, 2, 2, 3, 3]. At index 2, 2 matches the previous 2, so add 2. At index 4, 3 matches the previous 3, so add 3. The answer is [2, 3]."
+  },
+  {
+   "type": "p5",
+   "text": "For five copies of 695616, there are four matching pairs, but the value is added only once."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the array and sort the copy.",
+    "Walk from index 1 to the end.",
+    "Check whether the current element equals the previous one.",
+    "If so, add it unless it is already last in the answer.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> findDuplicates(vector<int>& arr) {\n        vector<int> a(arr);\n        sort(a.begin(), a.end());\n        vector<int> res;\n        for (size_t i = 1; i < a.size(); i++) {\n            // equal neighbors mean a duplicate; record it once\n            if (a[i] == a[i - 1] && (res.empty() || res.back() != a[i])) {\n                res.push_back(a[i]);\n            }\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] findDuplicates(int[] arr) {\n        int[] a = arr.clone();\n        Arrays.sort(a);\n        int[] res = new int[a.length / 2];\n        int size = 0;\n        for (int i = 1; i < a.length; i++) {\n            // equal neighbors mean a duplicate; record it once\n            if (a[i] == a[i - 1] && (size == 0 || res[size - 1] != a[i])) {\n                res[size++] = a[i];\n            }\n        }\n        return Arrays.copyOf(res, size);\n    }\n}",
+     "python": "class Solution:\n    def findDuplicates(self, arr: List[int]) -> List[int]:\n        a = sorted(arr)\n        res = []\n        for i in range(1, len(a)):\n            # equal neighbors mean a duplicate; record it once\n            if a[i] == a[i - 1] and (not res or res[-1] != a[i]):\n                res.append(a[i])\n        return res",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar findDuplicates = function(arr) {\n    // a typed array sorts numerically\n    const a = Int32Array.from(arr).sort();\n    const res = [];\n    for (let i = 1; i < a.length; i++) {\n        // equal neighbors mean a duplicate; record it once\n        if (a[i] === a[i - 1] && res[res.length - 1] !== a[i]) {\n            res.push(a[i]);\n        }\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single scan."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the sorted copy and the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count each value"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every value lies between 0 and 10^6. That range is small enough to use the value itself as an array index. Counting how often each value appears then takes one pass, with no sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find the largest value in the array and create a counter array of that size plus one. Go through the input and increase the counter at each element's value."
+  },
+  {
+   "type": "p5",
+   "text": "Then go through the counters from index 0 upward. Any index with a count of 2 or more is a duplicate. Each value has exactly one counter, so it cannot be reported twice. Scanning the indices in order also gives an increasing answer."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [2, 3, 1, 2, 3], the largest value is 3, so there are four counters. After counting they are [0, 1, 2, 2]. Indices 2 and 3 have counts of at least 2, so the answer is [2, 3]."
+  },
+  {
+   "type": "p5",
+   "text": "For [0, 3, 1, 2], the counters are [1, 1, 1, 1]. No count reaches 2, so the answer is empty."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the maximum value in the array.",
+    "Create counters for 0 through that maximum, all zero.",
+    "Increase the counter for each element.",
+    "Collect every index whose count is at least 2.",
+    "Return the collected values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> findDuplicates(vector<int>& arr) {\n        int mx = *max_element(arr.begin(), arr.end());\n        vector<int> count(mx + 1, 0);\n        for (int x : arr) count[x]++;\n\n        vector<int> res;\n        // indices are values, visited in increasing order\n        for (int v = 0; v <= mx; v++) {\n            if (count[v] > 1) res.push_back(v);\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] findDuplicates(int[] arr) {\n        int mx = 0;\n        for (int x : arr) mx = Math.max(mx, x);\n        int[] count = new int[mx + 1];\n        for (int x : arr) count[x]++;\n\n        int[] res = new int[arr.length / 2];\n        int size = 0;\n        // indices are values, visited in increasing order\n        for (int v = 0; v <= mx; v++) {\n            if (count[v] > 1) res[size++] = v;\n        }\n        return Arrays.copyOf(res, size);\n    }\n}",
+     "python": "class Solution:\n    def findDuplicates(self, arr: List[int]) -> List[int]:\n        count = [0] * (max(arr) + 1)\n        for x in arr:\n            count[x] += 1\n        # indices are values, visited in increasing order\n        return [v for v, c in enumerate(count) if c > 1]",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number[]}\n */\nvar findDuplicates = function(arr) {\n    let mx = 0;\n    for (const x of arr) mx = Math.max(mx, x);\n    const count = new Int32Array(mx + 1);\n    for (const x of arr) count[x]++;\n\n    const res = [];\n    // indices are values, visited in increasing order\n    for (let v = 0; v <= mx; v++) {\n        if (count[v] > 1) res.push(v);\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + M), where M is the largest value: one pass over the input and one over the counters."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the counters, plus the answer."
+  }
+ ]
+}

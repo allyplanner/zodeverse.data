@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Four Repetitions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "One run of the instructions turns Alex by some multiple of 90 degrees. After four runs, those turns add up to full circles, so he faces North again. If he is not at (0, 0) at that moment, every later block of four runs pushes him the same distance further away."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a position (x, y) and a direction vector (dx, dy). It starts at (0, 1), which is North. `G` adds the direction to the position. `L` turns (dx, dy) into (-dy, dx). `R` turns it into (dy, -dx)."
+  },
+  {
+   "type": "p5",
+   "text": "Run the whole string four times without resetting anything, then check whether the position is (0, 0)."
+  },
+  {
+   "type": "p5",
+   "text": "Four runs are also enough to catch every successful case. If one run turns Alex by 90 degrees, he comes back on the 4th run. If it turns him by 180 degrees, he comes back on the 2nd run, and so also on the 4th. If it does not turn him at all, he returns only if a single run already ends at (0, 0)."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"GGRRGG\"`, run 1 goes up to (0, 2), turns to face South, and walks back to (0, 0). Run 2 goes down to (0, -2), turns to face North, and returns to (0, 0). Runs 3 and 4 repeat this, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at (0, 0) with direction (0, 1).",
+    "Repeat the whole instruction string four times.",
+    "On `G`, add the direction to the position.",
+    "On `L` or `R`, rotate the direction vector.",
+    "Return true if the final position is (0, 0)."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isRobounded(int n, string s) {\n        int x = 0, y = 0, dx = 0, dy = 1;\n        // Four runs always restore the starting direction\n        for (int run = 0; run < 4; run++) {\n            for (char c : s) {\n                if (c == 'G') {\n                    x += dx;\n                    y += dy;\n                } else {\n                    int old = dx;\n                    dx = (c == 'L') ? -dy : dy;\n                    dy = (c == 'L') ? old : -old;\n                }\n            }\n        }\n        return x == 0 && y == 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean isRobounded(int n, String s) {\n        int x = 0, y = 0, dx = 0, dy = 1;\n        // Four runs always restore the starting direction\n        for (int run = 0; run < 4; run++) {\n            for (char c : s.toCharArray()) {\n                if (c == 'G') {\n                    x += dx;\n                    y += dy;\n                } else {\n                    int old = dx;\n                    dx = (c == 'L') ? -dy : dy;\n                    dy = (c == 'L') ? old : -old;\n                }\n            }\n        }\n        return x == 0 && y == 0;\n    }\n}",
+     "python": "class Solution:\n    def isRobounded(self, n: int, s: str) -> bool:\n        x, y, dx, dy = 0, 0, 0, 1\n        # Four runs always restore the starting direction\n        for _ in range(4):\n            for c in s:\n                if c == 'G':\n                    x, y = x + dx, y + dy\n                elif c == 'L':\n                    dx, dy = -dy, dx\n                else:\n                    dx, dy = dy, -dx\n        return x == 0 and y == 0",
+     "javascript": "/**\n * @param {number} n\n * @param {string} s\n * @return {boolean}\n */\nvar isRobounded = function(n, s) {\n    let x = 0, y = 0, dx = 0, dy = 1;\n    // Four runs always restore the starting direction\n    for (let run = 0; run < 4; run++) {\n        for (const c of s) {\n            if (c === 'G') {\n                x += dx;\n                y += dy;\n            } else if (c === 'L') {\n                [dx, dy] = [-dy, dx];\n            } else {\n                [dx, dy] = [dy, -dx];\n            }\n        }\n    }\n    return x === 0 && y === 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), since the string is processed four times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a position and a direction are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Rotate the Displacement"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Every run performs the same walk, only rotated to match the direction Alex faces when it starts. So we only need to read the string once. The movement of each later run is the first run's movement, rotated again."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Simulate one run. Record the displacement (vx, vy) and the number of clockwise quarter turns, `turns`, from 0 to 3. `R` adds 1 turn, and `L` adds 3, which is the same as one turn left."
+  },
+  {
+   "type": "p5",
+   "text": "Now add up four runs. Add (vx, vy) to a total, then rotate (vx, vy) clockwise `turns` times to get the next run's movement. One clockwise quarter turn maps (vx, vy) to (vy, -vx). Alex returns exactly when the four movements sum to (0, 0)."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"GGRRGG\"`, one run gives displacement (0, 0) and `turns = 2`. Rotating (0, 0) still gives (0, 0), so all four movements are zero. The total is (0, 0) and the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "If a run instead moved (0, 1) and turned right once, the four movements would be (0, 1), (1, 0), (0, -1) and (-1, 0). They cancel out."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Simulate the string once, tracking position and turn count.",
+    "Start a total at (0, 0).",
+    "Four times, add the current displacement to the total.",
+    "After each addition, rotate the displacement by `turns` quarter turns.",
+    "Return true if the total is (0, 0)."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isRobounded(int n, string s) {\n        int vx = 0, vy = 0, turns = 0;\n        int dx[] = {0, 1, 0, -1}, dy[] = {1, 0, -1, 0};\n        for (char c : s) {\n            if (c == 'G') {\n                vx += dx[turns];\n                vy += dy[turns];\n            } else {\n                turns = (turns + (c == 'R' ? 1 : 3)) % 4;\n            }\n        }\n        int totalX = 0, totalY = 0;\n        for (int run = 0; run < 4; run++) {\n            totalX += vx;\n            totalY += vy;\n            // Rotate to get the next run's movement\n            for (int t = 0; t < turns; t++) {\n                int old = vx;\n                vx = vy;\n                vy = -old;\n            }\n        }\n        return totalX == 0 && totalY == 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean isRobounded(int n, String s) {\n        int vx = 0, vy = 0, turns = 0;\n        int[] dx = {0, 1, 0, -1}, dy = {1, 0, -1, 0};\n        for (char c : s.toCharArray()) {\n            if (c == 'G') {\n                vx += dx[turns];\n                vy += dy[turns];\n            } else {\n                turns = (turns + (c == 'R' ? 1 : 3)) % 4;\n            }\n        }\n        int totalX = 0, totalY = 0;\n        for (int run = 0; run < 4; run++) {\n            totalX += vx;\n            totalY += vy;\n            // Rotate to get the next run's movement\n            for (int t = 0; t < turns; t++) {\n                int old = vx;\n                vx = vy;\n                vy = -old;\n            }\n        }\n        return totalX == 0 && totalY == 0;\n    }\n}",
+     "python": "class Solution:\n    def isRobounded(self, n: int, s: str) -> bool:\n        vx, vy, turns = 0, 0, 0\n        moves = [(0, 1), (1, 0), (0, -1), (-1, 0)]\n        for c in s:\n            if c == 'G':\n                vx += moves[turns][0]\n                vy += moves[turns][1]\n            else:\n                turns = (turns + (1 if c == 'R' else 3)) % 4\n\n        total_x, total_y = 0, 0\n        for _ in range(4):\n            total_x += vx\n            total_y += vy\n            # Rotate to get the next run's movement\n            for _ in range(turns):\n                vx, vy = vy, -vx\n        return total_x == 0 and total_y == 0",
+     "javascript": "/**\n * @param {number} n\n * @param {string} s\n * @return {boolean}\n */\nvar isRobounded = function(n, s) {\n    let vx = 0, vy = 0, turns = 0;\n    const dx = [0, 1, 0, -1], dy = [1, 0, -1, 0];\n    for (const c of s) {\n        if (c === 'G') {\n            vx += dx[turns];\n            vy += dy[turns];\n        } else {\n            turns = (turns + (c === 'R' ? 1 : 3)) % 4;\n        }\n    }\n    let totalX = 0, totalY = 0;\n    for (let run = 0; run < 4; run++) {\n        totalX += vx;\n        totalY += vy;\n        // Rotate to get the next run's movement\n        for (let t = 0; t < turns; t++) {\n            [vx, vy] = [vy, -vx];\n        }\n    }\n    return totalX === 0 && totalY === 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), one pass plus a constant number of rotations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few integers are stored."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: One Pass Direction Check"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "After one run, the final position and direction already decide the answer. Alex returns if he is back at (0, 0), or if he is no longer facing North. He fails only when he has moved away and still faces North, because every run then adds the same shift."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Simulate the string once, using a direction vector as before."
+  },
+  {
+   "type": "p5",
+   "text": "If the position is (0, 0), he has already returned. If he faces East or West, the movements of four runs point in four directions at right angles and cancel. If he faces South, the second run is the first one reversed, so two runs cancel."
+  },
+  {
+   "type": "p5",
+   "text": "If he faces North at a point (x, y) other than (0, 0), then after k runs he is at (kx, ky). That is never (0, 0) for k of at least 1."
+  },
+  {
+   "type": "p5",
+   "text": "For `s = \"GGRRGG\"`, he moves to (0, 2), turns around, and ends at (0, 0) facing South. He is at the origin, so the answer is true. For `s = \"LR\"`, he turns left and then right without moving. He is still at (0, 0), so the answer is also true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at (0, 0) facing North, direction (0, 1).",
+    "Process each instruction once.",
+    "Check whether the final position is (0, 0).",
+    "Check whether the final direction differs from (0, 1).",
+    "Return true if either check passes."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isRobounded(int n, string s) {\n        int x = 0, y = 0, dx = 0, dy = 1;\n        for (char c : s) {\n            if (c == 'G') {\n                x += dx;\n                y += dy;\n            } else {\n                int old = dx;\n                dx = (c == 'L') ? -dy : dy;\n                dy = (c == 'L') ? old : -old;\n            }\n        }\n        // At the origin, or not facing North\n        return (x == 0 && y == 0) || dy != 1;\n    }\n};",
+     "java": "class Solution {\n    public boolean isRobounded(int n, String s) {\n        int x = 0, y = 0, dx = 0, dy = 1;\n        for (char c : s.toCharArray()) {\n            if (c == 'G') {\n                x += dx;\n                y += dy;\n            } else {\n                int old = dx;\n                dx = (c == 'L') ? -dy : dy;\n                dy = (c == 'L') ? old : -old;\n            }\n        }\n        // At the origin, or not facing North\n        return (x == 0 && y == 0) || dy != 1;\n    }\n}",
+     "python": "class Solution:\n    def isRobounded(self, n: int, s: str) -> bool:\n        x, y, dx, dy = 0, 0, 0, 1\n        for c in s:\n            if c == 'G':\n                x, y = x + dx, y + dy\n            elif c == 'L':\n                dx, dy = -dy, dx\n            else:\n                dx, dy = dy, -dx\n        # At the origin, or not facing North\n        return (x == 0 and y == 0) or dy != 1",
+     "javascript": "/**\n * @param {number} n\n * @param {string} s\n * @return {boolean}\n */\nvar isRobounded = function(n, s) {\n    let x = 0, y = 0, dx = 0, dy = 1;\n    for (const c of s) {\n        if (c === 'G') {\n            x += dx;\n            y += dy;\n        } else if (c === 'L') {\n            [dx, dy] = [-dy, dx];\n        } else {\n            [dx, dy] = [dy, -dx];\n        }\n    }\n    // At the origin, or not facing North\n    return (x === 0 && y === 0) || dy !== 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), a single pass over the string."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a position and a direction are stored."
+  }
+ ]
+}

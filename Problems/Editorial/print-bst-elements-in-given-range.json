@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Visit Everything, Then Sort"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Forget the BST property for a moment. If we look at every node, we cannot miss a key in the range. Sorting the kept keys then gives the required order."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk the tree with an explicit stack. Pop a node, keep its value if it is between `l` and `h`, then push its children. A tree can be one long chain of 100,000 nodes, so a stack is safer than recursion."
+  },
+  {
+   "type": "p5",
+   "text": "Take the tree `16 7 20 1 10` with range [13, 23]. We visit 16, 20, 7, 10 and 1. Only 16 and 20 are in the range. Sorting `[16, 20]` leaves it as `[16, 20]`."
+  },
+  {
+   "type": "p5",
+   "text": "This works on any binary tree, which also shows its weakness. It ignores the order that the BST already gives us."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put the root on a stack.",
+    "Pop a node and keep its value if `l <= val <= h`.",
+    "Push its non-null children.",
+    "Repeat until the stack is empty.",
+    "Sort the kept values and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> getKeysInRange(TreeNode* root, int l, int h) {\n        vector<int> res;\n        vector<TreeNode*> st{root};\n        while (!st.empty()) {\n            TreeNode* node = st.back();\n            st.pop_back();\n            if (!node) continue;\n            if (node->val >= l && node->val <= h) res.push_back(node->val);\n            st.push_back(node->left);\n            st.push_back(node->right);\n        }\n        sort(res.begin(), res.end());\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] getKeysInRange(TreeNode root, int l, int h) {\n        List<Integer> res = new ArrayList<>();\n        Deque<TreeNode> st = new ArrayDeque<>();\n        if (root != null) st.push(root);\n        while (!st.isEmpty()) {\n            TreeNode node = st.pop();\n            if (node.val >= l && node.val <= h) res.add(node.val);\n            if (node.left != null) st.push(node.left);\n            if (node.right != null) st.push(node.right);\n        }\n        Collections.sort(res);\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def getKeysInRange(self, root: Optional[TreeNode], l: int, h: int) -> List[int]:\n        res = []\n        stack = [root]\n        while stack:\n            node = stack.pop()\n            if not node:\n                continue\n            if l <= node.val <= h:\n                res.append(node.val)\n            stack.append(node.left)\n            stack.append(node.right)\n        res.sort()\n        return res",
+     "javascript": "var getKeysInRange = function(root, l, h) {\n    const res = [];\n    const stack = [root];\n    while (stack.length) {\n        const node = stack.pop();\n        if (!node) continue;\n        if (node.val >= l && node.val <= h) res.push(node.val);\n        stack.push(node.left, node.right);\n    }\n    return res.sort((a, b) => a - b);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k log k), to visit n nodes and sort the k kept keys."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the stack and the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Inorder Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In this BST, smaller keys are on the left, and greater or equal keys are on the right. So visiting left subtree, node, then right subtree produces keys in non-decreasing order. No sorting is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Use a stack to do the inorder walk. From the current node, push it and keep moving left. When you cannot go further, pop a node. That is the next smallest key. Then move to its right child and repeat."
+  },
+  {
+   "type": "p5",
+   "text": "Take the tree `17 4 18 2 9` with range [4, 24]. The inorder walk produces 2, 4, 9, 17, 18. We drop 2 because it is below 4. The answer is `[4, 9, 17, 18]`, already sorted."
+  },
+  {
+   "type": "p5",
+   "text": "Duplicates are handled too. An equal key sits in the right subtree, so it comes out after its twin."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at the root with an empty stack.",
+    "Push the current node and move left until you reach null.",
+    "Pop a node.",
+    "Keep its value if it is in the range.",
+    "Move to its right child and repeat while work remains."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> getKeysInRange(TreeNode* root, int l, int h) {\n        vector<int> res;\n        vector<TreeNode*> st;\n        TreeNode* cur = root;\n        while (cur || !st.empty()) {\n            while (cur) {\n                st.push_back(cur);\n                cur = cur->left;\n            }\n            cur = st.back();\n            st.pop_back();\n            if (cur->val >= l && cur->val <= h) res.push_back(cur->val);\n            cur = cur->right;\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] getKeysInRange(TreeNode root, int l, int h) {\n        List<Integer> res = new ArrayList<>();\n        Deque<TreeNode> st = new ArrayDeque<>();\n        TreeNode cur = root;\n        while (cur != null || !st.isEmpty()) {\n            while (cur != null) {\n                st.push(cur);\n                cur = cur.left;\n            }\n            cur = st.pop();\n            if (cur.val >= l && cur.val <= h) res.add(cur.val);\n            cur = cur.right;\n        }\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def getKeysInRange(self, root: Optional[TreeNode], l: int, h: int) -> List[int]:\n        res = []\n        stack = []\n        cur = root\n        while cur or stack:\n            while cur:\n                stack.append(cur)\n                cur = cur.left\n            cur = stack.pop()\n            if l <= cur.val <= h:\n                res.append(cur.val)\n            cur = cur.right\n        return res",
+     "javascript": "var getKeysInRange = function(root, l, h) {\n    const res = [];\n    const stack = [];\n    let cur = root;\n    while (cur || stack.length) {\n        while (cur) {\n            stack.push(cur);\n            cur = cur.left;\n        }\n        cur = stack.pop();\n        if (cur.val >= l && cur.val <= h) res.push(cur.val);\n        cur = cur.right;\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each node is pushed and popped once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H + k), for a stack of tree height H and k answers."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Pruned Inorder Traversal"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The BST tells us where keys cannot be. Everything left of a node is smaller than it, so if `val <= l`, the left side holds nothing we need. Inorder output never decreases, so once we pop a key above `h`, we can stop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Do the same inorder walk with two changes. Move left only when the current value is greater than `l`. Stop the whole walk at the first popped value greater than `h`."
+  },
+  {
+   "type": "p5",
+   "text": "Take the tree `16 7 20 1 10` with range [13, 23]. Push 16, and go left because 16 > 13. Push 7, but do not go left because 7 <= 13. So node 1 is never visited."
+  },
+  {
+   "type": "p5",
+   "text": "Pop 7, which is too small, and move right to 10. Pop 10, also too small. Then pop 16 and keep it. Move right to 20 and keep it. The answer is `[16, 20]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Push the current node, moving left only while `val > l`.",
+    "Pop the next node.",
+    "If its value is greater than `h`, stop.",
+    "If its value is at least `l`, keep it.",
+    "Move to its right child and repeat."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> getKeysInRange(TreeNode* root, int l, int h) {\n        vector<int> res;\n        vector<TreeNode*> st;\n        TreeNode* cur = root;\n        while (cur || !st.empty()) {\n            while (cur) {\n                st.push_back(cur);\n                // left keys are smaller than cur\n                cur = cur->val > l ? cur->left : nullptr;\n            }\n            cur = st.back();\n            st.pop_back();\n            if (cur->val > h) break;  // later keys are no smaller\n            if (cur->val >= l) res.push_back(cur->val);\n            cur = cur->right;\n        }\n        return res;\n    }\n};",
+     "java": "class Solution {\n    public int[] getKeysInRange(TreeNode root, int l, int h) {\n        List<Integer> res = new ArrayList<>();\n        Deque<TreeNode> st = new ArrayDeque<>();\n        TreeNode cur = root;\n        while (cur != null || !st.isEmpty()) {\n            while (cur != null) {\n                st.push(cur);\n                // left keys are smaller than cur\n                cur = cur.val > l ? cur.left : null;\n            }\n            cur = st.pop();\n            if (cur.val > h) break;  // later keys are no smaller\n            if (cur.val >= l) res.add(cur.val);\n            cur = cur.right;\n        }\n        return res.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def getKeysInRange(self, root: Optional[TreeNode], l: int, h: int) -> List[int]:\n        res = []\n        stack = []\n        cur = root\n        while cur or stack:\n            while cur:\n                stack.append(cur)\n                # left keys are smaller than cur\n                cur = cur.left if cur.val > l else None\n            cur = stack.pop()\n            if cur.val > h:  # later keys are no smaller\n                break\n            if cur.val >= l:\n                res.append(cur.val)\n            cur = cur.right\n        return res",
+     "javascript": "var getKeysInRange = function(root, l, h) {\n    const res = [];\n    const stack = [];\n    let cur = root;\n    while (cur || stack.length) {\n        while (cur) {\n            stack.push(cur);\n            // left keys are smaller than cur\n            cur = cur.val > l ? cur.left : null;\n        }\n        cur = stack.pop();\n        if (cur.val > h) break;  // later keys are no smaller\n        if (cur.val >= l) res.push(cur.val);\n        cur = cur.right;\n    }\n    return res;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(H + k), for the boundary paths of height H and the k keys in range."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(H + k), for the stack and the answer."
+  }
+ ]
+}

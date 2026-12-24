@@ -1,0 +1,210 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: AND Every Number"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says: combine all numbers from L to R with `&`. AND can only turn bits off, never back on. So once the running result is 0, it stays 0 and you can stop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Start with `result = L`. Then AND it with L + 1, L + 2, and so on up to R."
+  },
+  {
+   "type": "p5",
+   "text": "For L = 8 and R = 13, the result starts at 8 (binary 1000). The numbers 9 to 13 are 1001, 1010, 1011, 1100 and 1101. All of them have the top bit set, so that bit survives. Each lower bit is already 0 in 8. The answer is 8."
+  },
+  {
+   "type": "p5",
+   "text": "The method is simple and correct, but it visits the numbers one by one. A wide range can take tens of millions of steps before it ends or reaches 0."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `result` to L.",
+    "Visit each number from L + 1 to R.",
+    "AND the number into `result`.",
+    "Stop early if `result` becomes 0.",
+    "Return `result`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rangeBitwiseAnd(int L, int R) {\n        int result = L;\n        // Once result is 0 it can never change\n        for (int i = L + 1; i <= R && result != 0; i++) {\n            result &= i;\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int rangeBitwiseAnd(int L, int R) {\n        int result = L;\n        // Once result is 0 it can never change\n        for (int i = L + 1; i <= R && result != 0; i++) {\n            result &= i;\n        }\n        return result;\n    }\n}",
+     "python": "class Solution:\n    def rangeBitwiseAnd(self, L: int, R: int) -> int:\n        result = L\n        for i in range(L + 1, R + 1):\n            result &= i\n            # Once result is 0 it can never change\n            if result == 0:\n                break\n        return result",
+     "javascript": "/**\n * @param {number} L\n * @param {number} R\n * @return {number}\n */\nvar rangeBitwiseAnd = function(L, R) {\n    let result = L;\n    // Once result is 0 it can never change\n    for (let i = L + 1; i <= R && result !== 0; i++) {\n        result &= i;\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(R - L), since in the worst case each number in the range is visited."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only the result and a counter."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Find Common Binary Prefix"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is the shared leading bits of L and R, followed by zeros. Every number between L and R starts with that same prefix, so those bits survive. At the first position where L and R differ, L has 0 and R has 1, and counting from L to R passes through a point where that bit and all lower bits are 0."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Suppose L and R share a prefix and then differ. The range must contain the number made of the prefix, then a 1, then all zeros. The number just before it is the prefix, then a 0, then all ones. These two have no 1 in common below the prefix, so every lower bit of the answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "To find the prefix, drop the last bit of both numbers until they are equal. Count the drops, then shift the prefix back to its place."
+  },
+  {
+   "type": "p5",
+   "text": "For L = 8 (1000) and R = 13 (1101), one shift gives 100 and 110. Two shifts give 10 and 11. Three shifts give 1 and 1. They now match, so the answer is 1 shifted left by 3, which is 8."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start a shift counter at 0.",
+    "While L and R differ, shift both right by one.",
+    "Add 1 to the counter after each shift.",
+    "Shift L left by the counter.",
+    "Return the result."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rangeBitwiseAnd(int L, int R) {\n        int shift = 0;\n        // Drop low bits until only the common prefix is left\n        while (L != R) {\n            L >>= 1;\n            R >>= 1;\n            shift++;\n        }\n        // Restore the prefix position, filling with zeros\n        return L << shift;\n    }\n};",
+     "java": "class Solution {\n    public int rangeBitwiseAnd(int L, int R) {\n        int shift = 0;\n        // Drop low bits until only the common prefix is left\n        while (L != R) {\n            L >>= 1;\n            R >>= 1;\n            shift++;\n        }\n        // Restore the prefix position, filling with zeros\n        return L << shift;\n    }\n}",
+     "python": "class Solution:\n    def rangeBitwiseAnd(self, L: int, R: int) -> int:\n        shift = 0\n        # Drop low bits until only the common prefix is left\n        while L != R:\n            L >>= 1\n            R >>= 1\n            shift += 1\n        # Restore the prefix position, filling with zeros\n        return L << shift",
+     "javascript": "/**\n * @param {number} L\n * @param {number} R\n * @return {number}\n */\nvar rangeBitwiseAnd = function(L, R) {\n    let shift = 0;\n    // Drop low bits until only the common prefix is left\n    while (L !== R) {\n        L >>= 1;\n        R >>= 1;\n        shift++;\n    }\n    // Restore the prefix position, filling with zeros\n    return L << shift;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log R), one step per bit, at most 27 steps here."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a counter."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Clear Lowest Set Bits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The expression `R & (R - 1)` removes the lowest 1 bit of R. If R is greater than L, then R - 1 is also in the range, so that bit and everything below it cannot be in the answer. You can jump straight from one removed bit to the next, without looking at the zero bits."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "While R is greater than L, replace R with `R & (R - 1)`."
+  },
+  {
+   "type": "p5",
+   "text": "This keeps the answer unchanged. Call the new value `next`. Every number above `next`, up to the old R, contains all the 1 bits of `next`. If `next` is still at least L, those larger numbers add no restriction and can be dropped. If `next` is below L, every number in the range contains its bits, and R with R - 1 allows no others. So `next` is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For L = 8 and R = 13 (1101), the first step gives 13 & 12 = 12 (1100). Since 12 is still greater than 8, the next step gives 12 & 11 = 8 (1000). Now R is not greater than L, so the answer is 8."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Check whether R is greater than L.",
+    "If so, remove the lowest 1 bit of R.",
+    "Repeat until R is at most L.",
+    "Return R."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int rangeBitwiseAnd(int L, int R) {\n        // Remove the lowest set bit while the range has two or more numbers\n        while (R > L) {\n            R &= R - 1;\n        }\n        return R;\n    }\n};",
+     "java": "class Solution {\n    public int rangeBitwiseAnd(int L, int R) {\n        // Remove the lowest set bit while the range has two or more numbers\n        while (R > L) {\n            R &= R - 1;\n        }\n        return R;\n    }\n}",
+     "python": "class Solution:\n    def rangeBitwiseAnd(self, L: int, R: int) -> int:\n        # Remove the lowest set bit while the range has two or more numbers\n        while R > L:\n            R &= R - 1\n        return R",
+     "javascript": "/**\n * @param {number} L\n * @param {number} R\n * @return {number}\n */\nvar rangeBitwiseAnd = function(L, R) {\n    // Remove the lowest set bit while the range has two or more numbers\n    while (R > L) {\n        R &= R - 1;\n    }\n    return R;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log R), at most one step per 1 bit in R, and it never touches zero bits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), R is updated in place."
+  }
+ ]
+}

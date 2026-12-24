@@ -1,0 +1,211 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Record Every Node's Depth"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The new row only changes nodes at depth `depth - 1`. So first visit the whole tree and write down each node's depth, then edit the nodes that have the right one. Finishing the visit before editing means the new nodes can never disturb the traversal."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "If `depth` is 1, there is no parent row. Return a new node with the old tree as its left child."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, use a stack of (node, depth) pairs to visit every node, and save each pair in a list. Then scan the list. For each node at depth `depth - 1`, put a new node between it and its left child, and another between it and its right child. Do this even if a child is missing, because every node in the parent row gets two new children."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `4 2 6 3 1 5` with `val = 1` and `depth = 2`, the list holds 4 at depth 1, then 2 and 6 at depth 2, and 3, 1, 5 at depth 3. Only 4 has depth 1. It gets two new 1s: the left one adopts 2 as its left child, and the right one adopts 6 as its right child."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `depth` is 1, return a new root above the old tree.",
+    "Visit all nodes with a stack, tracking each depth.",
+    "Save every (node, depth) pair in a list.",
+    "For each node at `depth - 1`, insert two new nodes below it.",
+    "Return the original root."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addOneRow(TreeNode* root, int val, int depth) {\n        if (depth == 1) return new TreeNode(val, root, nullptr);\n\n        vector<pair<TreeNode*, int>> todo = {{root, 1}};\n        vector<pair<TreeNode*, int>> seen;\n        while (!todo.empty()) {\n            auto [node, d] = todo.back();\n            todo.pop_back();\n            seen.push_back({node, d});\n            if (node->left) todo.push_back({node->left, d + 1});\n            if (node->right) todo.push_back({node->right, d + 1});\n        }\n\n        // Edit only after the traversal is finished.\n        for (auto [node, d] : seen) {\n            if (d == depth - 1) {\n                node->left = new TreeNode(val, node->left, nullptr);\n                node->right = new TreeNode(val, nullptr, node->right);\n            }\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addOneRow(TreeNode root, int val, int depth) {\n        if (depth == 1) return new TreeNode(val, root, null);\n\n        Deque<TreeNode> stack = new ArrayDeque<>();\n        Deque<Integer> stackDepths = new ArrayDeque<>();\n        List<TreeNode> nodes = new ArrayList<>();\n        List<Integer> depths = new ArrayList<>();\n        stack.push(root);\n        stackDepths.push(1);\n        while (!stack.isEmpty()) {\n            TreeNode node = stack.pop();\n            int d = stackDepths.pop();\n            nodes.add(node);\n            depths.add(d);\n            if (node.left != null) {\n                stack.push(node.left);\n                stackDepths.push(d + 1);\n            }\n            if (node.right != null) {\n                stack.push(node.right);\n                stackDepths.push(d + 1);\n            }\n        }\n\n        // Edit only after the traversal is finished.\n        for (int i = 0; i < nodes.size(); i++) {\n            if (depths.get(i) == depth - 1) {\n                TreeNode node = nodes.get(i);\n                node.left = new TreeNode(val, node.left, null);\n                node.right = new TreeNode(val, null, node.right);\n            }\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def addOneRow(self, root: Optional[TreeNode], val: int, depth: int) -> Optional[TreeNode]:\n        if depth == 1:\n            return TreeNode(val, root, None)\n\n        todo = [(root, 1)]\n        seen = []\n        while todo:\n            node, d = todo.pop()\n            seen.append((node, d))\n            if node.left:\n                todo.append((node.left, d + 1))\n            if node.right:\n                todo.append((node.right, d + 1))\n\n        # Edit only after the traversal is finished.\n        for node, d in seen:\n            if d == depth - 1:\n                node.left = TreeNode(val, node.left, None)\n                node.right = TreeNode(val, None, node.right)\n        return root",
+     "javascript": "var addOneRow = function(root, val, depth) {\n    if (depth === 1) return new TreeNode(val, root, null);\n\n    const todo = [[root, 1]];\n    const seen = [];\n    while (todo.length > 0) {\n        const [node, d] = todo.pop();\n        seen.push([node, d]);\n        if (node.left) todo.push([node.left, d + 1]);\n        if (node.right) todo.push([node.right, d + 1]);\n    }\n\n    // Edit only after the traversal is finished.\n    for (const [node, d] of seen) {\n        if (d === depth - 1) {\n            node.left = new TreeNode(val, node.left, null);\n            node.right = new TreeNode(val, null, node.right);\n        }\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), each node is visited once and then checked once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), the list stores every node."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Level-by-Level Search"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need one level: the one at depth `depth - 1`. Breadth-first search builds the tree one level at a time, so it can stop as soon as it reaches that level. Nothing deeper is visited, and only one level is kept as the current row."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Handle `depth = 1` as before by creating a new root."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, start with a list holding just the root, which is level 1. To move down one level, collect all the children of the nodes in the list. Do this `depth - 2` times. The list then holds exactly the parents of the new row. Give each of them two new nodes, and hang the old left child on the new left node and the old right child on the new right node."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `4 2 null 3 1` with `val = 1` and `depth = 3`, start with `[4]`. One move down gives `[2]`, and that is level `depth - 1`. Node 2 gets two new 1s. The left 1 takes 3 as its left child, and the right 1 takes 1 (the old node) as its right child. Nodes 3 and 1 are never expanded."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If `depth` is 1, return a new root above the old tree.",
+    "Start with a level containing only the root.",
+    "Replace the level with its children, `depth - 2` times.",
+    "Insert two new nodes below every node in that level.",
+    "Return the original root."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addOneRow(TreeNode* root, int val, int depth) {\n        if (depth == 1) return new TreeNode(val, root, nullptr);\n\n        vector<TreeNode*> level = {root};\n        // Walk down to depth - 1.\n        for (int d = 1; d < depth - 1 && !level.empty(); d++) {\n            vector<TreeNode*> next;\n            for (TreeNode* node : level) {\n                if (node->left) next.push_back(node->left);\n                if (node->right) next.push_back(node->right);\n            }\n            level = move(next);\n        }\n\n        for (TreeNode* node : level) {\n            node->left = new TreeNode(val, node->left, nullptr);\n            node->right = new TreeNode(val, nullptr, node->right);\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addOneRow(TreeNode root, int val, int depth) {\n        if (depth == 1) return new TreeNode(val, root, null);\n\n        List<TreeNode> level = new ArrayList<>();\n        level.add(root);\n        // Walk down to depth - 1.\n        for (int d = 1; d < depth - 1 && !level.isEmpty(); d++) {\n            List<TreeNode> next = new ArrayList<>();\n            for (TreeNode node : level) {\n                if (node.left != null) next.add(node.left);\n                if (node.right != null) next.add(node.right);\n            }\n            level = next;\n        }\n\n        for (TreeNode node : level) {\n            node.left = new TreeNode(val, node.left, null);\n            node.right = new TreeNode(val, null, node.right);\n        }\n        return root;\n    }\n}",
+     "python": "class Solution:\n    def addOneRow(self, root: Optional[TreeNode], val: int, depth: int) -> Optional[TreeNode]:\n        if depth == 1:\n            return TreeNode(val, root, None)\n\n        level = [root]\n        # Walk down to depth - 1.\n        for _ in range(depth - 2):\n            level = [child for node in level\n                     for child in (node.left, node.right) if child]\n            if not level:\n                break\n\n        for node in level:\n            node.left = TreeNode(val, node.left, None)\n            node.right = TreeNode(val, None, node.right)\n        return root",
+     "javascript": "var addOneRow = function(root, val, depth) {\n    if (depth === 1) return new TreeNode(val, root, null);\n\n    let level = [root];\n    // Walk down to depth - 1.\n    for (let d = 1; d < depth - 1 && level.length > 0; d++) {\n        const next = [];\n        for (const node of level) {\n            if (node.left) next.push(node.left);\n            if (node.right) next.push(node.right);\n        }\n        level = next;\n    }\n\n    for (const node of level) {\n        node.left = new TreeNode(val, node.left, null);\n        node.right = new TreeNode(val, null, node.right);\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), each node is handled at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(w), where w is the largest number of nodes on one level."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Depth-First Recursion"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Adding a row at depth `depth` of a tree is the same as adding a row at depth `depth - 1` of each of its subtrees. Each step down lowers the target by one, until the current node is a parent of the new row. No lists are needed, only the path from the root to the current node."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "If `depth` is 1, create a new root. If `depth` is 2, the current node is a parent of the new row, so insert the two new nodes and stop. Otherwise, recurse into both children with `depth - 1`. A missing child is simply returned as missing. The recursive calls never receive a target of 1, so they never create a new root by mistake."
+  },
+  {
+   "type": "p5",
+   "text": "For the tree `4 2 null 3 1` with `val = 1` and `depth = 3`, the call on 4 has target 3, so it recurses. The call on 2 has target 2. It places new 1s below node 2, which take 3 and 1 as their outer children. The call on 4's missing right child returns at once."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best choice here. It stops at the parent row and stores only one path, at most h nodes, where h is the height of the tree. That is very small for a balanced tree, though a chain-shaped tree makes the path as long as n."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If the node is missing, return nothing.",
+    "If `depth` is 1, return a new root above the node.",
+    "If `depth` is 2, insert two new nodes below it.",
+    "Otherwise, recurse on both children with `depth - 1`.",
+    "Return the node."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    TreeNode* addOneRow(TreeNode* root, int val, int depth) {\n        if (!root) return nullptr;\n        if (depth == 1) return new TreeNode(val, root, nullptr);\n\n        if (depth == 2) {\n            // This node is a parent of the new row.\n            root->left = new TreeNode(val, root->left, nullptr);\n            root->right = new TreeNode(val, nullptr, root->right);\n        } else {\n            addOneRow(root->left, val, depth - 1);\n            addOneRow(root->right, val, depth - 1);\n        }\n        return root;\n    }\n};",
+     "java": "class Solution {\n    public TreeNode addOneRow(TreeNode root, int val, int depth) {\n        if (root == null) return null;\n        if (depth == 1) return new TreeNode(val, root, null);\n\n        if (depth == 2) {\n            // This node is a parent of the new row.\n            root.left = new TreeNode(val, root.left, null);\n            root.right = new TreeNode(val, null, root.right);\n        } else {\n            addOneRow(root.left, val, depth - 1);\n            addOneRow(root.right, val, depth - 1);\n        }\n        return root;\n    }\n}",
+     "python": "import sys\n\nclass Solution:\n    def addOneRow(self, root: Optional[TreeNode], val: int, depth: int) -> Optional[TreeNode]:\n        # The tree can be 10^4 levels deep.\n        sys.setrecursionlimit(20000)\n\n        def insert(node, target):\n            if not node:\n                return\n            if target == 2:\n                # This node is a parent of the new row.\n                node.left = TreeNode(val, node.left, None)\n                node.right = TreeNode(val, None, node.right)\n                return\n            insert(node.left, target - 1)\n            insert(node.right, target - 1)\n\n        if depth == 1:\n            return TreeNode(val, root, None)\n        insert(root, depth)\n        return root",
+     "javascript": "var addOneRow = function(root, val, depth) {\n    if (!root) return null;\n    if (depth === 1) return new TreeNode(val, root, null);\n\n    if (depth === 2) {\n        // This node is a parent of the new row.\n        root.left = new TreeNode(val, root.left, null);\n        root.right = new TreeNode(val, null, root.right);\n    } else {\n        addOneRow(root.left, val, depth - 1);\n        addOneRow(root.right, val, depth - 1);\n    }\n    return root;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), each node is visited at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(h), the recursion stack follows one path down the tree."
+  }
+ ]
+}

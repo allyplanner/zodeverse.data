@@ -1,0 +1,151 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Binary Search the Index"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The terms are a, a + c, a + 2c, and so on. When c is not zero, they only move in one direction, so they are sorted. That means we can binary search for the index whose term equals b."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "If c is 0, every term equals a, so the answer is whether b equals a."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, |c| is at least 1 and b is at most 2 × 10^9 away from a. So if b is in the sequence, its index is between 0 and 2 × 10^9."
+  },
+  {
+   "type": "p5",
+   "text": "Check the middle index. If its term has not reached b yet, search the higher indexes. Otherwise, search the lower ones. \"Not reached\" means smaller than b when c is positive, and larger than b when c is negative."
+  },
+  {
+   "type": "p5",
+   "text": "For a = 1, b = 3, c = 2, the first middle index is 1000000000. Its term is 2000000001, which is past 3, so the upper half is dropped. The range keeps halving until it checks index 1. That term is 3, so the answer is true."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If c is 0, return whether a equals b.",
+    "Search indexes from 0 to 2 × 10^9.",
+    "Compute the middle term a + mid × c in a 64-bit type.",
+    "If it equals b, return true.",
+    "Otherwise keep the half that can still contain b.",
+    "If the range becomes empty, return false."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isMember(int a, int b, int c) {\n        if (c == 0) return a == b;\n        long long lo = 0, hi = 2000000000LL;\n        while (lo <= hi) {\n            long long mid = (lo + hi) / 2;\n            long long term = a + mid * c;\n            if (term == b) return true;\n            // Move right if the term has not reached b yet\n            if ((term < b) == (c > 0)) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return false;\n    }\n};",
+     "java": "class Solution {\n    public boolean isMember(int a, int b, int c) {\n        if (c == 0) return a == b;\n        long lo = 0, hi = 2000000000L;\n        while (lo <= hi) {\n            long mid = (lo + hi) / 2;\n            long term = a + mid * c;\n            if (term == b) return true;\n            // Move right if the term has not reached b yet\n            if ((term < b) == (c > 0)) lo = mid + 1;\n            else hi = mid - 1;\n        }\n        return false;\n    }\n}",
+     "python": "class Solution:\n    def isMember(self, a: int, b: int, c: int) -> bool:\n        if c == 0:\n            return a == b\n        lo, hi = 0, 2 * 10**9\n        while lo <= hi:\n            mid = (lo + hi) // 2\n            term = a + mid * c\n            if term == b:\n                return True\n            # Move right if the term has not reached b yet\n            if (term < b) == (c > 0):\n                lo = mid + 1\n            else:\n                hi = mid - 1\n        return False",
+     "javascript": "/**\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {boolean}\n */\nvar isMember = function(a, b, c) {\n    if (c === 0) return a === b;\n    let lo = 0, hi = 2000000000;\n    while (lo <= hi) {\n        const mid = Math.floor((lo + hi) / 2);\n        // Very large terms may be rounded, but they stay far from b\n        const term = a + mid * c;\n        if (term === b) return true;\n        // Move right if the term has not reached b yet\n        if ((term < b) === (c > 0)) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return false;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log D), where D = 2 × 10^9 is the largest index, so about 31 checks."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Check Divisibility"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "b is in the sequence exactly when b = a + n × c for some whole number n ≥ 0. Rearranged, this says n × c = b − a. So we can test for n directly instead of searching for it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Let d = b − a, the distance we must travel from the first term."
+  },
+  {
+   "type": "p5",
+   "text": "If c is 0, we never move, so d must be 0."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, two things must hold. First, d must be divisible by c, or we would jump over b. Second, d / c must not be negative, or b lies behind the start, in the opposite direction from the steps."
+  },
+  {
+   "type": "p5",
+   "text": "For a = 1, b = 3, c = 2, d is 2. It divides evenly by 2 and gives n = 1, so the answer is true. For a = 1, b = 2, c = 3, d is 1. It is not divisible by 3, so the answer is false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute d = b − a.",
+    "If c is 0, return whether d is 0.",
+    "Check that d leaves no remainder when divided by c.",
+    "Check that the quotient d / c is at least 0.",
+    "Return true only if both checks pass."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool isMember(int a, int b, int c) {\n        long long d = (long long)b - a;\n        if (c == 0) return d == 0;\n        // The index d / c must be a non-negative integer\n        return d % c == 0 && d / c >= 0;\n    }\n};",
+     "java": "class Solution {\n    public boolean isMember(int a, int b, int c) {\n        long d = (long) b - a;\n        if (c == 0) return d == 0;\n        // The index d / c must be a non-negative integer\n        return d % c == 0 && d / c >= 0;\n    }\n}",
+     "python": "class Solution:\n    def isMember(self, a: int, b: int, c: int) -> bool:\n        d = b - a\n        if c == 0:\n            return d == 0\n        # The index d / c must be a non-negative integer\n        return d % c == 0 and d // c >= 0",
+     "javascript": "/**\n * @param {number} a\n * @param {number} b\n * @param {number} c\n * @return {boolean}\n */\nvar isMember = function(a, b, c) {\n    const d = b - a;\n    if (c === 0) return d === 0;\n    // The index d / c must be a non-negative integer\n    return d % c === 0 && d / c >= 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a few arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), one extra variable."
+  }
+ ]
+}

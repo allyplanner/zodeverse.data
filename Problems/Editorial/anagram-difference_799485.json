@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Cross Off Matching Letters"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Two strings are anagrams when every character of one can be paired with an equal character of the other. Pair up as many as possible. Each character of `str1` left without a partner must be replaced."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a copy of `str2` as a pool of unused characters. For each character of `str1`, search the pool. If the character is there, remove that one copy so it cannot be used twice. If it is not there, count one replacement."
+  },
+  {
+   "type": "p5",
+   "text": "Why is this count enough? The strings have equal length, so the number of unpaired characters is the same on both sides. One replacement can turn an unpaired character of `str1` into an unpaired character of `str2`, which fixes one of each. No replacement can do better than that."
+  },
+  {
+   "type": "p5",
+   "text": "For `str1 = \"except\"` and `str2 = \"accept\"`, the first `e` takes the only `e` in the pool. The `x` finds nothing, so the count is 1. The `c` finds a `c`. The second `e` finds no `e` left, so the count is 2. Then `p` and `t` both match. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy `str2` into a pool that you can remove from.",
+    "Take each character of `str1` in turn.",
+    "If the pool has it, remove one copy.",
+    "Otherwise, add 1 to the answer.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minReplacements(string str1, string str2) {\n        int count = 0;\n        for (char c : str1) {\n            size_t pos = str2.find(c);\n            // Use up one copy, or count a missing partner\n            if (pos != string::npos) str2.erase(pos, 1);\n            else count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int minReplacements(String str1, String str2) {\n        StringBuilder pool = new StringBuilder(str2);\n        int count = 0;\n        for (int i = 0; i < str1.length(); i++) {\n            int pos = pool.indexOf(String.valueOf(str1.charAt(i)));\n            // Use up one copy, or count a missing partner\n            if (pos >= 0) pool.deleteCharAt(pos);\n            else count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def minReplacements(self, str1: str, str2: str) -> int:\n        pool = list(str2)\n        count = 0\n        for c in str1:\n            # Use up one copy, or count a missing partner\n            if c in pool:\n                pool.remove(c)\n            else:\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minReplacements = function(str1, str2) {\n    const pool = str2.split('');\n    let count = 0;\n    for (const c of str1) {\n        const pos = pool.indexOf(c);\n        // Use up one copy, or count a missing partner\n        if (pos >= 0) pool.splice(pos, 1);\n        else count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N²), since each of the N characters may scan and shift the whole pool."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the pool."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Sort and Two Pointers"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The slow part above is searching for a partner. If both strings are sorted, equal characters appear in the same order in both. One pass with two pointers then finds every possible pair."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort both strings. Point `i` at the start of the first and `j` at the start of the second."
+  },
+  {
+   "type": "p5",
+   "text": "If the two characters are equal, they form a pair. Count it and move both pointers. If they differ, move the pointer at the smaller character. The other string is sorted and is already past that value, so the smaller character can never find a partner."
+  },
+  {
+   "type": "p5",
+   "text": "When either string runs out, no more pairs are possible. The answer is N minus the number of pairs."
+  },
+  {
+   "type": "p5",
+   "text": "For `\"except\"` and `\"accept\"`, the sorted forms are `\"ceeptx\"` and `\"accept\"`. First `c` meets `a`, so skip the `a`. Then `c` pairs with `c`. Next `e` meets the second `c`, so skip that `c`. Then `e` pairs with `e`. The other `e` meets `p` and is skipped. Then `p` and `t` pair up. There are 4 pairs, so the answer is 6 - 4 = 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort both strings.",
+    "Start a pointer at the front of each.",
+    "On equal characters, count a pair and advance both.",
+    "Otherwise, advance the pointer at the smaller character.",
+    "Return N minus the number of pairs."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minReplacements(string str1, string str2) {\n        sort(str1.begin(), str1.end());\n        sort(str2.begin(), str2.end());\n        int n = str1.size(), i = 0, j = 0, pairs = 0;\n        while (i < n && j < n) {\n            if (str1[i] == str2[j]) {\n                pairs++;\n                i++;\n                j++;\n            } else if (str1[i] < str2[j]) {\n                i++; // str1[i] has no partner\n            } else {\n                j++; // str2[j] has no partner\n            }\n        }\n        return n - pairs;\n    }\n};",
+     "java": "class Solution {\n    public int minReplacements(String str1, String str2) {\n        char[] a = str1.toCharArray();\n        char[] b = str2.toCharArray();\n        Arrays.sort(a);\n        Arrays.sort(b);\n        int n = a.length, i = 0, j = 0, pairs = 0;\n        while (i < n && j < n) {\n            if (a[i] == b[j]) {\n                pairs++;\n                i++;\n                j++;\n            } else if (a[i] < b[j]) {\n                i++; // a[i] has no partner\n            } else {\n                j++; // b[j] has no partner\n            }\n        }\n        return n - pairs;\n    }\n}",
+     "python": "class Solution:\n    def minReplacements(self, str1: str, str2: str) -> int:\n        a, b = sorted(str1), sorted(str2)\n        n = len(a)\n        i = j = pairs = 0\n        while i < n and j < n:\n            if a[i] == b[j]:\n                pairs += 1\n                i += 1\n                j += 1\n            elif a[i] < b[j]:\n                i += 1  # a[i] has no partner\n            else:\n                j += 1  # b[j] has no partner\n        return n - pairs",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minReplacements = function(str1, str2) {\n    const a = str1.split('').sort();\n    const b = str2.split('').sort();\n    const n = a.length;\n    let i = 0, j = 0, pairs = 0;\n    while (i < n && j < n) {\n        if (a[i] === b[j]) {\n            pairs++;\n            i++;\n            j++;\n        } else if (a[i] < b[j]) {\n            i++; // a[i] has no partner\n        } else {\n            j++; // b[j] has no partner\n        }\n    }\n    return n - pairs;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N log N), since sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N) for the sorted copies."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Count Character Balance"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The order of characters does not matter, only how many of each there are. If `str1` has more copies of a character than `str2`, those extra copies have no partner. The answer is the total of these extras."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one balance per character in a map. Add 1 for each occurrence in `str1`. Subtract 1 for each occurrence in `str2`."
+  },
+  {
+   "type": "p5",
+   "text": "A positive balance means `str1` has extra copies. A negative balance means `str1` is short of that character. Both strings have the same length, so all the balances add up to zero. The total extra therefore equals the total shortage, and each replacement turns one extra into one missing character. So add up only the positive balances."
+  },
+  {
+   "type": "p5",
+   "text": "For `\"except\"` and `\"accept\"`, the final balances are `e: +1`, `x: +1`, `c: -1` and `a: -1`. The letters `p` and `t` are at 0. The positive values add up to 2, which is the answer."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create an empty map from character to balance.",
+    "Add 1 for every character of `str1`.",
+    "Subtract 1 for every character of `str2`.",
+    "Sum the positive balances.",
+    "Return that sum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minReplacements(string str1, string str2) {\n        unordered_map<char, int> balance;\n        for (char c : str1) balance[c]++;\n        for (char c : str2) balance[c]--;\n        int count = 0;\n        // Only the extra copies in str1 need replacing\n        for (auto& entry : balance) count += max(entry.second, 0);\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int minReplacements(String str1, String str2) {\n        Map<Character, Integer> balance = new HashMap<>();\n        for (char c : str1.toCharArray()) balance.merge(c, 1, Integer::sum);\n        for (char c : str2.toCharArray()) balance.merge(c, -1, Integer::sum);\n        int count = 0;\n        // Only the extra copies in str1 need replacing\n        for (int value : balance.values()) count += Math.max(value, 0);\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def minReplacements(self, str1: str, str2: str) -> int:\n        balance = Counter(str1)\n        balance.subtract(str2)\n        # Only the extra copies in str1 need replacing\n        return sum(v for v in balance.values() if v > 0)",
+     "javascript": "/**\n * @param {string} str1\n * @param {string} str2\n * @return {number}\n */\nvar minReplacements = function(str1, str2) {\n    const balance = new Map();\n    for (const c of str1) balance.set(c, (balance.get(c) || 0) + 1);\n    for (const c of str2) balance.set(c, (balance.get(c) || 0) - 1);\n    let count = 0;\n    // Only the extra copies in str1 need replacing\n    for (const value of balance.values()) count += Math.max(value, 0);\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N) on average, with one pass over each string and one over the map."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(K), where K is the number of distinct characters."
+  }
+ ]
+}

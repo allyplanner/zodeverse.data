@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Backtracking with early pruning"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Build the permutation one position at a time, and only place a value that satisfies the divisibility rule. A bad choice is rejected at once, so none of the permutations that start with it are ever built. Fill positions from n down to 1, because large positions have few valid values and cut the search early."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A recursive function takes the position to fill and a record of the used values. It tries every unused value v where v % pos == 0 or pos % v == 0. It marks v as used, moves to pos - 1, then unmarks v so the next choice starts clean."
+  },
+  {
+   "type": "p5",
+   "text": "When pos reaches 0, every position holds a valid value, so that path counts as 1."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 2, position 2 can take 1 or 2. If it takes 1, position 1 takes 2. If it takes 2, position 1 takes 1. Both paths finish, so the answer is 2. For n = 0 there is nothing to fill, so the empty arrangement gives 1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start at position n with no values used.",
+    "If the position is 0, return 1.",
+    "Try each unused value that divides the position or is divisible by it.",
+    "Mark it, recurse on the previous position, then unmark it.",
+    "Return the sum of the recursive results."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countArrangement(int n) {\n        vector<bool> used(n + 1, false);\n        return place(n, n, used);\n    }\n\nprivate:\n    // Count ways to fill positions pos..1\n    int place(int pos, int n, vector<bool>& used) {\n        if (pos == 0) return 1;\n        int total = 0;\n        for (int v = 1; v <= n; v++) {\n            if (!used[v] && (v % pos == 0 || pos % v == 0)) {\n                used[v] = true;\n                total += place(pos - 1, n, used);\n                used[v] = false;\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int countArrangement(int n) {\n        return place(n, new boolean[n + 1]);\n    }\n\n    // Count ways to fill positions pos..1\n    private int place(int pos, boolean[] used) {\n        if (pos == 0) return 1;\n        int total = 0;\n        for (int v = 1; v < used.length; v++) {\n            if (!used[v] && (v % pos == 0 || pos % v == 0)) {\n                used[v] = true;\n                total += place(pos - 1, used);\n                used[v] = false;\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def countArrangement(self, n: int) -> int:\n        used = [False] * (n + 1)\n\n        # Count ways to fill positions pos..1\n        def place(pos):\n            if pos == 0:\n                return 1\n            total = 0\n            for v in range(1, n + 1):\n                if not used[v] and (v % pos == 0 or pos % v == 0):\n                    used[v] = True\n                    total += place(pos - 1)\n                    used[v] = False\n            return total\n\n        return place(n)",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar countArrangement = function(n) {\n    const used = new Array(n + 1).fill(false);\n\n    // Count ways to fill positions pos..1\n    const place = (pos) => {\n        if (pos === 0) return 1;\n        let total = 0;\n        for (let v = 1; v <= n; v++) {\n            if (!used[v] && (v % pos === 0 || pos % v === 0)) {\n                used[v] = true;\n                total += place(pos - 1);\n                used[v] = false;\n            }\n        }\n        return total;\n    };\n\n    return place(n);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n!) as an upper bound; the divisibility rule prunes most branches."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the used flags and the recursion depth."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Bitmask dynamic programming"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Backtracking repeats work. Two different partial arrangements that use the same set of values have filled the same number of positions, and they can be completed in exactly the same ways. So store one count per set of used values, not one path per ordering."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Write the set as a bitmask, where bit v - 1 means value v is used. dp[mask] is the number of valid ways to place those values in the last positions. Start with dp[0] = 1."
+  },
+  {
+   "type": "p5",
+   "text": "If mask has k bits set, the next position to fill is n - k. Add dp[mask] to dp[mask with v added] for every unused value v that fits that position. Adding a bit always makes the number larger, so increasing mask order finishes each state before it is used."
+  },
+  {
+   "type": "p5",
+   "text": "For n = 2, dp[00] = 1. Position 2 accepts 1 or 2, so dp[01] = 1 and dp[10] = 1. Both then place the remaining value at position 1, so dp[11] = 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create dp with 2^n entries and set dp[0] = 1.",
+    "Visit masks in increasing order and skip those with count 0.",
+    "Find the next position: n minus the number of set bits.",
+    "For each unused value that fits, add dp[mask] to the new mask.",
+    "Return the entry with all n bits set."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int countArrangement(int n) {\n        vector<int> dp(1 << n, 0);\n        dp[0] = 1;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            if (dp[mask] == 0) continue;\n            int pos = n - __builtin_popcount(mask);\n            if (pos == 0) continue;\n            for (int v = 1; v <= n; v++) {\n                int bit = 1 << (v - 1);\n                if (!(mask & bit) && (v % pos == 0 || pos % v == 0)) {\n                    dp[mask | bit] += dp[mask];\n                }\n            }\n        }\n        return dp[(1 << n) - 1];\n    }\n};",
+     "java": "class Solution {\n    public int countArrangement(int n) {\n        int[] dp = new int[1 << n];\n        dp[0] = 1;\n        for (int mask = 0; mask < (1 << n); mask++) {\n            if (dp[mask] == 0) continue;\n            int pos = n - Integer.bitCount(mask);\n            if (pos == 0) continue;\n            for (int v = 1; v <= n; v++) {\n                int bit = 1 << (v - 1);\n                if ((mask & bit) == 0 && (v % pos == 0 || pos % v == 0)) {\n                    dp[mask | bit] += dp[mask];\n                }\n            }\n        }\n        return dp[(1 << n) - 1];\n    }\n}",
+     "python": "class Solution:\n    def countArrangement(self, n: int) -> int:\n        dp = [0] * (1 << n)\n        dp[0] = 1\n        # bits of the values that fit each position\n        fits = [[]]\n        for pos in range(1, n + 1):\n            fits.append([1 << (v - 1) for v in range(1, n + 1)\n                         if v % pos == 0 or pos % v == 0])\n\n        for mask in range(1 << n):\n            ways = dp[mask]\n            if not ways:\n                continue\n            pos = n - bin(mask).count(\"1\")\n            for bit in fits[pos]:\n                if not mask & bit:\n                    dp[mask | bit] += ways\n        return dp[-1]",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar countArrangement = function(n) {\n    const dp = new Int32Array(1 << n);\n    dp[0] = 1;\n    for (let mask = 0; mask < (1 << n); mask++) {\n        if (dp[mask] === 0) continue;\n        // position = n minus the number of used values\n        let pos = n;\n        for (let m = mask; m > 0; m &= m - 1) pos--;\n        if (pos === 0) continue;\n        for (let v = 1; v <= n; v++) {\n            const bit = 1 << (v - 1);\n            if (!(mask & bit) && (v % pos === 0 || pos % v === 0)) {\n                dp[mask | bit] += dp[mask];\n            }\n        }\n    }\n    return dp[(1 << n) - 1];\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n · 2^n), since each of the 2^n masks tries at most n values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(2^n) for the dp array."
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Match Forward"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Look at the unmatched number with the smallest absolute value. No smaller unmatched number can be its half, so it must be the smaller half of a pair, and its partner must be its double. Any copy of that double will do, because equal values are interchangeable."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Sort by absolute value. When two values have the same size, put the negative one first. Now scan from left to right. Each unused `x` needs an unused `2 * x` later in the list."
+  },
+  {
+   "type": "p5",
+   "text": "The needed doubles appear in the same order as the numbers that ask for them. So a second pointer `j` only has to move forward. It skips values that come before `2 * x` in sorted order. If it does not then land on `2 * x`, the answer is false. Keeping `j` ahead of `i` stops a zero from pairing with itself."
+  },
+  {
+   "type": "p5",
+   "text": "For `[4, 3, 2, 6]`, the sorted list is `[2, 3, 4, 6]`. The value 2 needs 4, so `j` skips 3 and takes 4. The value 3 needs 6, and `j` takes it. The last two are already used, so the answer is true."
+  },
+  {
+   "type": "p5",
+   "text": "An odd-length array always leaves one number without a partner, so it returns false."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort by absolute value, then by value.",
+    "Visit each index `i`, skipping used ones.",
+    "Move `j` past `i` and past anything ordered before `2 * arr[i]`.",
+    "If `arr[j]` is not `2 * arr[i]`, return false.",
+    "Mark `j` as used and advance it.",
+    "Return true after the scan."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canReorderDoubled(vector<int>& arr) {\n        // Order by absolute value, negatives first on ties\n        sort(arr.begin(), arr.end(), [](int a, int b) {\n            return abs(a) != abs(b) ? abs(a) < abs(b) : a < b;\n        });\n        int n = arr.size();\n        vector<bool> used(n, false);\n        int j = 0;\n        for (int i = 0; i < n; i++) {\n            if (used[i]) continue;\n            int target = 2 * arr[i];\n            j = max(j, i + 1);\n            while (j < n && (abs(arr[j]) < abs(target) ||\n                   (abs(arr[j]) == abs(target) && arr[j] < target))) j++;\n            if (j == n || arr[j] != target) return false;\n            used[j++] = true;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canReorderDoubled(int[] arr) {\n        int n = arr.length;\n        Integer[] a = new Integer[n];\n        for (int i = 0; i < n; i++) a[i] = arr[i];\n        // Order by absolute value, negatives first on ties\n        Arrays.sort(a, (x, y) -> Math.abs(x) != Math.abs(y)\n            ? Integer.compare(Math.abs(x), Math.abs(y))\n            : Integer.compare(x, y));\n        boolean[] used = new boolean[n];\n        int j = 0;\n        for (int i = 0; i < n; i++) {\n            if (used[i]) continue;\n            int target = 2 * a[i];\n            j = Math.max(j, i + 1);\n            while (j < n && (Math.abs(a[j]) < Math.abs(target) ||\n                   (Math.abs(a[j]) == Math.abs(target) && a[j] < target))) j++;\n            if (j == n || a[j] != target) return false;\n            used[j++] = true;\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canReorderDoubled(self, arr: List[int]) -> bool:\n        # Order by absolute value, negatives first on ties\n        order = lambda v: (abs(v), v)\n        a = sorted(arr, key=order)\n        n = len(a)\n        used = [False] * n\n        j = 0\n        for i in range(n):\n            if used[i]:\n                continue\n            target = 2 * a[i]\n            j = max(j, i + 1)\n            while j < n and order(a[j]) < order(target):\n                j += 1\n            if j == n or a[j] != target:\n                return False\n            used[j] = True\n            j += 1\n        return True",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {boolean}\n */\nvar canReorderDoubled = function(arr) {\n    // Order by absolute value, negatives first on ties\n    const a = [...arr].sort((x, y) => Math.abs(x) - Math.abs(y) || x - y);\n    const n = a.length;\n    const used = new Array(n).fill(false);\n    let j = 0;\n    for (let i = 0; i < n; i++) {\n        if (used[i]) continue;\n        const target = 2 * a[i];\n        j = Math.max(j, i + 1);\n        while (j < n && (Math.abs(a[j]) < Math.abs(target) ||\n               (Math.abs(a[j]) === Math.abs(target) && a[j] < target))) j++;\n        if (j === n || a[j] !== target) return false;\n        used[j++] = true;\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), for sorting. Both pointers only move forward."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the used flags and sorting."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Values in Bulk"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "All copies of the same value need the same partner, so they can be handled together. Count each value, then process distinct values from smallest absolute value to largest. When we reach `x`, its remaining copies cannot be anyone's double anymore, so each one needs its own `2 * x`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Store how many times each value appears. Sort only the distinct values by absolute value. If `c` copies of `x` remain, there must be at least `c` copies of `2 * x`. Remove that many from the count of `2 * x`."
+  },
+  {
+   "type": "p5",
+   "text": "Zero is special because its double is itself. Zeros pair with each other, so their count must be even."
+  },
+  {
+   "type": "p5",
+   "text": "For `[1, 3, 4, 5, 2, 5]`, every count is 1 except 5, which has 2. The value 1 uses up the single 2. The value 2 now has nothing left, so we skip it. The value 3 needs one 6, but there is none. The answer is false."
+  },
+  {
+   "type": "p5",
+   "text": "This also handles odd lengths, since some value will be left without a partner."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count every value.",
+    "Sort the distinct values by absolute value.",
+    "For zero, return false if its count is odd.",
+    "Otherwise, require `count[2x] >= count[x]`.",
+    "Subtract `count[x]` from `count[2x]`.",
+    "Return true if every value passes."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    bool canReorderDoubled(vector<int>& arr) {\n        map<int, int> count;\n        for (int x : arr) count[x]++;\n        vector<int> keys;\n        for (auto& entry : count) keys.push_back(entry.first);\n        // Smallest absolute value first\n        sort(keys.begin(), keys.end(), [](int a, int b) {\n            return abs(a) < abs(b);\n        });\n        for (int x : keys) {\n            int c = count[x];\n            if (c == 0) continue;\n            if (x == 0) {\n                if (c % 2 != 0) return false;\n                continue;\n            }\n            auto it = count.find(2 * x);\n            if (it == count.end() || it->second < c) return false;\n            it->second -= c;\n        }\n        return true;\n    }\n};",
+     "java": "class Solution {\n    public boolean canReorderDoubled(int[] arr) {\n        Map<Integer, Integer> count = new HashMap<>();\n        for (int x : arr) count.merge(x, 1, Integer::sum);\n        List<Integer> keys = new ArrayList<>(count.keySet());\n        // Smallest absolute value first\n        keys.sort(Comparator.comparingInt((Integer x) -> Math.abs(x)));\n        for (int x : keys) {\n            int c = count.get(x);\n            if (c == 0) continue;\n            if (x == 0) {\n                if (c % 2 != 0) return false;\n                continue;\n            }\n            int doubles = count.getOrDefault(2 * x, 0);\n            if (doubles < c) return false;\n            count.put(2 * x, doubles - c);\n        }\n        return true;\n    }\n}",
+     "python": "class Solution:\n    def canReorderDoubled(self, arr: List[int]) -> bool:\n        count = collections.Counter(arr)\n        # Smallest absolute value first\n        for x in sorted(count, key=abs):\n            c = count[x]\n            if c == 0:\n                continue\n            if x == 0:\n                if c % 2:\n                    return False\n                continue\n            if count[2 * x] < c:\n                return False\n            count[2 * x] -= c\n        return True",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {boolean}\n */\nvar canReorderDoubled = function(arr) {\n    const count = new Map();\n    for (const x of arr) count.set(x, (count.get(x) || 0) + 1);\n    // Smallest absolute value first\n    const keys = [...count.keys()].sort((a, b) => Math.abs(a) - Math.abs(b));\n    for (const x of keys) {\n        const c = count.get(x);\n        if (c === 0) continue;\n        if (x === 0) {\n            if (c % 2 !== 0) return false;\n            continue;\n        }\n        const doubles = count.get(2 * x) || 0;\n        if (doubles < c) return false;\n        count.set(2 * x, doubles - c);\n    }\n    return true;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + k log k) on average, where k is the number of distinct values."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(k), for the counts and the sorted values."
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Simulate Minute By Minute"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Start both hands at 12:00, where they overlap, and move them forward one minute at a time until you reach the given time. Each minute, both hands turn by a fixed amount, so you never need a formula for their final positions."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "A full circle is 360 degrees. The minute hand covers it in 60 minutes, so it moves 6 degrees per minute. The hour hand covers it in 720 minutes, so it moves 0.5 degrees per minute."
+  },
+  {
+   "type": "p5",
+   "text": "To stay with whole numbers, count in half degrees. A full circle is then 720 units. Each minute, the hour hand moves 1 unit and the minute hand moves 12 units. Wrap the minute hand with `% 720`."
+  },
+  {
+   "type": "p5",
+   "text": "The number of minutes since 12:00 is `(hour % 12) * 60 + minutes`. The `% 12` makes 12 o'clock count as the start."
+  },
+  {
+   "type": "p5",
+   "text": "Two hands form two angles that add up to a full circle. Take the smaller one, then divide by 2 to get degrees."
+  },
+  {
+   "type": "p5",
+   "text": "For hour = 3, minutes = 30, there are 210 steps. The hour hand ends at 210 units. The minute hand ends at 2520 % 720 = 360 units. The gap is 150 units, the other side is 570, so the answer is 150 / 2 = 75 degrees."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the minutes passed since 12:00.",
+    "Start both hand positions at 0.",
+    "For each minute, add 1 to the hour hand and 12 to the minute hand, modulo 720.",
+    "Find the gap between the two positions.",
+    "Return the smaller of `gap` and `720 - gap`, divided by 2."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double angleClock(int hour, int minutes) {\n        int total = (hour % 12) * 60 + minutes;\n        int hourPos = 0, minutePos = 0; // in half degrees\n        for (int t = 0; t < total; t++) {\n            hourPos += 1;\n            minutePos = (minutePos + 12) % 720;\n        }\n        int gap = abs(hourPos - minutePos);\n        return min(gap, 720 - gap) / 2.0;\n    }\n};",
+     "java": "class Solution {\n    public double angleClock(int hour, int minutes) {\n        int total = (hour % 12) * 60 + minutes;\n        int hourPos = 0, minutePos = 0; // in half degrees\n        for (int t = 0; t < total; t++) {\n            hourPos += 1;\n            minutePos = (minutePos + 12) % 720;\n        }\n        int gap = Math.abs(hourPos - minutePos);\n        return Math.min(gap, 720 - gap) / 2.0;\n    }\n}",
+     "python": "class Solution:\n    def angleClock(self, hour: int, minutes: int) -> float:\n        total = (hour % 12) * 60 + minutes\n        hour_pos = minute_pos = 0  # in half degrees\n        for _ in range(total):\n            hour_pos += 1\n            minute_pos = (minute_pos + 12) % 720\n        gap = abs(hour_pos - minute_pos)\n        return min(gap, 720 - gap) / 2",
+     "javascript": "/**\n * @param {number} hour\n * @param {number} minutes\n * @return {number}\n */\nvar angleClock = function(hour, minutes) {\n    const total = (hour % 12) * 60 + minutes;\n    let hourPos = 0, minutePos = 0; // in half degrees\n    for (let t = 0; t < total; t++) {\n        hourPos += 1;\n        minutePos = (minutePos + 12) % 720;\n    }\n    const gap = Math.abs(hourPos - minutePos);\n    return Math.min(gap, 720 - gap) / 2;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(60 * hour + minutes), one step per simulated minute, at most 719 steps."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Direct Angle Formula"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each hand moves at a constant speed, so its position is just speed times time. You can compute both angles from 12 o'clock directly and compare them."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Measure both angles clockwise from 12."
+  },
+  {
+   "type": "p5",
+   "text": "The minute hand moves 6 degrees per minute, so its angle is `6 * minutes`."
+  },
+  {
+   "type": "p5",
+   "text": "The hour hand moves 30 degrees per hour. It also keeps creeping forward between hour marks, at 0.5 degrees per minute. Its angle is `30 * (hour % 12) + 0.5 * minutes`. The `% 12` turns 12 into 0, since both mean the top of the clock."
+  },
+  {
+   "type": "p5",
+   "text": "The absolute difference of the two angles is the gap measured one way around the circle. The gap the other way is 360 minus that. Return the smaller one."
+  },
+  {
+   "type": "p5",
+   "text": "For hour = 12, minutes = 58, the hour angle is 0 + 29 = 29 degrees. The minute angle is 6 * 58 = 348 degrees. The difference is 319. The other way around is 360 - 319 = 41, so the answer is 41."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute the hour hand angle, including the movement from the minutes.",
+    "Compute the minute hand angle.",
+    "Take the absolute difference.",
+    "Return the smaller of the difference and 360 minus the difference."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    double angleClock(int hour, int minutes) {\n        double hourAngle = 30.0 * (hour % 12) + 0.5 * minutes;\n        double minuteAngle = 6.0 * minutes;\n        double diff = fabs(hourAngle - minuteAngle);\n        return min(diff, 360.0 - diff);\n    }\n};",
+     "java": "class Solution {\n    public double angleClock(int hour, int minutes) {\n        double hourAngle = 30.0 * (hour % 12) + 0.5 * minutes;\n        double minuteAngle = 6.0 * minutes;\n        double diff = Math.abs(hourAngle - minuteAngle);\n        return Math.min(diff, 360.0 - diff);\n    }\n}",
+     "python": "class Solution:\n    def angleClock(self, hour: int, minutes: int) -> float:\n        hour_angle = 30.0 * (hour % 12) + 0.5 * minutes\n        minute_angle = 6.0 * minutes\n        diff = abs(hour_angle - minute_angle)\n        return min(diff, 360.0 - diff)",
+     "javascript": "/**\n * @param {number} hour\n * @param {number} minutes\n * @return {number}\n */\nvar angleClock = function(hour, minutes) {\n    const hourAngle = 30 * (hour % 12) + 0.5 * minutes;\n    const minuteAngle = 6 * minutes;\n    const diff = Math.abs(hourAngle - minuteAngle);\n    return Math.min(diff, 360 - diff);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(1), a fixed number of arithmetic operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

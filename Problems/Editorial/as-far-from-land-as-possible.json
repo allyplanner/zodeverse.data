@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check every land cell"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says. For each water cell, measure the distance to every land cell and keep the smallest. The answer is the largest of these smallest values."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First collect the positions of all land cells. If there are none, or if every cell is land, return -1."
+  },
+  {
+   "type": "p5",
+   "text": "Then, for each water cell, compute `|r - x| + |c - y|` for each land cell `(x, y)`. One shortcut helps. Once the nearest distance drops to the current best or below, this water cell cannot improve the answer, so stop checking it."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, land sits in the four corners. Cell (0,1) is 1 step from land. The center (1,1) is 2 steps from all four corners, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Store the coordinates of all land cells.",
+    "Return -1 if the grid is all water or all land.",
+    "For each water cell, find its smallest distance to land.",
+    "Stop early if that distance cannot beat the best.",
+    "Return the largest smallest distance."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDistance(vector<vector<int>>& grid) {\n        int n = grid.size();\n        vector<pair<int, int>> land;\n        for (int r = 0; r < n; r++)\n            for (int c = 0; c < n; c++)\n                if (grid[r][c] == 1) land.push_back({r, c});\n        if (land.empty() || (int)land.size() == n * n) return -1;\n\n        int best = 0;\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) continue;\n                int nearest = INT_MAX;\n                for (auto& [x, y] : land) {\n                    nearest = min(nearest, abs(r - x) + abs(c - y));\n                    if (nearest <= best) break;  // cannot improve\n                }\n                best = max(best, nearest);\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int maxDistance(int[][] grid) {\n        int n = grid.length;\n        List<int[]> land = new ArrayList<>();\n        for (int r = 0; r < n; r++)\n            for (int c = 0; c < n; c++)\n                if (grid[r][c] == 1) land.add(new int[]{r, c});\n        if (land.isEmpty() || land.size() == n * n) return -1;\n\n        int best = 0;\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) continue;\n                int nearest = Integer.MAX_VALUE;\n                for (int[] cell : land) {\n                    int d = Math.abs(r - cell[0]) + Math.abs(c - cell[1]);\n                    nearest = Math.min(nearest, d);\n                    if (nearest <= best) break;  // cannot improve\n                }\n                best = Math.max(best, nearest);\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def maxDistance(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        land = [(r, c) for r in range(n) for c in range(n) if grid[r][c] == 1]\n        if not land or len(land) == n * n:\n            return -1\n\n        best = 0\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == 1:\n                    continue\n                nearest = 2 * n\n                for x, y in land:\n                    d = abs(r - x) + abs(c - y)\n                    if d < nearest:\n                        nearest = d\n                        if nearest <= best:  # cannot improve\n                            break\n                best = max(best, nearest)\n        return best",
+     "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar maxDistance = function(grid) {\n    const n = grid.length;\n    const land = [];\n    for (let r = 0; r < n; r++)\n        for (let c = 0; c < n; c++)\n            if (grid[r][c] === 1) land.push([r, c]);\n    if (land.length === 0 || land.length === n * n) return -1;\n\n    let best = 0;\n    for (let r = 0; r < n; r++) {\n        for (let c = 0; c < n; c++) {\n            if (grid[r][c] === 1) continue;\n            let nearest = Infinity;\n            for (const [x, y] of land) {\n                nearest = Math.min(nearest, Math.abs(r - x) + Math.abs(c - y));\n                if (nearest <= best) break;  // cannot improve\n            }\n            best = Math.max(best, nearest);\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^4), since up to n^2 water cells each scan up to n^2 land cells."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2) for the list of land cells."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Multi-source BFS"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Flip the search around. Start from all land cells at once and spread into the water one step at a time. The first time the spread reaches a cell, the step count is its distance to the nearest land, so the last cells reached are the farthest."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Put every land cell in a queue. If the queue is empty or holds all cells, return -1."
+  },
+  {
+   "type": "p5",
+   "text": "Process the queue one level at a time. For each cell, look at its four neighbors. If a neighbor is water, set it to 1 so it is visited only once, and add it to the next level. The grid has no obstacles, so steps taken equal Manhattan distance."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, level 0 is the four corners. Level 1 is the four edge middles. Level 2 is the center. Nothing is left after that, so the answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Add all land cells to the queue.",
+    "Return -1 if there is no land or no water.",
+    "Expand one level at a time in four directions.",
+    "Mark each water cell as soon as you add it.",
+    "Return the number of the last level."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDistance(vector<vector<int>>& grid) {\n        int n = grid.size();\n        vector<pair<int, int>> level;\n        for (int r = 0; r < n; r++)\n            for (int c = 0; c < n; c++)\n                if (grid[r][c] == 1) level.push_back({r, c});\n        if (level.empty() || (int)level.size() == n * n) return -1;\n\n        int dirs[4][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        int dist = -1;\n        while (!level.empty()) {\n            vector<pair<int, int>> next;\n            for (auto& [r, c] : level) {\n                for (auto& d : dirs) {\n                    int x = r + d[0], y = c + d[1];\n                    if (x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 0) {\n                        grid[x][y] = 1;  // visited\n                        next.push_back({x, y});\n                    }\n                }\n            }\n            level = next;\n            dist++;\n        }\n        return dist;\n    }\n};",
+     "java": "class Solution {\n    public int maxDistance(int[][] grid) {\n        int n = grid.length;\n        List<int[]> level = new ArrayList<>();\n        for (int r = 0; r < n; r++)\n            for (int c = 0; c < n; c++)\n                if (grid[r][c] == 1) level.add(new int[]{r, c});\n        if (level.isEmpty() || level.size() == n * n) return -1;\n\n        int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n        int dist = -1;\n        while (!level.isEmpty()) {\n            List<int[]> next = new ArrayList<>();\n            for (int[] cell : level) {\n                for (int[] d : dirs) {\n                    int x = cell[0] + d[0], y = cell[1] + d[1];\n                    if (x >= 0 && x < n && y >= 0 && y < n && grid[x][y] == 0) {\n                        grid[x][y] = 1;  // visited\n                        next.add(new int[]{x, y});\n                    }\n                }\n            }\n            level = next;\n            dist++;\n        }\n        return dist;\n    }\n}",
+     "python": "class Solution:\n    def maxDistance(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        level = [(r, c) for r in range(n) for c in range(n) if grid[r][c] == 1]\n        if not level or len(level) == n * n:\n            return -1\n\n        dist = -1\n        while level:\n            nxt = []\n            for r, c in level:\n                for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                    if 0 <= x < n and 0 <= y < n and grid[x][y] == 0:\n                        grid[x][y] = 1  # visited\n                        nxt.append((x, y))\n            level = nxt\n            dist += 1\n        return dist",
+     "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar maxDistance = function(grid) {\n    const n = grid.length;\n    let level = [];\n    for (let r = 0; r < n; r++)\n        for (let c = 0; c < n; c++)\n            if (grid[r][c] === 1) level.push([r, c]);\n    if (level.length === 0 || level.length === n * n) return -1;\n\n    const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];\n    let dist = -1;\n    while (level.length > 0) {\n        const next = [];\n        for (const [r, c] of level) {\n            for (const [dr, dc] of dirs) {\n                const x = r + dr, y = c + dc;\n                if (x >= 0 && x < n && y >= 0 && y < n && grid[x][y] === 0) {\n                    grid[x][y] = 1;  // visited\n                    next.push([x, y]);\n                }\n            }\n        }\n        level = next;\n        dist++;\n    }\n    return dist;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), since each cell enters the queue once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n^2) for the queue."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Two-pass dynamic programming"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A shortest path from land can do its downward and rightward moves first, or in one combined sweep, and its remaining upward and leftward moves afterward. So one pass from the top-left and one from the bottom-right find every nearest distance. No queue is needed."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Store distance + 1 in the grid. Land stays 1, and water starts at a large value, 1000."
+  },
+  {
+   "type": "p5",
+   "text": "The first pass goes top-left to bottom-right and takes `1 +` the upper or left neighbor. The second pass goes backward and uses the lower and right neighbors. For land up and to the right, the first pass carries the distance down, then the second carries it left. Down-left works the same way: right first, then up."
+  },
+  {
+   "type": "p5",
+   "text": "In the first sample, the first pass gives rows [1,2,1], [2,3,2], [1,2,1]. The second changes nothing. The maximum is 3, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "A maximum of 1 means no water. A maximum of at least 1000 means no land."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set every water cell to 1000.",
+    "Sweep forward, using the upper and left neighbors.",
+    "Sweep backward, using the lower and right neighbors.",
+    "Track the largest value in the backward sweep.",
+    "Return -1 for the special cases, else the maximum minus 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maxDistance(vector<vector<int>>& grid) {\n        int n = grid.size();\n        const int FAR = 1000;\n        // forward pass: cells hold distance + 1\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) continue;\n                grid[r][c] = FAR;\n                if (r > 0) grid[r][c] = min(grid[r][c], grid[r - 1][c] + 1);\n                if (c > 0) grid[r][c] = min(grid[r][c], grid[r][c - 1] + 1);\n            }\n        }\n        // backward pass\n        int best = 0;\n        for (int r = n - 1; r >= 0; r--) {\n            for (int c = n - 1; c >= 0; c--) {\n                if (r < n - 1) grid[r][c] = min(grid[r][c], grid[r + 1][c] + 1);\n                if (c < n - 1) grid[r][c] = min(grid[r][c], grid[r][c + 1] + 1);\n                best = max(best, grid[r][c]);\n            }\n        }\n        return (best == 1 || best >= FAR) ? -1 : best - 1;\n    }\n};",
+     "java": "class Solution {\n    public int maxDistance(int[][] grid) {\n        int n = grid.length;\n        final int FAR = 1000;\n        // forward pass: cells hold distance + 1\n        for (int r = 0; r < n; r++) {\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] == 1) continue;\n                grid[r][c] = FAR;\n                if (r > 0) grid[r][c] = Math.min(grid[r][c], grid[r - 1][c] + 1);\n                if (c > 0) grid[r][c] = Math.min(grid[r][c], grid[r][c - 1] + 1);\n            }\n        }\n        // backward pass\n        int best = 0;\n        for (int r = n - 1; r >= 0; r--) {\n            for (int c = n - 1; c >= 0; c--) {\n                if (r < n - 1) grid[r][c] = Math.min(grid[r][c], grid[r + 1][c] + 1);\n                if (c < n - 1) grid[r][c] = Math.min(grid[r][c], grid[r][c + 1] + 1);\n                best = Math.max(best, grid[r][c]);\n            }\n        }\n        return (best == 1 || best >= FAR) ? -1 : best - 1;\n    }\n}",
+     "python": "class Solution:\n    def maxDistance(self, grid: List[List[int]]) -> int:\n        n = len(grid)\n        FAR = 1000\n        # forward pass: cells hold distance + 1\n        for r in range(n):\n            for c in range(n):\n                if grid[r][c] == 1:\n                    continue\n                grid[r][c] = FAR\n                if r > 0:\n                    grid[r][c] = min(grid[r][c], grid[r - 1][c] + 1)\n                if c > 0:\n                    grid[r][c] = min(grid[r][c], grid[r][c - 1] + 1)\n        # backward pass\n        best = 0\n        for r in range(n - 1, -1, -1):\n            for c in range(n - 1, -1, -1):\n                if r < n - 1:\n                    grid[r][c] = min(grid[r][c], grid[r + 1][c] + 1)\n                if c < n - 1:\n                    grid[r][c] = min(grid[r][c], grid[r][c + 1] + 1)\n                best = max(best, grid[r][c])\n        return -1 if best == 1 or best >= FAR else best - 1",
+     "javascript": "/**\n * @param {number[][]} grid\n * @return {number}\n */\nvar maxDistance = function(grid) {\n    const n = grid.length;\n    const FAR = 1000;\n    // forward pass: cells hold distance + 1\n    for (let r = 0; r < n; r++) {\n        for (let c = 0; c < n; c++) {\n            if (grid[r][c] === 1) continue;\n            grid[r][c] = FAR;\n            if (r > 0) grid[r][c] = Math.min(grid[r][c], grid[r - 1][c] + 1);\n            if (c > 0) grid[r][c] = Math.min(grid[r][c], grid[r][c - 1] + 1);\n        }\n    }\n    // backward pass\n    let best = 0;\n    for (let r = n - 1; r >= 0; r--) {\n        for (let c = n - 1; c >= 0; c--) {\n            if (r < n - 1) grid[r][c] = Math.min(grid[r][c], grid[r + 1][c] + 1);\n            if (c < n - 1) grid[r][c] = Math.min(grid[r][c], grid[r][c + 1] + 1);\n            best = Math.max(best, grid[r][c]);\n        }\n    }\n    return (best === 1 || best >= FAR) ? -1 : best - 1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), for two passes over the grid."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, because distances are stored in the grid."
+  }
+ ]
+}

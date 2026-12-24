@@ -1,0 +1,228 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Start"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is a stretch of the string that holds at most `m` oranges, because each of those can be turned into an apple. Every stretch begins somewhere, so we can try each start and extend it to the right as far as the spells allow."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Fix a start index. Move the end to the right one character at a time and count the oranges seen so far. While the count is at most `m`, the current stretch is valid, so compare its length with the best."
+  },
+  {
+   "type": "p5",
+   "text": "Once the count reaches `m + 1`, stop. Any longer stretch from this start contains the same oranges and more, so it is also invalid."
+  },
+  {
+   "type": "p5",
+   "text": "Keeping a running count means we never recount a stretch from scratch."
+  },
+  {
+   "type": "p5",
+   "text": "For `AAOAO` with `m = 1`, start 0 takes `A`, `A`, `O` (1 orange) and `A`, giving length 4. The next `O` is a second orange, so we stop. Later starts give shorter stretches, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "This is simple and correct, but with `n` up to 10^6 it can take far too long."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "For each start index, reset the orange count to 0.",
+    "Extend the end to the right, counting each `O`.",
+    "Stop when the count exceeds `m`.",
+    "Otherwise, update `best` with the current length."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestApples(int n, int m, string arr) {\n        int best = 0;\n        for (int start = 0; start < n; start++) {\n            int oranges = 0;\n            for (int end = start; end < n; end++) {\n                if (arr[end] == 'O') oranges++;\n                // Longer stretches from this start are also invalid\n                if (oranges > m) break;\n                best = max(best, end - start + 1);\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int longestApples(int n, int m, String arr) {\n        int best = 0;\n        for (int start = 0; start < n; start++) {\n            int oranges = 0;\n            for (int end = start; end < n; end++) {\n                if (arr.charAt(end) == 'O') oranges++;\n                // Longer stretches from this start are also invalid\n                if (oranges > m) break;\n                best = Math.max(best, end - start + 1);\n            }\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def longestApples(self, n: int, m: int, arr: str) -> int:\n        best = 0\n        for start in range(n):\n            oranges = 0\n            for end in range(start, n):\n                if arr[end] == 'O':\n                    oranges += 1\n                # Longer stretches from this start are also invalid\n                if oranges > m:\n                    break\n                best = max(best, end - start + 1)\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {string} arr\n * @return {number}\n */\nvar longestApples = function(n, m, arr) {\n    let best = 0;\n    for (let start = 0; start < n; start++) {\n        let oranges = 0;\n        for (let end = start; end < n; end++) {\n            if (arr[end] === 'O') oranges++;\n            // Longer stretches from this start are also invalid\n            if (oranges > m) break;\n            best = Math.max(best, end - start + 1);\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), because each of the n starts may scan to the end of the string."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few counters."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Binary Search the Length"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If some stretch of length `L` needs at most `m` spells, then a shorter stretch inside it does too. So the lengths that work form one unbroken range starting from the smallest, and we can binary search for the largest one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First build a prefix count, where `pre[i]` is the number of oranges in the first `i` characters. The stretch of length `L` starting at `i` then holds `pre[i + L] - pre[i]` oranges, found in one subtraction."
+  },
+  {
+   "type": "p5",
+   "text": "To test a length `L`, slide over every start and look for any stretch with at most `m` oranges."
+  },
+  {
+   "type": "p5",
+   "text": "Length `m` always works, since it cannot hold more than `m` oranges and `m <= n`. So we search between `m` and `n`. If the middle length works, keep it and look higher. If not, look lower."
+  },
+  {
+   "type": "p5",
+   "text": "For `AAOAO` with `m = 1`, `pre = [0, 0, 0, 1, 1, 2]`. The search starts with the range 1 to 5. Length 3 works (`AAO`), and length 4 works (`AAOA`). Length 5 has 2 oranges and fails, so the answer is 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build the prefix count of oranges.",
+    "Set `lo = m` and `hi = n`.",
+    "Take the upper middle length `mid`.",
+    "Check whether any stretch of length `mid` has at most `m` oranges.",
+    "If yes, set `lo = mid`; otherwise set `hi = mid - 1`.",
+    "When `lo` meets `hi`, return it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestApples(int n, int m, string arr) {\n        vector<int> pre(n + 1, 0);\n        for (int i = 0; i < n; i++) {\n            pre[i + 1] = pre[i] + (arr[i] == 'O');\n        }\n        int lo = m, hi = n;\n        while (lo < hi) {\n            int mid = lo + (hi - lo + 1) / 2;\n            bool fits = false;\n            for (int i = 0; i + mid <= n && !fits; i++) {\n                fits = pre[i + mid] - pre[i] <= m;\n            }\n            if (fits) lo = mid;\n            else hi = mid - 1;\n        }\n        return lo;\n    }\n};",
+     "java": "class Solution {\n    public int longestApples(int n, int m, String arr) {\n        int[] pre = new int[n + 1];\n        for (int i = 0; i < n; i++) {\n            pre[i + 1] = pre[i] + (arr.charAt(i) == 'O' ? 1 : 0);\n        }\n        int lo = m, hi = n;\n        while (lo < hi) {\n            int mid = lo + (hi - lo + 1) / 2;\n            boolean fits = false;\n            for (int i = 0; i + mid <= n && !fits; i++) {\n                fits = pre[i + mid] - pre[i] <= m;\n            }\n            if (fits) lo = mid;\n            else hi = mid - 1;\n        }\n        return lo;\n    }\n}",
+     "python": "class Solution:\n    def longestApples(self, n: int, m: int, arr: str) -> int:\n        pre = [0] * (n + 1)\n        for i in range(n):\n            pre[i + 1] = pre[i] + (arr[i] == 'O')\n        lo, hi = m, n\n        while lo < hi:\n            mid = (lo + hi + 1) // 2\n            # Is there any stretch of length mid with at most m oranges?\n            if any(pre[i + mid] - pre[i] <= m for i in range(n - mid + 1)):\n                lo = mid\n            else:\n                hi = mid - 1\n        return lo",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {string} arr\n * @return {number}\n */\nvar longestApples = function(n, m, arr) {\n    const pre = new Int32Array(n + 1);\n    for (let i = 0; i < n; i++) {\n        pre[i + 1] = pre[i] + (arr[i] === 'O' ? 1 : 0);\n    }\n    let lo = m, hi = n;\n    while (lo < hi) {\n        const mid = (lo + hi + 1) >> 1;\n        let fits = false;\n        for (let i = 0; i + mid <= n && !fits; i++) {\n            fits = pre[i + mid] - pre[i] <= m;\n        }\n        if (fits) lo = mid;\n        else hi = mid - 1;\n    }\n    return lo;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because there are about log n checks and each takes O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the prefix counts."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sliding Window"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "When the right end moves forward, the leftmost valid start can only stay put or move forward. A start that already gave too many oranges will still give too many with a longer stretch. So both ends only move right, and nothing is rescanned."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a window from `left` to `right` and the number of oranges inside it."
+  },
+  {
+   "type": "p5",
+   "text": "Add the character at `right`. If the window now has more than `m` oranges, move `left` forward, subtracting each orange that leaves, until the count is back to `m`."
+  },
+  {
+   "type": "p5",
+   "text": "The window is then the longest valid stretch ending at `right`. The answer is the largest such window, since every stretch ends somewhere."
+  },
+  {
+   "type": "p5",
+   "text": "For `AAOAO` with `m = 1`, the window grows to `AAOA` with 1 orange, so `best = 4`. Adding the last `O` makes 2 oranges. `left` moves past `A`, `A` and `O` to index 3. The window is now `AO`, length 2, and the answer stays 4."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `left`, `oranges` and `best` to 0.",
+    "Move `right` across the string, counting each `O`.",
+    "While `oranges > m`, remove `arr[left]` and advance `left`.",
+    "Update `best` with `right - left + 1`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int longestApples(int n, int m, string arr) {\n        int left = 0, oranges = 0, best = 0;\n        for (int right = 0; right < n; right++) {\n            if (arr[right] == 'O') oranges++;\n            // Shrink until the window is valid again\n            while (oranges > m) {\n                if (arr[left] == 'O') oranges--;\n                left++;\n            }\n            best = max(best, right - left + 1);\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public int longestApples(int n, int m, String arr) {\n        int left = 0, oranges = 0, best = 0;\n        for (int right = 0; right < n; right++) {\n            if (arr.charAt(right) == 'O') oranges++;\n            // Shrink until the window is valid again\n            while (oranges > m) {\n                if (arr.charAt(left) == 'O') oranges--;\n                left++;\n            }\n            best = Math.max(best, right - left + 1);\n        }\n        return best;\n    }\n}",
+     "python": "class Solution:\n    def longestApples(self, n: int, m: int, arr: str) -> int:\n        left = oranges = best = 0\n        for right in range(n):\n            if arr[right] == 'O':\n                oranges += 1\n            # Shrink until the window is valid again\n            while oranges > m:\n                if arr[left] == 'O':\n                    oranges -= 1\n                left += 1\n            best = max(best, right - left + 1)\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {string} arr\n * @return {number}\n */\nvar longestApples = function(n, m, arr) {\n    let left = 0, oranges = 0, best = 0;\n    for (let right = 0; right < n; right++) {\n        if (arr[right] === 'O') oranges++;\n        // Shrink until the window is valid again\n        while (oranges > m) {\n            if (arr[left] === 'O') oranges--;\n            left++;\n        }\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each end moves forward at most n times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

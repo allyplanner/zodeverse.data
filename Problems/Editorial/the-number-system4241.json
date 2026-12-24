@@ -1,0 +1,250 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Count Up in Base K"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The base K form of N is what a base K counter shows after counting up N times from zero. Adding one is easy: increase the last digit, and whenever a digit reaches K, reset it to 0 and carry to the left. N is at most 100000, so counting all the way is fast enough."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the counter as a list of digits, with the rightmost digit of the number stored first. This makes carrying simple, because you walk the list from the start."
+  },
+  {
+   "type": "p5",
+   "text": "To add one, look at the digits from the start. Every digit equal to K - 1 would become K, so set it to 0 and move on. The first digit smaller than K - 1 takes the carry and increases by 1. If every digit was K - 1, add a new digit 1 at the end."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 10 and K = 2, the counter reads 1, 10, 11, 100, 101, 110, 111, 1000, 1001, 1010. The tenth value is 1010, which is the answer. Going from 111 to 1000, all three digits reset to 0 and a new 1 is added."
+  },
+  {
+   "type": "p5",
+   "text": "At the end, read the list from last to first to form the result. It can have 17 digits, so it needs a 64-bit integer type."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start with an empty digit list, which means zero.",
+    "Repeat N times: reset each leading K - 1 in the list to 0.",
+    "Increase the next digit by 1, or append a 1 if none is left.",
+    "Read the digits from last to first into one number."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long convertToBaseK(int N, int K) {\n        vector<int> digits; // least significant first\n        for (int count = 0; count < N; count++) {\n            size_t i = 0;\n            // carry through full digits\n            while (i < digits.size() && digits[i] == K - 1) digits[i++] = 0;\n            if (i == digits.size()) digits.push_back(1);\n            else digits[i]++;\n        }\n        long long ans = 0;\n        for (int i = (int)digits.size() - 1; i >= 0; i--) ans = ans * 10 + digits[i];\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public long convertToBaseK(int N, int K) {\n        List<Integer> digits = new ArrayList<>(); // least significant first\n        for (int count = 0; count < N; count++) {\n            int i = 0;\n            // carry through full digits\n            while (i < digits.size() && digits.get(i) == K - 1) digits.set(i++, 0);\n            if (i == digits.size()) digits.add(1);\n            else digits.set(i, digits.get(i) + 1);\n        }\n        long ans = 0;\n        for (int i = digits.size() - 1; i >= 0; i--) ans = ans * 10 + digits.get(i);\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def convertToBaseK(self, N: int, K: int) -> int:\n        digits = []  # least significant first\n        for _ in range(N):\n            i = 0\n            # carry through full digits\n            while i < len(digits) and digits[i] == K - 1:\n                digits[i] = 0\n                i += 1\n            if i == len(digits):\n                digits.append(1)\n            else:\n                digits[i] += 1\n        ans = 0\n        for d in reversed(digits):\n            ans = ans * 10 + d\n        return ans",
+     "javascript": "/**\n * @param {number} N\n * @param {number} K\n * @return {number}\n */\nvar convertToBaseK = function(N, K) {\n    const digits = []; // least significant first\n    for (let count = 0; count < N; count++) {\n        let i = 0;\n        // carry through full digits\n        while (i < digits.length && digits[i] === K - 1) digits[i++] = 0;\n        if (i === digits.length) digits.push(1);\n        else digits[i]++;\n    }\n    const text = digits.reverse().join('');\n    const value = Number(text);\n    // keep text if a number cannot show every digit exactly\n    return String(value) === text ? value : text;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N), because each increment changes a constant number of digits on average."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(log_K N) for the digit list."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Highest Power First"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "In base K, each position is worth a power of K: 1, K, K², and so on. So you can fill the digits from left to right. At each position, the digit is the number of times that power fits into what is left of N."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Counting up takes N steps, but the answer has only a few digits. This method computes each digit directly."
+  },
+  {
+   "type": "p5",
+   "text": "First find the largest power of K that does not exceed N. That is the position of the leftmost digit. Start at 1 and keep multiplying by K while the next power still fits."
+  },
+  {
+   "type": "p5",
+   "text": "Then, for each power from large to small, divide what is left of N by the power. The quotient is the digit. It is always below K, because otherwise the next larger power would have fit. Keep the remainder for the smaller positions."
+  },
+  {
+   "type": "p5",
+   "text": "To write the digit at the end of the answer, multiply the answer by 10 and add the digit."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 10 and K = 2, the largest power is 8. The digit for 8 is 1, leaving 2. The digit for 4 is 0. The digit for 2 is 1, leaving 0. The digit for 1 is 0. The answer grows as 1, 10, 101, 1010."
+  },
+  {
+   "type": "p5",
+   "text": "A position where the power does not fit still gets a 0. That is why the loop must go all the way down to 1, even when nothing is left."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Grow a power of K until the next one would exceed N.",
+    "Take the digit as N divided by the power.",
+    "Append the digit to the answer.",
+    "Replace N with the remainder and divide the power by K.",
+    "Stop after handling the power 1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long convertToBaseK(int N, int K) {\n        int power = 1;\n        while (power <= N / K) power *= K; // largest power <= N\n        long long ans = 0;\n        while (power > 0) {\n            ans = ans * 10 + N / power;\n            N %= power;\n            power /= K;\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public long convertToBaseK(int N, int K) {\n        int power = 1;\n        while (power <= N / K) power *= K; // largest power <= N\n        long ans = 0;\n        while (power > 0) {\n            ans = ans * 10 + N / power;\n            N %= power;\n            power /= K;\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def convertToBaseK(self, N: int, K: int) -> int:\n        power = 1\n        while power <= N // K:  # largest power <= N\n            power *= K\n        ans = 0\n        while power > 0:\n            ans = ans * 10 + N // power\n            N %= power\n            power //= K\n        return ans",
+     "javascript": "/**\n * @param {number} N\n * @param {number} K\n * @return {number}\n */\nvar convertToBaseK = function(N, K) {\n    let power = 1;\n    while (power * K <= N) power *= K; // largest power <= N\n    let text = '';\n    // every power divides the next, so this ends after power 1\n    while (power >= 1) {\n        text += Math.floor(N / power);\n        N %= power;\n        power = Math.floor(power / K);\n    }\n    const value = Number(text);\n    // keep text if a number cannot show every digit exactly\n    return String(value) === text ? value : text;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log_K N), one pass to find the power and one to fill the digits."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables (the JavaScript text result takes O(log_K N))."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Repeated Division by K"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The remainder of N divided by K is the rightmost base K digit, because every higher position is a multiple of K. The quotient N / K holds all the other digits, shifted one place right. Repeating this gives every digit without first searching for the largest power."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Take N % K as the next digit, then replace N with N / K, dropping the fraction. Stop when N becomes 0."
+  },
+  {
+   "type": "p5",
+   "text": "The digits come out from right to left. You do not need to store them and reverse them later. Keep a variable called place that starts at 1. Add digit × place to the answer, then multiply place by 10. The first digit lands in the ones position, the second in the tens position, and so on."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 10 and K = 2:"
+  },
+  {
+   "type": "p5",
+   "text": "10 gives digit 0 and leaves 5. The answer is 0."
+  },
+  {
+   "type": "p5",
+   "text": "5 gives digit 1 and leaves 2. The answer is 10."
+  },
+  {
+   "type": "p5",
+   "text": "2 gives digit 0 and leaves 1. The answer is still 10."
+  },
+  {
+   "type": "p5",
+   "text": "1 gives digit 1 and leaves 0. The answer is 1010."
+  },
+  {
+   "type": "p5",
+   "text": "The answer and place can grow far beyond 32 bits. For N = 100000 and K = 2 the result has 17 digits, so both need a 64-bit integer type."
+  },
+  {
+   "type": "p5",
+   "text": "This does a single pass over the digits, which is the least possible work when every digit must be produced."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the answer to 0 and place to 1.",
+    "While N is positive, take the digit N % K.",
+    "Add digit × place to the answer.",
+    "Multiply place by 10 and divide N by K.",
+    "Return the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long convertToBaseK(int N, int K) {\n        long long ans = 0, place = 1;\n        while (N > 0) {\n            ans += (N % K) * place; // digits arrive right to left\n            place *= 10;\n            N /= K;\n        }\n        return ans;\n    }\n};",
+     "java": "class Solution {\n    public long convertToBaseK(int N, int K) {\n        long ans = 0, place = 1;\n        while (N > 0) {\n            ans += (N % K) * place; // digits arrive right to left\n            place *= 10;\n            N /= K;\n        }\n        return ans;\n    }\n}",
+     "python": "class Solution:\n    def convertToBaseK(self, N: int, K: int) -> int:\n        ans, place = 0, 1\n        while N > 0:\n            ans += (N % K) * place  # digits arrive right to left\n            place *= 10\n            N //= K\n        return ans",
+     "javascript": "/**\n * @param {number} N\n * @param {number} K\n * @return {number}\n */\nvar convertToBaseK = function(N, K) {\n    let text = '';\n    while (N > 0) {\n        text = (N % K) + text; // digits arrive right to left\n        N = Math.floor(N / K);\n    }\n    const value = Number(text);\n    // keep text if a number cannot show every digit exactly\n    return String(value) === text ? value : text;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(log_K N), one step per digit."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables (the JavaScript text result takes O(log_K N))."
+  }
+ ]
+}

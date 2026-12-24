@@ -1,0 +1,223 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Copy Values Into Array"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "A linked list can only be walked forward, but an array lets you jump to any position. Copy the values into an array first. Then every group of K nodes is just a slice of that array, and the last short group needs only a bounds check."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Walk the list once and store each value. Then move through the array in jumps of K. A block starts at index `start` and ends before `min(start + K, n)`, where `n` is the number of values. The `min` handles the final block when fewer than K values are left."
+  },
+  {
+   "type": "p5",
+   "text": "For each block, append its values to the answer while adding them up. Then append the sum. The sample outputs end with -1 to mark the end of the list, so add -1 last. An empty list gives just [-1]."
+  },
+  {
+   "type": "p5",
+   "text": "For values [1, 2, 3, 4, 5, 6, 7] and K = 3, the block at index 0 appends 1, 2, 3 and then 6. The block at index 3 appends 4, 5, 6 and then 15. The block at index 6 holds only 7, so it appends 7 and then 7. After adding -1, the answer is [1, 2, 3, 6, 4, 5, 6, 15, 7, 7, -1]."
+  },
+  {
+   "type": "p5",
+   "text": "Sums fit in a 32-bit integer, because at most 500,000 values of size 1,000 add up to 500,000,000."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy all list values into an array.",
+    "Visit block starts 0, K, 2K, and so on.",
+    "Append each value in the block and add it to the block sum.",
+    "Append the block sum.",
+    "Append -1 and return."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addKNodes(ListNode* head, int k) {\n        vector<int> values;\n        for (ListNode* node = head; node; node = node->next) {\n            values.push_back(node->val);\n        }\n\n        vector<int> result;\n        int n = values.size();\n        for (int start = 0; start < n; start += k) {\n            int end = min(start + k, n);\n            int sum = 0;\n            for (int i = start; i < end; i++) {\n                result.push_back(values[i]);\n                sum += values[i];\n            }\n            result.push_back(sum);\n        }\n        result.push_back(-1); // end marker\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] addKNodes(ListNode head, int k) {\n        List<Integer> values = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            values.add(node.val);\n        }\n\n        List<Integer> result = new ArrayList<>();\n        int n = values.size();\n        for (int start = 0; start < n; start += k) {\n            int end = Math.min(start + k, n);\n            int sum = 0;\n            for (int i = start; i < end; i++) {\n                result.add(values.get(i));\n                sum += values.get(i);\n            }\n            result.add(sum);\n        }\n        result.add(-1); // end marker\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def addKNodes(self, head: Optional[ListNode], k: int) -> List[int]:\n        values = []\n        while head:\n            values.append(head.val)\n            head = head.next\n\n        result = []\n        for start in range(0, len(values), k):\n            block = values[start:start + k]\n            result.extend(block)\n            result.append(sum(block))\n        result.append(-1)  # end marker\n        return result",
+     "javascript": "var addKNodes = function(head, k) {\n    const values = [];\n    for (let node = head; node !== null; node = node.next) {\n        values.push(node.val);\n    }\n\n    const result = [];\n    const n = values.length;\n    for (let start = 0; start < n; start += k) {\n        const end = Math.min(start + k, n);\n        let sum = 0;\n        for (let i = start; i < end; i++) {\n            result.push(values[i]);\n            sum += values[i];\n        }\n        result.push(sum);\n    }\n    result.push(-1); // end marker\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L), since each value is copied once and summed once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(L) for the copy of the values and the answer."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Insert Nodes In Place"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The list does not need to be copied before working on it. Walk up to K nodes, remember the last one, and link a new sum node right after it. The new node points to the rest of the list, so nothing is lost."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a pointer `curr` at the first node of the next block. Move it forward at most K times, adding each value. Also keep `tail`, the last node you added."
+  },
+  {
+   "type": "p5",
+   "text": "When the inner walk stops, `curr` is the first node of the following block, or empty at the end of the list. Create a node holding the sum, point it at `curr`, and set `tail.next` to it. Because `curr` is already past the insertion point, the new node is never counted in a later sum."
+  },
+  {
+   "type": "p5",
+   "text": "For 1 → 2 → 3 → 4 → 5 → 6 → 7 and K = 3, the first walk adds 1, 2, 3. Here `tail` is node 3 and `curr` is node 4, so 6 goes between them. The next walk inserts 15 after node 6. The last walk finds only node 7 and inserts 7 after it."
+  },
+  {
+   "type": "p5",
+   "text": "Once all sums are inserted, read the modified list into an array. Add -1 at the end, as the sample outputs show."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Start `curr` at the head.",
+    "Walk up to K nodes, tracking the sum and the last node.",
+    "Link a sum node between the last node and `curr`.",
+    "Repeat until `curr` is empty.",
+    "Read the whole list into the answer and append -1."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addKNodes(ListNode* head, int k) {\n        ListNode* curr = head;\n        while (curr) {\n            int sum = 0;\n            ListNode* tail = nullptr;\n            for (int count = 0; count < k && curr; count++) {\n                sum += curr->val;\n                tail = curr;\n                curr = curr->next;\n            }\n            // place the sum node between this block and the next\n            tail->next = new ListNode(sum, curr);\n        }\n\n        vector<int> result;\n        for (ListNode* node = head; node; node = node->next) {\n            result.push_back(node->val);\n        }\n        result.push_back(-1); // end marker\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] addKNodes(ListNode head, int k) {\n        ListNode curr = head;\n        while (curr != null) {\n            int sum = 0;\n            ListNode tail = null;\n            for (int count = 0; count < k && curr != null; count++) {\n                sum += curr.val;\n                tail = curr;\n                curr = curr.next;\n            }\n            // place the sum node between this block and the next\n            tail.next = new ListNode(sum, curr);\n        }\n\n        List<Integer> result = new ArrayList<>();\n        for (ListNode node = head; node != null; node = node.next) {\n            result.add(node.val);\n        }\n        result.add(-1); // end marker\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def addKNodes(self, head: Optional[ListNode], k: int) -> List[int]:\n        curr = head\n        while curr:\n            total = 0\n            count = 0\n            tail = None\n            while curr and count < k:\n                total += curr.val\n                count += 1\n                tail = curr\n                curr = curr.next\n            # place the sum node between this block and the next\n            tail.next = ListNode(total, curr)\n\n        result = []\n        node = head\n        while node:\n            result.append(node.val)\n            node = node.next\n        result.append(-1)  # end marker\n        return result",
+     "javascript": "var addKNodes = function(head, k) {\n    let curr = head;\n    while (curr !== null) {\n        let sum = 0;\n        let tail = null;\n        for (let count = 0; count < k && curr !== null; count++) {\n            sum += curr.val;\n            tail = curr;\n            curr = curr.next;\n        }\n        // place the sum node between this block and the next\n        tail.next = new ListNode(sum, curr);\n    }\n\n    const result = [];\n    for (let node = head; node !== null; node = node.next) {\n        result.push(node.val);\n    }\n    result.push(-1); // end marker\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L), since the list is walked once to insert and once to read."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(L / K + 1) for the new nodes, not counting the returned array."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Single Pass Running Sum"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is an array, so the sum nodes never have to exist in the list. While reading each value, write it straight to the answer. A running sum and a counter tell you exactly when a block's sum belongs next."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "For every node, append its value, add it to `sum`, and increase `count`. When `count` reaches K, the block is complete. Append `sum`, then reset both to zero."
+  },
+  {
+   "type": "p5",
+   "text": "After the loop, a `count` above zero means a short block is left over, so append its sum too. Check `count`, not `sum`, because a real block can add up to 0. Finally, append -1 to match the sample outputs."
+  },
+  {
+   "type": "p5",
+   "text": "For [0, 6, 1, 5] and K = 2, reading 0 and 6 fills a block, so the answer becomes [0, 6, 6]. Reading 1 and 5 fills the next one, giving [0, 6, 6, 1, 5, 6]. Nothing is left over, so only -1 is added."
+  },
+  {
+   "type": "p5",
+   "text": "This visits the list once, creates no nodes, and needs just two extra variables."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `sum` and `count` to zero.",
+    "For each node, append its value and update both.",
+    "When `count` equals K, append `sum` and reset.",
+    "After the loop, append `sum` if `count` is above zero.",
+    "Append -1 and return."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> addKNodes(ListNode* head, int k) {\n        vector<int> result;\n        int sum = 0, count = 0;\n        for (ListNode* node = head; node; node = node->next) {\n            result.push_back(node->val);\n            sum += node->val;\n            if (++count == k) { // block is full\n                result.push_back(sum);\n                sum = 0;\n                count = 0;\n            }\n        }\n        if (count > 0) result.push_back(sum); // short last block\n        result.push_back(-1); // end marker\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] addKNodes(ListNode head, int k) {\n        List<Integer> result = new ArrayList<>();\n        int sum = 0, count = 0;\n        for (ListNode node = head; node != null; node = node.next) {\n            result.add(node.val);\n            sum += node.val;\n            if (++count == k) { // block is full\n                result.add(sum);\n                sum = 0;\n                count = 0;\n            }\n        }\n        if (count > 0) result.add(sum); // short last block\n        result.add(-1); // end marker\n        return result.stream().mapToInt(Integer::intValue).toArray();\n    }\n}",
+     "python": "class Solution:\n    def addKNodes(self, head: Optional[ListNode], k: int) -> List[int]:\n        result = []\n        total = 0\n        count = 0\n        while head:\n            result.append(head.val)\n            total += head.val\n            count += 1\n            if count == k:  # block is full\n                result.append(total)\n                total = 0\n                count = 0\n            head = head.next\n        if count > 0:  # short last block\n            result.append(total)\n        result.append(-1)  # end marker\n        return result",
+     "javascript": "var addKNodes = function(head, k) {\n    const result = [];\n    let sum = 0;\n    let count = 0;\n    for (let node = head; node !== null; node = node.next) {\n        result.push(node.val);\n        sum += node.val;\n        if (++count === k) { // block is full\n            result.push(sum);\n            sum = 0;\n            count = 0;\n        }\n    }\n    if (count > 0) result.push(sum); // short last block\n    result.push(-1); // end marker\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(L), since each node is visited once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned array."
+  }
+ ]
+}

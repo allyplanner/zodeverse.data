@@ -1,0 +1,149 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and Climb Greedily"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Order does not matter in the input, because we may rearrange it. Put the values in increasing order and build a staircase that starts at 1 and climbs by at most 1 per element. Small values are used on the low steps, which saves the large values for the high steps."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "After sorting, keep `height`, the value given to the last placed element. It starts at 0, so the first element becomes exactly 1."
+  },
+  {
+   "type": "p5",
+   "text": "Each next element can be at most `height + 1`, to stay within 1 of its neighbor. It also cannot be larger than its original value `x`, because we may only decrease. So the new height is `min(height + 1, x)`. Taking the largest allowed value is always best, since a higher step never limits what comes after it."
+  },
+  {
+   "type": "p5",
+   "text": "The values are sorted, so `x` is never below the current height. The staircase never has to go down, and the final height is the maximum."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [100, 1, 1000]`, sorting gives `[1, 100, 1000]`. The value 1 gives height 1. The value 100 is lowered to 2. The value 1000 is lowered to 3. The answer is 3."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array in increasing order.",
+    "Set `height` to 0.",
+    "For each value `x`, set `height = min(height + 1, x)`.",
+    "Return `height`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maximumElementAfterDecrementingAndRearranging(vector<int>& arr) {\n        sort(arr.begin(), arr.end());\n        int height = 0;\n        for (int x : arr) {\n            // Climb one step, unless the value is too small\n            height = min(height + 1, x);\n        }\n        return height;\n    }\n};",
+     "java": "class Solution {\n    public int maximumElementAfterDecrementingAndRearranging(int[] arr) {\n        Arrays.sort(arr);\n        int height = 0;\n        for (int x : arr) {\n            // Climb one step, unless the value is too small\n            height = Math.min(height + 1, x);\n        }\n        return height;\n    }\n}",
+     "python": "class Solution:\n    def maximumElementAfterDecrementingAndRearranging(self, arr: List[int]) -> int:\n        arr.sort()\n        height = 0\n        for x in arr:\n            # Climb one step, unless the value is too small\n            height = min(height + 1, x)\n        return height",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar maximumElementAfterDecrementingAndRearranging = function(arr) {\n    arr.sort((a, b) => a - b);\n    let height = 0;\n    for (const x of arr) {\n        // Climb one step, unless the value is too small\n        height = Math.min(height + 1, x);\n    }\n    return height;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because sorting dominates the single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) in the worst case for the sort's working memory, depending on the language."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Instead of Sort"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The staircase rises by at most 1 per element and starts at 1, so the answer can never exceed `n`, the array length. Any value above `n` can be treated as `n`. All values then lie between 1 and `n`, so we can count them and visit them in order without sorting."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array `count` where `count[v]` is the number of elements equal to `v`, after capping each element at `n`."
+  },
+  {
+   "type": "p5",
+   "text": "Now visit `v` from 1 to `n`, keeping the current `height`. There are `count[v]` elements of value `v`. Each one can raise the staircase by one step, but none can go above `v`. So the new height is `min(v, height + count[v])`. Extra copies simply repeat a step, which is allowed."
+  },
+  {
+   "type": "p5",
+   "text": "This is the same greedy climb as sorting, but it handles all equal values at once."
+  },
+  {
+   "type": "p5",
+   "text": "For `arr = [2, 2, 1, 2, 1]`, `n = 5`, with `count[1] = 2` and `count[2] = 3`. At `v = 1` the height is `min(1, 0 + 2) = 1`. At `v = 2` it is `min(2, 1 + 3) = 2`. Values 3 to 5 have no elements, so the height stays 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create `count` with `n + 1` zeros.",
+    "For each element `x`, increase `count[min(x, n)]`.",
+    "Set `height` to 0.",
+    "For `v` from 1 to `n`, set `height = min(v, height + count[v])`.",
+    "Return `height`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int maximumElementAfterDecrementingAndRearranging(vector<int>& arr) {\n        int n = arr.size();\n        vector<int> count(n + 1, 0);\n        // Values above n can never help beyond n\n        for (int x : arr) count[min(x, n)]++;\n\n        int height = 0;\n        for (int v = 1; v <= n; v++) {\n            // Each copy of v adds a step, but not above v\n            height = min(v, height + count[v]);\n        }\n        return height;\n    }\n};",
+     "java": "class Solution {\n    public int maximumElementAfterDecrementingAndRearranging(int[] arr) {\n        int n = arr.length;\n        int[] count = new int[n + 1];\n        // Values above n can never help beyond n\n        for (int x : arr) count[Math.min(x, n)]++;\n\n        int height = 0;\n        for (int v = 1; v <= n; v++) {\n            // Each copy of v adds a step, but not above v\n            height = Math.min(v, height + count[v]);\n        }\n        return height;\n    }\n}",
+     "python": "class Solution:\n    def maximumElementAfterDecrementingAndRearranging(self, arr: List[int]) -> int:\n        n = len(arr)\n        count = [0] * (n + 1)\n        # Values above n can never help beyond n\n        for x in arr:\n            count[min(x, n)] += 1\n\n        height = 0\n        for v in range(1, n + 1):\n            # Each copy of v adds a step, but not above v\n            height = min(v, height + count[v])\n        return height",
+     "javascript": "/**\n * @param {number[]} arr\n * @return {number}\n */\nvar maximumElementAfterDecrementingAndRearranging = function(arr) {\n    const n = arr.length;\n    const count = new Array(n + 1).fill(0);\n    // Values above n can never help beyond n\n    for (const x of arr) count[Math.min(x, n)]++;\n\n    let height = 0;\n    for (let v = 1; v <= n; v++) {\n        // Each copy of v adds a step, but not above v\n        height = Math.min(v, height + count[v]);\n    }\n    return height;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), one pass to count and one pass over the values 1 to `n`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the count array."
+  }
+ ]
+}

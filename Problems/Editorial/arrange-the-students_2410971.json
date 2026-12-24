@@ -1,0 +1,141 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Merge Sort by Hand"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "This is a sorting problem with a two-part rule. For any two students, the one with fewer total pens goes first. On equal totals, the one with more blue pens goes first. Merge sort only needs this \"who goes first\" test, and it stays fast for 100,000 students."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Split the list into two halves and sort each half the same way. A list with one student is already sorted."
+  },
+  {
+   "type": "p5",
+   "text": "Then merge the two sorted halves. Compare their front students, and move the one that goes first into the result. This works because the front of each half is the earliest student left in that half. If two students match in both total and blue, they are identical, so either can go first."
+  },
+  {
+   "type": "p5",
+   "text": "For `[[2,3], [5,1], [1,2], [4,1]]`, the halves sort to `[[2,3], [5,1]]` and `[[1,2], [4,1]]`. Merging takes `[1,2]` (total 3). Next, `[2,3]` and `[4,1]` both total 5, so `[4,1]` wins with more blue pens. Then come `[2,3]` and `[5,1]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Write a test that says whether student `a` goes before student `b`.",
+    "Split the list in the middle.",
+    "Sort both halves recursively.",
+    "Merge them by repeatedly taking the front student that goes first.",
+    "Append whatever remains in the other half."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> arrangeStudents(int n, vector<vector<int>>& students) {\n        vector<vector<int>> temp(students.size());\n        mergeSort(students, temp, 0, students.size());\n        return students;\n    }\n\nprivate:\n    // Fewer total pens first; on a tie, more blue pens first\n    bool before(const vector<int>& a, const vector<int>& b) {\n        int x = a[0] + a[1], y = b[0] + b[1];\n        return x != y ? x < y : a[0] > b[0];\n    }\n\n    // Sorts the range [lo, hi)\n    void mergeSort(vector<vector<int>>& s, vector<vector<int>>& temp, int lo, int hi) {\n        if (hi - lo < 2) return;\n        int mid = (lo + hi) / 2;\n        mergeSort(s, temp, lo, mid);\n        mergeSort(s, temp, mid, hi);\n        int i = lo, j = mid;\n        for (int k = lo; k < hi; k++) {\n            if (i < mid && (j >= hi || !before(s[j], s[i]))) temp[k] = s[i++];\n            else temp[k] = s[j++];\n        }\n        for (int k = lo; k < hi; k++) s[k] = temp[k];\n    }\n}\n;",
+     "java": "class Solution {\n    public int[][] arrangeStudents(int n, int[][] students) {\n        mergeSort(students, new int[students.length][], 0, students.length);\n        return students;\n    }\n\n    // Fewer total pens first; on a tie, more blue pens first\n    private boolean before(int[] a, int[] b) {\n        int x = a[0] + a[1], y = b[0] + b[1];\n        return x != y ? x < y : a[0] > b[0];\n    }\n\n    // Sorts the range [lo, hi)\n    private void mergeSort(int[][] s, int[][] temp, int lo, int hi) {\n        if (hi - lo < 2) return;\n        int mid = (lo + hi) / 2;\n        mergeSort(s, temp, lo, mid);\n        mergeSort(s, temp, mid, hi);\n        int i = lo, j = mid;\n        for (int k = lo; k < hi; k++) {\n            if (i < mid && (j >= hi || !before(s[j], s[i]))) temp[k] = s[i++];\n            else temp[k] = s[j++];\n        }\n        for (int k = lo; k < hi; k++) s[k] = temp[k];\n    }\n}",
+     "python": "class Solution:\n    def arrangeStudents(self, n: int, students: List[List[int]]) -> List[List[int]]:\n        # Fewer total pens first; on a tie, more blue pens first\n        def before(a, b):\n            x, y = a[0] + a[1], b[0] + b[1]\n            return x < y if x != y else a[0] > b[0]\n\n        def merge_sort(s):\n            if len(s) < 2:\n                return s\n            mid = len(s) // 2\n            left, right = merge_sort(s[:mid]), merge_sort(s[mid:])\n            merged = []\n            i = j = 0\n            while i < len(left) and j < len(right):\n                if before(right[j], left[i]):\n                    merged.append(right[j])\n                    j += 1\n                else:\n                    merged.append(left[i])\n                    i += 1\n            merged.extend(left[i:])\n            merged.extend(right[j:])\n            return merged\n\n        return merge_sort(students)",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} students\n * @return {number[][]}\n */\nvar arrangeStudents = function(n, students) {\n    // Fewer total pens first; on a tie, more blue pens first\n    const before = (a, b) => {\n        const x = a[0] + a[1], y = b[0] + b[1];\n        return x !== y ? x < y : a[0] > b[0];\n    };\n\n    const mergeSort = (s) => {\n        if (s.length < 2) return s;\n        const mid = s.length >> 1;\n        const left = mergeSort(s.slice(0, mid));\n        const right = mergeSort(s.slice(mid));\n        const merged = [];\n        let i = 0, j = 0;\n        while (i < left.length && j < right.length) {\n            if (before(right[j], left[i])) merged.push(right[j++]);\n            else merged.push(left[i++]);\n        }\n        while (i < left.length) merged.push(left[i++]);\n        while (j < right.length) merged.push(right[j++]);\n        return merged;\n    };\n\n    return mergeSort(students);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), since there are about log n levels and each level merges n students."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the temporary lists used while merging."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Built-in Sort with Custom Order"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The sorting itself does not need to be written by hand. The only part specific to this problem is the order between two students. Give that rule to the library sort: total pens ascending, then blue pens descending."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The first key is `blue + black`, smaller first. The second key is `blue`, larger first, and it matters only when totals are equal. The largest total is 200,000,000, so it fits in a 32-bit integer."
+  },
+  {
+   "type": "p5",
+   "text": "In Python, the key `(blue + black, -blue)` expresses both rules, because negating blue puts larger values first. The other languages use a comparison function."
+  },
+  {
+   "type": "p5",
+   "text": "For `[[2,3], [5,1], [1,2], [4,1]]`, the keys are `(5,-2)`, `(6,-5)`, `(3,-1)` and `(5,-4)`. In ascending order they are `(3,-1)`, `(5,-4)`, `(5,-2)`, `(6,-5)`. The answer is `[[1,2], [4,1], [2,3], [5,1]]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Compute each pair's total as `blue + black`.",
+    "Order by total, smallest first.",
+    "If totals are equal, order by blue, largest first.",
+    "Return the sorted list."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> arrangeStudents(int n, vector<vector<int>>& students) {\n        sort(students.begin(), students.end(), [](const vector<int>& a, const vector<int>& b) {\n            int x = a[0] + a[1], y = b[0] + b[1];\n            // Total ascending, then blue descending\n            return x != y ? x < y : a[0] > b[0];\n        });\n        return students;\n    }\n};",
+     "java": "class Solution {\n    public int[][] arrangeStudents(int n, int[][] students) {\n        Arrays.sort(students, (a, b) -> {\n            int x = a[0] + a[1], y = b[0] + b[1];\n            // Total ascending, then blue descending\n            return x != y ? Integer.compare(x, y) : Integer.compare(b[0], a[0]);\n        });\n        return students;\n    }\n}",
+     "python": "class Solution:\n    def arrangeStudents(self, n: int, students: List[List[int]]) -> List[List[int]]:\n        # Total ascending, then blue descending\n        return sorted(students, key=lambda s: (s[0] + s[1], -s[0]))",
+     "javascript": "/**\n * @param {number} n\n * @param {number[][]} students\n * @return {number[][]}\n */\nvar arrangeStudents = function(n, students) {\n    // Total ascending, then blue descending\n    return students.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]) || b[0] - a[0]);\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), the cost of sorting n students."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) at most for the library sort's working memory or keys; this varies by language."
+  }
+ ]
+}

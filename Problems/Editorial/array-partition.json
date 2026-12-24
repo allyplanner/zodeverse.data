@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Sort and take alternates"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each pair adds its smaller number and wastes its larger one, so we want to waste as little as possible. After sorting, pairing neighbors does this. Each large number is matched with the closest value below it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why can nothing beat neighbor pairs? Suppose k pairs each have a minimum of at least x. Both numbers in those pairs are at least x, so the array needs 2k such numbers. This means the largest minimum is at most the 2nd largest number. The second largest minimum is at most the 4th largest number, and so on. Neighbor pairs in sorted order reach every one of these limits."
+  },
+  {
+   "type": "p5",
+   "text": "So we sort, then add the elements at indices 0, 2, 4 and so on."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [6, 2, 6, 5, 1, 2], sorting gives [1, 2, 2, 5, 6, 6]. The pairs are (1, 2), (2, 5) and (6, 6). Their minimums are 1, 2 and 6, so the answer is 9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort the array in ascending order.",
+    "Start a sum at 0.",
+    "Add every element at an even index.",
+    "Return the sum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayPairSum(vector<int>& nums) {\n        sort(nums.begin(), nums.end());\n        int total = 0;\n        // Even indices hold the minimum of each neighbor pair\n        for (size_t i = 0; i < nums.size(); i += 2) {\n            total += nums[i];\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int arrayPairSum(int[] nums) {\n        Arrays.sort(nums);\n        int total = 0;\n        // Even indices hold the minimum of each neighbor pair\n        for (int i = 0; i < nums.length; i += 2) {\n            total += nums[i];\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def arrayPairSum(self, nums: List[int]) -> int:\n        # Even indices hold the minimum of each neighbor pair\n        return sum(sorted(nums)[::2])",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar arrayPairSum = function(nums) {\n    nums.sort((a, b) => a - b);\n    let total = 0;\n    // Even indices hold the minimum of each neighbor pair\n    for (let i = 0; i < nums.length; i += 2) {\n        total += nums[i];\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because of sorting. The final pass is O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) at most, for the sort's working memory or a sorted copy. It depends on the language."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Counting instead of sorting"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "We only need to visit the numbers in ascending order and take every other one. All values lie between -10000 and 10000. So we can count how often each value appears and walk through this small range, with no comparison sort."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make an array of 20001 counters. Value v is stored at index v + 10000, so negative values get valid indices."
+  },
+  {
+   "type": "p5",
+   "text": "Then scan the counters from smallest value to largest. Keep a flag that says whether the next number in sorted order should be added. It starts as true and flips after every occurrence. This also handles duplicates that are split across two pairs."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [6, 2, 6, 5, 1, 2], the counts are: 1 once, 2 twice, 5 once, 6 twice. We take 1, skip the first 2, take the second 2, skip 5, take the first 6 and skip the second. The sum is 1 + 2 + 6 = 9."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Count each value, shifted by 10000.",
+    "Set the sum to 0 and the flag to true.",
+    "Visit the values from -10000 to 10000.",
+    "For each occurrence, add the value if the flag is true.",
+    "Flip the flag after each occurrence.",
+    "Return the sum."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int arrayPairSum(vector<int>& nums) {\n        const int OFFSET = 10000;\n        vector<int> count(2 * OFFSET + 1, 0);\n        for (int x : nums) count[x + OFFSET]++;\n\n        int total = 0;\n        bool take = true;  // true at even positions of the sorted order\n        for (int i = 0; i <= 2 * OFFSET; i++) {\n            for (int c = 0; c < count[i]; c++) {\n                if (take) total += i - OFFSET;\n                take = !take;\n            }\n        }\n        return total;\n    }\n};",
+     "java": "class Solution {\n    public int arrayPairSum(int[] nums) {\n        final int OFFSET = 10000;\n        int[] count = new int[2 * OFFSET + 1];\n        for (int x : nums) count[x + OFFSET]++;\n\n        int total = 0;\n        boolean take = true;  // true at even positions of the sorted order\n        for (int i = 0; i <= 2 * OFFSET; i++) {\n            for (int c = 0; c < count[i]; c++) {\n                if (take) total += i - OFFSET;\n                take = !take;\n            }\n        }\n        return total;\n    }\n}",
+     "python": "class Solution:\n    def arrayPairSum(self, nums: List[int]) -> int:\n        OFFSET = 10000\n        count = [0] * (2 * OFFSET + 1)\n        for x in nums:\n            count[x + OFFSET] += 1\n\n        total = 0\n        take = True  # true at even positions of the sorted order\n        for i, c in enumerate(count):\n            for _ in range(c):\n                if take:\n                    total += i - OFFSET\n                take = not take\n        return total",
+     "javascript": "/**\n * @param {number[]} nums\n * @return {number}\n */\nvar arrayPairSum = function(nums) {\n    const OFFSET = 10000;\n    const count = new Array(2 * OFFSET + 1).fill(0);\n    for (const x of nums) count[x + OFFSET]++;\n\n    let total = 0;\n    let take = true;  // true at even positions of the sorted order\n    for (let i = 0; i <= 2 * OFFSET; i++) {\n        for (let c = 0; c < count[i]; c++) {\n            if (take) total += i - OFFSET;\n            take = !take;\n        }\n    }\n    return total;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n + R), where R = 20001 is the size of the value range."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(R), for the counters."
+  }
+ ]
+}

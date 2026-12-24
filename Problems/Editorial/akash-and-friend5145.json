@@ -1,0 +1,146 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Play Out Every Move"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The most direct way to find the winner is to play the game until every number is zero, tracking whose turn it is. Any legal choice will do, because a number needs the same number of divisions to reach zero no matter when those divisions happen. So the players' choices cannot change the result."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the non-zero numbers in a stack. Each turn, take the top number and divide it by k. If the result is still non-zero, put it back. Then pass the turn to the other player. When the stack is empty, the player whose turn it is cannot move and loses."
+  },
+  {
+   "type": "p5",
+   "text": "One warning about turn order. The statement says the friend goes first, but the sample outputs match a game where Akash makes the first move. The code follows the samples."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [1, 2, 3] and k = 2, the top number 3 becomes 1 and goes back. That 1 then becomes 0. Next, 2 becomes 1, then 0, and finally the original 1 becomes 0. That is 5 moves. The turn has switched 5 times, so it is now the friend's turn. The friend cannot move, so the answer is \"Akash\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put all numbers in a stack.",
+    "Start with the turn set to Akash, as the samples require.",
+    "Pop a number and divide it by k.",
+    "Push it back if it is still non-zero.",
+    "Switch the turn after every move.",
+    "When the stack is empty, the other player of the current turn wins."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string akashAndFriend(vector<int>& nums, int k) {\n        vector<int> stack(nums.begin(), nums.end());\n        bool akashTurn = true; // turn order that matches the samples\n        while (!stack.empty()) {\n            int x = stack.back() / k;\n            stack.pop_back();\n            if (x > 0) stack.push_back(x);\n            akashTurn = !akashTurn;\n        }\n        // The player to move now has no move\n        return akashTurn ? \"Friend\" : \"Akash\";\n    }\n};",
+     "java": "class Solution {\n    public String akashAndFriend(int[] nums, int k) {\n        int[] stack = nums.clone();\n        int size = stack.length;\n        boolean akashTurn = true; // turn order that matches the samples\n        while (size > 0) {\n            int x = stack[size - 1] / k;\n            if (x > 0) stack[size - 1] = x;\n            else size--;\n            akashTurn = !akashTurn;\n        }\n        // The player to move now has no move\n        return akashTurn ? \"Friend\" : \"Akash\";\n    }\n}",
+     "python": "class Solution:\n    def akashAndFriend(self, nums: List[int], k: int) -> str:\n        stack = list(nums)\n        akash_turn = True  # turn order that matches the samples\n        while stack:\n            x = stack.pop() // k\n            if x > 0:\n                stack.append(x)\n            akash_turn = not akash_turn\n        # The player to move now has no move\n        return \"Friend\" if akash_turn else \"Akash\"",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {string}\n */\nvar akashAndFriend = function(nums, k) {\n    const stack = nums.slice();\n    let akashTurn = true; // turn order that matches the samples\n    while (stack.length > 0) {\n        const x = Math.floor(stack.pop() / k);\n        if (x > 0) stack.push(x);\n        akashTurn = !akashTurn;\n    }\n    // The player to move now has no move\n    return akashTurn ? \"Friend\" : \"Akash\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log_k M), where M is the largest number, because every move is simulated once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the stack."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Parity of Moves"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Each number is independent and allows a fixed number of moves: the number of times it can be divided by k before reaching zero. The total number of moves is therefore fixed before the game starts. Since turns alternate, only whether that total is odd or even decides the winner."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "There is no need to store the game state or track players during play. Go through the numbers one at a time. Divide each by k until it is zero, and flip a single boolean on every division. At the end, the boolean says whether the total is odd."
+  },
+  {
+   "type": "p5",
+   "text": "The sample outputs give an odd total to \"Akash\" and an even total to \"Friend\". This matches Akash making the first move, even though the statement says the friend goes first."
+  },
+  {
+   "type": "p5",
+   "text": "For nums = [2, 4, 6] and k = 2, the number 2 takes 2 moves (2, 1, 0). The number 4 takes 3 moves (4, 2, 1, 0). The number 6 also takes 3 moves (6, 3, 1, 0). The total is 8, which is even, so the answer is \"Friend\"."
+  },
+  {
+   "type": "p5",
+   "text": "This is the best possible order of growth for this counting method. Each number needs at most 20 divisions, since k is at least 2 and no number exceeds 1000000. It also uses only constant extra memory."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set a flag `odd` to false.",
+    "For each number, repeat while it is greater than zero.",
+    "Divide it by k and flip `odd`.",
+    "Return \"Akash\" if `odd` is true, otherwise \"Friend\"."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string akashAndFriend(vector<int>& nums, int k) {\n        bool odd = false; // parity of the total move count\n        for (int x : nums) {\n            while (x > 0) {\n                x /= k;\n                odd = !odd;\n            }\n        }\n        return odd ? \"Akash\" : \"Friend\";\n    }\n};",
+     "java": "class Solution {\n    public String akashAndFriend(int[] nums, int k) {\n        boolean odd = false; // parity of the total move count\n        for (int x : nums) {\n            while (x > 0) {\n                x /= k;\n                odd = !odd;\n            }\n        }\n        return odd ? \"Akash\" : \"Friend\";\n    }\n}",
+     "python": "class Solution:\n    def akashAndFriend(self, nums: List[int], k: int) -> str:\n        odd = False  # parity of the total move count\n        for x in nums:\n            while x > 0:\n                x //= k\n                odd = not odd\n        return \"Akash\" if odd else \"Friend\"",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {string}\n */\nvar akashAndFriend = function(nums, k) {\n    let odd = false; // parity of the total move count\n    for (let x of nums) {\n        while (x > 0) {\n            x = Math.floor(x / k);\n            odd = !odd;\n        }\n    }\n    return odd ? \"Akash\" : \"Friend\";\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log_k M), where M is the largest number, because each number is divided until it reaches zero."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), since only a flag and the current value are stored."
+  }
+ ]
+}

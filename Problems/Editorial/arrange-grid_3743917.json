@@ -1,0 +1,138 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Flatten, Then Refill"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The toys fit exactly only when both grids have the same number of cells, so N × M must equal R × C. Row-major order is one long line of toys. We can write that line out from the box, then cut it into shelf rows of length C."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First compare the cell counts. If they differ, there will be leftover toys or empty spaces, so return B as it is. In the third sample, the box is 9 × 2 (18 toys) and the shelf is 3 × 8 (24 spaces), so the box is returned unchanged."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, read B row by row into a list. Then fill the shelf row by row, taking the next toy from the list each time."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, the box rows are [5, 0, 3, 2] and [1, 5, 5, 3], and the shelf is 4 × 2. The list is [5, 0, 3, 2, 1, 5, 5, 3]. Cutting it into pieces of 2 gives [5, 0], [3, 2], [1, 5], [5, 3]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If n × m differs from r × c, return b.",
+    "Append every value of b to a list, row by row.",
+    "Create the shelf with r rows and c columns.",
+    "Fill the shelf in row-major order from the list.",
+    "Return the shelf."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> arrangeGrid(int n, int m, vector<vector<int>>& b, int r, int c) {\n        if (n * m != r * c) return b;\n\n        // Flatten the box in row-major order\n        vector<int> toys;\n        for (const auto& row : b)\n            for (int toy : row) toys.push_back(toy);\n\n        // Cut the line into rows of length c\n        vector<vector<int>> shelf;\n        for (int i = 0; i < r; i++)\n            shelf.emplace_back(toys.begin() + i * c, toys.begin() + (i + 1) * c);\n        return shelf;\n    }\n};",
+     "java": "class Solution {\n    public int[][] arrangeGrid(int n, int m, int[][] b, int r, int c) {\n        if (n * m != r * c) return b;\n\n        // Flatten the box in row-major order\n        int[] toys = new int[n * m];\n        int k = 0;\n        for (int[] row : b)\n            for (int toy : row) toys[k++] = toy;\n\n        // Cut the line into rows of length c\n        int[][] shelf = new int[r][];\n        for (int i = 0; i < r; i++)\n            shelf[i] = Arrays.copyOfRange(toys, i * c, (i + 1) * c);\n        return shelf;\n    }\n}",
+     "python": "class Solution:\n    def arrangeGrid(self, n: int, m: int, b: List[List[int]], r: int, c: int) -> List[List[int]]:\n        if n * m != r * c:\n            return b\n\n        # Flatten the box in row-major order\n        toys = [toy for row in b for toy in row]\n\n        # Cut the line into rows of length c\n        return [toys[i:i + c] for i in range(0, len(toys), c)]",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {number[][]} b\n * @param {number} r\n * @param {number} c\n * @return {number[][]}\n */\nvar arrangeGrid = function(n, m, b, r, c) {\n    if (n * m !== r * c) return b;\n\n    // Flatten the box in row-major order\n    const toys = b.flat();\n\n    // Cut the line into rows of length c\n    const shelf = [];\n    for (let i = 0; i < r; i++) {\n        shelf.push(toys.slice(i * c, (i + 1) * c));\n    }\n    return shelf;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N × M), since each toy is read once and written once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(N × M) for the temporary list, plus the shelf that is returned."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Direct Index Mapping"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The temporary list is not needed, because a toy's position in that line can be computed. Number the positions k = 0, 1, 2, and so on. In a grid with W columns, position k is at row k / W (rounded down) and column k % W."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Check the cell counts first, as before. Then loop k from 0 to N × M − 1. Read the toy from the box using width M. Write it to the shelf using width C. The position k stays the same, so the row-major order is preserved."
+  },
+  {
+   "type": "p5",
+   "text": "In the second sample, M = 4 and C = 2. Take k = 5. In the box it is at row 5 / 4 = 1, column 5 % 4 = 1, which holds the value 5. On the shelf it goes to row 5 / 2 = 2, column 5 % 2 = 1. That matches the expected third row, [1, 5]."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "If n × m differs from r × c, return b.",
+    "Create an r × c shelf.",
+    "Loop k over all n × m positions.",
+    "Copy b[k / m][k % m] to shelf[k / c][k % c].",
+    "Return the shelf."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<vector<int>> arrangeGrid(int n, int m, vector<vector<int>>& b, int r, int c) {\n        if (n * m != r * c) return b;\n\n        vector<vector<int>> shelf(r, vector<int>(c));\n        // k is the row-major position in both grids\n        for (int k = 0; k < n * m; k++)\n            shelf[k / c][k % c] = b[k / m][k % m];\n        return shelf;\n    }\n};",
+     "java": "class Solution {\n    public int[][] arrangeGrid(int n, int m, int[][] b, int r, int c) {\n        if (n * m != r * c) return b;\n\n        int[][] shelf = new int[r][c];\n        // k is the row-major position in both grids\n        for (int k = 0; k < n * m; k++)\n            shelf[k / c][k % c] = b[k / m][k % m];\n        return shelf;\n    }\n}",
+     "python": "class Solution:\n    def arrangeGrid(self, n: int, m: int, b: List[List[int]], r: int, c: int) -> List[List[int]]:\n        if n * m != r * c:\n            return b\n\n        shelf = [[0] * c for _ in range(r)]\n        # k is the row-major position in both grids\n        for k in range(n * m):\n            shelf[k // c][k % c] = b[k // m][k % m]\n        return shelf",
+     "javascript": "/**\n * @param {number} n\n * @param {number} m\n * @param {number[][]} b\n * @param {number} r\n * @param {number} c\n * @return {number[][]}\n */\nvar arrangeGrid = function(n, m, b, r, c) {\n    if (n * m !== r * c) return b;\n\n    const shelf = Array.from({ length: r }, () => new Array(c));\n    // k is the row-major position in both grids\n    for (let k = 0; k < n * m; k++) {\n        shelf[Math.floor(k / c)][k % c] = b[Math.floor(k / m)][k % m];\n    }\n    return shelf;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N × M), with constant work for each toy."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1) extra, not counting the returned shelf."
+  }
+ ]
+}

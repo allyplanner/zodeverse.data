@@ -1,0 +1,142 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Check Every Pawn"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Ask one question about each pawn: can the rook reach it? It can only if they share a row or a column, and every square between them is empty. Any piece in between, bishop or pawn, stops the rook before it gets there."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, find the rook. Then look at every square that holds a pawn. Skip the pawn if it is in a different row and a different column from the rook."
+  },
+  {
+   "type": "p5",
+   "text": "Otherwise, start at the rook and step one square at a time toward the pawn. Keep going while the squares are empty. The first non-empty square is at worst the pawn itself. If the walk stops on this pawn, count it."
+  },
+  {
+   "type": "p5",
+   "text": "In the third sample, the rook is at row 3, column 2 (counting from 0). The pawn at (5, 2) is in the same column. Walking down, the first square (4, 2) holds a bishop, so that pawn is not counted. The pawn at (3, 4) is in the same row. The walk passes the empty (3, 3) and stops on the pawn, so it counts."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the row and column of the rook.",
+    "Visit every pawn on the board.",
+    "Skip pawns that share neither the rook's row nor column.",
+    "Walk from the rook toward the pawn over empty squares.",
+    "Count the pawn if the walk stops on it."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numRookCaptures(vector<string>& board) {\n        int rr = 0, rc = 0;\n        for (int i = 0; i < 8; i++)\n            for (int j = 0; j < 8; j++)\n                if (board[i][j] == 'R') { rr = i; rc = j; }\n\n        int count = 0;\n        for (int i = 0; i < 8; i++) {\n            for (int j = 0; j < 8; j++) {\n                if (board[i][j] != 'p' || (i != rr && j != rc)) continue;\n                // unit step from the rook toward this pawn\n                int dr = (i > rr) - (i < rr);\n                int dc = (j > rc) - (j < rc);\n                int r = rr + dr, c = rc + dc;\n                while (board[r][c] == '.') { r += dr; c += dc; }\n                if (r == i && c == j) count++;\n            }\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numRookCaptures(String[] board) {\n        int rr = 0, rc = 0;\n        for (int i = 0; i < 8; i++)\n            for (int j = 0; j < 8; j++)\n                if (board[i].charAt(j) == 'R') { rr = i; rc = j; }\n\n        int count = 0;\n        for (int i = 0; i < 8; i++) {\n            for (int j = 0; j < 8; j++) {\n                if (board[i].charAt(j) != 'p' || (i != rr && j != rc)) continue;\n                // unit step from the rook toward this pawn\n                int dr = Integer.signum(i - rr);\n                int dc = Integer.signum(j - rc);\n                int r = rr + dr, c = rc + dc;\n                while (board[r].charAt(c) == '.') { r += dr; c += dc; }\n                if (r == i && c == j) count++;\n            }\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numRookCaptures(self, board: List[str]) -> int:\n        rr, rc = next((i, j) for i in range(8) for j in range(8) if board[i][j] == 'R')\n\n        count = 0\n        for i in range(8):\n            for j in range(8):\n                if board[i][j] != 'p' or (i != rr and j != rc):\n                    continue\n                # unit step from the rook toward this pawn\n                dr = (i > rr) - (i < rr)\n                dc = (j > rc) - (j < rc)\n                r, c = rr + dr, rc + dc\n                while board[r][c] == '.':\n                    r, c = r + dr, c + dc\n                if (r, c) == (i, j):\n                    count += 1\n        return count",
+     "javascript": "/**\n * @param {string[]} board\n * @return {number}\n */\nvar numRookCaptures = function(board) {\n    let rr = 0, rc = 0;\n    for (let i = 0; i < 8; i++)\n        for (let j = 0; j < 8; j++)\n            if (board[i][j] === 'R') { rr = i; rc = j; }\n\n    let count = 0;\n    for (let i = 0; i < 8; i++) {\n        for (let j = 0; j < 8; j++) {\n            if (board[i][j] !== 'p' || (i !== rr && j !== rc)) continue;\n            // unit step from the rook toward this pawn\n            const dr = Math.sign(i - rr);\n            const dc = Math.sign(j - rc);\n            let r = rr + dr, c = rc + dc;\n            while (board[r][c] === '.') { r += dr; c += dc; }\n            if (r === i && c === j) count++;\n        }\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²) for an n×n board. The scan visits every square, and at most 2(n−1) pawns need a walk of under n steps. Here n = 8."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Walk Four Directions"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The rook moves in only four directions. In each one, only the first piece it meets matters: a pawn can be captured, while a bishop blocks the way. So walk outward from the rook four times instead of testing pawns one by one."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Find the rook. For each direction, move one square at a time while you stay on the board and the square is empty."
+  },
+  {
+   "type": "p5",
+   "text": "The walk ends in one of three ways. If you left the board, there is nothing to capture. If you stopped on a bishop, the way is blocked. If you stopped on a pawn, add one. You never look past that first piece, so each direction adds at most one."
+  },
+  {
+   "type": "p5",
+   "text": "In the third sample, the rook is at (3, 2). Going up, it meets a pawn at (2, 2). Going right, it passes (3, 3) and meets a pawn at (3, 4). Going down, it hits a bishop at (4, 2). Going left, it crosses two empty squares and leaves the board. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Find the rook.",
+    "Define the four directions as row and column offsets.",
+    "In each direction, skip over empty squares.",
+    "If the walk stops on a pawn inside the board, add one.",
+    "Return the total."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int numRookCaptures(vector<string>& board) {\n        int rr = 0, rc = 0;\n        for (int i = 0; i < 8; i++)\n            for (int j = 0; j < 8; j++)\n                if (board[i][j] == 'R') { rr = i; rc = j; }\n\n        int dirs[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};\n        int count = 0;\n        for (auto& d : dirs) {\n            int r = rr + d[0], c = rc + d[1];\n            // slide over empty squares\n            while (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r][c] == '.') {\n                r += d[0];\n                c += d[1];\n            }\n            if (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r][c] == 'p') count++;\n        }\n        return count;\n    }\n};",
+     "java": "class Solution {\n    public int numRookCaptures(String[] board) {\n        int rr = 0, rc = 0;\n        for (int i = 0; i < 8; i++)\n            for (int j = 0; j < 8; j++)\n                if (board[i].charAt(j) == 'R') { rr = i; rc = j; }\n\n        int[][] dirs = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};\n        int count = 0;\n        for (int[] d : dirs) {\n            int r = rr + d[0], c = rc + d[1];\n            // slide over empty squares\n            while (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r].charAt(c) == '.') {\n                r += d[0];\n                c += d[1];\n            }\n            if (r >= 0 && r < 8 && c >= 0 && c < 8 && board[r].charAt(c) == 'p') count++;\n        }\n        return count;\n    }\n}",
+     "python": "class Solution:\n    def numRookCaptures(self, board: List[str]) -> int:\n        rr, rc = next((i, j) for i in range(8) for j in range(8) if board[i][j] == 'R')\n\n        count = 0\n        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):\n            r, c = rr + dr, rc + dc\n            # slide over empty squares\n            while 0 <= r < 8 and 0 <= c < 8 and board[r][c] == '.':\n                r, c = r + dr, c + dc\n            if 0 <= r < 8 and 0 <= c < 8 and board[r][c] == 'p':\n                count += 1\n        return count",
+     "javascript": "/**\n * @param {string[]} board\n * @return {number}\n */\nvar numRookCaptures = function(board) {\n    let rr = 0, rc = 0;\n    for (let i = 0; i < 8; i++)\n        for (let j = 0; j < 8; j++)\n            if (board[i][j] === 'R') { rr = i; rc = j; }\n\n    const inside = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;\n    let count = 0;\n    for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {\n        let r = rr + dr, c = rc + dc;\n        // slide over empty squares\n        while (inside(r, c) && board[r][c] === '.') {\n            r += dr;\n            c += dc;\n        }\n        if (inside(r, c) && board[r][c] === 'p') count++;\n    }\n    return count;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²) for an n×n board to find the rook. The four walks add only O(n)."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

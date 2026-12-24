@@ -1,0 +1,147 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Clear One Block at a Time"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "If the original array has no zero, no operation is allowed, so the answer is -1. Otherwise, one operation can never cross a zero, so two non-zero blocks separated by zeros need separate operations. One operation can clear a whole block, so the best move is to always take the full block."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First check for a zero. If there is none, return -1. This also covers an array such as [777421540]."
+  },
+  {
+   "type": "p5",
+   "text": "Then simulate on a copy of the array. Scan from left to right. A non-zero value marks the start of a block that has not been cleared yet. Count one operation, then move right and set every value to zero until you hit a zero or the end. The scan later skips these cleared positions."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 0, 4, 5], a zero exists. At i = 0 the value is 3, so the count becomes 1 and that block is cleared. Index 1 is zero. At i = 2 the value is 4, so the count becomes 2, and both 4 and 5 are cleared. Index 3 is now zero. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Return -1 if the array contains no zero.",
+    "Copy the array.",
+    "Scan each index from left to right.",
+    "On a non-zero value, add one operation.",
+    "Zero out that value and all non-zero values that follow it.",
+    "Return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int n, vector<int>& arr) {\n        // No zero means no operation is allowed\n        if (find(arr.begin(), arr.end(), 0) == arr.end()) return -1;\n\n        vector<int> a = arr;\n        int ops = 0;\n        for (int i = 0; i < n; i++) {\n            if (a[i] == 0) continue;\n            ops++;\n            // Clear the whole block\n            for (int j = i; j < n && a[j] != 0; j++) a[j] = 0;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int n, int[] arr) {\n        // No zero means no operation is allowed\n        boolean hasZero = false;\n        for (int x : arr) {\n            if (x == 0) hasZero = true;\n        }\n        if (!hasZero) return -1;\n\n        int[] a = arr.clone();\n        int ops = 0;\n        for (int i = 0; i < n; i++) {\n            if (a[i] == 0) continue;\n            ops++;\n            // Clear the whole block\n            for (int j = i; j < n && a[j] != 0; j++) a[j] = 0;\n        }\n        return ops;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, n: int, arr: List[int]) -> int:\n        # No zero means no operation is allowed\n        if 0 not in arr:\n            return -1\n\n        a = arr[:]\n        ops = 0\n        for i in range(n):\n            if a[i] == 0:\n                continue\n            ops += 1\n            # Clear the whole block\n            j = i\n            while j < n and a[j] != 0:\n                a[j] = 0\n                j += 1\n        return ops",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar minOperations = function(n, arr) {\n    // No zero means no operation is allowed\n    if (!arr.includes(0)) return -1;\n\n    const a = arr.slice();\n    let ops = 0;\n    for (let i = 0; i < n; i++) {\n        if (a[i] === 0) continue;\n        ops++;\n        // Clear the whole block\n        for (let j = i; j < n && a[j] !== 0; j++) a[j] = 0;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), because each element is cleared at most once and visited a constant number of times."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the copy."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count Block Starts"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The answer is the number of maximal non-zero blocks, so there is no need to clear anything. Every block has exactly one first element. It is a non-zero value that is either at index 0 or right after a zero. Counting these starts counts the blocks."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Make one pass over the array and track two things: whether any zero has appeared, and how many blocks have started."
+  },
+  {
+   "type": "p5",
+   "text": "When the current value is zero, record that a zero exists. When it is non-zero, check the value before it. If there is no previous value, or the previous value is zero, a new block starts here."
+  },
+  {
+   "type": "p5",
+   "text": "After the pass, return -1 if no zero was found. Otherwise return the count. An array of all zeros has no block starts, so it correctly gives 0."
+  },
+  {
+   "type": "p5",
+   "text": "For arr = [3, 0, 4, 5], index 0 starts a block, so the count is 1. Index 1 records a zero. Index 2 follows that zero, so the count becomes 2. Index 3 follows 4, so it belongs to the same block. The answer is 2."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set the count to 0 and mark that no zero has been seen.",
+    "For each zero, mark that a zero exists.",
+    "For each non-zero at index 0 or after a zero, add one.",
+    "Return -1 if no zero was seen.",
+    "Otherwise return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(int n, vector<int>& arr) {\n        bool hasZero = false;\n        int blocks = 0;\n        for (int i = 0; i < n; i++) {\n            if (arr[i] == 0) {\n                hasZero = true;\n            } else if (i == 0 || arr[i - 1] == 0) {\n                blocks++; // a new non-zero block starts\n            }\n        }\n        return hasZero ? blocks : -1;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int n, int[] arr) {\n        boolean hasZero = false;\n        int blocks = 0;\n        for (int i = 0; i < n; i++) {\n            if (arr[i] == 0) {\n                hasZero = true;\n            } else if (i == 0 || arr[i - 1] == 0) {\n                blocks++; // a new non-zero block starts\n            }\n        }\n        return hasZero ? blocks : -1;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, n: int, arr: List[int]) -> int:\n        has_zero = False\n        blocks = 0\n        for i in range(n):\n            if arr[i] == 0:\n                has_zero = True\n            elif i == 0 or arr[i - 1] == 0:\n                blocks += 1  # a new non-zero block starts\n        return blocks if has_zero else -1",
+     "javascript": "/**\n * @param {number} n\n * @param {number[]} arr\n * @return {number}\n */\nvar minOperations = function(n, arr) {\n    let hasZero = false;\n    let blocks = 0;\n    for (let i = 0; i < n; i++) {\n        if (arr[i] === 0) {\n            hasZero = true;\n        } else if (i === 0 || arr[i - 1] === 0) {\n            blocks++; // a new non-zero block starts\n        }\n    }\n    return hasZero ? blocks : -1;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), with a single pass."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), with only a counter and a flag."
+  }
+ ]
+}

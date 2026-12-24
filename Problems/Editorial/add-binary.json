@@ -1,0 +1,154 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Pad and Prepend Bits"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Binary addition works like addition on paper: add one column at a time from right to left, and carry into the next column. If we first pad the shorter string with zeros, every column has exactly two bits, so there are no special cases for unequal lengths."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Add `0` characters to the front of the shorter string until both have the same length. Zeros in front do not change a number's value."
+  },
+  {
+   "type": "p5",
+   "text": "Walk from the last index to the first. In each column, add the two bits and the carry. The total is between 0 and 3. The bit to write is `total % 2`, and the new carry is `total / 2`, rounded down."
+  },
+  {
+   "type": "p5",
+   "text": "We find the lowest bit first, but it belongs at the right end. So each new bit goes in front of the result. If a carry remains after the last column, put a `1` in front."
+  },
+  {
+   "type": "p5",
+   "text": "For a = \"1010\" and b = \"1011\", the lengths already match. From the right, the column totals are 1, 2, 1, 2. The written bits are 1, 0, 1, 0, so the result grows as \"1\", \"01\", \"101\", \"0101\". The last carry is 1, which gives \"10101\"."
+  },
+  {
+   "type": "p5",
+   "text": "Every column is kept, including a leading zero in an input. That is why \"1\" plus \"01001\" gives \"01010\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Pad the shorter string with leading zeros.",
+    "Set the carry to 0.",
+    "Visit the columns from right to left, adding both bits and the carry.",
+    "Put `total % 2` in front of the result and keep `total / 2` as the carry.",
+    "If the carry is 1 at the end, put `1` in front."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addBinary(string a, string b) {\n        // Pad to equal length\n        int n = max(a.size(), b.size());\n        a.insert(0, n - a.size(), '0');\n        b.insert(0, n - b.size(), '0');\n\n        string result;\n        int carry = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            int total = (a[i] - '0') + (b[i] - '0') + carry;\n            result.insert(result.begin(), char('0' + total % 2));\n            carry = total / 2;\n        }\n        if (carry) result.insert(result.begin(), '1');\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String addBinary(String a, String b) {\n        // Pad to equal length\n        int n = Math.max(a.length(), b.length());\n        a = \"0\".repeat(n - a.length()) + a;\n        b = \"0\".repeat(n - b.length()) + b;\n\n        StringBuilder result = new StringBuilder();\n        int carry = 0;\n        for (int i = n - 1; i >= 0; i--) {\n            int total = (a.charAt(i) - '0') + (b.charAt(i) - '0') + carry;\n            result.insert(0, total % 2);\n            carry = total / 2;\n        }\n        if (carry == 1) result.insert(0, 1);\n        return result.toString();\n    }\n}",
+     "python": "class Solution:\n    def addBinary(self, a: str, b: str) -> str:\n        # Pad to equal length\n        n = max(len(a), len(b))\n        a = a.zfill(n)\n        b = b.zfill(n)\n\n        result = \"\"\n        carry = 0\n        for i in range(n - 1, -1, -1):\n            total = int(a[i]) + int(b[i]) + carry\n            result = str(total % 2) + result\n            carry = total // 2\n        if carry:\n            result = \"1\" + result\n        return result",
+     "javascript": "/**\n * @param {string} a\n * @param {string} b\n * @return {string}\n */\nvar addBinary = function(a, b) {\n    // Pad to equal length\n    const n = Math.max(a.length, b.length);\n    a = a.padStart(n, \"0\");\n    b = b.padStart(n, \"0\");\n\n    let result = \"\";\n    let carry = 0;\n    for (let i = n - 1; i >= 0; i--) {\n        const total = Number(a[i]) + Number(b[i]) + carry;\n        result = (total % 2) + result;\n        carry = Math.floor(total / 2);\n    }\n    if (carry) result = \"1\" + result;\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n^2), where n is the longer length, because putting a character in front can copy the whole result each time."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the padded string and the result."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Pointers, Then Reverse"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Padding is not needed if a string that has run out of characters simply adds nothing. Putting bits in front is also not needed: append them in the order they are found, then reverse once. This removes the repeated copying."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one index at the end of each string: `i` for `a` and `j` for `b`. Continue while either index is still valid or the carry is 1."
+  },
+  {
+   "type": "p5",
+   "text": "In each round, start the total with the carry. Add `a[i]` if `i` is valid, and add `b[j]` if `j` is valid. Append `total % 2`, keep `total / 2` as the new carry, and move both indexes left."
+  },
+  {
+   "type": "p5",
+   "text": "The carry is part of the loop condition, so a final extra bit needs no separate check."
+  },
+  {
+   "type": "p5",
+   "text": "For a = \"11\" and b = \"1\", the first round adds 1 + 1 = 2, so it appends 0 and carries 1. In the second round `j` has run out, and `a` gives 1 + 1 = 2, so it appends 0 and carries 1. In the third round only the carry is left, so it appends 1. The bits \"001\" reversed are \"100\"."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Point `i` and `j` at the last characters and set the carry to 0.",
+    "Loop while `i >= 0`, `j >= 0`, or the carry is 1.",
+    "Add the carry and whichever bits still exist.",
+    "Append `total % 2` and set the carry to `total / 2`.",
+    "Reverse the collected bits and return them."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    string addBinary(string a, string b) {\n        string result;\n        int i = a.size() - 1;\n        int j = b.size() - 1;\n        int carry = 0;\n\n        while (i >= 0 || j >= 0 || carry) {\n            int total = carry;\n            if (i >= 0) total += a[i--] - '0';\n            if (j >= 0) total += b[j--] - '0';\n            result += char('0' + total % 2);\n            carry = total / 2;\n        }\n        // Bits were collected lowest first\n        reverse(result.begin(), result.end());\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public String addBinary(String a, String b) {\n        StringBuilder result = new StringBuilder();\n        int i = a.length() - 1;\n        int j = b.length() - 1;\n        int carry = 0;\n\n        while (i >= 0 || j >= 0 || carry == 1) {\n            int total = carry;\n            if (i >= 0) total += a.charAt(i--) - '0';\n            if (j >= 0) total += b.charAt(j--) - '0';\n            result.append(total % 2);\n            carry = total / 2;\n        }\n        // Bits were collected lowest first\n        return result.reverse().toString();\n    }\n}",
+     "python": "class Solution:\n    def addBinary(self, a: str, b: str) -> str:\n        result = []\n        i = len(a) - 1\n        j = len(b) - 1\n        carry = 0\n\n        while i >= 0 or j >= 0 or carry:\n            total = carry\n            if i >= 0:\n                total += int(a[i])\n                i -= 1\n            if j >= 0:\n                total += int(b[j])\n                j -= 1\n            result.append(str(total % 2))\n            carry = total // 2\n\n        # Bits were collected lowest first\n        return \"\".join(reversed(result))",
+     "javascript": "/**\n * @param {string} a\n * @param {string} b\n * @return {string}\n */\nvar addBinary = function(a, b) {\n    const result = [];\n    let i = a.length - 1;\n    let j = b.length - 1;\n    let carry = 0;\n\n    while (i >= 0 || j >= 0 || carry) {\n        let total = carry;\n        if (i >= 0) total += Number(a[i--]);\n        if (j >= 0) total += Number(b[j--]);\n        result.push(total % 2);\n        carry = Math.floor(total / 2);\n    }\n    // Bits were collected lowest first\n    return result.reverse().join(\"\");\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), where n is the longer length, since there are at most n + 1 rounds and one reversal."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the result."
+  }
+ ]
+}

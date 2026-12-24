@@ -1,0 +1,215 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Try Every Quadruple"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "N is at most 50, so there are at most 50^4 = 6,250,000 ways to pick four numbers. We can compute the LCM of every one and keep the largest. Nothing is skipped, so the answer must be found."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "The LCM of several numbers can be built two at a time: lcm(a, b, c, d) = lcm(lcm(lcm(a, b), c), d). For two numbers, lcm(x, y) = x / gcd(x, y) * y."
+  },
+  {
+   "type": "p5",
+   "text": "Use four nested loops, each from 1 to N. Compute the partial LCM as soon as a number is chosen. The inner loops then reuse it instead of starting over."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 4, the choice (1, 1, 3, 4) builds 1, then 1, then 3, then 12. No other choice gives more than 12, so the answer is 12. The choice (4, 4, 4, 4) only gives 4, because repeating a number adds no new factor."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "Loop `a` and `b` from 1 to N and compute `ab = lcm(a, b)`.",
+    "Loop `c` from 1 to N and compute `abc = lcm(ab, c)`.",
+    "Loop `d` from 1 to N and update `best` with `lcm(abc, d)`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxLcm(int n) {\n        long long best = 0;\n        for (long long a = 1; a <= n; a++) {\n            for (long long b = 1; b <= n; b++) {\n                long long ab = lcm(a, b);\n                for (long long c = 1; c <= n; c++) {\n                    long long abc = lcm(ab, c);\n                    for (long long d = 1; d <= n; d++) {\n                        best = max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxLcm(int n) {\n        long best = 0;\n        for (int a = 1; a <= n; a++) {\n            for (int b = 1; b <= n; b++) {\n                long ab = lcm(a, b);\n                for (int c = 1; c <= n; c++) {\n                    long abc = lcm(ab, c);\n                    for (int d = 1; d <= n; d++) {\n                        best = Math.max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n\n    private long lcm(long x, long y) {\n        long a = x, b = y;\n        while (b != 0) {\n            long r = a % b;\n            a = b;\n            b = r;\n        }\n        return x / a * y;\n    }\n}",
+     "python": "class Solution:\n    def maxLcm(self, n: int) -> int:\n        best = 0\n        for a in range(1, n + 1):\n            for b in range(1, n + 1):\n                ab = math.lcm(a, b)\n                for c in range(1, n + 1):\n                    abc = math.lcm(ab, c)\n                    for d in range(1, n + 1):\n                        value = math.lcm(abc, d)\n                        if value > best:\n                            best = value\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar maxLcm = function(n) {\n    const lcm = (x, y) => {\n        let a = x, b = y;\n        while (b !== 0) {\n            [a, b] = [b, a % b];\n        }\n        return (x / a) * y;\n    };\n    let best = 0;\n    for (let a = 1; a <= n; a++) {\n        for (let b = 1; b <= n; b++) {\n            const ab = lcm(a, b);\n            for (let c = 1; c <= n; c++) {\n                const abc = lcm(ab, c);\n                for (let d = 1; d <= n; d++) {\n                    best = Math.max(best, lcm(abc, d));\n                }\n            }\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^4 log V), where V is the largest LCM, because each choice needs a gcd."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Skip Repeated Orderings"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The order of the four numbers does not change their LCM. So (2, 3, 4, 5) and (5, 4, 3, 2) are the same choice. We only need to check quadruples where a ≤ b ≤ c ≤ d."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Every group of four numbers can be sorted, and its sorted form is one of the quadruples we check. So no possible LCM is lost."
+  },
+  {
+   "type": "p5",
+   "text": "To produce only sorted quadruples, start each inner loop at the current value of the loop outside it. `b` starts at `a`, `c` starts at `b`, and `d` starts at `c`. Duplicates are still allowed."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 5, the first method checks 625 quadruples. This one checks only 70. One of them is (2, 3, 4, 5), which builds 2, then 6, then 12, then 60. That is the answer."
+  },
+  {
+   "type": "p5",
+   "text": "For large N, this removes close to 23 out of every 24 checks, since four different numbers can be ordered in 24 ways."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "Loop `a` from 1 to N, and `b` from `a` to N.",
+    "Loop `c` from `b` to N, and `d` from `c` to N.",
+    "Build the LCM level by level and update `best`.",
+    "Return `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxLcm(int n) {\n        long long best = 0;\n        for (long long a = 1; a <= n; a++) {\n            for (long long b = a; b <= n; b++) {\n                long long ab = lcm(a, b);\n                for (long long c = b; c <= n; c++) {\n                    long long abc = lcm(ab, c);\n                    // d >= c skips reordered copies\n                    for (long long d = c; d <= n; d++) {\n                        best = max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxLcm(int n) {\n        long best = 0;\n        for (int a = 1; a <= n; a++) {\n            for (int b = a; b <= n; b++) {\n                long ab = lcm(a, b);\n                for (int c = b; c <= n; c++) {\n                    long abc = lcm(ab, c);\n                    // d >= c skips reordered copies\n                    for (int d = c; d <= n; d++) {\n                        best = Math.max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n\n    private long lcm(long x, long y) {\n        long a = x, b = y;\n        while (b != 0) {\n            long r = a % b;\n            a = b;\n            b = r;\n        }\n        return x / a * y;\n    }\n}",
+     "python": "class Solution:\n    def maxLcm(self, n: int) -> int:\n        best = 0\n        for a in range(1, n + 1):\n            for b in range(a, n + 1):\n                ab = math.lcm(a, b)\n                for c in range(b, n + 1):\n                    abc = math.lcm(ab, c)\n                    # d >= c skips reordered copies\n                    for d in range(c, n + 1):\n                        value = math.lcm(abc, d)\n                        if value > best:\n                            best = value\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar maxLcm = function(n) {\n    const lcm = (x, y) => {\n        let a = x, b = y;\n        while (b !== 0) {\n            [a, b] = [b, a % b];\n        }\n        return (x / a) * y;\n    };\n    let best = 0;\n    for (let a = 1; a <= n; a++) {\n        for (let b = a; b <= n; b++) {\n            const ab = lcm(a, b);\n            for (let c = b; c <= n; c++) {\n                const abc = lcm(ab, c);\n                // d >= c skips reordered copies\n                for (let d = c; d <= n; d++) {\n                    best = Math.max(best, lcm(abc, d));\n                }\n            }\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^4 log V), but with about 24 times fewer checks than trying every ordering."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Search Downward With Pruning"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An LCM can never be larger than the product of its numbers. If the largest product still possible in a branch is not above the best LCM found, that branch cannot improve the answer. Searching from large numbers first finds a strong best early, so most branches are cut."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "We can require a > b > c > d. A repeated number adds nothing to an LCM, and swapping the copy for an unused number never makes the LCM smaller. N is at least 4, so four different numbers always exist."
+  },
+  {
+   "type": "p5",
+   "text": "Loop each number downward. Before going deeper, bound the product. With `a` fixed, the best possible is a × (a−1) × (a−2) × (a−3). With `a` and `b` fixed, it is a × b × (b−1) × (b−2), and so on. Smaller values in the same loop have even smaller bounds, so we can `break`, not just skip."
+  },
+  {
+   "type": "p5",
+   "text": "For N = 49, the first try (49, 48, 47, 46) gives 2,542,512, because 48 and 46 share a factor of 2. Later, (49, 47, 46, 45) gives 4,767,210, which equals its full product. When `a` drops to 48, the bound is 48 × 47 × 46 × 45 = 4,669,920. That is smaller than the best, so the whole search stops."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Set `best` to 0.",
+    "Loop `a`, `b`, `c`, `d` downward, each below the previous one.",
+    "At each level, compute the largest product still possible.",
+    "If that bound is at most `best`, break out of the loop.",
+    "Otherwise extend the LCM, and at the last level update `best`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    long long maxLcm(int n) {\n        long long best = 0;\n        // each break: the largest possible product cannot beat best\n        for (long long a = n; a >= 4; a--) {\n            if (a * (a - 1) * (a - 2) * (a - 3) <= best) break;\n            for (long long b = a - 1; b >= 3; b--) {\n                if (a * b * (b - 1) * (b - 2) <= best) break;\n                long long ab = lcm(a, b);\n                for (long long c = b - 1; c >= 2; c--) {\n                    if (a * b * c * (c - 1) <= best) break;\n                    long long abc = lcm(ab, c);\n                    for (long long d = c - 1; d >= 1; d--) {\n                        if (a * b * c * d <= best) break;\n                        best = max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n};",
+     "java": "class Solution {\n    public long maxLcm(int n) {\n        long best = 0;\n        // each break: the largest possible product cannot beat best\n        for (long a = n; a >= 4; a--) {\n            if (a * (a - 1) * (a - 2) * (a - 3) <= best) break;\n            for (long b = a - 1; b >= 3; b--) {\n                if (a * b * (b - 1) * (b - 2) <= best) break;\n                long ab = lcm(a, b);\n                for (long c = b - 1; c >= 2; c--) {\n                    if (a * b * c * (c - 1) <= best) break;\n                    long abc = lcm(ab, c);\n                    for (long d = c - 1; d >= 1; d--) {\n                        if (a * b * c * d <= best) break;\n                        best = Math.max(best, lcm(abc, d));\n                    }\n                }\n            }\n        }\n        return best;\n    }\n\n    private long lcm(long x, long y) {\n        long a = x, b = y;\n        while (b != 0) {\n            long r = a % b;\n            a = b;\n            b = r;\n        }\n        return x / a * y;\n    }\n}",
+     "python": "class Solution:\n    def maxLcm(self, n: int) -> int:\n        best = 0\n        # each break: the largest possible product cannot beat best\n        for a in range(n, 3, -1):\n            if a * (a - 1) * (a - 2) * (a - 3) <= best:\n                break\n            for b in range(a - 1, 2, -1):\n                if a * b * (b - 1) * (b - 2) <= best:\n                    break\n                ab = math.lcm(a, b)\n                for c in range(b - 1, 1, -1):\n                    if a * b * c * (c - 1) <= best:\n                        break\n                    abc = math.lcm(ab, c)\n                    for d in range(c - 1, 0, -1):\n                        if a * b * c * d <= best:\n                            break\n                        best = max(best, math.lcm(abc, d))\n        return best",
+     "javascript": "/**\n * @param {number} n\n * @return {number}\n */\nvar maxLcm = function(n) {\n    const lcm = (x, y) => {\n        let a = x, b = y;\n        while (b !== 0) {\n            [a, b] = [b, a % b];\n        }\n        return (x / a) * y;\n    };\n    let best = 0;\n    // each break: the largest possible product cannot beat best\n    for (let a = n; a >= 4; a--) {\n        if (a * (a - 1) * (a - 2) * (a - 3) <= best) break;\n        for (let b = a - 1; b >= 3; b--) {\n            if (a * b * (b - 1) * (b - 2) <= best) break;\n            const ab = lcm(a, b);\n            for (let c = b - 1; c >= 2; c--) {\n                if (a * b * c * (c - 1) <= best) break;\n                const abc = lcm(ab, c);\n                for (let d = c - 1; d >= 1; d--) {\n                    if (a * b * c * d <= best) break;\n                    best = Math.max(best, lcm(abc, d));\n                }\n            }\n        }\n    }\n    return best;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N^4 log V) as a worst-case bound, but pruning leaves only a small part of the quadruples to check."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(1), only a few variables."
+  }
+ ]
+}

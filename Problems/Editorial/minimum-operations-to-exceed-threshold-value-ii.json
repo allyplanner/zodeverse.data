@@ -1,0 +1,239 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Scan for Two Smallest"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Do exactly what the statement says. Each operation only needs the two smallest values, so one pass over the list can find them without sorting. Once the smallest value is at least `k`, every value is, so we can stop."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep the numbers in a list. In each round, scan it once and remember the positions of the smallest value and the second smallest value."
+  },
+  {
+   "type": "p5",
+   "text": "If the smallest value is already at least `k`, return the count. Otherwise, call the two values `x` and `y`. Write `2 * x + y` into the slot of `y`. Then delete the slot of `x` by moving the last element into it and shrinking the list. Order does not matter, so this deletion takes constant time."
+  },
+  {
+   "type": "p5",
+   "text": "A new value can be larger than a 32-bit integer can hold (about 2.1 billion). For example, `x` and `y` can both be close to one billion. Store the values as 64-bit numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `nums = [2, 11, 10, 1, 3]`, `k = 10`. The first scan finds 1 and 2 and creates 4. The second scan finds 3 and 4 and creates 10. The values left are 10, 11 and 10. The smallest is 10, so the answer is 2."
+  },
+  {
+   "type": "p5",
+   "text": "This is correct, but each operation reads the whole list. With up to 200,000 numbers, that is too slow for large inputs."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Copy the numbers into a list of 64-bit values.",
+    "Scan to find the smallest and second smallest.",
+    "Stop if the smallest is at least `k`.",
+    "Replace the second smallest with `2 * x + y`.",
+    "Remove the smallest and add one to the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(vector<int>& nums, int k) {\n        vector<long long> a(nums.begin(), nums.end());\n        int ops = 0;\n        while (a.size() >= 2) {\n            // i = smallest, j = second smallest\n            int i = 0, j = 1;\n            if (a[j] < a[i]) swap(i, j);\n            for (int t = 2; t < (int)a.size(); t++) {\n                if (a[t] < a[i]) {\n                    j = i;\n                    i = t;\n                } else if (a[t] < a[j]) {\n                    j = t;\n                }\n            }\n            if (a[i] >= k) break;\n            a[j] = 2 * a[i] + a[j];\n            a[i] = a.back();\n            a.pop_back();\n            ops++;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int[] nums, int k) {\n        int size = nums.length;\n        long[] a = new long[size];\n        for (int t = 0; t < size; t++) a[t] = nums[t];\n        int ops = 0;\n        while (size >= 2) {\n            // i = smallest, j = second smallest\n            int i = a[0] <= a[1] ? 0 : 1;\n            int j = 1 - i;\n            for (int t = 2; t < size; t++) {\n                if (a[t] < a[i]) {\n                    j = i;\n                    i = t;\n                } else if (a[t] < a[j]) {\n                    j = t;\n                }\n            }\n            if (a[i] >= k) break;\n            a[j] = 2 * a[i] + a[j];\n            a[i] = a[--size];\n            ops++;\n        }\n        return ops;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, nums: List[int], k: int) -> int:\n        a = list(nums)\n        ops = 0\n        while len(a) >= 2:\n            # i = smallest, j = second smallest\n            i, j = (0, 1) if a[0] <= a[1] else (1, 0)\n            for t in range(2, len(a)):\n                if a[t] < a[i]:\n                    i, j = t, i\n                elif a[t] < a[j]:\n                    j = t\n            if a[i] >= k:\n                break\n            a[j] = 2 * a[i] + a[j]\n            a[i] = a[-1]\n            a.pop()\n            ops += 1\n        return ops",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(nums, k) {\n    const a = nums.slice();\n    let ops = 0;\n    while (a.length >= 2) {\n        // i = smallest, j = second smallest\n        let i = a[0] <= a[1] ? 0 : 1;\n        let j = 1 - i;\n        for (let t = 2; t < a.length; t++) {\n            if (a[t] < a[i]) {\n                j = i;\n                i = t;\n            } else if (a[t] < a[j]) {\n                j = t;\n            }\n        }\n        if (a[i] >= k) break;\n        a[j] = 2 * a[i] + a[j];\n        a[i] = a[a.length - 1];\n        a.pop();\n        ops++;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n²), because there are up to n - 1 operations and each scans the list."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the copy of the numbers."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Min-Heap Simulation"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The slow part of the scan is finding the smallest values again and again. A min-heap is built for this job. It gives the smallest value instantly, and removing or adding a value costs only O(log n)."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Put every number into a min-heap. While the top of the heap is less than `k`, pop it as `x`, pop the next top as `y`, and push `2 * x + y`. Count each round."
+  },
+  {
+   "type": "p5",
+   "text": "The simulation is the same as before. Only the data structure changes, so the answer is the same. An answer always exists, so whenever the top is less than `k`, there is a second value to pop."
+  },
+  {
+   "type": "p5",
+   "text": "New values can pass the 32-bit limit, so the heap stores 64-bit numbers."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `nums = [1, 1, 2, 4, 9]`, `k = 20`."
+  },
+  {
+   "type": "p5",
+   "text": "Pop 1 and 1, push 3. Pop 2 and 3, push 7. Pop 4 and 7, push 15. Pop 9 and 15, push 33. The top is now 33, which is at least 20, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "Some languages have no built-in heap. There, a heap is an array where each parent is no larger than its two children. A sorted array already satisfies this rule, so sorting is an easy way to build the first heap."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Put all numbers into a min-heap.",
+    "Check whether the top is less than `k`.",
+    "If so, pop two values `x` and `y`.",
+    "Push `2 * x + y` and add one to the count.",
+    "Repeat until the top is at least `k`."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(vector<int>& nums, int k) {\n        priority_queue<long long, vector<long long>, greater<long long>> heap(nums.begin(), nums.end());\n        int ops = 0;\n        while (heap.top() < k) {\n            long long x = heap.top();\n            heap.pop();\n            long long y = heap.top();\n            heap.pop();\n            heap.push(2 * x + y);\n            ops++;\n        }\n        return ops;\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int[] nums, int k) {\n        PriorityQueue<Long> heap = new PriorityQueue<>();\n        for (int v : nums) heap.add((long) v);\n        int ops = 0;\n        while (heap.peek() < k) {\n            long x = heap.poll();\n            long y = heap.poll();\n            heap.add(2 * x + y);\n            ops++;\n        }\n        return ops;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, nums: List[int], k: int) -> int:\n        heap = list(nums)\n        heapq.heapify(heap)\n        ops = 0\n        while heap[0] < k:\n            x = heapq.heappop(heap)\n            y = heapq.heappop(heap)\n            heapq.heappush(heap, 2 * x + y)\n            ops += 1\n        return ops",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(nums, k) {\n    // A sorted array is already a valid min-heap\n    const heap = nums.slice().sort((a, b) => a - b);\n\n    const pop = () => {\n        const top = heap[0];\n        const last = heap.pop();\n        const n = heap.length;\n        if (n > 0) {\n            // Sift the last value down from the root\n            let i = 0;\n            while (2 * i + 1 < n) {\n                let c = 2 * i + 1;\n                if (c + 1 < n && heap[c + 1] < heap[c]) c++;\n                if (heap[c] >= last) break;\n                heap[i] = heap[c];\n                i = c;\n            }\n            heap[i] = last;\n        }\n        return top;\n    };\n\n    const push = (v) => {\n        // Sift the new value up\n        let i = heap.length;\n        while (i > 0) {\n            const p = (i - 1) >> 1;\n            if (heap[p] <= v) break;\n            heap[i] = heap[p];\n            i = p;\n        }\n        heap[i] = v;\n    };\n\n    let ops = 0;\n    while (heap[0] < k) {\n        const x = pop();\n        const y = pop();\n        push(2 * x + y);\n        ops++;\n    }\n    return ops;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n), because there are fewer than n operations and each does three heap updates."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the heap."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 3: Sort Once, Two Queues"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The new values are created in non-decreasing order. So they never need to be sorted: adding each one to the back of a second queue keeps that queue sorted. The smallest value is then always at the front of one of two sorted queues."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Why is the order guaranteed? Say we remove `x` and `y`, with `x ≤ y`. Every value left is at least `y`, and the new value `2x + y` is larger than `y`. So the next pair `x'` and `y'` is at least as large as the old pair. That means `2x' + y'` is at least `2x + y`."
+  },
+  {
+   "type": "p5",
+   "text": "Sort `nums` once. This is the first queue. The second queue starts empty and receives the new values. To take the smallest value, compare the two fronts and advance the smaller one. No heap is needed."
+  },
+  {
+   "type": "p5",
+   "text": "Continue while either front is less than `k`."
+  },
+  {
+   "type": "p5",
+   "text": "Example: `nums = [1, 1, 2, 4, 9]`, `k = 20`. Take 1 and 1 from the sorted array and append 3. Next take 2 from the array and 3 from the queue, then append 7. Take 4 and 7, then append 15. Take 9 and 15, then append 33. Only 33 remains, so the answer is 4."
+  },
+  {
+   "type": "p5",
+   "text": "After the sort, each operation costs constant time. The sort is now the only part that takes O(n log n)."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Sort `nums` in increasing order.",
+    "Create an empty queue for new values.",
+    "While either front is below `k`, take the smaller front twice.",
+    "Append `2 * x + y` to the new queue.",
+    "Count each operation and return the count."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int minOperations(vector<int>& nums, int k) {\n        sort(nums.begin(), nums.end());\n        int n = nums.size();\n        vector<long long> made;\n        int i = 0, j = 0;\n\n        // Remove and return the smaller of the two fronts\n        auto take = [&]() -> long long {\n            if (j == (int)made.size() || (i < n && nums[i] <= made[j])) return nums[i++];\n            return made[j++];\n        };\n\n        while ((i < n && nums[i] < k) || (j < (int)made.size() && made[j] < k)) {\n            long long x = take();\n            long long y = take();\n            made.push_back(2 * x + y);\n        }\n        // Each operation added exactly one value\n        return made.size();\n    }\n};",
+     "java": "class Solution {\n    public int minOperations(int[] nums, int k) {\n        Arrays.sort(nums);\n        int n = nums.length;\n        long[] made = new long[n];\n        int i = 0, j = 0, size = 0;\n\n        while ((i < n && nums[i] < k) || (j < size && made[j] < k)) {\n            // Take the smaller front, twice\n            long x = (j == size || (i < n && nums[i] <= made[j])) ? nums[i++] : made[j++];\n            long y = (j == size || (i < n && nums[i] <= made[j])) ? nums[i++] : made[j++];\n            made[size++] = 2 * x + y;\n        }\n        // Each operation added exactly one value\n        return size;\n    }\n}",
+     "python": "class Solution:\n    def minOperations(self, nums: List[int], k: int) -> int:\n        a = sorted(nums)\n        n = len(a)\n        made = []\n        i = j = 0\n\n        # Remove and return the smaller of the two fronts\n        def take():\n            nonlocal i, j\n            if j == len(made) or (i < n and a[i] <= made[j]):\n                i += 1\n                return a[i - 1]\n            j += 1\n            return made[j - 1]\n\n        while (i < n and a[i] < k) or (j < len(made) and made[j] < k):\n            x = take()\n            y = take()\n            made.append(2 * x + y)\n        # Each operation added exactly one value\n        return len(made)",
+     "javascript": "/**\n * @param {number[]} nums\n * @param {number} k\n * @return {number}\n */\nvar minOperations = function(nums, k) {\n    const a = nums.slice().sort((p, q) => p - q);\n    const n = a.length;\n    const made = [];\n    let i = 0, j = 0;\n\n    // Remove and return the smaller of the two fronts\n    const take = () => {\n        if (j === made.length || (i < n && a[i] <= made[j])) return a[i++];\n        return made[j++];\n    };\n\n    while ((i < n && a[i] < k) || (j < made.length && made[j] < k)) {\n        const x = take();\n        const y = take();\n        made.push(2 * x + y);\n    }\n    // Each operation added exactly one value\n    return made.length;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n log n) for the sort, then O(n) for all the operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n) for the queue of new values."
+  }
+ ]
+}

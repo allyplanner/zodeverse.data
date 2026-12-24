@@ -1,0 +1,150 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Recursive Descent Parsing"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "The precedence rules describe layers. An expression is a sum of terms, a term is a product of factors, and a factor is a number or a whole expression in parentheses. If each layer gets its own function, `*` and `/` are automatically finished before `+` and `-`."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep one position that moves left to right through the string. `expr` reads a term, then keeps adding or subtracting more terms. `term` reads a factor, then keeps multiplying or dividing by more factors. `factor` reads all the digits of a number, or skips `(`, calls `expr`, and skips `)`."
+  },
+  {
+   "type": "p5",
+   "text": "Updating the result as you go keeps operators of equal precedence in left-to-right order."
+  },
+  {
+   "type": "p5",
+   "text": "For `((2+3)*(5/2))`, the outer parentheses lead to a term. Its first factor `(2+3)` returns 5. It then sees `*` and reads `(5/2)`, which returns 2. The result is 5 * 2 = 10."
+  },
+  {
+   "type": "p5",
+   "text": "Division must round down, even for negative values. For example, (1-4)/2 is -2, not -1."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Keep a shared index into the string.",
+    "In `expr`, combine terms with `+` and `-`.",
+    "In `term`, combine factors with `*` and floor division.",
+    "In `factor`, read a number or a parenthesized expression.",
+    "Return the value of `expr` from the start."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\n    string s;\n    size_t i = 0;\n\n    // Sum of terms\n    long long expr() {\n        long long v = term();\n        while (i < s.size() && (s[i] == '+' || s[i] == '-')) {\n            char op = s[i++];\n            long long r = term();\n            v = op == '+' ? v + r : v - r;\n        }\n        return v;\n    }\n\n    // Product of factors\n    long long term() {\n        long long v = factor();\n        while (i < s.size() && (s[i] == '*' || s[i] == '/')) {\n            char op = s[i++];\n            long long r = factor();\n            if (op == '*') {\n                v *= r;\n            } else {\n                long long q = v / r;\n                // Round down when the signs differ\n                if (v % r != 0 && (v < 0) != (r < 0)) q--;\n                v = q;\n            }\n        }\n        return v;\n    }\n\n    // Number or parenthesized expression\n    long long factor() {\n        if (s[i] == '(') {\n            i++;\n            long long v = expr();\n            i++;\n            return v;\n        }\n        long long v = 0;\n        while (i < s.size() && isdigit(s[i])) v = v * 10 + (s[i++] - '0');\n        return v;\n    }\n\npublic:\n    int evaluate(string expression) {\n        s = expression;\n        i = 0;\n        return (int)expr();\n    }\n};",
+     "java": "class Solution {\n    private String s;\n    private int i;\n\n    public int evaluate(String expression) {\n        s = expression;\n        i = 0;\n        return (int) expr();\n    }\n\n    // Sum of terms\n    private long expr() {\n        long v = term();\n        while (i < s.length() && (s.charAt(i) == '+' || s.charAt(i) == '-')) {\n            char op = s.charAt(i++);\n            long r = term();\n            v = op == '+' ? v + r : v - r;\n        }\n        return v;\n    }\n\n    // Product of factors\n    private long term() {\n        long v = factor();\n        while (i < s.length() && (s.charAt(i) == '*' || s.charAt(i) == '/')) {\n            char op = s.charAt(i++);\n            long r = factor();\n            v = op == '*' ? v * r : Math.floorDiv(v, r);\n        }\n        return v;\n    }\n\n    // Number or parenthesized expression\n    private long factor() {\n        if (s.charAt(i) == '(') {\n            i++;\n            long v = expr();\n            i++;\n            return v;\n        }\n        long v = 0;\n        while (i < s.length() && Character.isDigit(s.charAt(i))) {\n            v = v * 10 + (s.charAt(i++) - '0');\n        }\n        return v;\n    }\n}",
+     "python": "class Solution:\n    def evaluate(self, expression: str) -> int:\n        import sys\n        # Deep nesting needs more than the default recursion depth\n        sys.setrecursionlimit(40000)\n        s = expression\n        n = len(s)\n        i = 0\n\n        # Sum of terms\n        def expr():\n            nonlocal i\n            v = term()\n            while i < n and s[i] in \"+-\":\n                op = s[i]\n                i += 1\n                r = term()\n                v = v + r if op == \"+\" else v - r\n            return v\n\n        # Product of factors\n        def term():\n            nonlocal i\n            v = factor()\n            while i < n and s[i] in \"*/\":\n                op = s[i]\n                i += 1\n                r = factor()\n                v = v * r if op == \"*\" else v // r\n            return v\n\n        # Number or parenthesized expression\n        def factor():\n            nonlocal i\n            if s[i] == \"(\":\n                i += 1\n                v = expr()\n                i += 1\n                return v\n            v = 0\n            while i < n and s[i].isdigit():\n                v = v * 10 + int(s[i])\n                i += 1\n            return v\n\n        return expr()",
+     "javascript": "/**\n * @param {string} expression\n * @return {number}\n */\nvar evaluate = function(expression) {\n    let i = 0;\n\n    // Sum of terms\n    const expr = () => {\n        let v = term();\n        while (expression[i] === '+' || expression[i] === '-') {\n            const op = expression[i++];\n            const r = term();\n            v = op === '+' ? v + r : v - r;\n        }\n        return v;\n    };\n\n    // Product of factors\n    const term = () => {\n        let v = factor();\n        while (expression[i] === '*' || expression[i] === '/') {\n            const op = expression[i++];\n            const r = factor();\n            v = op === '*' ? v * r : Math.floor(v / r);\n        }\n        return v;\n    };\n\n    // Number or parenthesized expression\n    const factor = () => {\n        if (expression[i] === '(') {\n            i++;\n            const v = expr();\n            i++;\n            return v;\n        }\n        let v = 0;\n        while (expression[i] >= '0' && expression[i] <= '9') {\n            v = v * 10 + Number(expression[i++]);\n        }\n        return v;\n    };\n\n    // Adding 0 turns -0 into 0\n    return expr() + 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each character is read once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the recursion when parentheses are deeply nested."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Two Stacks"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "An operator cannot always be applied when you first see it, because a stronger operator may follow. Store pending numbers and operators on two stacks. Once the next operator is not stronger than the one on top, the top operator is safe to apply."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Scan left to right. Push numbers onto the value stack and `(` onto the operator stack. On `)`, apply operators until the matching `(`, then remove it."
+  },
+  {
+   "type": "p5",
+   "text": "On an operator, first apply every stacked operator with equal or higher precedence, stopping at `(`. Equal precedence is included so that `8-3-2` is computed left to right. Then push the new operator."
+  },
+  {
+   "type": "p5",
+   "text": "For `(((4/6)+8)-6)`, the first `)` applies 4/6 and leaves 0. The next `)` applies 0+8 and leaves 8. The last `)` applies 8-6, giving 2."
+  },
+  {
+   "type": "p5",
+   "text": "This has the same speed as recursion, but uses explicit stacks, so deep nesting cannot overflow the call stack."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Read each full number and push it.",
+    "Push every `(`.",
+    "On `)`, apply until `(` and pop it.",
+    "On an operator, apply stronger or equal ones, then push it.",
+    "Apply what remains; the last value is the answer."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    int evaluate(string expression) {\n        vector<long long> vals;\n        vector<char> ops;\n        auto prec = [](char c) { return c == '+' || c == '-' ? 1 : 2; };\n        // Apply the top operator to the top two values\n        auto apply = [&]() {\n            long long b = vals.back(); vals.pop_back();\n            long long& a = vals.back();\n            char op = ops.back(); ops.pop_back();\n            if (op == '+') a += b;\n            else if (op == '-') a -= b;\n            else if (op == '*') a *= b;\n            else {\n                long long q = a / b;\n                // Round down when the signs differ\n                if (a % b != 0 && (a < 0) != (b < 0)) q--;\n                a = q;\n            }\n        };\n        int n = expression.size();\n        for (int i = 0; i < n; i++) {\n            char c = expression[i];\n            if (isdigit(c)) {\n                long long v = c - '0';\n                while (i + 1 < n && isdigit(expression[i + 1])) v = v * 10 + (expression[++i] - '0');\n                vals.push_back(v);\n            } else if (c == '(') {\n                ops.push_back(c);\n            } else if (c == ')') {\n                while (ops.back() != '(') apply();\n                ops.pop_back();\n            } else {\n                while (!ops.empty() && ops.back() != '(' && prec(ops.back()) >= prec(c)) apply();\n                ops.push_back(c);\n            }\n        }\n        while (!ops.empty()) apply();\n        return (int)vals.back();\n    }\n};",
+     "java": "class Solution {\n    public int evaluate(String expression) {\n        Deque<Long> vals = new ArrayDeque<>();\n        Deque<Character> ops = new ArrayDeque<>();\n        int n = expression.length();\n        for (int i = 0; i < n; i++) {\n            char c = expression.charAt(i);\n            if (Character.isDigit(c)) {\n                long v = c - '0';\n                while (i + 1 < n && Character.isDigit(expression.charAt(i + 1))) {\n                    v = v * 10 + (expression.charAt(++i) - '0');\n                }\n                vals.push(v);\n            } else if (c == '(') {\n                ops.push(c);\n            } else if (c == ')') {\n                while (ops.peek() != '(') apply(vals, ops);\n                ops.pop();\n            } else {\n                while (!ops.isEmpty() && ops.peek() != '(' && prec(ops.peek()) >= prec(c)) {\n                    apply(vals, ops);\n                }\n                ops.push(c);\n            }\n        }\n        while (!ops.isEmpty()) apply(vals, ops);\n        return (int) (long) vals.peek();\n    }\n\n    private int prec(char c) {\n        return c == '+' || c == '-' ? 1 : 2;\n    }\n\n    // Apply the top operator to the top two values\n    private void apply(Deque<Long> vals, Deque<Character> ops) {\n        long b = vals.pop();\n        long a = vals.pop();\n        char op = ops.pop();\n        if (op == '+') vals.push(a + b);\n        else if (op == '-') vals.push(a - b);\n        else if (op == '*') vals.push(a * b);\n        else vals.push(Math.floorDiv(a, b));\n    }\n}",
+     "python": "class Solution:\n    def evaluate(self, expression: str) -> int:\n        vals, ops = [], []\n        prec = {\"+\": 1, \"-\": 1, \"*\": 2, \"/\": 2}\n\n        # Apply the top operator to the top two values\n        def apply():\n            b = vals.pop()\n            a = vals.pop()\n            op = ops.pop()\n            if op == \"+\":\n                vals.append(a + b)\n            elif op == \"-\":\n                vals.append(a - b)\n            elif op == \"*\":\n                vals.append(a * b)\n            else:\n                vals.append(a // b)\n\n        i, n = 0, len(expression)\n        while i < n:\n            c = expression[i]\n            if c.isdigit():\n                v = int(c)\n                while i + 1 < n and expression[i + 1].isdigit():\n                    i += 1\n                    v = v * 10 + int(expression[i])\n                vals.append(v)\n            elif c == \"(\":\n                ops.append(c)\n            elif c == \")\":\n                while ops[-1] != \"(\":\n                    apply()\n                ops.pop()\n            else:\n                while ops and ops[-1] != \"(\" and prec[ops[-1]] >= prec[c]:\n                    apply()\n                ops.append(c)\n            i += 1\n\n        while ops:\n            apply()\n        return vals[-1]",
+     "javascript": "/**\n * @param {string} expression\n * @return {number}\n */\nvar evaluate = function(expression) {\n    const vals = [];\n    const ops = [];\n    const prec = { '+': 1, '-': 1, '*': 2, '/': 2 };\n    const isDigit = (c) => c >= '0' && c <= '9';\n\n    // Apply the top operator to the top two values\n    const apply = () => {\n        const b = vals.pop();\n        const a = vals.pop();\n        const op = ops.pop();\n        if (op === '+') vals.push(a + b);\n        else if (op === '-') vals.push(a - b);\n        else if (op === '*') vals.push(a * b);\n        else vals.push(Math.floor(a / b));\n    };\n\n    for (let i = 0; i < expression.length; i++) {\n        const c = expression[i];\n        if (isDigit(c)) {\n            let v = Number(c);\n            while (isDigit(expression[i + 1])) v = v * 10 + Number(expression[++i]);\n            vals.push(v);\n        } else if (c === '(') {\n            ops.push(c);\n        } else if (c === ')') {\n            while (ops[ops.length - 1] !== '(') apply();\n            ops.pop();\n        } else {\n            while (ops.length && ops[ops.length - 1] !== '(' && prec[ops[ops.length - 1]] >= prec[c]) {\n                apply();\n            }\n            ops.push(c);\n        }\n    }\n    while (ops.length) apply();\n    // Adding 0 turns -0 into 0\n    return vals[0] + 0;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(n), since each number and operator is pushed and popped at most once."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(n), for the two stacks."
+  }
+ ]
+}

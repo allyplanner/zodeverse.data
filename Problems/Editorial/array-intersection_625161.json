@@ -1,0 +1,134 @@
+{
+ "data": [
+  {
+   "type": "h4",
+   "text": "Approach 1: Match and mark used"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "Go through `arr1` from left to right and look for a partner for each element in `arr2`. Each element of `arr2` can be a partner only once, so mark it when you use it. This keeps the order of `arr1`, and a value appears only as many times as both arrays can supply it."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "Keep a boolean array `used`, one flag per position of `arr2`. For each value `x` in `arr1`, scan `arr2` for the first position that equals `x` and is not used. If you find one, mark it, add `x` to the answer and stop scanning. If you find none, skip `x`."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr1 = [10, 10]` and `arr2 = [10]`. The first 10 matches position 0, so it is added and position 0 is marked. The second 10 finds only a used position, so it is skipped. The answer is `[10]`. Without the flags, you would wrongly output 10 twice."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Create `used` with size M, all false.",
+    "Take each `x` in `arr1` in order.",
+    "Find the first unused position in `arr2` holding `x`.",
+    "If found, mark it and append `x`.",
+    "Return the collected values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> intersect(vector<int>& arr1, vector<int>& arr2) {\n        vector<bool> used(arr2.size(), false);\n        vector<int> result;\n        for (int x : arr1) {\n            for (size_t j = 0; j < arr2.size(); j++) {\n                // each position in arr2 can match only once\n                if (!used[j] && arr2[j] == x) {\n                    used[j] = true;\n                    result.push_back(x);\n                    break;\n                }\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] intersect(int[] arr1, int[] arr2) {\n        boolean[] used = new boolean[arr2.length];\n        int[] result = new int[arr1.length];\n        int size = 0;\n        for (int x : arr1) {\n            for (int j = 0; j < arr2.length; j++) {\n                // each position in arr2 can match only once\n                if (!used[j] && arr2[j] == x) {\n                    used[j] = true;\n                    result[size++] = x;\n                    break;\n                }\n            }\n        }\n        return Arrays.copyOf(result, size);\n    }\n}",
+     "python": "class Solution:\n    def intersect(self, arr1: List[int], arr2: List[int]) -> List[int]:\n        used = [False] * len(arr2)\n        result = []\n        for x in arr1:\n            for j, y in enumerate(arr2):\n                # each position in arr2 can match only once\n                if not used[j] and y == x:\n                    used[j] = True\n                    result.append(x)\n                    break\n        return result",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number[]}\n */\nvar intersect = function(arr1, arr2) {\n    const used = new Array(arr2.length).fill(false);\n    const result = [];\n    for (const x of arr1) {\n        for (let j = 0; j < arr2.length; j++) {\n            // each position in arr2 can match only once\n            if (!used[j] && arr2[j] === x) {\n                used[j] = true;\n                result.push(x);\n                break;\n            }\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N * M), because each element of `arr1` may scan all of `arr2`."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the flags, not counting the output."
+  },
+  {
+   "type": "h4",
+   "text": "Approach 2: Count with hash map"
+  },
+  {
+   "type": "h5",
+   "text": "Intuition"
+  },
+  {
+   "type": "p5",
+   "text": "It does not matter which copy in `arr2` you match, only how many copies are left. Store that number for each value in a hash map. Then each element of `arr1` needs one quick lookup instead of a full scan."
+  },
+  {
+   "type": "h5",
+   "text": "Approach"
+  },
+  {
+   "type": "p5",
+   "text": "First, count every value of `arr2`. Then read `arr1` from left to right. If the count of `x` is above zero, add `x` to the answer and lower the count by one. Otherwise skip it. Reading `arr1` in order gives the required output order."
+  },
+  {
+   "type": "p5",
+   "text": "Take `arr1 = [2, 6, 8, 5, 4, 3]` and `arr2 = [2, 3, 4, 7]`. The counts are 1 for each of 2, 3, 4 and 7. Value 2 has a copy left, so take it. Values 6, 8 and 5 have none. Values 4 and 3 each have one, so take them. The answer is `[2, 4, 3]`."
+  },
+  {
+   "type": "h5",
+   "text": "Algorithm"
+  },
+  {
+   "type": "ol",
+   "text": [
+    "Build a map from each value in `arr2` to its count.",
+    "Take each `x` in `arr1` in order.",
+    "If the count of `x` is positive, append `x`.",
+    "Lower that count by one.",
+    "Return the collected values."
+   ]
+  },
+  {
+   "type": "h5",
+   "text": "Code"
+  },
+  {
+   "type": "code",
+   "text": {
+    "codes": {
+     "cpp": "class Solution {\npublic:\n    vector<int> intersect(vector<int>& arr1, vector<int>& arr2) {\n        unordered_map<int, int> count;\n        for (int y : arr2) count[y]++;\n\n        vector<int> result;\n        for (int x : arr1) {\n            auto it = count.find(x);\n            // take x only while a copy remains\n            if (it != count.end() && it->second > 0) {\n                result.push_back(x);\n                it->second--;\n            }\n        }\n        return result;\n    }\n};",
+     "java": "class Solution {\n    public int[] intersect(int[] arr1, int[] arr2) {\n        Map<Integer, Integer> count = new HashMap<>();\n        for (int y : arr2) count.merge(y, 1, Integer::sum);\n\n        int[] result = new int[arr1.length];\n        int size = 0;\n        for (int x : arr1) {\n            int left = count.getOrDefault(x, 0);\n            // take x only while a copy remains\n            if (left > 0) {\n                result[size++] = x;\n                count.put(x, left - 1);\n            }\n        }\n        return Arrays.copyOf(result, size);\n    }\n}",
+     "python": "class Solution:\n    def intersect(self, arr1: List[int], arr2: List[int]) -> List[int]:\n        count = collections.Counter(arr2)\n        result = []\n        for x in arr1:\n            # take x only while a copy remains\n            if count[x] > 0:\n                result.append(x)\n                count[x] -= 1\n        return result",
+     "javascript": "/**\n * @param {number[]} arr1\n * @param {number[]} arr2\n * @return {number[]}\n */\nvar intersect = function(arr1, arr2) {\n    const count = new Map();\n    for (const y of arr2) count.set(y, (count.get(y) || 0) + 1);\n\n    const result = [];\n    for (const x of arr1) {\n        const left = count.get(x) || 0;\n        // take x only while a copy remains\n        if (left > 0) {\n            result.push(x);\n            count.set(x, left - 1);\n        }\n    }\n    return result;\n};"
+    }
+   }
+  },
+  {
+   "type": "h5",
+   "text": "Complexity Analysis"
+  },
+  {
+   "type": "p5",
+   "text": "Time: O(N + M) on average, one pass over each array with constant-time map operations."
+  },
+  {
+   "type": "p5",
+   "text": "Space: O(M) for the map, not counting the output."
+  }
+ ]
+}
